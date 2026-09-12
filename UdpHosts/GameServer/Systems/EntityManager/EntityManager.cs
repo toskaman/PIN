@@ -77,9 +77,9 @@ public class EntityManager
         characterEntity.SetCharacterState(CharacterStateData.CharacterStatus.Living, _shard.CurrentTime);
         characterEntity.SetPosition(position);
         characterEntity.SetSpawnPose();
-        _shard.Physics.CreateKineticEntity(characterEntity);
-        _shard.Physics.UpdateEntity(characterEntity);
-        _shard.CharacterLifecycle.OnCharacterCreated(characterEntity);
+        _shard.Physics?.CreateKineticEntity(characterEntity);
+        _shard.Physics?.UpdateEntity(characterEntity);
+        _shard.CharacterLifecycle?.OnCharacterCreated(characterEntity);
         Add(characterEntity.EntityId, characterEntity);
         return characterEntity;
     }
@@ -411,17 +411,39 @@ public class EntityManager
         // New Eden Coral Forest
         if (_shard.ZoneId == 448)
         {
-            // Aero
+            // Aero (NPC 356)
             var aero = SpawnCharacter(356, new Vector3(167.84642f, 262.20822f, 491.86758f));
 
-            // Battleframe Station
+            // Copacabana Accord Command Staff & Medical
+            SpawnCharacter(290, new Vector3(171.5f, 260.5f, 491.8f)); // Accord Commander
+            SpawnCharacter(290, new Vector3(173.0f, 264.0f, 491.8f)); // Accord Medical Officer
+
+            // Copacabana Accord City Perimeter & Gate Guards
+            SpawnCharacter(290, new Vector3(176.0f, 278.0f, 492.0f)); // North Gate Guard
+            SpawnCharacter(290, new Vector3(156.0f, 215.0f, 493.0f)); // South Approach Guard
+            SpawnCharacter(290, new Vector3(164.0f, 258.0f, 491.8f)); // Command Deck Guard
+            SpawnCharacter(290, new Vector3(168.0f, 238.0f, 491.7f)); // Garage Security Guard
+
+            // Battleframe Garage Station (Deployable 395)
             SpawnDeployable(395, new Vector3(170.84642f, 243.20822f, 491.71597f), new Quaternion(0f, 0f, 0.92874485f, 0.37071964f));
+
+            // Molecular Printer / Crafting Terminal (Deployable 156)
+            SpawnDeployable(156, new Vector3(177.09631f, 245.79558f, 491.7f), new Quaternion(0f, 0f, 0.9955702f, -0.09402133f));
+
+            // Job Board / Mission Terminal (Deployable 820)
+            SpawnDeployable(820, new Vector3(164.5f, 252.0f, 491.8f), Quaternion.Identity);
+
+            // Resupply Depot / Ammo Terminal (Deployable 2739)
+            SpawnDeployable(2739, new Vector3(173.5f, 246.0f, 491.7f), Quaternion.Identity);
 
             // Thumper
             _shard.EncounterMan.CreateThumper(20, new Vector3(158.3f, 249.3f, 491.93f), aero, SDBInterface.GetResourceNodeBeaconCalldownCommandDef(766269));
 
             // Datapad
             SpawnCarryable(26, new Vector3(160.3f, 250.3f, 491.93f));
+
+            // Ambient Hostile Mob Camps with Respawn System
+            _shard.Spawners?.InitializeZoneSpawns(448);
         }
 
         // Checkerboard, Harvester/Crash Down

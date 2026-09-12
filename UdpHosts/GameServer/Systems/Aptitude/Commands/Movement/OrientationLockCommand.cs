@@ -29,17 +29,6 @@ public class OrientationLockCommand : Command, ICommand
 
     public void OnRemove(Context context, ICommandActiveContext activeCommandContext)
     {
-        var target = context.Self;
-        if (target is CharacterEntity { IsPlayerControlled: true } character)
-        {
-            Logger.Information("{Command} Sending ForcedMovementCancelled {CommandId}", nameof(OrientationLockCommand), Params.Id);
-            var player = character.Player;
-            var message = new ForcedMovementCancelled
-            {
-                CommandId = Params.Id,
-                ShortTime = context.Shard.CurrentShortTime,
-            };
-            player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
-        }
+        // OrientationLock does not initiate forced translation, no ForcedMovementCancelled required
     }
 }

@@ -22,6 +22,7 @@ using GameServer.Systems.MovementRelay;
 using GameServer.Systems.NpcDeath;
 using GameServer.Systems.PlayerRespawn;
 using GameServer.Systems.ProjectileSim;
+using GameServer.Systems.Spawners;
 using GameServer.Systems.SystemEvents;
 using GameServer.Systems.Vendor;
 using GameServer.Systems.WeaponSim;
@@ -86,6 +87,7 @@ public class Shard : IShard
         Friends = new FriendService(this);
         Vendors = new VendorService(this);
         NpcDeath = new NpcDeathService(this, EventBus, npcDeathRules);
+        Spawners = new AmbientSpawnerService(this, EventBus);
     }
 
     public event Action<INetworkPlayer> PlayerDisconnected;
@@ -117,6 +119,7 @@ public class Shard : IShard
     public FriendService Friends { get; }
     public VendorService Vendors { get; }
     public NpcDeathService NpcDeath { get; }
+    public AmbientSpawnerService Spawners { get; }
     public ulong InstanceId { get; }
     public uint ZoneId { get; private set; }
     public ulong CurrentTimeLong { get; private set; }
@@ -173,6 +176,7 @@ public class Shard : IShard
         Damage.Tick(deltaTime, currentTime, ct);
         CharacterLifecycle.Tick(deltaTime, currentTime, ct);
         PlayerRespawn.Tick(deltaTime, currentTime, ct);
+        Spawners?.Tick(deltaTime, currentTime, ct);
         EventBus.Flush();
 
         return true;

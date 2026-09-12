@@ -74,6 +74,7 @@ public class FakeShard : IShard
     public LootService Loot { get; set; } = null!;
     public FriendService Friends { get; set; } = null!;
     public VendorService Vendors { get; set; } = null!;
+    public GameServer.Systems.Spawners.AmbientSpawnerService Spawners { get; set; } = null!;
     public uint ZoneId { get; set; } = 448;
     public ILogger Logger { get; set; }
     public GameServerSettings Settings { get; set; }

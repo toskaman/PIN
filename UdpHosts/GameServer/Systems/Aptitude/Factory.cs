@@ -137,8 +137,8 @@ public class Factory
                 return new TargetByEffectCommand(SDBInterface.GetTargetByEffectCommandDef(commandId));
             case CommandType.TargetClear:
                 return new TargetClearCommand(SDBInterface.GetTargetClearCommandDef(commandId));
-            // case CommandType.TargetConeAE:
-            //     return new TargetConeAECommand(SDBInterface.GetTargetConeAECommandDef(commandId));
+            case CommandType.TargetConeAE:
+                return new TargetConeAECommand(SDBInterface.GetTargetConeAECommandDef(commandId));
             case CommandType.StatModifier:
                 return new StatModifierCommand(SDBInterface.GetStatModifierCommandDef(commandId));
             case CommandType.TimeDuration:
@@ -211,8 +211,8 @@ public class Factory
             //     return new RequireEnergyCommand(SDBInterface.GetRequireEnergyCommandDef(commandId));
             // case CommandType.HealDamage:
             //     return new HealDamageCommand(SDBInterface.GetHealDamageCommandDef(commandId));
-            // case CommandType.Bullrush:
-            //     return new BullrushCommand(SDBInterface.GetBullrushCommandDef(commandId));
+            case CommandType.Bullrush:
+                return new BullrushCommand(SDBInterface.GetBullrushCommandDef(commandId));
             // case CommandType.EnergyToDamage:
             //     return new EnergyToDamageCommand(SDBInterface.GetEnergyToDamageCommandDef(commandId));
             // case CommandType.RequireGrapple:
@@ -381,8 +381,8 @@ public class Factory
                 return new DeployableCalldownCommand(SDBInterface.GetDeployableCalldownCommandDef(commandId));
             case CommandType.TurretControl:
                 return new TurretControlCommand(CustomDBInterface.GetTurretControlCommandDef(commandId));
-            // case CommandType.Bombardment:
-            //     return new BombardmentCommand(SDBInterface.GetBombardmentCommandDef(commandId));
+            case CommandType.Bombardment:
+                return new BombardmentCommand(SDBInterface.GetBombardmentCommandDef(commandId));
             // case CommandType.RequireResource:
             //     return new RequireResourceCommand(SDBInterface.GetRequireResourceCommandDef(commandId));
             case CommandType.InflictCooldown:

@@ -249,7 +249,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         { AptitudeStat.ThrustAirControl,     1.0f },
         { AptitudeStat.Friction,             1.0f },
         { AptitudeStat.AmmoConsumption,      1.0f },
-        { AptitudeStat.MaxTurnRate,          0.0f },
+        { AptitudeStat.MaxTurnRate,          1.0f },
         { AptitudeStat.TurnSpeed,            1.0f },
         { AptitudeStat.TimeDilation,         1.0f },
         { AptitudeStat.AccuracyModifier,     1.0f },
@@ -270,8 +270,12 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     {
         TypeId = typeId;
 
-        // TODO: GetMonsterVisualOptions
         var monsterInfo = SDBInterface.GetMonster(typeId);
+        if (monsterInfo == null)
+        {
+            return;
+        }
+
         var chassisWarpaint = SDBUtils.GetChassisWarpaint(monsterInfo.ChassisId, monsterInfo.FullbodyWarpaintPaletteId, monsterInfo.ArmorWarpaintPaletteId, monsterInfo.BodysuitWarpaintPaletteId, monsterInfo.GlowWarpaintPaletteId);
 
         // TODO: Consider internalizing into the CharacterLoadout instead?
@@ -2199,7 +2203,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             ThrustAirControlProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             FrictionProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             AmmoConsumptionProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
-            MaxTurnRateProp = new StatMultiplierData { Value = 0f, Time = Shard.CurrentTime },
+            MaxTurnRateProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             TurnSpeedProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             TimeDilationProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             FireRateModifierProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },

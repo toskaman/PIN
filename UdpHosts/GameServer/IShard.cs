@@ -16,6 +16,7 @@ using GameServer.Systems.Loot;
 using GameServer.Systems.MovementRelay;
 using GameServer.Systems.PlayerRespawn;
 using GameServer.Systems.ProjectileSim;
+using GameServer.Systems.Spawners;
 using GameServer.Systems.SystemEvents;
 using GameServer.Systems.Vendor;
 using GameServer.Systems.WeaponSim;
@@ -52,6 +53,7 @@ public interface IShard : IPacketSender
     LootService Loot { get; }
     FriendService Friends { get; }
     VendorService Vendors { get; }
+    AmbientSpawnerService Spawners { get; }
     uint ZoneId { get; }
     ILogger Logger { get; }
     GameServerSettings Settings { get; }
