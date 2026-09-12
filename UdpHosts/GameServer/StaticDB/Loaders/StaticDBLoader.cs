@@ -1568,6 +1568,27 @@ public class StaticDBLoader : ISDBLoader
             .ToDictionary(group => group.Key, group => group.OrderBy(g => g.Order).ToList());
     }
 
+    public Dictionary<uint, List<MissionRewards>> LoadMissionRewards()
+    {
+        return LoadStaticDB<MissionRewards>("clientmissions::MissionRewards")
+            .GroupBy(row => row.MissionId)
+            .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
+    public Dictionary<uint, List<MissionGiver>> LoadMissionGivers()
+    {
+        return LoadStaticDB<MissionGiver>("clientmissions::MissionGiver")
+            .GroupBy(row => row.MonsterId)
+            .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
+    public Dictionary<uint, MissionWaypoint> LoadMissionWaypoints()
+    {
+        return LoadStaticDB<MissionWaypoint>("clientmissions::MissionWaypoint")
+            .DistinctBy(row => row.Id)
+            .ToDictionary(row => row.Id);
+    }
+
     private static T[] LoadStaticDB<T>(string tableName)
     where T : class, new()
     {

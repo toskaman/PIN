@@ -503,6 +503,50 @@ public class BaseController : Base
         Factory.Get<MissionAndMarkerController>().TryResumeTutorialChain(client, player, entityId, packet);
     }
 
+    [MessageID(GssCharacterCommand.RequestMissionAvailability)]
+    public void RequestMissionAvailability(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<RequestMissionAvailability>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Missions != null)
+        {
+            client.AssignedShard.Missions.HandleRequestMissionAvailability(netPlayer, req.Unk1, req.Unk2);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.RequestPushMission)]
+    public void RequestPushMission(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<RequestPushMission>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Missions != null)
+        {
+            client.AssignedShard.Missions.HandleRequestPushMission(netPlayer, req.Unk1);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.AbortCampaignMission)]
+    public void AbortCampaignMission(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AbortCampaignMission>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Missions != null)
+        {
+            client.AssignedShard.Missions.HandleAbortCampaignMission(netPlayer, req.MissionId);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.DebugMission)]
+    public void DebugMission(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<DebugMission>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Missions != null)
+        {
+            client.AssignedShard.Missions.HandleDebugMission(netPlayer, req.Unk1, req.Unk2);
+        }
+    }
+
     [MessageID(GssCharacterCommand.CollectLoot)]
     public void CollectLoot(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
     {

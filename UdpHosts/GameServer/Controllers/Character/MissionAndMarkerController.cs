@@ -114,11 +114,23 @@ public class MissionAndMarkerController : Base
         client.NetChannels[ChannelType.ReliableGss].SendMessage(msg, targetEntityId);
     }
 
-    public void SendMissionActivationAck(INetworkClient client, ulong targetEntityId, uint missionId)
+    public void SendMissionsAvailable(INetworkClient client, ulong targetEntityId, IEnumerable<MissionsAvailableData> missions)
+    {
+        var msg = new MissionsAvailable
+        {
+            Missions = missions.ToArray(),
+            Unk2 = 0
+        };
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(msg, targetEntityId);
+    }
+
+    public void SendMissionActivationAck(INetworkClient client, ulong targetEntityId, uint missionId, byte success = 1, byte reason = 0)
     {
         var msg = new MissionActivationAck
         {
             MissionId = missionId,
+            Success = success,
+            Reason = reason,
         };
         client.NetChannels[ChannelType.ReliableGss].SendMessage(msg, targetEntityId);
     }

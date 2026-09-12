@@ -281,4 +281,7 @@ public interface ISDBLoader
     Dictionary<uint, List<MissionChains>> LoadMissionChainsList();
     Dictionary<uint, List<GoldenPath>> LoadGoldenPath();
     Dictionary<uint, List<MissionObjective>> LoadMissionObjectives();
+    Dictionary<uint, List<MissionRewards>> LoadMissionRewards();
+    Dictionary<uint, List<MissionGiver>> LoadMissionGivers();
+    Dictionary<uint, MissionWaypoint> LoadMissionWaypoints();
 }

@@ -285,6 +285,9 @@ public class SDBInterface
     private static Dictionary<uint, List<MissionChains>> _missionChains = new();
     private static Dictionary<uint, List<GoldenPath>> _goldenPath = new();
     private static Dictionary<uint, List<MissionObjective>> _missionObjectives = new();
+    private static Dictionary<uint, List<MissionRewards>> _missionRewards = new();
+    private static Dictionary<uint, List<MissionGiver>> _missionGivers = new();
+    private static Dictionary<uint, MissionWaypoint> _missionWaypoints = new();
 
     public static void Init(StaticDB instance)
     {
@@ -559,6 +562,9 @@ public class SDBInterface
         _missionChains = loader.LoadMissionChainsList();
         _goldenPath = loader.LoadGoldenPath();
         _missionObjectives = loader.LoadMissionObjectives();
+        _missionRewards = loader.LoadMissionRewards();
+        _missionGivers = loader.LoadMissionGivers();
+        _missionWaypoints = loader.LoadMissionWaypoints();
     }
 
     // dbcharacter
@@ -878,6 +884,9 @@ public class SDBInterface
     public static List<MissionChains> GetMissionChains(uint missionChainId) => _missionChains.GetValueOrDefault(missionChainId) ?? [];
     public static List<GoldenPath> GetGoldenPath(uint missionChainId) => _goldenPath.GetValueOrDefault(missionChainId) ?? [];
     public static List<MissionObjective> GetMissionObjectives(uint missionId) => _missionObjectives.GetValueOrDefault(missionId) ?? [];
+    public static List<MissionRewards> GetMissionRewards(uint missionId) => _missionRewards.GetValueOrDefault(missionId) ?? [];
+    public static List<MissionGiver> GetMissionGiversByMonster(uint monsterId) => _missionGivers.GetValueOrDefault(monsterId) ?? [];
+    public static MissionWaypoint GetMissionWaypoint(uint waypointId) => _missionWaypoints.GetValueOrDefault(waypointId);
     public static LootTable GetLootTable(uint id) => _lootTable?.GetValueOrDefault(id);
     public static List<LootTableItemDist> GetLootTableItemDist(ushort lootTableId) => _lootTableItemDist?.GetValueOrDefault(lootTableId) ?? [];
     public static List<LootTableSubTableDist> GetLootTableSubTableDist(ushort lootTableId) => _lootTableSubTableDist?.GetValueOrDefault(lootTableId) ?? [];
@@ -888,6 +897,10 @@ public class SDBInterface
     public static List<VendorTokenDisplayItems> GetVendorTokenDisplayItems(uint machineId, uint keyItemId) => _vendorTokenDisplayItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
 
     internal static void SetMissionsForTesting(Dictionary<uint, Mission> missions) => _missions = missions;
+    internal static void SetMissionRewardsForTesting(Dictionary<uint, List<MissionRewards>> rewards) => _missionRewards = rewards;
+    internal static void SetMissionGiversForTesting(Dictionary<uint, List<MissionGiver>> givers) => _missionGivers = givers;
+    internal static void SetMissionWaypointsForTesting(Dictionary<uint, MissionWaypoint> waypoints) => _missionWaypoints = waypoints;
+    internal static void SetMissionObjectivesForTesting(Dictionary<uint, List<MissionObjective>> objectives) => _missionObjectives = objectives;
     internal static void SetMonstersForTesting(Dictionary<uint, Monster> monsters) => _monster = monsters;
     internal static void SetRootItemsForTesting(Dictionary<uint, RootItem> rootItems) => _rootItem = rootItems;
     internal static void SetTinyObjectsForTesting(Dictionary<uint, TinyObject> tinyObjects) => _tinyObject = tinyObjects;

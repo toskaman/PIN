@@ -19,6 +19,7 @@ using MissionAndMarkerController = GameServer.Controllers.Character.MissionAndMa
 
 namespace PIN.Tests.Missions;
 
+[Collection("StaticDB")]
 public class MissionAndMarkerTests : IDisposable
 {
     private readonly FakeShard _shard;

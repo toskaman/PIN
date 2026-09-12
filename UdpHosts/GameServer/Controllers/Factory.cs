@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using GameServer.Extensions;
@@ -7,7 +7,7 @@ namespace GameServer.Controllers;
 
 public static class Factory
 {
-    private static ConcurrentDictionary<(int Ns, int ViewOrdinal), Base> _controllers;
+    private static ConcurrentDictionary<(int Ns, int ViewOrdinal), Base> _controllers = new();
 
     public static void Init()
     {
