@@ -62,6 +62,24 @@ public class CharactersRepository : ICharactersRepository
         };
     }
 
+    public CharactersList GetPlayerCharacters()
+    {
+        // Only custom (player-created) characters — no dev zone warp entries.
+        // The client crashes when processing more than ~10 character plates.
+        var list = CustomCharacters.Values
+            .Where(c => c.IsActive)
+            .ToList();
+
+        return new CharactersList
+        {
+            Characters = list,
+            IsDev = false,
+            RbBalance = 1000,
+            NameChangeCost = 100
+        };
+    }
+
+
     public Character? GetCharacter(ulong characterGuid)
     {
         if (CustomCharacters.TryGetValue(characterGuid, out var c))

@@ -8,6 +8,8 @@ namespace WebHost.ClientApi.Characters;
 public interface ICharactersRepository
 {
     CharactersList GetCharacters();
+    CharactersList GetPlayerCharacters();
+
 
     Character? GetCharacter(ulong characterGuid);
 

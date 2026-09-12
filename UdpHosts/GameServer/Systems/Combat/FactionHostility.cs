@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GameServer.StaticDB;
 using GameServer.StaticDB.Records.dbcharacter;
 using Serilog;
@@ -10,6 +11,7 @@ public class FactionHostility
     private readonly Dictionary<(uint, uint), bool> _factionFriendlyDict;
     private readonly Dictionary<(uint, uint), bool> _factionHostileDict;
     private readonly ILogger _logger;
+    private bool _isInitialized;
 
     public FactionHostility()
     {
@@ -19,55 +21,109 @@ public class FactionHostility
         LoadFromSDB();
     }
 
+    public FactionHostility(IEnumerable<Faction> factions, IEnumerable<FactionRelations> relations)
+    {
+        _logger = Log.ForContext<FactionHostility>();
+        _factionFriendlyDict = [];
+        _factionHostileDict = [];
+        Initialize(factions, relations);
+    }
+
     public void LoadFromSDB()
     {
         var factions = SDBInterface.GetFactions() ?? [];
         var relations = SDBInterface.GetFactionRelations() ?? [];
+        Initialize(factions, relations);
+    }
 
-        if (factions.Count == 0 || relations.Count == 0)
+    public void Initialize(IEnumerable<Faction> factions, IEnumerable<FactionRelations> relations)
+    {
+        _factionFriendlyDict.Clear();
+        _factionHostileDict.Clear();
+
+        var factionList = factions?.ToList() ?? [];
+        if (factionList.Count == 0)
         {
             return;
         }
 
-        foreach (var relation in relations)
+        var factionsById = factionList.ToDictionary(f => f.Id);
+
+        // 1. Initialize default baseline hostility for every faction pair based on DefaultStance
+        foreach (var primary in factionList)
+        {
+            foreach (var secondary in factionList)
+            {
+                var key = (primary.Id, secondary.Id);
+                if (primary.Id == secondary.Id)
+                {
+                    _factionFriendlyDict[key] = true;
+                    _factionHostileDict[key] = false;
+                }
+                else if (primary.DefaultStance <= -1 || secondary.DefaultStance <= -1)
+                {
+                    _factionFriendlyDict[key] = false;
+                    _factionHostileDict[key] = true;
+                }
+                else if (primary.DefaultStance >= 1 && secondary.DefaultStance >= 1)
+                {
+                    _factionFriendlyDict[key] = true;
+                    _factionHostileDict[key] = false;
+                }
+                else
+                {
+                    _factionFriendlyDict[key] = false;
+                    _factionHostileDict[key] = false;
+                }
+            }
+        }
+
+        // 2. Apply explicit relations from SDB.
+        // Sort so that wildcard relations (0 or 1 specific ID) are evaluated first,
+        // and specific pairs (FactionA != 0 and FactionB != 0) are evaluated last, overriding wildcards.
+        var relationList = relations?.ToList() ?? [];
+        var sortedRelations = relationList.OrderBy(r => (r.FactionA != 0 ? 1 : 0) + (r.FactionB != 0 ? 1 : 0));
+
+        foreach (var relation in sortedRelations)
         {
             if (relation.FactionA == 0)
             {
-                foreach (var primaryFaction in factions)
+                foreach (var primaryFaction in factionList)
                 {
                     if (relation.FactionB == 0)
                     {
-                        foreach (var secondaryFaction in factions)
+                        foreach (var secondaryFaction in factionList)
                         {
                             ProcessFactionRelation(primaryFaction, secondaryFaction, relation);
                         }
                     }
-                    else
+                    else if (factionsById.TryGetValue(relation.FactionB, out var secondaryFaction))
                     {
-                        var secondaryFaction = factions[(int)relation.FactionB - 1];
                         ProcessFactionRelation(primaryFaction, secondaryFaction, relation);
                     }
                 }
             }
-            else
+            else if (factionsById.TryGetValue(relation.FactionA, out var primaryFaction))
             {
-                var primaryFaction = factions[(int)relation.FactionA - 1];
                 if (relation.FactionB == 0)
                 {
-                    foreach (var secondaryFaction in factions)
+                    foreach (var secondaryFaction in factionList)
                     {
                         ProcessFactionRelation(primaryFaction, secondaryFaction, relation);
                     }
                 }
-                else
+                else if (factionsById.TryGetValue(relation.FactionB, out var secondaryFaction))
                 {
-                    var secondaryFaction = factions[(int)relation.FactionB - 1];
                     ProcessFactionRelation(primaryFaction, secondaryFaction, relation);
                 }
             }
         }
 
-        Log.Debug($"FactionHostility initalized");
+        _isInitialized = true;
+        Log.Debug(
+            "FactionHostility initialized: {FriendlyCount} friendly, {HostileCount} hostile pairs",
+            _factionFriendlyDict.Count(kvp => kvp.Value),
+            _factionHostileDict.Count(kvp => kvp.Value));
     }
 
     public bool IsFriendlyFaction(uint sourceFactionId, uint targetFactionId)
@@ -77,18 +133,24 @@ public class FactionHostility
             return true;
         }
 
+        EnsureLoaded();
+
         var key = (sourceFactionId, targetFactionId);
-        var found = _factionFriendlyDict.TryGetValue(key, out bool result);
-        if (found)
+        if (_factionFriendlyDict.TryGetValue(key, out bool result))
         {
-            Log.Debug($"FactionHostility {sourceFactionId} is {(result ? string.Empty : "NOT")} Friendly with {targetFactionId}");
+            Log.Debug(
+                "FactionHostility {SourceFactionId} is {Status} Friendly with {TargetFactionId}",
+                sourceFactionId,
+                result ? string.Empty : "NOT",
+                targetFactionId);
             return result;
         }
-        else
-        {
-            Log.Debug($"IsFriendlyFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
-            return false;
-        }
+
+        Log.Debug(
+            "IsFriendlyFaction Failed to get relation {SourceFactionId} - {TargetFactionId}",
+            sourceFactionId,
+            targetFactionId);
+        return false;
     }
 
     public bool IsHostileFaction(uint sourceFactionId, uint targetFactionId)
@@ -98,18 +160,33 @@ public class FactionHostility
             return false;
         }
 
+        EnsureLoaded();
+
         var key = (sourceFactionId, targetFactionId);
-        var found = _factionHostileDict.TryGetValue(key, out bool result);
-        if (found)
+        if (_factionHostileDict.TryGetValue(key, out bool result))
         {
-            Log.Debug($"FactionHostility {sourceFactionId} is {(result ? string.Empty : "NOT")} Hostile with {targetFactionId}");
+            Log.Debug(
+                "FactionHostility {SourceFactionId} is {Status} Hostile with {TargetFactionId}",
+                sourceFactionId,
+                result ? string.Empty : "NOT",
+                targetFactionId);
             return result;
         }
-        else
+
+        Log.Debug(
+            "IsHostileFaction Failed to get relation {SourceFactionId} - {TargetFactionId}, using default stances",
+            sourceFactionId,
+            targetFactionId);
+
+        var srcFaction = SDBInterface.GetFaction(sourceFactionId);
+        var tgtFaction = SDBInterface.GetFaction(targetFactionId);
+        if ((srcFaction != null && srcFaction.DefaultStance <= -1) ||
+            (tgtFaction != null && tgtFaction.DefaultStance <= -1))
         {
-            Log.Debug($"IsHostileFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
-            return sourceFactionId != 0 && targetFactionId != 0 && sourceFactionId != targetFactionId;
+            return true;
         }
+
+        return sourceFactionId != 0 && targetFactionId != 0 && sourceFactionId != targetFactionId;
     }
 
     public HostilityStance GetFactionStance(uint sourceFactionId, uint targetFactionId)
@@ -129,40 +206,41 @@ public class FactionHostility
         return HostilityStance.Neutral;
     }
 
-    /*
-    public static void ComputePersonalFactionStance(uint factionId)
-    {
-        var factions = SDBInterface.GetFactions();
-        var totalBytes = (((uint)factions.Count >> 6) + 1) << 3; // 8
-        var byteIndex = 0;
-        var bitIndex = 0;
-        var friendly = new byte[totalBytes];
-        var hostile = new byte[totalBytes];
-        foreach (var faction in factions)
-        {
-
-        }
-    }
-    */
-
     private void ProcessFactionRelation(Faction primaryFaction, Faction secondaryFaction, FactionRelations relation)
     {
         var key = (primaryFaction.Id, secondaryFaction.Id);
         bool friendly = false;
         bool hostile = false;
 
-        if (relation.HostilityStance >= 1)
+        if (primaryFaction.Id == secondaryFaction.Id)
         {
             friendly = true;
+            hostile = false;
         }
-        else if (primaryFaction.DefaultStance <= -1)
+        else if (relation.HostilityStance >= 1)
         {
+            friendly = true;
+            hostile = false;
+        }
+        else if (relation.HostilityStance <= -1)
+        {
+            friendly = false;
             hostile = true;
+        }
+        else if (primaryFaction.DefaultStance <= -1 || secondaryFaction.DefaultStance <= -1)
+        {
+            friendly = false;
+            hostile = true;
+        }
+        else if (primaryFaction.DefaultStance >= 1 && secondaryFaction.DefaultStance >= 1)
+        {
+            friendly = true;
+            hostile = false;
         }
 
         ProcessFactionRelationSet(key, friendly, hostile);
 
-        if (relation.HostilityBidirectional == 1)
+        if (relation.HostilityBidirectional != 0)
         {
             var bikey = (secondaryFaction.Id, primaryFaction.Id);
             ProcessFactionRelationSet(bikey, friendly, hostile);
@@ -171,22 +249,15 @@ public class FactionHostility
 
     private void ProcessFactionRelationSet((uint, uint) key, bool friendly, bool hostile)
     {
-        if (_factionFriendlyDict.ContainsKey(key))
-        {
-            _factionFriendlyDict[key] = friendly;
-        }
-        else
-        {
-            _factionFriendlyDict.Add(key, friendly);
-        }
+        _factionFriendlyDict[key] = friendly;
+        _factionHostileDict[key] = hostile;
+    }
 
-        if (_factionHostileDict.ContainsKey(key))
+    private void EnsureLoaded()
+    {
+        if (!_isInitialized && _factionFriendlyDict.Count == 0 && _factionHostileDict.Count == 0)
         {
-            _factionHostileDict[key] = hostile;
-        }
-        else
-        {
-            _factionHostileDict.Add(key, hostile);
+            LoadFromSDB();
         }
     }
 }

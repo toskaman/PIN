@@ -18,8 +18,12 @@ public class CharactersController : ControllerBase
     [HttpGet]
     public CharactersList GetCharactersList()
     {
-        return _charactersRepository.GetCharacters();
+        // Only return player-created characters. Returning all 39 dev zone
+        // warp characters crashes the client (heap overflow in character
+        // plate creation / MultiByteToWideChar).
+        return _charactersRepository.GetPlayerCharacters();
     }
+
 
     [Route("api/v1/characters/{characterId}/data")]
     [HttpGet]
