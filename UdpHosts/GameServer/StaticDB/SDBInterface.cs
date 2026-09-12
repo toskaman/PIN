@@ -5,6 +5,7 @@ using System.Linq;
 using FauFau.Formats;
 using Records.apt;
 using Records.aptfs;
+using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
 using Records.dbitems;
@@ -68,6 +69,9 @@ public class SDBInterface
     private static Dictionary<uint, Blueprints> _blueprints;
     private static Dictionary<uint, List<Blueprint_Items>> _blueprintItems;
     private static Dictionary<uint, List<BattleframeVisuals>> _battleframeVisuals;
+    private static Dictionary<uint, LootTable> _lootTable;
+    private static Dictionary<ushort, List<LootTableItemDist>> _lootTableItemDist;
+    private static Dictionary<ushort, List<LootTableSubTableDist>> _lootTableSubTableDist;
 
     // dbzonemetadata
     private static Dictionary<uint, ZoneRecord> _zoneRecord;
@@ -271,6 +275,13 @@ public class SDBInterface
     private static Dictionary<uint, SpawnPointComponentDef> _spawnPointComponentDef;
     private static Dictionary<uint, HullSegmentDef> _hullSegmentDef;
 
+    // clientmissions
+    private static Dictionary<uint, Mission> _missions = new();
+    private static Dictionary<uint, MissionChain> _missionChain = new();
+    private static Dictionary<uint, List<MissionChains>> _missionChains = new();
+    private static Dictionary<uint, List<GoldenPath>> _goldenPath = new();
+    private static Dictionary<uint, List<MissionObjective>> _missionObjectives = new();
+
     public static void Init(StaticDB instance)
     {
         var loader = new StaticDBLoader(instance);
@@ -328,6 +339,9 @@ public class SDBInterface
         _blueprints = loader.LoadBlueprints();
         _blueprintItems = loader.LoadBlueprintItems();
         _battleframeVisuals = loader.LoadBattleframeVisuals();
+        _lootTable = loader.LoadLootTable();
+        _lootTableItemDist = loader.LoadLootTableItemDist();
+        _lootTableSubTableDist = loader.LoadLootTableSubTableDist();
 
         // dbzonemetadata
         _zoneRecord = loader.LoadZoneRecord();
@@ -530,6 +544,13 @@ public class SDBInterface
         _deployableComponentDef = loader.LoadDeployableComponentDef();
         _spawnPointComponentDef = loader.LoadSpawnPointComponentDef();
         _hullSegmentDef = loader.LoadHullSegmentDef();
+
+        // clientmissions
+        _missions = loader.LoadMissions();
+        _missionChain = loader.LoadMissionChains();
+        _missionChains = loader.LoadMissionChainsList();
+        _goldenPath = loader.LoadGoldenPath();
+        _missionObjectives = loader.LoadMissionObjectives();
     }
 
     // dbcharacter
@@ -564,20 +585,46 @@ public class SDBInterface
         .ToDictionary();
     }
 
-    public static Dictionary<byte, CharCreateLoadoutSlots> GetCharCreateLoadoutSlots(uint id) => _charCreateLoadoutSlots.GetValueOrDefault(id);
-    public static Deployable GetDeployable(uint id) => _deployable.GetValueOrDefault(id);
-    public static DeployableFunction GetDeployableFunction(uint id) => _deployableFunction.GetValueOrDefault(id);
-    public static DeployableCategory GetDeployableCategory(uint id) => _deployableCategory.GetValueOrDefault(id);
-    public static DamageType GetDamageType(byte id) => _damageType.GetValueOrDefault(id);
-    public static DamageResponse GetDamageResponse(byte id) => _damageResponse.GetValueOrDefault(id);
-    public static DamageResponseDamageType GetDamageResponseDamageType(uint id) => _damageResponseDamageType.GetValueOrDefault(id);
-    public static TinyObject GetTinyObject(uint id) => _tinyObject.GetValueOrDefault(id);
-    public static Faction GetFaction(uint id) => _faction.GetValueOrDefault(id);
-    public static List<Faction> GetFactions() => [.. _faction.Select(pair => pair.Value)];
-    public static List<FactionRelations> GetFactionRelations() => _factionRelations;
-    public static List<FactionReputations> GetFactionReputations(uint id) => _factionReputations.GetValueOrDefault(id);
+    public static Dictionary<byte, CharCreateLoadoutSlots> GetCharCreateLoadoutSlots(uint id) => _charCreateLoadoutSlots?.GetValueOrDefault(id);
+    public static Deployable GetDeployable(uint id) => _deployable?.GetValueOrDefault(id);
+    public static DeployableFunction GetDeployableFunction(uint id) => _deployableFunction?.GetValueOrDefault(id);
+    public static DeployableCategory GetDeployableCategory(uint id) => _deployableCategory?.GetValueOrDefault(id);
+    public static DamageType GetDamageType(byte id) => _damageType?.GetValueOrDefault(id);
+    public static DamageResponse GetDamageResponse(byte id) => _damageResponse?.GetValueOrDefault(id);
+    public static DamageResponseDamageType GetDamageResponseDamageType(uint id) => _damageResponseDamageType?.GetValueOrDefault(id);
 
-    public static Monster GetMonster(uint id) => _monster.GetValueOrDefault(id);
+    public static float GetDamageMitigationMultiplier(byte damageResponseId, byte damageTypeId)
+    {
+        if (damageResponseId == 0)
+        {
+            return 1.0f;
+        }
+
+        if (_damageResponseDamageType != null)
+        {
+            var match = _damageResponseDamageType.Values.FirstOrDefault(dt => dt.Damageresponse == damageResponseId && dt.Damagetype == damageTypeId);
+            if (match != null && match.Multiplier > 0f)
+            {
+                return match.Multiplier;
+            }
+        }
+
+        var resp = GetDamageResponse(damageResponseId);
+        if (resp != null && resp.DefaultMultiplier > 0f)
+        {
+            return resp.DefaultMultiplier;
+        }
+
+        return 1.0f;
+    }
+
+    public static TinyObject GetTinyObject(uint id) => _tinyObject?.GetValueOrDefault(id);
+    public static Faction GetFaction(uint id) => _faction?.GetValueOrDefault(id);
+    public static List<Faction> GetFactions() => _faction != null ? [.. _faction.Select(pair => pair.Value)] : [];
+    public static List<FactionRelations> GetFactionRelations() => _factionRelations ?? [];
+    public static List<FactionReputations> GetFactionReputations(uint id) => _factionReputations?.GetValueOrDefault(id) ?? [];
+
+    public static Monster GetMonster(uint id) => _monster?.GetValueOrDefault(id);
     public static Turret GetTurret(uint id) => _turret.GetValueOrDefault(id);
     public static PoseType GetPoseType(uint id) => _poseType.GetValueOrDefault(id);
     public static CharInfo GetCharInfo(uint id) => _charInfo.GetValueOrDefault(id);
@@ -594,7 +641,7 @@ public class SDBInterface
     public static VisualRecord GetVisualRecord(uint id) => _visualRecord.GetValueOrDefault(id);
 
     // dbitems
-    public static RootItem GetRootItem(uint id) => _rootItem.GetValueOrDefault(id);
+    public static RootItem GetRootItem(uint id) => _rootItem?.GetValueOrDefault(id);
     public static AbilityModule GetAbilityModule(uint id) => _abilityModule.GetValueOrDefault(id);
     public static Battleframe GetBattleframe(uint id) => _battleframe.GetValueOrDefault(id);
     public static CarryableObject GetCarryableObject(uint id) => _carryableObject.GetValueOrDefault(id);
@@ -680,12 +727,12 @@ public class SDBInterface
     public static RegisterLoadScaleCommandDef GetRegisterLoadScaleCommandDef(uint id) => _registerLoadScaleCommandDef.GetValueOrDefault(id);
 
     // aptfs
-    public static TargetFriendliesCommandDef GetTargetFriendliesCommandDef(uint id) => _targetFriendliesCommandDef.GetValueOrDefault(id);
+    public static TargetFriendliesCommandDef GetTargetFriendliesCommandDef(uint id) => _targetFriendliesCommandDef?.GetValueOrDefault(id);
     public static TargetByEffectCommandDef GetTargetByEffectCommandDef(uint id) => _targetByEffectCommandDef.GetValueOrDefault(id);
     public static TargetByEffectTagCommandDef GetTargetByEffectTagCommandDef(uint id) => _targetByEffectTagCommandDef.GetValueOrDefault(id);
     public static TargetOwnerCommandDef GetTargetOwnerCommandDef(uint id) => _targetOwnerCommandDef.GetValueOrDefault(id);
     public static TargetByObjectTypeCommandDef GetTargetByObjectTypeCommandDef(uint id) => _targetByObjectTypeCommandDef.GetValueOrDefault(id);
-    public static TargetHostilesCommandDef GetTargetHostilesCommandDef(uint id) => _targetHostilesCommandDef.GetValueOrDefault(id);
+    public static TargetHostilesCommandDef GetTargetHostilesCommandDef(uint id) => _targetHostilesCommandDef?.GetValueOrDefault(id);
     public static TargetByCharacterStateCommandDef GetTargetByCharacterStateCommandDef(uint id) => _targetByCharacterStateCommandDef.GetValueOrDefault(id);
     public static InflictDamageCommandDef GetInflictDamageCommandDef(uint id) => _inflictDamageCommandDef.GetValueOrDefault(id);
     public static ForcePushCommandDef GetForcePushCommandDef(uint id) => _forcePushCommandDef.GetValueOrDefault(id);
@@ -784,7 +831,7 @@ public class SDBInterface
     public static DetonateProjectilesCommandDef GetDetonateProjectilesCommandDef(uint id) => _ddetonateProjectilesCommandDef.GetValueOrDefault(id);
     public static SetWeaponDamageTypeCommandDef GetSetWeaponDamageTypeCommandDef(uint id) => _setWeaponDamageTypeCommandDef.GetValueOrDefault(id);
     public static TargetFilterMovestateCommandDef GetTargetFilterMovestateCommandDef(uint id) => _targetFilterMovestateCommandDef.GetValueOrDefault(id);
-    public static TargetByHostilityCommandDef GetTargetByHostilityCommandDef(uint id) => _ttargetByHostilityCommandDef.GetValueOrDefault(id);
+    public static TargetByHostilityCommandDef GetTargetByHostilityCommandDef(uint id) => _ttargetByHostilityCommandDef?.GetValueOrDefault(id);
     public static ConsumeSuperChargeCommandDef GetConsumeSuperChargeCommandDef(uint id) => _consumeSuperChargeCommandDef.GetValueOrDefault(id);
     public static TargetByHealthCommandDef GetTargetByHealthCommandDef(uint id) => _targetByHealthCommandDef.GetValueOrDefault(id);
     public static RegisterMovementEffectCommandDef GetRegisterMovementEffectCommandDef(uint id) => _registerMovementEffectCommandDef.GetValueOrDefault(id);
@@ -814,4 +861,31 @@ public class SDBInterface
     public static DeployableComponentDef GetDeployableComponentDef(uint id) => _deployableComponentDef.GetValueOrDefault(id);
     public static SpawnPointComponentDef GetSpawnPointComponentDef(uint id) => _spawnPointComponentDef.GetValueOrDefault(id);
     public static HullSegmentDef GetHullSegmentComponentDef(uint id) => _hullSegmentDef.GetValueOrDefault(id);
+
+    // clientmissions
+    public static Mission GetMission(uint id) => _missions.GetValueOrDefault(id);
+    public static IEnumerable<Mission> GetMissions() => _missions.Values;
+    public static IEnumerable<Mission> GetAchievements() => _missions.Values.Where(m => m.IsAchievement == 1);
+    public static MissionChain GetMissionChain(uint id) => _missionChain.GetValueOrDefault(id);
+    public static List<MissionChains> GetMissionChains(uint missionChainId) => _missionChains.GetValueOrDefault(missionChainId) ?? [];
+    public static List<GoldenPath> GetGoldenPath(uint missionChainId) => _goldenPath.GetValueOrDefault(missionChainId) ?? [];
+    public static List<MissionObjective> GetMissionObjectives(uint missionId) => _missionObjectives.GetValueOrDefault(missionId) ?? [];
+    public static LootTable GetLootTable(uint id) => _lootTable?.GetValueOrDefault(id);
+    public static List<LootTableItemDist> GetLootTableItemDist(ushort lootTableId) => _lootTableItemDist?.GetValueOrDefault(lootTableId) ?? [];
+    public static List<LootTableSubTableDist> GetLootTableSubTableDist(ushort lootTableId) => _lootTableSubTableDist?.GetValueOrDefault(lootTableId) ?? [];
+
+    internal static void SetMissionsForTesting(Dictionary<uint, Mission> missions) => _missions = missions;
+    internal static void SetMonstersForTesting(Dictionary<uint, Monster> monsters) => _monster = monsters;
+    internal static void SetRootItemsForTesting(Dictionary<uint, RootItem> rootItems) => _rootItem = rootItems;
+    internal static void SetTinyObjectsForTesting(Dictionary<uint, TinyObject> tinyObjects) => _tinyObject = tinyObjects;
+
+    internal static void SetLootTablesForTesting(
+        Dictionary<uint, LootTable> lootTables,
+        Dictionary<ushort, List<LootTableItemDist>> itemDists = null,
+        Dictionary<ushort, List<LootTableSubTableDist>> subTableDists = null)
+    {
+        _lootTable = lootTables;
+        _lootTableItemDist = itemDists ?? [];
+        _lootTableSubTableDist = subTableDists ?? [];
+    }
 }

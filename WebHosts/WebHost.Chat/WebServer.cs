@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +15,7 @@ public class WebServer : BaseWebServer
 
     protected override void ConfigureChildServices(IServiceCollection services)
     {
+        services.AddSingleton<ChatRelayService>();
     }
     
     protected override void ConfigureChild(IApplicationBuilder app, IWebHostEnvironment env)

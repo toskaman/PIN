@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 using Aero.Protocol;
 using Autofac;
@@ -143,6 +144,39 @@ public class GameServerModule : Module
                 else
                 {
                     Log.Error($"Cannot parse BatchOutgoingPackets setting value");
+                }
+            }
+
+            if (!File.Exists(settings.StaticDBPath))
+            {
+                string[] candidateBases =
+                [
+                    @"E:\SteamLibrary\steamapps\common\Firefall",
+                    @"D:\SteamLibrary\steamapps\common\Firefall",
+                    @"C:\SteamLibrary\steamapps\common\Firefall",
+                    @"C:\Program Files (x86)\Steam\steamapps\common\Firefall",
+                    @"C:\Program Files\Steam\steamapps\common\Firefall"
+                ];
+
+                foreach (var basePath in candidateBases)
+                {
+                    var testSdb = Path.Combine(basePath, "system", "db", "clientdb.sd2");
+                    if (File.Exists(testSdb))
+                    {
+                        Log.Information("Auto-detected Firefall installation at {BasePath}", basePath);
+                        settings.StaticDBPath = testSdb;
+                        if (!Directory.Exists(settings.MapsPath))
+                        {
+                            settings.MapsPath = Path.Combine(basePath, "system", "maps");
+                        }
+
+                        if (!Directory.Exists(settings.AssetDBPath))
+                        {
+                            settings.AssetDBPath = Path.Combine(basePath, "system", "assetdb");
+                        }
+
+                        break;
+                    }
                 }
             }
 

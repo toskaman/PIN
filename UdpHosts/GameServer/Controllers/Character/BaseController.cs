@@ -1,12 +1,15 @@
-﻿using System;
+using System;
+using System.Linq;
 using System.Numerics;
 using Aero.Protocol;
 using AeroMessages.GSS;
+using AeroMessages.GSS.AreaVisualData.Event;
 using AeroMessages.GSS.Character;
 using AeroMessages.GSS.Character.Command;
 using AeroMessages.GSS.Character.Event;
 using GameServer.Data;
 using GameServer.Entities;
+using GameServer.Entities.AreaVisualData;
 using GameServer.Entities.Character;
 using GameServer.Entities.Turret;
 using GameServer.Entities.Vehicle;
@@ -277,38 +280,6 @@ public class BaseController : Base
         client.NetChannels[ChannelType.ReliableGss].SendMessage(resourceLocationInfosResponse, player.CharacterEntity.EntityId);
     }
 
-    [MessageID(GssCharacterCommand.FriendsListRequest)]
-    public void FriendsListRequest(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
-    {
-        var friendsListResponse = new FriendsListResponse
-        {
-            Unk1 =
-            [
-                new FriendsListData
-                {
-                    Unk1 = 9162788533740412926,
-                    Unk2 = "TestUser1",
-                    Unk3 = string.Empty,
-                    Unk4 = 1,
-                    Unk5 = 1427570048,
-                    Unk6 = 1
-                },
-                new FriendsListData
-                {
-                    Unk1 = 9153042507174448638,
-                    Unk2 = "TestUser2",
-                    Unk3 = string.Empty,
-                    Unk4 = 1,
-                    Unk5 = 1471686583,
-                    Unk6 = 1
-                }
-            ],
-            Unk2 = 0
-        };
-
-        client.NetChannels[ChannelType.ReliableGss].SendMessage(friendsListResponse, player.CharacterEntity.EntityId);
-    }
-
     [MessageID(GssCharacterCommand.MapOpened)]
     public void MapOpened(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
     {
@@ -518,5 +489,138 @@ public class BaseController : Base
         }
 
         client.AssignedShard.EncounterMan.HandleUiQueryResponse(response, (INetworkPlayer)player);
+    }
+
+    [MessageID(GssCharacterCommand.RequestAllAchievements)]
+    public void RequestAllAchievements(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        Factory.Get<MissionAndMarkerController>().RequestAllAchievements(client, player, entityId, packet);
+    }
+
+    [MessageID(GssCharacterCommand.TryResumeTutorialChain)]
+    public void TryResumeTutorialChain(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        Factory.Get<MissionAndMarkerController>().TryResumeTutorialChain(client, player, entityId, packet);
+    }
+
+    [MessageID(GssCharacterCommand.CollectLoot)]
+    public void CollectLoot(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var request = packet.Unpack<CollectLoot>();
+        var shard = player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        // Locate the target AreaVisualData entity
+        IEntity targetEntity = null;
+        if (shard.Entities.TryGetValue(request.LootObjectView.Backing, out var e1))
+        {
+            targetEntity = e1;
+        }
+        else if (request.LootObjectView.Id != 0 && shard.Entities.TryGetValue(request.LootObjectView.Id, out var e2))
+        {
+            targetEntity = e2;
+        }
+        else
+        {
+            targetEntity = shard.Entities.Values.FirstOrDefault(e =>
+                e.EntityId == request.LootObjectView.Backing ||
+                e.AeroEntityId.Backing == request.LootObjectView.Backing ||
+                e.EntityId == request.LootObjectView.Id);
+        }
+
+        if (targetEntity is not AreaVisualDataEntity avd)
+        {
+            _logger.Warning("Player {PlayerId} attempted to collect loot from unknown entity {EntityId}", player.PlayerId, request.LootObjectView.Backing);
+            return;
+        }
+
+        var lootOpt = avd.GetLootObject(request.LootObjectIndex);
+        if (lootOpt == null)
+        {
+            _logger.Warning("Player {PlayerId} attempted to collect empty loot slot {Index} on entity {EntityId}", player.PlayerId, request.LootObjectIndex, avd.EntityId);
+            return;
+        }
+
+        var loot = lootOpt.Value;
+        uint itemSdbId = request.ItemSdbId != 0 ? request.ItemSdbId : loot.LootSdbId;
+        uint quantity = loot.Quantity != 0 ? loot.Quantity : 1u;
+
+        // Verify distance (allow up to 25 meters tolerance)
+        var playerPos = player.CharacterEntity.Position;
+        var lootPos = loot.Position != Vector3.Zero ? loot.Position : avd.Position;
+        if (Vector3.DistanceSquared(playerPos, lootPos) > 25f * 25f)
+        {
+            _logger.Warning("Player {PlayerId} too far to collect loot (Distance: {Distance:F1}m)", player.PlayerId, Vector3.Distance(playerPos, lootPos));
+            return;
+        }
+
+        // Add to player inventory
+        player.Inventory.AddItemOrResource(itemSdbId, quantity);
+
+        // Send LootObjectCollected event to all players scoped to this AVD
+        var collectedEvt = new LootObjectCollected
+        {
+            LootIndex = request.LootObjectIndex,
+            LootedByEntity = player.CharacterEntity.AeroEntityId,
+            LootedToEntity = player.CharacterEntity.AeroEntityId,
+        };
+        shard.EntityMan.SendToScopedReliable(avd, collectedEvt);
+
+        if (player is INetworkPlayer netPlayer && !shard.EntityMan.HasScopedInEntity(avd.EntityId, netPlayer) && netPlayer.CanReceiveGSS)
+        {
+            client.NetChannels[ChannelType.ReliableGss].SendMessage(collectedEvt, avd.EntityId);
+        }
+
+        // Clear the loot slot
+        avd.ClearLootObject(request.LootObjectIndex);
+
+        // If no active views remaining, despawn the entity
+        if (!avd.HasActiveViews())
+        {
+            shard.EntityMan.Remove(avd.EntityId);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.FriendsListRequest)]
+    public void FriendsListRequest(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.FriendsListRequest>();
+        var shard = player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        var guid = player.CharacterEntity.EntityId;
+        var entries = shard.Friends.GetFriends(guid, req.Page);
+
+        var response = new FriendsListResponse
+        {
+            Unk1 = entries,
+            Unk2 = req.Page,
+        };
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(response, entityId);
+    }
+
+    [MessageID(GssCharacterCommand.UpdateFriendStatus)]
+    public void UpdateFriendStatus(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.UpdateFriendStatus>();
+        var shard = player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        var guid = player.CharacterEntity.EntityId;
+        shard.Friends.UpdateFriendship(guid, req.TargetName, req.Unk1);
+
+        // Refresh the list for the requesting player (page 1)
+        var entries = shard.Friends.GetFriends(guid, 1);
+        var refresh = new FriendsListResponse { Unk1 = entries, Unk2 = 1 };
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(refresh, entityId);
     }
 }

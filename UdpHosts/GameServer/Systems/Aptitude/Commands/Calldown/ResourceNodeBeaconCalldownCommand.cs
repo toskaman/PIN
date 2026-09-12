@@ -23,6 +23,13 @@ public class ResourceNodeBeaconCalldownCommand : Command, ICommand
             uint nodeType = 20; // TODO: Figure out how to use and determine these
             var position = request.Position;
             encounterMan.CreateThumper(nodeType, position, caller as CharacterEntity, Params);
+
+            if (caller is CharacterEntity character && character.Player?.Inventory != null)
+            {
+                uint beaconId = Params.ResourceNodeBeaconId != 0 ? Params.ResourceNodeBeaconId : 766269;
+                character.Player.Inventory.ConsumeItemOrResource(beaconId, 1);
+            }
+
             result.SetPass();
             return;
         }

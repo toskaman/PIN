@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -93,6 +93,12 @@ public class Channel
             ushort sequenceNumber = 0;
             if (IsSequenced)
             {
+                if (packet.BytesRemaining < 2)
+                {
+                    _logger.Warning("Malformed packet on channel {Channel}: requires 2 bytes for sequence number, but only has {BytesRemaining}", Type, packet.BytesRemaining);
+                    continue;
+                }
+
                 sequenceNumber = Utils.SimpleFixEndianness(packet.Read<ushort>());
             }
 
@@ -100,19 +106,27 @@ public class Channel
             if (packet.Header.ResendCount > 0)
             {
                 var xorIndex = packet.Header.ResendCount - 1;
-                var data = packet.Peek(packet.BytesRemaining).ToArray();
-                for (var i = 0; i < data.Length; i++)
+                if (xorIndex >= 0 && xorIndex < _xorByte.Length)
                 {
-                    data[i] ^= _xorByte[xorIndex];
-                }
+                    var data = packet.Peek(packet.BytesRemaining).ToArray();
+                    for (var i = 0; i < data.Length; i++)
+                    {
+                        data[i] ^= _xorByte[xorIndex];
+                    }
 
-                packet = new GamePacket(packet.Header, new ReadOnlyMemory<byte>(data));
-                _logger.Debug("---> Resent packet!!! C:{Channel}: {PacketBytes} bytes", Type, packet.TotalBytes);
+                    packet = new GamePacket(packet.Header, new ReadOnlyMemory<byte>(data));
+                    _logger.Debug("---> Resent packet!!! C:{Channel}: {PacketBytes} bytes", Type, packet.TotalBytes);
+                }
+                else
+                {
+                    _logger.Warning("Discarding packet with invalid ResendCount {ResendCount} on channel {Channel}", packet.Header.ResendCount, Type);
+                    continue;
+                }
             }
 
             if (InSplitMode)
             {
-                _incomingSplitMessagePackets.Add(sequenceNumber, packet);
+                _incomingSplitMessagePackets[sequenceNumber] = packet;
                 if (!packet.Header.IsSplit)
                 {
                     // Finish split mode
@@ -134,7 +148,7 @@ public class Channel
             {
                 // Enter split mode
                 InSplitMode = true;
-                _incomingSplitMessagePackets.Add(sequenceNumber, packet);
+                _incomingSplitMessagePackets[sequenceNumber] = packet;
                 _client.SendAck(Type, sequenceNumber, packet.Received);
                 LastAck = sequenceNumber;
             }

@@ -4,6 +4,7 @@ using System.Numerics;
 using AeroMessages.Common;
 using AeroMessages.GSS;
 using AeroMessages.GSS.Character;
+using AeroMessages.GSS.Character.Event;
 using AeroMessages.GSS.Vehicle;
 using AeroMessages.GSS.Vehicle.Command;
 using AeroMessages.GSS.Vehicle.Controller;
@@ -216,6 +217,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         DeathAbility = vehicleInfo.DeathAbility;
         CurrentHealth = (uint)vehicleInfo.MaxHitPoints;
         MaxHealth = (uint)vehicleInfo.MaxHitPoints;
+        Alive = true;
 
         sbyte emptySeatIdx = 0;
 
@@ -230,7 +232,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         }
 
         byte turretIdx = 0;
-        foreach (var turret in vehicleInfo.Turrets)
+        foreach (var turret in vehicleInfo.Turrets ?? [])
         {
             Occupants[emptySeatIdx].Role = AttachmentRole.Turret;
             Occupants[emptySeatIdx].Posture = turret.Posture;
@@ -261,7 +263,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
             emptySeatIdx++;
         }
 
-        foreach (var ability in vehicleInfo.Abilities)
+        foreach (var ability in vehicleInfo.Abilities ?? [])
         {
             byte idx = ability.AbilityType switch
                {
@@ -280,7 +282,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
 
         Collision = new CollisionComponent
         {
-            HitboxCollisionId = vehicleInfo.HullSegment.RemotePoseFile,
+            HitboxCollisionId = vehicleInfo.HullSegment?.RemotePoseFile ?? 0,
             Scale = 1f,
         };
 
@@ -303,7 +305,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         {
             if (ControllingPlayer != null)
             {
-                ControllingPlayer.AssignedShard.EntityMan.RemoveControllers(ControllingPlayer, this);
+                ControllingPlayer.AssignedShard?.EntityMan?.RemoveControllers(ControllingPlayer, this);
                 ControllingPlayer = null;
             }
         }
@@ -374,6 +376,39 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
     {
         EffectsFlags = newValue;
         Vehicle_ObserverView.EffectsFlagsProp = EffectsFlags;
+    }
+
+    public void SetCurrentHealth(uint newValue)
+    {
+        CurrentHealth = newValue;
+        if (Vehicle_ObserverView != null)
+        {
+            Vehicle_ObserverView.CurrentHealthProp = CurrentHealth;
+        }
+
+        if (Vehicle_BaseController != null)
+        {
+            Vehicle_BaseController.CurrentHealthProp = CurrentHealth;
+        }
+
+        if (CurrentHealth == 0)
+        {
+            Alive = false;
+        }
+    }
+
+    public void SetCurrentShields(uint newValue)
+    {
+        CurrentShields = newValue;
+        if (Vehicle_ObserverView != null)
+        {
+            Vehicle_ObserverView.CurrentShieldsProp = CurrentShields;
+        }
+
+        if (Vehicle_BaseController != null)
+        {
+            Vehicle_BaseController.CurrentShieldsProp = CurrentShields;
+        }
     }
 
     public override void SetStatusEffect(byte index, ushort time, StatusEffectData data)
@@ -526,7 +561,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         if (character.IsPlayerControlled && seatConfig.Role == AttachmentRole.Driver)
         {
             SetControllingPlayer(character.Player);
-            Shard.EntityMan.ScopeIn(character.Player, this);
+            Shard.EntityMan?.ScopeIn(character.Player, this);
         }
     }
 
@@ -550,6 +585,31 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
                 break;
             }
         }
+    }
+
+    public void EjectAllOccupants()
+    {
+        foreach (var seat in Occupants.Values)
+        {
+            if (seat.Occupant is CharacterEntity character)
+            {
+                character.ClearAttachedTo();
+                if (character.IsPlayerControlled && character.Player?.NetChannels != null && character.Player.NetChannels.ContainsKey(ChannelType.ReliableGss))
+                {
+                    character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(new ExitingAttachment { Direction = new Vector3(-0.5f, -0.5f, -0.47f) }, character.EntityId);
+                }
+
+                seat.Occupant = null;
+            }
+        }
+
+        if (ControllingPlayer != null)
+        {
+            ControllingPlayer.AssignedShard?.EntityMan?.RemoveControllers(ControllingPlayer, this);
+            ControllingPlayer = null;
+        }
+
+        RefreshOccupants();
     }
 
     public void ChangeOccupantSeat(CharacterEntity character, sbyte requestedSeatIndex)
@@ -590,7 +650,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         if (character.IsPlayerControlled && seatConfig.Role == AttachmentRole.Driver)
         {
             SetControllingPlayer(character.Player);
-            Shard.EntityMan.ScopeIn(character.Player, this);
+            Shard.EntityMan?.ScopeIn(character.Player, this);
         }
     }
 

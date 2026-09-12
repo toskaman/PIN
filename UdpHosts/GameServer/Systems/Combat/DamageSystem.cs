@@ -2,6 +2,8 @@ using System.Threading;
 using GameServer.Entities;
 using GameServer.Entities.Character;
 using GameServer.Entities.Deployable;
+using GameServer.Entities.Thumper;
+using GameServer.Entities.Vehicle;
 using GameServer.StaticDB;
 using GameServer.Systems.NpcDeath;
 using GameServer.Systems.SystemEvents;
@@ -14,10 +16,10 @@ public class DamageSystem
     private static readonly ILogger Logger = Log.ForContext<DamageSystem>();
 
     private readonly IEventBus _eventBus;
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly INpcDeathRules _rules;
 
-    public DamageSystem(IEventBus eventBus, Shard shard, INpcDeathRules rules)
+    public DamageSystem(IEventBus eventBus, IShard shard, INpcDeathRules rules)
     {
         _eventBus = eventBus;
         _shard = shard;
@@ -38,6 +40,14 @@ public class DamageSystem
         else if (target is DeployableEntity deployable)
         {
             ApplyDamageToDeployable(deployable, amount, source);
+        }
+        else if (target is ThumperEntity thumper)
+        {
+            thumper.Damage((uint)amount);
+        }
+        else if (target is VehicleEntity vehicle)
+        {
+            ApplyDamageToVehicle(vehicle, amount, source);
         }
         else
         {
@@ -62,6 +72,10 @@ public class DamageSystem
         else if (target is DeployableEntity deployable)
         {
             ApplyHealToDeployable(deployable, amount, source);
+        }
+        else if (target is VehicleEntity vehicle)
+        {
+            ApplyHealToVehicle(vehicle, amount, source);
         }
         else
         {
@@ -118,7 +132,12 @@ public class DamageSystem
         deployable.SetGibVisuals(deployableInfo?.GibsetId ?? 0);
         Logger.Information("{Name} destroyed", deployable);
 
-        _shard.EntityMan.SetRemainingLifetime(deployable, (uint)_rules.CorpseLingerMs);
+        if (deployableInfo?.DeathAbilityid is > 0)
+        {
+            _shard?.Abilities?.HandleActivateAbility(_shard, deployable, deployableInfo.DeathAbilityid);
+        }
+
+        _shard?.EntityMan?.SetRemainingLifetime(deployable, (uint)_rules.CorpseLingerMs);
     }
 
     private void ApplyHealToDeployable(DeployableEntity deployable, int amount, IEntity source)
@@ -129,5 +148,38 @@ public class DamageSystem
         }
 
         deployable.SetCurrentHealth(deployable.CurrentHealth + amount);
+    }
+
+    private void ApplyDamageToVehicle(VehicleEntity vehicle, int amount, IEntity source)
+    {
+        int remaining = amount;
+
+        if (vehicle.CurrentShields > 0)
+        {
+            int shieldAbsorb = System.Math.Min(remaining, (int)vehicle.CurrentShields);
+            vehicle.SetCurrentShields(vehicle.CurrentShields - (uint)shieldAbsorb);
+            remaining -= shieldAbsorb;
+        }
+
+        if (remaining > 0)
+        {
+            var newHealth = (uint)System.Math.Max(0, (int)vehicle.CurrentHealth - remaining);
+            vehicle.SetCurrentHealth(newHealth);
+            if (newHealth == 0)
+            {
+                vehicle.EjectAllOccupants();
+                vehicle.Alive = false;
+            }
+        }
+    }
+
+    private void ApplyHealToVehicle(VehicleEntity vehicle, int amount, IEntity source)
+    {
+        uint newHealth = System.Math.Min(vehicle.MaxHealth, vehicle.CurrentHealth + (uint)amount);
+        vehicle.SetCurrentHealth(newHealth);
+        if (newHealth > 0)
+        {
+            vehicle.Alive = true;
+        }
     }
 }

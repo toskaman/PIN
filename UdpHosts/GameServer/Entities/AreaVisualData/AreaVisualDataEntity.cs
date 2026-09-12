@@ -53,7 +53,8 @@ public sealed class AreaVisualDataEntity : BaseEntity
     public bool IsParticleEffectsActive => AreaVisualData_ParticleEffectsView != null;
     public bool IsMapMarkerActive => AreaVisualData_MapMarkerView != null;
     public bool IsTinyObjectActive => AreaVisualData_TinyObjectView != null;
-    public bool IsLootObjecActive => AreaVisualData_LootObjectView != null;
+    public bool IsLootObjectActive => AreaVisualData_LootObjectView != null;
+    public bool IsLootObjecActive => IsLootObjectActive;
     public bool IsForceShieldActive => AreaVisualData_ForceShieldView != null;
 
     public void SetPosition(Vector3 value)
@@ -161,15 +162,47 @@ public sealed class AreaVisualDataEntity : BaseEntity
         SetForceShield(index, data);
     }
 
-    public void AddLootObject(LootObjectData data)
+    public uint AddLootObject(LootObjectData data)
     {
         uint index = GetFreeLootIndex();
         if (index == InvalidIndex)
         {
-            index = 0;
+            return InvalidIndex;
         }
 
         SetLootObject(index, data);
+        return index;
+    }
+
+    public LootObjectData? GetLootObject(uint index)
+    {
+        if (AreaVisualData_LootObjectView == null || index >= MaxLootCount)
+        {
+            return null;
+        }
+
+        var prop = AreaVisualData_LootObjectView.GetType().GetProperty($"LootObjects_{index}Prop");
+        return prop?.GetValue(AreaVisualData_LootObjectView) as LootObjectData?;
+    }
+
+    public List<(uint Index, LootObjectData Data)> GetAllLootObjects()
+    {
+        var list = new List<(uint Index, LootObjectData Data)>();
+        if (AreaVisualData_LootObjectView == null)
+        {
+            return list;
+        }
+
+        for (uint i = 0; i < MaxLootCount; i++)
+        {
+            var data = GetLootObject(i);
+            if (data != null)
+            {
+                list.Add((i, data.Value));
+            }
+        }
+
+        return list;
     }
 
     public void AddMapMarker(MapMarkerData data)
@@ -252,12 +285,14 @@ public sealed class AreaVisualDataEntity : BaseEntity
 
     public void ClearForceShield(uint index)
     {
-        ClearIndexOfArrayProperty(AreaVisualData_ForceShieldView, "ForceShield", index);
+        ClearIndexOfArrayProperty(AreaVisualData_ForceShieldView, "ForceShields", index);
+        ClearInactiveViews();
     }
 
     public void ClearLootObject(uint index)
     {
         ClearIndexOfArrayProperty(AreaVisualData_LootObjectView, "LootObjects", index);
+        ClearInactiveViews();
     }
 
     public void ClearMapMarker(uint index)
@@ -335,6 +370,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
 
     public bool HasActiveViews()
     {
+        ClearInactiveViews();
         bool haveObserver = AreaVisualData_ObserverView != null;
         bool haveShield = AreaVisualData_ForceShieldView != null;
         bool haveLoot = AreaVisualData_LootObjectView != null;

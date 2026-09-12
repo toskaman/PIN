@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Threading;
 using GameServer.Data;
 using CharacterEntity = GameServer.Entities.Character.CharacterEntity;
@@ -46,6 +46,7 @@ public interface IPlayer
     void Init(IShard shard);
 
     void Login(ulong characterId);
+    void EnterZone(Zone z, uint outpostId = 0);
     void EnterZoneAck();
     void ExitZoneAck();
     void Ready();

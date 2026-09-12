@@ -1,327 +1,291 @@
-﻿using Microsoft.AspNetCore.Mvc;
+#nullable enable
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc;
 using WebHost.ClientApi.Armies.Models;
 
 namespace WebHost.ClientApi.Armies;
 
+[ApiController]
 public class ArmiesController : ControllerBase
 {
+    private readonly IArmyRepository _repo;
+
+    public ArmiesController(IArmyRepository repo)
+    {
+        _repo = repo;
+    }
+
     [Route("api/v3/armies")]
     [HttpGet]
-    public object GetArmies()
+    public object GetArmies([FromQuery] int page = 1, [FromQuery] int per_page = 11, [FromQuery] string q = "")
     {
-        // Querystring q=&page=1&per_page=11
-        var pageResults = new PageResults
-                          {
-                              Page = 1,
-                              TotalCount = 1,
-                              Results = new ArmyList[]
-                                        {
-                                            new()
-                                            {
-                                                Commander = "Fallback",
-                                                Link = "/armies/",
-                                                Name = "ARMY Corp",
-                                                Personality = "Moderate",
-                                                Playstyle = "pve",
-                                                IsRecruitingStr = "Yes",
-                                                MemberCount = 3,
-                                                IsRecruiting = true
-                                            },
-                                            new()
-                                            {
-                                                Commander = "TestUser10",
-                                                Link = "/armies/",
-                                                Name = "Test Army",
-                                                Personality = "Casual",
-                                                Playstyle = "pve",
-                                                IsRecruitingStr = "No",
-                                                MemberCount = 1,
-                                                IsRecruiting = false
-                                            }
-                                        }
-                          };
-
-        return pageResults;
+        return _repo.GetArmies(page, per_page, q);
     }
 
     [Route("api/v3/armies/{armyId}")]
     [HttpGet]
     public object GetArmy(string armyId)
     {
-        if (string.IsNullOrEmpty(armyId))
+        if (!ulong.TryParse(armyId, out var guid))
         {
-            return new { };
+            return NotFound(new { error = "Invalid army ID" });
         }
 
-        var army = new Army
-                   {
-                       Id = null,
-                       AccountId = null,
-                       ArmyGuid = ulong.Parse(armyId),
-                       CharacterGuid = null,
-                       Name = "Army Corp",
-                       Description = "Description of [ARMY].",
-                       Playstyle = "pve",
-                       Personality = "moderate",
-                       Motd = "Pink Fluffy Unicorns!",
-                       IsRecruiting = true,
-                       CreatedAt = null,
-                       UpdatedAt = null,
-                       CommanderGuid = null,
-                       TagPosition = null,
-                       MinSize = null,
-                       MaxSize = null,
-                       Disbanded = false,
-                       Website = null,
-                       MassEmail = null,
-                       Region = null,
-                       LoginMessage = null,
-                       Timezone = null,
-                       EstablishedAt = 1364160283,
-                       Tag = "ARMY",
-                       Language = null,
-                       DefaultRankId = null,
-                       MemberCount = null,
-                       Officers = new Officers[]
-                                  {
-                                      new() { RankName = "Commander", IsOnline = true, Name = "Fallback" }, new() { RankName = "Officer", IsOnline = null, Name = "TestUser1" },
-                                      new() { RankName = "Officer", IsOnline = false, Name = "TestUser2" }
-                                  }
-                   };
+        var army = _repo.GetArmy(guid);
+        if (army == null)
+        {
+            return NotFound(new { error = "Army not found" });
+        }
+
         return army;
+    }
+
+    [Route("api/v3/armies")]
+    [HttpPost]
+    public object CreateArmy([FromBody] CreateArmyReq req)
+    {
+        ulong commanderGuid = 9168405683928077054;
+        string commanderName = "Commander";
+
+        var army = _repo.CreateArmy(commanderGuid, commanderName, req);
+        return army;
+    }
+
+    [Route("api/v3/armies/{armyId}")]
+    [HttpPut]
+    public object UpdateArmy(string armyId, [FromBody] UpdateArmyReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.UpdateArmy(guid, req);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/establish")]
+    [HttpPut]
+    public object EstablishArmyTag(string armyId, [FromBody] EstablishArmyTagReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.EstablishArmyTag(guid, req.Tag);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/disband")]
+    [HttpPut]
+    public object DisbandArmy(string armyId)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.DisbandArmy(guid);
+        return success ? new { success = true } : NotFound();
     }
 
     [Route("api/v3/armies/{armyId}/members")]
     [HttpGet]
     [Produces("application/json")]
-    public object GetArmyMembers(string armyId)
+    public object GetArmyMembers(string armyId, [FromQuery] int page = 1, [FromQuery] int per_page = 100)
     {
-        // Querystring page=1&per_page=100 
-        if (string.IsNullOrEmpty(armyId))
+        if (!ulong.TryParse(armyId, out var guid))
         {
-            return new { };
+            return new PageResults { Page = 1, TotalCount = 0, Results = System.Array.Empty<ArmyMember>() };
         }
 
-        var pageResults = new PageResults
-                          {
-                              Page = 1,
-                              TotalCount = 3,
-                              Results = new ArmyMember[]
-                                        {
-                                            new()
-                                            {
-                                                Id = null,
-                                                ArmyId = null,
-                                                ArmyGuid = ulong.Parse(armyId),
-                                                CharacterGuid = 9168405683928077054,
-                                                ArmyRankId = 165531,
-                                                CreatedAt = 0,
-                                                UpdatedAt = 0,
-                                                RankName = "Commander",
-                                                RankPosition = 1,
-                                                LastZoneId = 448,
-                                                LastSeenAt = 1430591716,
-                                                CurrentLevel = 20,
-                                                CurrentFrameSdbId = 76337,
-                                                IsOnline = true,
-                                                PublicNote = null,
-                                                OfficerNote = null,
-                                                Name = "Fallback"
-                                            },
-                                            new()
-                                            {
-                                                Id = null,
-                                                ArmyId = null,
-                                                ArmyGuid = ulong.Parse(armyId),
-                                                CharacterGuid = 9162788533740412926,
-                                                ArmyRankId = 165631,
-                                                CreatedAt = 0,
-                                                UpdatedAt = 0,
-                                                RankName = "Officer",
-                                                RankPosition = 2,
-                                                LastZoneId = 448,
-                                                LastSeenAt = 1408555500,
-                                                CurrentLevel = 15,
-                                                CurrentFrameSdbId = null,
-                                                IsOnline = true,
-                                                PublicNote = null,
-                                                OfficerNote = null,
-                                                Name = "TestUser1"
-                                            },
-                                            new()
-                                            {
-                                                Id = null,
-                                                ArmyId = null,
-                                                ArmyGuid = ulong.Parse(armyId),
-                                                CharacterGuid = 9153042507174448638,
-                                                ArmyRankId = 165731,
-                                                CreatedAt = 0,
-                                                UpdatedAt = 0,
-                                                RankName = "Soldier",
-                                                RankPosition = 2,
-                                                LastZoneId = 1030,
-                                                LastSeenAt = 1408555500,
-                                                CurrentLevel = 18,
-                                                CurrentFrameSdbId = null,
-                                                IsOnline = true,
-                                                PublicNote = null,
-                                                OfficerNote = null,
-                                                Name = "TestUser2"
-                                            }
-                                        }
-                          };
-
-        return pageResults;
+        return _repo.GetMembers(guid, page, per_page);
     }
 
     [Route("api/v3/armies/{armyId}/applications")]
     [HttpGet]
     public object GetArmyMemberApplications(string armyId)
     {
-        if (string.IsNullOrEmpty(armyId))
+        if (!ulong.TryParse(armyId, out var guid))
         {
-            return new { };
+            return new List<ArmyApplication>();
         }
 
-        ArmyApplication[] armyApplications =
-        {
-            new()
-            {
-                Id = 15063821,
-                ArmyId = null,
-                CharacterGuid = 2329448601048208126,
-                Message = string.Empty,
-                Direction = "apply",
-                CreatedAt = null,
-                UpdatedAt = null,
-                ArmyGuid = ulong.Parse(armyId),
-                CurrentLevel = null,
-                CurrentFrameSdbId = null,
-                IsOnline = true,
-                Name = "TestUser10"
-            },
-            new()
-            {
-                Id = 12944121,
-                ArmyId = null,
-                CharacterGuid = 2329448601048208126,
-                Message = "Hello, i would like to join the main army.",
-                Direction = "invite",
-                CreatedAt = null,
-                UpdatedAt = null,
-                ArmyGuid = ulong.Parse(armyId),
-                CurrentLevel = 20,
-                CurrentFrameSdbId = 82360,
-                IsOnline = true,
-                Name = "TestUser11"
-            }
-        };
-
-        return armyApplications;
+        return _repo.GetApplications(guid);
     }
 
     [Route("api/v3/armies/{armyId}/members/ranks")]
     [HttpGet]
     public object GetArmyRanks(string armyId)
     {
-        if (string.IsNullOrEmpty(armyId))
+        if (!ulong.TryParse(armyId, out var guid))
         {
-            return new { };
+            return new List<ArmyRank>();
         }
 
-        ArmyRank[] armyRanks =
-        {
-            new()
-            {
-                Id = 165531,
-                ArmyId = null,
-                ArmyGuid = ulong.Parse(armyId),
-                Name = "Commander",
-                IsCommander = true,
-                CanInvite = true,
-                CanKick = true,
-                CreatedAt = null,
-                UpdatedAt = null,
-                CanEdit = true,
-                CanPromote = true,
-                Position = 1,
-                IsOfficer = true,
-                CanEditMotd = true,
-                CanMassEmail = false,
-                IsDefault = false
-            },
-            new()
-            {
-                Id = 165631,
-                ArmyId = null,
-                ArmyGuid = ulong.Parse(armyId),
-                Name = "Officer",
-                IsCommander = null,
-                CanInvite = true,
-                CanKick = true,
-                CreatedAt = null,
-                UpdatedAt = null,
-                CanEdit = false,
-                CanPromote = false,
-                Position = 2,
-                IsOfficer = true,
-                CanEditMotd = true,
-                CanMassEmail = false,
-                IsDefault = false
-            },
-            new()
-            {
-                Id = 165731,
-                ArmyId = null,
-                ArmyGuid = ulong.Parse(armyId),
-                Name = "Soldier",
-                IsCommander = null,
-                CanInvite = false,
-                CanKick = false,
-                CreatedAt = null,
-                UpdatedAt = null,
-                CanEdit = false,
-                CanPromote = false,
-                Position = 3,
-                IsOfficer = null,
-                CanEditMotd = false,
-                CanMassEmail = false,
-                IsDefault = true
-            }
-        };
-
-        return armyRanks;
+        return _repo.GetRanks(guid);
     }
 
     [Route("api/v3/armies/{armyId}/members/{rankId}/rank")]
     [HttpGet]
     public object GetArmyRankAccess(string armyId, string rankId)
     {
-        if (string.IsNullOrEmpty(armyId) || string.IsNullOrEmpty(rankId))
+        if (!ulong.TryParse(armyId, out var guid) || !uint.TryParse(rankId, out var rId))
         {
-            return new { };
+            return NotFound(new { error = "Invalid ID" });
         }
 
-        var armyRank = new ArmyRank
-                       {
-                           Id = 165531,
-                           ArmyId = 59331,
-                           ArmyGuid = ulong.Parse(armyId),
-                           Name = "Commander",
-                           IsCommander = true,
-                           CanInvite = true,
-                           CanKick = true,
-                           CreatedAt = 1364002829,
-                           UpdatedAt = 1364002829,
-                           CanEdit = true,
-                           CanPromote = true,
-                           Position = 1,
-                           IsOfficer = true,
-                           CanEditMotd = true,
-                           CanMassEmail = false,
-                           IsDefault = null
-                       };
+        var rank = _repo.GetRank(guid, rId);
+        if (rank == null)
+        {
+            return NotFound(new { error = "Rank not found" });
+        }
 
-        return armyRank;
+        return rank;
+    }
+
+    [Route("api/v3/armies/{armyId}/ranks")]
+    [HttpPost]
+    public object CreateRank(string armyId, [FromBody] ArmyRank rank)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var created = _repo.AddRank(guid, rank);
+        return created;
+    }
+
+    [Route("api/v3/armies/{armyId}/ranks/{rankId}")]
+    [HttpDelete]
+    public object DeleteRank(string armyId, string rankId)
+    {
+        if (!ulong.TryParse(armyId, out var guid) || !uint.TryParse(rankId, out var rId))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.DeleteRank(guid, rId);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/ranks/batch")]
+    [HttpPut]
+    public object BatchUpdateRanks(string armyId, [FromBody] BatchRanksReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.UpdateRanks(guid, req.Ranks);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/members/{characterGuid}/rank")]
+    [HttpPut]
+    public object UpdateMemberRank(string armyId, string characterGuid, [FromBody] MemberRankUpdate req)
+    {
+        if (!ulong.TryParse(armyId, out var aGuid) || !ulong.TryParse(characterGuid, out var cGuid))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.UpdateMemberRank(aGuid, cGuid, req.ArmyRankId);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/members/{characterGuid}/public_note")]
+    [HttpPut]
+    public object UpdateMemberPublicNote(string armyId, string characterGuid, [FromBody] PublicNoteReq req)
+    {
+        if (!ulong.TryParse(armyId, out var aGuid) || !ulong.TryParse(characterGuid, out var cGuid))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.UpdateMemberPublicNote(aGuid, cGuid, req.PublicNote);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/members/{characterGuid}/kick")]
+    [HttpPut]
+    public object KickMember(string armyId, string characterGuid)
+    {
+        if (!ulong.TryParse(armyId, out var aGuid) || !ulong.TryParse(characterGuid, out var cGuid))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.KickMember(aGuid, cGuid);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/apply")]
+    [HttpPost]
+    public object ApplyToArmy(string armyId, [FromBody] ApplyToArmyReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.ApplyToArmy(guid, req.CharacterGuid, req.CharacterName, req.Message);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/invite")]
+    [HttpPost]
+    public object InviteToArmy(string armyId, [FromBody] InviteToArmyReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        var success = _repo.InviteToArmy(guid, req.InviterGuid, req.CharacterName, req.Message);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/applications/{applicationId}/approve")]
+    [HttpPost]
+    public object ApproveApplication(string armyId, string applicationId)
+    {
+        if (!ulong.TryParse(armyId, out var guid) || !uint.TryParse(applicationId, out var aId))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.ApproveApplication(guid, aId);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/applications/{applicationId}/reject")]
+    [HttpPost]
+    public object RejectApplication(string armyId, string applicationId)
+    {
+        if (!ulong.TryParse(armyId, out var guid) || !uint.TryParse(applicationId, out var aId))
+        {
+            return BadRequest(new { error = "Invalid ID" });
+        }
+
+        var success = _repo.RejectApplication(guid, aId);
+        return success ? new { success = true } : NotFound();
+    }
+
+    [Route("api/v3/armies/{armyId}/step_down")]
+    [HttpPost]
+    public object StepDown(string armyId, [FromBody] StepDownReq req)
+    {
+        if (!ulong.TryParse(armyId, out var guid))
+        {
+            return BadRequest(new { error = "Invalid army ID" });
+        }
+
+        ulong commanderGuid = 9168405683928077054;
+        var success = _repo.StepDown(guid, commanderGuid, req.NewCommanderName);
+        return success ? new { success = true } : BadRequest(new { error = "Failed to step down" });
     }
 }

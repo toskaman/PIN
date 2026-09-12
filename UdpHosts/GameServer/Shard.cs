@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using GameServer.Entities;
 using GameServer.Entities.Outpost;
+using GameServer.GRPC;
 using GameServer.Physics;
 using GameServer.Systems.Admin;
 using GameServer.Systems.Aptitude;
@@ -15,6 +16,8 @@ using GameServer.Systems.Chat;
 using GameServer.Systems.Combat;
 using GameServer.Systems.Encounters;
 using GameServer.Systems.EntityManager;
+using GameServer.Systems.Friends;
+using GameServer.Systems.Loot;
 using GameServer.Systems.MovementRelay;
 using GameServer.Systems.NpcDeath;
 using GameServer.Systems.PlayerRespawn;
@@ -59,11 +62,16 @@ public class Shard : IShard
         },
         EventBus,
         debugCallbacks);
-        AI = new AIEngine();
+        AI = new AIEngine(this);
         Movement = new MovementRelay(this);
         Abilities = new AbilitySystem(this);
         EntityMan = new EntityManager(this);
         EncounterMan = new EncounterManager(this);
+        Hives = new Systems.World.HiveIndex(
+            string.IsNullOrWhiteSpace(Settings.CachePath) ? "runtime-data" : Settings.CachePath,
+            Settings.ZoneId);
+        ZoneTransitions = new Systems.World.ZoneTransitionService(this);
+        NavMesh = new Systems.World.Navigation.NavMeshService();
         WeaponSim = new WeaponSim(this);
         ProjectileSim = new ProjectileSim(this, debugCallbacks);
         Chat = new ChatService(this, EventBus);
@@ -73,8 +81,12 @@ public class Shard : IShard
         Combat = new CombatSim(EventBus, EntityMan, Damage, this);
         CharacterLifecycle = new CharacterLifecycleService(this, EventBus, new StandardCharacterLifecycleRules());
         PlayerRespawn = new PlayerRespawnService(this, EventBus, new StandardPlayerRespawnRules(), CharacterLifecycle);
+        Loot = new LootService(this);
+        Friends = new FriendService(this);
         NpcDeath = new NpcDeathService(this, EventBus, npcDeathRules);
     }
+
+    public event Action<INetworkPlayer> PlayerDisconnected;
 
     public DateTime StartTime => DateTimeExtensions.Epoch.AddSeconds(_startTime);
     public IDictionary<ulong, IEntity> Entities { get; protected set; }
@@ -87,6 +99,9 @@ public class Shard : IShard
     public MovementRelay Movement { get; }
     public EntityManager EntityMan { get; }
     public EncounterManager EncounterMan { get; }
+    public Systems.World.HiveIndex Hives { get; }
+    public Systems.World.ZoneTransitionService ZoneTransitions { get; }
+    public Systems.World.Navigation.NavMeshService NavMesh { get; }
     public AbilitySystem Abilities { get; }
     public ProjectileSim ProjectileSim { get; }
     public WeaponSim WeaponSim { get; }
@@ -96,6 +111,8 @@ public class Shard : IShard
     public CombatSim Combat { get; }
     public CharacterLifecycleService CharacterLifecycle { get; }
     public PlayerRespawnService PlayerRespawn { get; }
+    public LootService Loot { get; }
+    public FriendService Friends { get; }
     public NpcDeathService NpcDeath { get; }
     public ulong InstanceId { get; }
     public uint ZoneId { get; private set; }
@@ -114,9 +131,28 @@ public class Shard : IShard
     public void NetworkTick(double deltaTime, ulong currentTime, CancellationToken ct)
     {
         // Handle timeout, reliable retransmission, normal rx/tx
+        var now = DateTime.Now;
+        List<INetworkPlayer> timedOut = null;
         foreach (var client in Clients.Values)
         {
-            client.NetworkTick(deltaTime, currentTime, ct);
+            if (client.NetClientStatus is ClientStatus.Connected or ClientStatus.Idle && (now - client.NetLastActive) > TimeSpan.FromSeconds(60))
+            {
+                timedOut ??= new List<INetworkPlayer>();
+                timedOut.Add(client);
+            }
+            else
+            {
+                client.NetworkTick(deltaTime, currentTime, ct);
+            }
+        }
+
+        if (timedOut != null)
+        {
+            foreach (var client in timedOut)
+            {
+                Logger.Information("Client {SocketId} timed out (no packets for 60s), migrating out", client.SocketId);
+                MigrateOut(client);
+            }
         }
     }
 
@@ -143,6 +179,23 @@ public class Shard : IShard
     {
         if (Clients.ContainsKey(player.SocketId))
         {
+            if (player.CharacterEntity != null && GRPCService.IsAvailable())
+            {
+                uint zoneId = player.CurrentZone?.ID ?? ZoneId;
+                uint timePlayed = player.ConnectedAt > 0 && CurrentTime > player.ConnectedAt ? (CurrentTime - player.ConnectedAt) / 1000 : 0;
+                _ = Task.Run(async () =>
+                {
+                    try
+                    {
+                        await GRPCService.SaveCharacterSessionDataAsync(player.CharacterId, zoneId, 0, timePlayed);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Error(ex, "Failed to persist character session via GRPC for character {CharacterId}", player.CharacterId);
+                    }
+                });
+            }
+
             if (Entities.ContainsKey(player.CharacterId))
             {
                 EntityMan.Remove(player.CharacterId);
@@ -151,6 +204,7 @@ public class Shard : IShard
             Clients.Remove(player.SocketId);
             EntityMan.OnPlayerLeft(player);
             Admin.ClearPlayer(player);
+            PlayerDisconnected?.Invoke(player);
             return true;
         }
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using GameServer.Entities.Character;
 using GameServer.StaticDB;
@@ -10,7 +11,7 @@ public class TinyObjectCreateCommand : Command, ICommand
     private TinyObjectCreateCommandDef Params;
 
     public TinyObjectCreateCommand(TinyObjectCreateCommandDef par)
-: base(par)
+        : base(par)
     {
         Params = par;
     }
@@ -26,25 +27,27 @@ public class TinyObjectCreateCommand : Command, ICommand
 
         if (SDBInterface.GetTinyObject(Params.Type) == null)
         {
-            Logger.Warning("Invalid TinyObject type {} in {Command} {CommandId}.", Params.Type, nameof(TinyObjectCreateCommand), Params.Id);
+            Logger.Warning("Invalid TinyObject type {Type} in {Command} {CommandId}.", Params.Type, nameof(TinyObjectCreateCommand), Params.Id);
             result.SetPass();
             return;
         }
 
-        if (context.Self is CharacterEntity characterEntity)
+        var characterEntity = context.Self as CharacterEntity ?? context.Initiator as CharacterEntity ?? context.Self?.Owner as CharacterEntity;
+        if (characterEntity == null)
         {
-            var target = context.Self;
-            var position = target.Position;
-            var orientation = Quaternion.Identity;
-
-            var tinyObjectEntity = context.Shard.EntityMan.SpawnTinyObject(Params.Type, position, characterEntity);
-        }
-        else
-        {
-            Logger.Warning("{Command} {CommandId} was called but self is not a character, what do?",  nameof(TinyObjectCreateCommand), Params.Id);
+            Logger.Warning("{Command} {CommandId} was called but character could not be resolved.", nameof(TinyObjectCreateCommand), Params.Id);
             result.SetPass();
             return;
         }
+
+        var position = context.Targets.Count > 0 ? context.Targets.First().Position : characterEntity.Position;
+        var tinyObjectEntity = context.Shard.EntityMan.SpawnTinyObject(Params.Type, position, characterEntity);
+        if (tinyObjectEntity != null)
+        {
+            context.Targets.Push(tinyObjectEntity);
+        }
+
+        result.SetPass();
     }
 
     public override void Reset(Context context)

@@ -3,6 +3,7 @@ namespace GameServer.StaticDB;
 using System.Collections.Generic;
 using Records.apt;
 using Records.aptfs;
+using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
 using Records.dbitems;
@@ -65,6 +66,9 @@ public interface ISDBLoader
     Dictionary<uint, Blueprints> LoadBlueprints();
     Dictionary<uint, List<Blueprint_Items>> LoadBlueprintItems();
     Dictionary<uint, List<BattleframeVisuals>> LoadBattleframeVisuals();
+    Dictionary<uint, LootTable> LoadLootTable();
+    Dictionary<ushort, List<LootTableItemDist>> LoadLootTableItemDist();
+    Dictionary<ushort, List<LootTableSubTableDist>> LoadLootTableSubTableDist();
 
     // dbzonemetadata
     Dictionary<uint, ZoneRecord> LoadZoneRecord();
@@ -266,4 +270,11 @@ public interface ISDBLoader
     Dictionary<uint, DeployableComponentDef> LoadDeployableComponentDef();
     Dictionary<uint, SpawnPointComponentDef> LoadSpawnPointComponentDef();
     Dictionary<uint, HullSegmentDef> LoadHullSegmentDef();
+
+    // clientmissions
+    Dictionary<uint, Mission> LoadMissions();
+    Dictionary<uint, MissionChain> LoadMissionChains();
+    Dictionary<uint, List<MissionChains>> LoadMissionChainsList();
+    Dictionary<uint, List<GoldenPath>> LoadGoldenPath();
+    Dictionary<uint, List<MissionObjective>> LoadMissionObjectives();
 }

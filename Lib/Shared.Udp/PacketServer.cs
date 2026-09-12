@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -100,7 +100,14 @@ public abstract class PacketServer : IPacketSender
             Packet? p;
             while ((p = await IncomingPackets.ReceiveAsync(ct)) != null)
             {
-                HandlePacket(p.Value, ct);
+                try
+                {
+                    HandlePacket(p.Value, ct);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error(ex, "Unhandled exception in HandlePacket for {RemoteEndpoint}", p.Value.RemoteEndpoint);
+                }
             }
         }
         catch (OperationCanceledException)

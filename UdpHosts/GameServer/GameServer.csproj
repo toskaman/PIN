@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -40,6 +40,9 @@
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="GRPC\GameServerAPI.proto" GrpcServices="Client" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="PIN.Tests" />
   </ItemGroup>
   <Target
     Name="Create_App-config_from_App-Default-config"

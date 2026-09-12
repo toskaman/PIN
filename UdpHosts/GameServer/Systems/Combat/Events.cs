@@ -11,7 +11,8 @@ public readonly record struct ProjectileHitEvent(
     bool Crit,
     float DamageMod = -1f,
     bool IsAbilityProjectile = false,
-    bool IsSplash = false);
+    bool IsSplash = false,
+    byte DamageType = 0);
 
 public readonly record struct ImpactHitEvent(
     IEntity Target,

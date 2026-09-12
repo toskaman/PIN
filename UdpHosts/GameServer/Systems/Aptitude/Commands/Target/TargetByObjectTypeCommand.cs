@@ -1,5 +1,6 @@
 using GameServer.Entities.Character;
 using GameServer.Entities.Deployable;
+using GameServer.Entities.TinyObject;
 using GameServer.Entities.Vehicle;
 using GameServer.StaticDB.Records.aptfs;
 
@@ -32,6 +33,10 @@ public class TargetByObjectTypeCommand : Command, ICommand
                 newTargets.Push(target);
             }
             else if (Params.Vehicle == 1 && target is VehicleEntity)
+            {
+                newTargets.Push(target);
+            }
+            else if (Params.Tinyobject == 1 && target is TinyObjectEntity)
             {
                 newTargets.Push(target);
             }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebHost.InGameApi.Controllers;
@@ -66,6 +66,22 @@ public class SocialDataController : ControllerBase
             }
         };
         return zones;
+    }
+
+    [Route("api/v1/social/friend_list")]
+    [Route("social/friend_list")]
+    [HttpGet]
+    [Produces("application/json")]
+    public object FriendList()
+    {
+        return new
+        {
+            friends = new object[]
+            {
+                new { character_guid = 9162788533740412926ul, name = "TestUser1", is_online = true, zone_id = 448 },
+                new { character_guid = 9153042507174448638ul, name = "TestUser2", is_online = false, zone_id = 1030 }
+            }
+        };
     }
 }
 

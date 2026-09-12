@@ -21,8 +21,13 @@ public class FactionHostility
 
     public void LoadFromSDB()
     {
-        var factions = SDBInterface.GetFactions();
-        var relations = SDBInterface.GetFactionRelations();
+        var factions = SDBInterface.GetFactions() ?? [];
+        var relations = SDBInterface.GetFactionRelations() ?? [];
+
+        if (factions.Count == 0 || relations.Count == 0)
+        {
+            return;
+        }
 
         foreach (var relation in relations)
         {
@@ -67,6 +72,11 @@ public class FactionHostility
 
     public bool IsFriendlyFaction(uint sourceFactionId, uint targetFactionId)
     {
+        if (sourceFactionId != 0 && sourceFactionId == targetFactionId)
+        {
+            return true;
+        }
+
         var key = (sourceFactionId, targetFactionId);
         var found = _factionFriendlyDict.TryGetValue(key, out bool result);
         if (found)
@@ -76,13 +86,18 @@ public class FactionHostility
         }
         else
         {
-            Log.Warning($"IsFriendlyFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
+            Log.Debug($"IsFriendlyFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
             return false;
         }
     }
 
     public bool IsHostileFaction(uint sourceFactionId, uint targetFactionId)
     {
+        if (sourceFactionId != 0 && sourceFactionId == targetFactionId)
+        {
+            return false;
+        }
+
         var key = (sourceFactionId, targetFactionId);
         var found = _factionHostileDict.TryGetValue(key, out bool result);
         if (found)
@@ -92,8 +107,8 @@ public class FactionHostility
         }
         else
         {
-            Log.Warning($"IsHostileFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
-            return false;
+            Log.Debug($"IsHostileFaction Failed to get relation {sourceFactionId} - {targetFactionId}");
+            return sourceFactionId != 0 && targetFactionId != 0 && sourceFactionId != targetFactionId;
         }
     }
 

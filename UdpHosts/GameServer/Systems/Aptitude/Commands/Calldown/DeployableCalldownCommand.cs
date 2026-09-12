@@ -20,10 +20,18 @@ public class DeployableCalldownCommand : Command, ICommand
         if (request != null)
         {
             var entityMan = context.Shard.EntityMan;
-            var typeId = Params.DeployableType;
+            var typeId = Params.DeployableType != 0 ? Params.DeployableType : request.DeployableId;
             var position = request.Position;
             var orientation = request.Rotation;
-            entityMan.SpawnDeployable(typeId, position, orientation, caller as CharacterEntity);
+            var character = caller as CharacterEntity;
+            var useOwnerFaction = Params.UseOwnerFaction != 0;
+            var overrideFaction = Params.OverrideFactionId;
+            entityMan.SpawnDeployable(typeId, position, orientation, character, useOwnerFaction, overrideFaction);
+
+            if (character?.Player?.Inventory != null && request.DeployableId != 0)
+            {
+                character.Player.Inventory.ConsumeItemOrResource(request.DeployableId, 1);
+            }
 
             result.SetPass();
             return;

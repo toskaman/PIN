@@ -1,4 +1,4 @@
-﻿using GameServer.Entities.Character;
+using GameServer.Entities.Character;
 using GameServer.Entities.Vehicle;
 using GameServer.StaticDB.Records.aptfs;
 
@@ -6,17 +6,18 @@ namespace GameServer.Systems.Aptitude.Commands.Target;
 
 public class TargetPassengersCommand : Command, ICommand
 {
-    private TargetPassengersCommandDef Params;
+    private readonly TargetPassengersCommandDef Params;
 
     public TargetPassengersCommand(TargetPassengersCommandDef par)
-: base(par)
+        : base(par)
     {
         Params = par;
     }
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        if (context.Self is not VehicleEntity vehicle)
+        var vehicle = context.Self as VehicleEntity ?? (context.Self as CharacterEntity)?.AttachedToEntity as VehicleEntity;
+        if (vehicle == null)
         {
             Logger.Warning("{Command} {CommandId} fails because self is not a Vehicle. If this is happening, we should investigate why.", nameof(TargetPassengersCommand), Params.Id);
 
@@ -26,11 +27,9 @@ public class TargetPassengersCommand : Command, ICommand
 
         context.FormerTargets = new AptitudeTargets(context.Targets);
 
-        var targets = new AptitudeTargets();
-
         if (Params.Filter == 1)
         {
-            context.Targets = new AptitudeTargets();
+            var targets = new AptitudeTargets();
 
             foreach (var target in context.FormerTargets)
             {
@@ -47,16 +46,22 @@ public class TargetPassengersCommand : Command, ICommand
 
                 targets.Push(target);
             }
+
+            context.Targets = targets;
         }
         else
         {
+            var targets = new AptitudeTargets();
+
             foreach (var occupant in vehicle.Occupants.Values)
             {
-                if (occupant.Occupant != vehicle.ControllingPlayer.CharacterEntity)
+                if (occupant.Occupant != vehicle.ControllingPlayer?.CharacterEntity)
                 {
-                    context.Targets.Push((IAptitudeTarget)occupant.Occupant);
+                    targets.Push((IAptitudeTarget)occupant.Occupant);
                 }
             }
+
+            context.Targets = targets;
         }
 
         if (Params.FailNone == 1 && context.Targets.Count == 0)

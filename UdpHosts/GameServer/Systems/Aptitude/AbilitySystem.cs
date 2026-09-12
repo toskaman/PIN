@@ -11,14 +11,14 @@ namespace GameServer.Systems.Aptitude;
 public class AbilitySystem
 {
     private static readonly ILogger _logger = Log.ForContext<AbilitySystem>();
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly ulong _updateIntervalMs = 20;
     private readonly Dictionary<ulong, VehicleCalldownRequest> _playerVehicleCalldownRequests;
     private readonly Dictionary<ulong, DeployableCalldownRequest> _playerDeployableCalldownRequests;
     private readonly Dictionary<ulong, ResourceNodeBeaconCalldownRequest> _playerThumperCalldownRequests;
     private ulong _lastUpdate;
 
-    public AbilitySystem(Shard shard)
+    public AbilitySystem(IShard shard)
     {
         _shard = shard;
         Factory = new Factory(shard);
@@ -285,18 +285,28 @@ public class AbilitySystem
         HandleActivateAbility(shard, initiator, abilityId, _shard.CurrentTime, new AptitudeTargets());
     }
 
-    public void HandleTargetAbility()
+    public void HandleTargetAbility(IShard shard, IAptitudeTarget initiator, uint abilityId, uint activationTime, AptitudeTargets targets)
     {
-        throw new NotImplementedException();
+        HandleActivateAbility(shard, initiator, abilityId, activationTime, targets);
     }
 
-    public void HandleDeactivateAbility()
+    public void HandleDeactivateAbility(IShard shard, IAptitudeTarget initiator, uint abilityId)
     {
-        throw new NotImplementedException();
+        _logger.Information("HandleDeactivateAbility: Entity {EntityId} deactivating Ability {AbilityId}", initiator.EntityId, abilityId);
+        DoRemoveEffect(initiator, abilityId);
     }
 
-    public void HandleActivateConsumable()
+    public void HandleActivateConsumable(IShard shard, IAptitudeTarget initiator, uint itemSdbId, uint activationTime)
     {
-        throw new NotImplementedException();
+        var abilityModule = SDBInterface.GetAbilityModule(itemSdbId);
+        if (abilityModule != null && abilityModule.AbilityChainId != 0)
+        {
+            _logger.Information("HandleActivateConsumable: Item {ItemSdbId} triggered Ability {AbilityId}", itemSdbId, abilityModule.AbilityChainId);
+            HandleActivateAbility(shard, initiator, abilityModule.AbilityChainId, activationTime, new AptitudeTargets());
+        }
+        else
+        {
+            _logger.Warning("HandleActivateConsumable: Item {ItemSdbId} has no associated AbilityChain", itemSdbId);
+        }
     }
 }

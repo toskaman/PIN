@@ -25,6 +25,12 @@ public class AttemptToCalldownVehicleCommand : Command, ICommand
             var position = request.Position;
             var orientation = request.Rotation;
             entityMan.SpawnVehicle(typeId, position, orientation, caller as CharacterEntity);
+
+            if (caller is CharacterEntity character && character.Player?.Inventory != null && request.VehicleID != 0)
+            {
+                character.Player.Inventory.ConsumeItemOrResource(request.VehicleID, 1);
+            }
+
             result.SetPass();
             return;
         }

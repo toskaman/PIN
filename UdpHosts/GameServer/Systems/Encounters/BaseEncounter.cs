@@ -43,12 +43,12 @@ public abstract class BaseEncounter : IEncounter
     public virtual void OnSuccess()
     {
         // todo rewards
-        Shard.EncounterMan.Remove(this);
+        Shard.EncounterMan?.Remove(this);
     }
 
     public virtual void OnFailure()
     {
-        Shard.EncounterMan.Remove(this);
+        Shard.EncounterMan?.Remove(this);
     }
 
     protected void PlayDialog(uint id)

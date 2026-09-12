@@ -38,5 +38,14 @@ public class NpcDeathService
         }
 
         _shard.EntityMan.SetRemainingLifetime(character, (uint)_rules.CorpseLingerMs);
+
+        if (_shard.Loot != null)
+        {
+            var drops = _shard.Loot.RollNpcLoot(character);
+            if (drops.Count > 0)
+            {
+                _shard.Loot.DropLoot(character.Position, drops);
+            }
+        }
     }
 }

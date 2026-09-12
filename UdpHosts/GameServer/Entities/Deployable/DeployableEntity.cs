@@ -40,6 +40,7 @@ public sealed class DeployableEntity : BaseAptitudeEntity, IAptitudeTarget
     public bool IsDead { get; private set; }
     public uint PoweredOnAbility { get; set; }
     public uint PoweredOffAbility { get; set; }
+    public byte Level => Deployable_ObserverView?.LevelProp ?? 0;
 
     public ushort StatusEffectsChangeTime_0 { get; set; }
     public ushort StatusEffectsChangeTime_1 { get; set; }
@@ -168,6 +169,16 @@ public sealed class DeployableEntity : BaseAptitudeEntity, IAptitudeTarget
         byte pct = MaxHealth > 0 ? (byte)(((float)CurrentHealth / MaxHealth) * 100) : (byte)0;
 
         Deployable_ObserverView.CurrentHealthPctProp = pct;
+    }
+
+    public void Upgrade(byte level = 1)
+    {
+        if (Deployable_ObserverView != null)
+        {
+            Deployable_ObserverView.LevelProp = (byte)Math.Min(255, Deployable_ObserverView.LevelProp + level);
+            Deployable_ObserverView.ScalingLevelProp = Deployable_ObserverView.LevelProp;
+            Shard.EntityMan?.FlushChanges(this);
+        }
     }
 
     public void SetGibVisuals(uint gibVisualsId)

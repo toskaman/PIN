@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -5,6 +6,7 @@ using System.Numerics;
 using System.Threading;
 using Aero.Gen;
 using Aero.Protocol;
+using AeroMessages.GSS.AreaVisualData.View;
 using AeroMessages.GSS.Character;
 using AeroMessages.GSS.Character.Event;
 using AeroMessages.GSS.Melding.View;
@@ -35,7 +37,7 @@ namespace GameServer.Systems.EntityManager;
 public class EntityManager
 {
     private const byte _serverId = 31;
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly ILogger _logger;
     private readonly ulong _updateFlushIntervalMs = 5;
     private readonly ulong _scopeInIntervalMs = 20;
@@ -51,7 +53,7 @@ public class EntityManager
     private ulong _lastLifetimeCheck;
     private bool _hasSpawnedZoneEntities;
 
-    public EntityManager(Shard shard)
+    public EntityManager(IShard shard)
     {
         _shard = shard;
         _logger = shard.Logger.ForContext<EntityManager>();
@@ -133,13 +135,18 @@ public class EntityManager
     {
         var deployableInfo = SDBInterface.GetDeployable(typeId);
         var deployableEntity = new DeployableEntity(_shard, _shard.GetNextGuid(), typeId, 0, owner);
-        var aimDirection = new Vector3(deployableInfo.AimDirection.x, deployableInfo.AimDirection.y, deployableInfo.AimDirection.z);
+        var aimDirection = deployableInfo != null
+            ? new Vector3(deployableInfo.AimDirection.x, deployableInfo.AimDirection.y, deployableInfo.AimDirection.z)
+            : Vector3.UnitZ;
+        var scale = deployableInfo?.Scale > 0 ? deployableInfo.Scale : 1.0f;
+        var hitpoints = deployableInfo?.StartHitpoints > 0 ? deployableInfo.StartHitpoints : 1000;
+
         deployableEntity.SetPosition(position);
         deployableEntity.SetOrientation(orientation);
         deployableEntity.SetAimDirection(aimDirection);
-        deployableEntity.Scale = deployableInfo.Scale;
-        deployableEntity.SetMaxHealth(deployableInfo.StartHitpoints);
-        deployableEntity.SetCurrentHealth(deployableInfo.StartHitpoints);
+        deployableEntity.Scale = scale;
+        deployableEntity.SetMaxHealth(hitpoints);
+        deployableEntity.SetCurrentHealth(hitpoints);
 
         // Determine faction
         byte factionId = 1;
@@ -158,7 +165,7 @@ public class EntityManager
         {
             factionId = overrideFactionId;
         }
-        else if (deployableInfo.DefaultFaction != 0)
+        else if (deployableInfo != null && deployableInfo.DefaultFaction != 0)
         {
             factionId = deployableInfo.DefaultFaction;
         }
@@ -169,10 +176,15 @@ public class EntityManager
 
         // Set faction
         var hostilityInfo = deployableEntity.HostilityInfo;
-        hostilityInfo.FactionId = deployableInfo.DefaultFaction;
+        hostilityInfo.FactionId = factionId;
         deployableEntity.SetHostilityInfo(hostilityInfo);
 
-        if (deployableInfo.InteractionType != 0)
+        if (owner != null)
+        {
+            owner.OwnedDeployables.Add(deployableEntity);
+        }
+
+        if (deployableInfo?.InteractionType is > 0)
         {
             deployableEntity.Interaction = new InteractionComponent()
             {
@@ -185,45 +197,52 @@ public class EntityManager
             };
         }
 
-        if (deployableInfo.ScopeRange != 0)
+        if (deployableInfo?.ScopeRange > 0)
         {
-            // TODO: What does ScopeRange 0 mean? Anyway, it will get a default from the component if so.
             deployableEntity.Scoping = new ScopingComponent() { Range = deployableInfo.ScopeRange };
         }
 
-        if (deployableInfo.CollisionId == 0)
+        if (deployableInfo != null)
         {
-            _logger.Warning("Deployable {typeId} info has no collision id, what do?", typeId);
+            if (deployableInfo.CollisionId == 0)
+            {
+                _logger.Warning("Deployable {typeId} info has no collision id, what do?", typeId);
+            }
+
+            deployableEntity.Collision = new CollisionComponent() { HitboxCollisionId = deployableInfo.CollisionId, Scale = deployableInfo.Scale };
         }
 
-        deployableEntity.Collision = new CollisionComponent() { HitboxCollisionId = deployableInfo.CollisionId, Scale = deployableInfo.Scale };
+        if (_shard.Physics != null)
+        {
+            _shard.Physics.CreateKineticEntity(deployableEntity);
+            _shard.Physics.UpdateEntity(deployableEntity);
+        }
 
-        _shard.Physics.CreateKineticEntity(deployableEntity);
-        _shard.Physics.UpdateEntity(deployableEntity);
         Add(deployableEntity.EntityId, deployableEntity);
 
-        if (deployableInfo.SpawnAbilityid != 0)
+        if (deployableInfo?.SpawnAbilityid is > 0 && _shard.Abilities != null)
         {
             _shard.Abilities.HandleActivateAbility(_shard, deployableEntity, deployableInfo.SpawnAbilityid);
         }
 
-        if (deployableInfo.ConstructedAbilityid != 0)
+        if (deployableInfo?.ConstructedAbilityid is > 0 && _shard.Abilities != null)
         {
+            var buildTime = deployableInfo?.BuildTimeMs ?? 0;
             var timer = new Timer(state =>
                  {
                      _shard.Abilities.HandleActivateAbility(_shard, deployableEntity, deployableInfo.ConstructedAbilityid);
 
                      ((Timer)state)?.Dispose();
                  });
-            timer.Change(deployableInfo.BuildTimeMs, Timeout.Infinite);
+            timer.Change(buildTime, Timeout.Infinite);
         }
 
-        if (deployableInfo.TurretType != 0)
+        if (deployableInfo?.TurretType is > 0)
         {
             deployableEntity.Turret = SpawnTurret(deployableInfo.TurretType, deployableEntity);
         }
 
-        if (deployableInfo.PoweredOnAbility != 0)
+        if (deployableInfo?.PoweredOnAbility is > 0)
         {
             deployableEntity.PoweredOnAbility = deployableInfo.PoweredOnAbility;
             var poweredOnAbility = deployableInfo.PoweredOnAbility;
@@ -237,17 +256,18 @@ public class EntityManager
                 }
             }
 
+            var buildTime = deployableInfo?.BuildTimeMs ?? 0;
             var timer = new Timer(state =>
                  {
                      _logger.ForContext<AbilitySystem>().Information("Deployable: Executing powered on ability {PoweredOnAbility}", poweredOnAbility);
-                     _shard.Abilities.HandleActivateAbility(_shard, deployableEntity, poweredOnAbility);
+                     _shard.Abilities?.HandleActivateAbility(_shard, deployableEntity, poweredOnAbility);
 
                      ((Timer)state)?.Dispose();
                  });
-            timer.Change(deployableInfo.BuildTimeMs, Timeout.Infinite);
+            timer.Change(buildTime, Timeout.Infinite);
         }
 
-        if (deployableInfo.PoweredOffAbility != 0)
+        if (deployableInfo?.PoweredOffAbility is > 0)
         {
             deployableEntity.PoweredOffAbility = deployableInfo.PoweredOffAbility;
         }
@@ -290,6 +310,35 @@ public class EntityManager
             Position = position,
         };
         Add(areaVisualData.EntityId, areaVisualData);
+        return areaVisualData;
+    }
+
+    public AreaVisualDataEntity SpawnLoot(Vector3 position, uint lootSdbId, uint quantity = 1, uint lifetimeMs = 60_000)
+    {
+        return SpawnLootBatch(position, [(lootSdbId, quantity)], lifetimeMs);
+    }
+
+    public AreaVisualDataEntity SpawnLootBatch(Vector3 position, IEnumerable<(uint LootSdbId, uint Quantity)> items, uint lifetimeMs = 60_000)
+    {
+        var areaVisualData = SpawnAreaVisualData(position, new ScopingComponent { Range = 100 });
+        foreach (var (sdbId, qty) in items)
+        {
+            if (sdbId == 0)
+            {
+                continue;
+            }
+
+            areaVisualData.AddLootObject(new LootObjectData
+            {
+                Time = _shard.CurrentTime,
+                Position = position,
+                LootSdbId = sdbId,
+                Quantity = (byte)Math.Clamp(qty, 1, 255),
+                Unk7 = new uint[2] { 0, 0 },
+            });
+        }
+
+        SetRemainingLifetime(areaVisualData, lifetimeMs);
         return areaVisualData;
     }
 
@@ -343,6 +392,7 @@ public class EntityManager
 
         Add(tinyObjectEntity.EntityId, tinyObjectEntity);
         container.SetTinyObject(containerIndex, tinyObjectEntity.Data);
+        container.OwnedTinyObjects.Add(tinyObjectEntity);
 
         if (tinyObjectEntity.SpawnEffectId != 0)
         {
@@ -527,7 +577,7 @@ public class EntityManager
     public void Add(ulong guid, IEntity entity)
     {
         _ = _scopedPlayersByEntity.TryAdd(guid, []);
-        _shard.Entities.Add(guid, entity);
+        _shard.Entities[guid] = entity;
         OnAddedEntity(entity);
     }
 
@@ -535,7 +585,7 @@ public class EntityManager
     {
         var guid = new Core.Data.EntityGuid(_serverId, _shard.CurrentTime, _counter++, (byte)AeroMessages.Common.Controller.Character);
         _ = _scopedPlayersByEntity.TryAdd(guid.Full, []);
-        _shard.Entities.Add(guid.Full, entity);
+        _shard.Entities[guid.Full] = entity;
         OnAddedEntity(entity);
     }
 
@@ -556,10 +606,47 @@ public class EntityManager
         {
             if (entity is CharacterEntity characterEntity)
             {
-                _shard.CharacterLifecycle.OnCharacterRemoved(characterEntity);
+                if (characterEntity.OwnedDeployables.Count > 0)
+                {
+                    var owned = characterEntity.OwnedDeployables.ToList();
+                    foreach (var deployable in owned)
+                    {
+                        Remove(deployable.EntityId);
+                    }
+                }
+
+                if (characterEntity.OwnedTinyObjects.Count > 0)
+                {
+                    var owned = characterEntity.OwnedTinyObjects.ToList();
+                    foreach (var tiny in owned)
+                    {
+                        Remove(tiny.EntityId);
+                    }
+                }
+
+                if (_shard.CharacterLifecycle != null)
+                {
+                    _shard.CharacterLifecycle.OnCharacterRemoved(characterEntity);
+                }
+            }
+            else if (entity is DeployableEntity deployable && deployable.Owner is CharacterEntity owner)
+            {
+                owner.OwnedDeployables.Remove(deployable);
+            }
+            else if (entity is TinyObjectEntity tinyObject)
+            {
+                if (tinyObject.Container is CharacterEntity charContainer)
+                {
+                    charContainer.ClearTinyObject(tinyObject.ContainerIndex);
+                    charContainer.OwnedTinyObjects.Remove(tinyObject);
+                }
+                else if (tinyObject.Container is AreaVisualDataEntity avdContainer)
+                {
+                    avdContainer.ClearTinyObject(tinyObject.ContainerIndex);
+                }
             }
 
-            if (_shard.Physics.HasEntity(entity))
+            if (_shard.Physics?.HasEntity(entity) == true)
             {
                 _shard.Physics.RemoveEntity(entity);
             }
@@ -1810,34 +1897,57 @@ public class EntityManager
     public void FlushViewChangesToPlayer<TPacket>(TPacket view, ulong entityId, INetworkPlayer player)
     where TPacket : class, IAeroViewInterface
     {
-        // Just to reduce repetition
-        bool shouldFlush = view != null && view.GetPackedChangesSize() > 0;
-        bool shouldSend = player.Status.Equals(IPlayer.PlayerStatus.Playing) || player.Status.Equals(IPlayer.PlayerStatus.Loading);
-        if (shouldFlush && shouldSend)
+        if (view == null || player == null)
         {
-            player.NetChannels[ChannelType.ReliableGss].SendChanges(view, entityId);
+            return;
+        }
+
+        try
+        {
+            bool shouldFlush = view.GetPackedChangesSize() > 0;
+            bool shouldSend = player.Status.Equals(IPlayer.PlayerStatus.Playing) || player.Status.Equals(IPlayer.PlayerStatus.Loading);
+            if (shouldFlush && shouldSend)
+            {
+                player.NetChannels[ChannelType.ReliableGss].SendChanges(view, entityId);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug("FlushViewChangesToPlayer caught exception on entity {entityId}: {ex}", entityId, ex.Message);
         }
     }
 
     public void FlushViewChangesToScoped<TPacket>(TPacket view, ulong entityId)
     where TPacket : class, IAeroViewInterface
     {
-        // We can only call SerializeChangesToMemory once but we need to send to multiple players.
-        bool shouldFlush = view != null && view.GetPackedChangesSize() > 0;
-        if (shouldFlush)
+        if (view == null)
         {
-            view.SerializeChangesToMemory(out var update);
-            if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
+            return;
+        }
+
+        try
+        {
+            // We can only call SerializeChangesToMemory once but we need to send to multiple players.
+            bool shouldFlush = view.GetPackedChangesSize() > 0;
+            if (shouldFlush)
             {
-                foreach (var client in scopedPlayers)
+                view.SerializeChangesToMemory(out var update);
+                if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
                 {
-                    bool shouldSend = client.Status.Equals(IPlayer.PlayerStatus.Playing) || client.Status.Equals(IPlayer.PlayerStatus.Loading);
-                    if (shouldSend)
+                    foreach (var client in scopedPlayers)
                     {
-                        client.NetChannels[ChannelType.UnreliableGss].SendChanges(view, entityId, update);
+                        bool shouldSend = client.Status.Equals(IPlayer.PlayerStatus.Playing) || client.Status.Equals(IPlayer.PlayerStatus.Loading);
+                        if (shouldSend)
+                        {
+                            client.NetChannels[ChannelType.UnreliableGss].SendChanges(view, entityId, update);
+                        }
                     }
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug("FlushViewChangesToScoped caught exception on entity {entityId}: {ex}", entityId, ex.Message);
         }
     }
 
@@ -1852,6 +1962,22 @@ public class EntityManager
                 if (client.CanReceiveGSS)
                 {
                     client.NetChannels[ChannelType.UnreliableGss].SendMessage(message, entityId);
+                }
+            }
+        }
+    }
+
+    public void SendToScopedReliable<TNormal>(IEntity entity, TNormal message)
+    where TNormal : class, IAero
+    {
+        var entityId = entity.EntityId;
+        if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
+        {
+            foreach (var client in scopedPlayers)
+            {
+                if (client.CanReceiveGSS)
+                {
+                    client.NetChannels[ChannelType.ReliableGss].SendMessage(message, entityId);
                 }
             }
         }

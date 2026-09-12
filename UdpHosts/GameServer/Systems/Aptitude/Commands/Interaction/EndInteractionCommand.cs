@@ -1,7 +1,9 @@
 using AeroMessages.GSS.Character.Event;
 using GameServer.Entities;
 using GameServer.Entities.Character;
+using GameServer.Entities.Deployable;
 using GameServer.Entities.Vehicle;
+using GameServer.StaticDB;
 using GameServer.Systems.Encounters;
 using Serilog;
 
@@ -47,19 +49,19 @@ public class EndInteractionCommand : ICommand
             context.Shard.EncounterMan.Factory.SpawnEncounter(spawnData, character);
         }
 
-        var abilityId = interactionEntity.Interaction.CompletedAbilityId;
-        if (abilityId != 0)
+        var abilityId = interactionEntity.Interaction?.CompletedAbilityId ?? 0;
+        if (abilityId != 0 && context.Shard.Abilities != null)
         {
-                context.Shard.Abilities.HandleActivateAbility(
-                    context.Shard,
-                    (IAptitudeTarget)interactionEntity,
-                    abilityId,
-                    context.Shard.CurrentTime,
-                    new AptitudeTargets(character),
-                    context.ExecutionId);
+            context.Shard.Abilities.HandleActivateAbility(
+                context.Shard,
+                (IAptitudeTarget)interactionEntity,
+                abilityId,
+                context.Shard.CurrentTime,
+                new AptitudeTargets(character),
+                context.ExecutionId);
         }
 
-        var interactionType = interactionEntity.Interaction.Type;
+        var interactionType = interactionEntity.Interaction?.Type;
 
             // if (hack is DeployableEntity { Turret: not null } deployable)
             // {
@@ -70,6 +72,15 @@ public class EndInteractionCommand : ICommand
         if (interactionType == InteractionType.Vehicle && interactionEntity is VehicleEntity vehicle)
         {
             vehicle.AddOccupant(character);
+        }
+
+        if (interactionEntity is DeployableEntity deployable)
+        {
+            var depInfo = SDBInterface.GetDeployable(deployable.Type);
+            if (depInfo != null && (depInfo.Flags & 0x01) != 0)
+            {
+                context.Shard.EntityMan?.Remove(deployable.EntityId);
+            }
         }
 
         result.SetPass();

@@ -5,6 +5,8 @@ namespace GameServer.Systems.SystemEvents;
 
 public sealed class EventBus : IEventBus
 {
+    private readonly object _handlersLock = new();
+    private readonly object _queueLock = new();
     private readonly Dictionary<Type, List<Delegate>> _handlers = [];
     private readonly Queue<object> _eventQueue = new();
 
@@ -12,21 +14,30 @@ public sealed class EventBus : IEventBus
     {
         var type = typeof(TEvent);
 
-        if (!_handlers.TryGetValue(type, out var handlers))
+        lock (_handlersLock)
         {
-            handlers = [];
-            _handlers[type] = handlers;
-        }
+            if (!_handlers.TryGetValue(type, out var handlers))
+            {
+                handlers = [];
+                _handlers[type] = handlers;
+            }
 
-        handlers.Add(handler);
+            handlers.Add(handler);
+        }
 
         return new Subscription(() =>
         {
-            handlers.Remove(handler);
-
-            if (handlers.Count == 0)
+            lock (_handlersLock)
             {
-                _handlers.Remove(type);
+                if (_handlers.TryGetValue(type, out var handlers))
+                {
+                    handlers.Remove(handler);
+
+                    if (handlers.Count == 0)
+                    {
+                        _handlers.Remove(type);
+                    }
+                }
             }
         });
     }
@@ -38,15 +49,31 @@ public sealed class EventBus : IEventBus
 
     public void Enqueue<TEvent>(TEvent evt)
     {
-        _eventQueue.Enqueue(evt!);
+        lock (_queueLock)
+        {
+            _eventQueue.Enqueue(evt!);
+        }
     }
 
     public void Flush()
     {
-        while (_eventQueue.Count > 0)
+        List<object> batch;
+        lock (_queueLock)
         {
-            var evt = _eventQueue.Dequeue();
+            if (_eventQueue.Count == 0)
+            {
+                return;
+            }
 
+            batch = new List<object>(_eventQueue.Count);
+            while (_eventQueue.Count > 0)
+            {
+                batch.Add(_eventQueue.Dequeue());
+            }
+        }
+
+        foreach (var evt in batch)
+        {
             DispatchDynamic(evt);
         }
     }
@@ -54,13 +81,18 @@ public sealed class EventBus : IEventBus
     private void Dispatch<TEvent>(TEvent evt)
     {
         var type = typeof(TEvent);
+        Delegate[] snapshot;
 
-        if (!_handlers.TryGetValue(type, out var handlers))
+        lock (_handlersLock)
         {
-            return;
+            if (!_handlers.TryGetValue(type, out var handlers))
+            {
+                return;
+            }
+
+            snapshot = handlers.ToArray();
         }
 
-        var snapshot = handlers.ToArray();
         foreach (var handler in snapshot)
         {
             ((Action<TEvent>)handler)(evt);
@@ -70,13 +102,18 @@ public sealed class EventBus : IEventBus
     private void DispatchDynamic(object evt)
     {
         var type = evt.GetType();
+        Delegate[] snapshot;
 
-        if (!_handlers.TryGetValue(type, out var handlers))
+        lock (_handlersLock)
         {
-            return;
+            if (!_handlers.TryGetValue(type, out var handlers))
+            {
+                return;
+            }
+
+            snapshot = handlers.ToArray();
         }
 
-        var snapshot = handlers.ToArray();
         foreach (var handler in snapshot)
         {
             handler.DynamicInvoke(evt);

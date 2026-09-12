@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -288,6 +288,38 @@ public partial class PhysicsEngine
         return hitResult;
     }
 
+    /// <summary>
+    /// Probe ground height at the specified position.
+    /// </summary>
+    /// <param name="position">Position to test.</param>
+    /// <param name="walkableEntityId">Optional walkable entity ID.</param>
+    /// <param name="probeUp">The probe start height above the position, in meters.</param>
+    /// <param name="probeDown">The probe depth below the start, in meters.</param>
+    /// <returns>Z coordinate of ground hit, or null if no hit.</returns>
+    public float? GetGroundHeight(Vector3 position, ulong walkableEntityId = 0, float probeUp = 40f, float probeDown = 120f)
+    {
+        var from = position + new Vector3(0f, 0f, probeUp);
+        var distance = probeUp + probeDown;
+
+        var hitHandler = default(RayHitHandler);
+        hitHandler.T = distance;
+        hitHandler.StaticsOnly = true;
+        if (walkableEntityId != 0 && _entityIdToBody.TryGetValue(walkableEntityId, out var walkableBody))
+        {
+            hitHandler.HasWalkableBody = true;
+            hitHandler.WalkableBody = walkableBody;
+        }
+
+        Simulation.RayCast(from, new Vector3(0f, 0f, -1f), distance, BufferPool, ref hitHandler);
+
+        if (hitHandler.T < distance)
+        {
+            return from.Z - hitHandler.T;
+        }
+
+        return null;
+    }
+
     public void HandleProjectileImpact(CharacterEntity source, uint trace, SegmentRaycastHit hit, float impactRadius, float damage, bool isAbilityProjectile = false)
     {
         DebugProjectileHitCallbacks?.SendDebugProjectileImpact(source, trace, hit.HitPosition, hit.Normal);
@@ -375,13 +407,15 @@ public partial class PhysicsEngine
         var hitHandler = default(RayHitHandler);
         hitHandler.T = maxRange;
         hitHandler.AvoidSourceBody = true;
-        hitHandler.SourceBody = _entityIdToBody[source.EntityId];
+        hitHandler.SourceBody = _entityIdToBody.GetValueOrDefault(source.EntityId);
         Simulation.RayCast(origin, direction, float.MaxValue, BufferPool, ref hitHandler);
         if (hitHandler.T < maxRange)
         {
             outHit = true;
             outPos = origin + (direction * hitHandler.T);
-            outEnt = _bodyToEntityId[hitHandler.HitCollidable.BodyHandle];
+            outEnt = hitHandler.HitCollidable.Mobility != CollidableMobility.Static
+                ? _bodyToEntityId.GetValueOrDefault(hitHandler.HitCollidable.BodyHandle)
+                : 0;
         }
 
         return (outHit, outPos, outEnt);
@@ -452,6 +486,9 @@ public partial class PhysicsEngine
         public float T;
         public CollidableReference HitCollidable;
         public bool AvoidSourceBody;
+        public bool StaticsOnly;
+        public bool HasWalkableBody;
+        public BodyHandle WalkableBody;
         public BodyHandle SourceBody;
         public Vector3 Normal;
         public int ChildIndex;
@@ -459,6 +496,13 @@ public partial class PhysicsEngine
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool AllowTest(CollidableReference collidable)
         {
+            // StaticsOnly accepts static geometry, plus one optional walkable body
+            if (StaticsOnly && collidable.Mobility != CollidableMobility.Static
+                && !(HasWalkableBody && collidable.BodyHandle.Equals(WalkableBody)))
+            {
+                return false;
+            }
+
             if (AvoidSourceBody && collidable.Mobility != CollidableMobility.Static && collidable.BodyHandle.Equals(SourceBody))
             {
                 return false;
@@ -470,6 +514,12 @@ public partial class PhysicsEngine
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly bool AllowTest(CollidableReference collidable, int childIndex)
         {
+            if (StaticsOnly && collidable.Mobility != CollidableMobility.Static
+                && !(HasWalkableBody && collidable.BodyHandle.Equals(WalkableBody)))
+            {
+                return false;
+            }
+
             if (AvoidSourceBody && collidable.Mobility != CollidableMobility.Static && collidable.BodyHandle.Equals(SourceBody))
             {
                 return false;

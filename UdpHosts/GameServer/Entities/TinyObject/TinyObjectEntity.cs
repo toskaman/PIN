@@ -7,9 +7,11 @@ namespace GameServer.Entities.TinyObject;
 public sealed class TinyObjectEntity : BaseAptitudeEntity, IAptitudeTarget
 {
     public TinyObjectEntity(IShard shard, ulong eid, StaticDB.Records.dbcharacter.TinyObject info, Vector3 position, HostilityInfoData hostility, IEntity container, uint containerIndex)
-        : base(shard, eid, owner: null)
+        : base(shard, eid, owner: container as Character.CharacterEntity)
     {
         AeroEntityId = new EntityId() { Backing = EntityId, ControllerId = Controller.TinyObjectType };
+        Position = position;
+        HostilityInfo = hostility;
         Info = info;
         Data = new()
         {
@@ -129,5 +131,30 @@ public sealed class TinyObjectEntity : BaseAptitudeEntity, IAptitudeTarget
         // Member
         GetType().GetProperty($"StatusEffectsChangeTime_{index}").SetValue(this, time, null);
         GetType().GetProperty($"StatusEffects_{index}").SetValue(this, null, null);
+    }
+
+    public void SetPosition(Vector3 position)
+    {
+        Position = position;
+        UpdateData();
+    }
+
+    public void UpdateData()
+    {
+        Data = new()
+        {
+            TypeId = (ushort)Info.Id,
+            Position = Position,
+            HostilityInfo = HostilityInfo,
+        };
+
+        if (Container is Character.CharacterEntity charContainer)
+        {
+            charContainer.SetTinyObject(ContainerIndex, Data);
+        }
+        else if (Container is AreaVisualData.AreaVisualDataEntity avdContainer)
+        {
+            avdContainer.SetTinyObject(ContainerIndex, Data);
+        }
     }
 }

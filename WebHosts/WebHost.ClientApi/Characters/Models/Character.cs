@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace WebHost.ClientApi.Characters.Models;
@@ -26,6 +26,16 @@ public class Character
     public int ExpiresIn { get; set; }
     public string Race { get; set; }
     public IEnumerable<int> Migrations { get; set; }
+    public List<Items> BagItems { get; set; } = [];
+    public List<Resources> Resources { get; set; } = [];
+    public uint Crystite { get; set; } = 10000;
+    public uint RedBeans { get; set; } = 100;
+    public float LastPosX { get; set; }
+    public float LastPosY { get; set; }
+    public float LastPosZ { get; set; }
+    public uint LastZoneId { get; set; }
+    public uint CurrentHealth { get; set; }
+    public uint Experience { get; set; }
 }
 
 public class CharacterData

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Threading;
@@ -55,6 +55,11 @@ internal class GameServer : PacketServer
 
         var shardId = _serverId | (1u << 8) | (byte)GuidService.AdditionalTypes.Instance;
         _shard = new Shard(_gameTickRate, shardId, _settings, this, Logger);
+        _shard.PlayerDisconnected += player =>
+        {
+            _ = _clientMap.TryRemove(player.SocketId, out _);
+            Logger.Information("Pruned client [{SocketId}] from active client map", player.SocketId);
+        };
 
         _shard.Run(ct);
 
@@ -69,6 +74,12 @@ internal class GameServer : PacketServer
 
     protected override void HandlePacket(Packet packet, CancellationToken ct)
     {
+        if (packet.PacketData.Length < 4)
+        {
+            Logger.Warning("[GAME] Discarding malformed packet from {RemoteEndpoint}: length {Length} < 4 bytes.", packet.RemoteEndpoint, packet.PacketData.Length);
+            return;
+        }
+
         if (Logger.IsEnabled(Serilog.Events.LogEventLevel.Verbose))
         {
             Logger.Verbose("[GAME] {RemoteEndpoint} sent {PacketLength} bytes.", packet.RemoteEndpoint, packet.PacketData.Length);
@@ -76,6 +87,11 @@ internal class GameServer : PacketServer
         }
 
         var client = RetrieveClient(packet);
+        if (client == null)
+        {
+            return;
+        }
+
         client.HandlePacket(packet.PacketData[4..], packet);
     }
 

@@ -1,14 +1,15 @@
 using AeroMessages.GSS.Character;
 using AeroMessages.GSS.Character.Event;
 using GameServer.Entities;
+using GameServer.Entities.Character;
 
 namespace GameServer.Systems.MovementRelay;
 
 public class MovementRelay
 {
-    private readonly Shard _shard;
+    private readonly IShard _shard;
 
-    public MovementRelay(Shard shard)
+    public MovementRelay(IShard shard)
     {
         _shard = shard;
     }
@@ -44,7 +45,7 @@ public class MovementRelay
         character.MovementStateContainer.MovementStateValue = (ushort)movementStateValue;
 
         // Update with physics
-        _shard.Physics.UpdateEntity(character);
+        _shard.Physics?.UpdateEntity(character);
 
         // Confirm the pose with the client
         var confirmedPose = new ConfirmedPoseUpdate
@@ -71,6 +72,26 @@ public class MovementRelay
         client.NetChannels[ChannelType.UnreliableGss].SendMessage(confirmedPose, character.EntityId);
 
         // Forward update to remote clients
+        BroadcastCharacterPose(character, sendJumpActioned, input.ShortTime);
+
+        // Check zone border transitions for playing characters
+        if (character.Player is { Status: IPlayer.PlayerStatus.Playing })
+        {
+            _shard.ZoneTransitions?.ProcessPlayerMovement(character.Player, character.Position);
+        }
+    }
+
+    /// <summary>
+    ///     Sends the current pose of a character to all playing clients.
+    ///     The AI engine also uses this method for server-moved NPCs.
+    /// </summary>
+    public void BroadcastCharacterPose(Entities.Character.CharacterEntity character, bool sendJumpActioned = false, ushort jumpShortTime = 0)
+    {
+        // Keep the physics body in sync for server-moved characters (AI).
+        // ProcessMovementInput does this for players, but no code did it
+        // for NPCs. NPC hitboxes then stayed at their spawn position.
+        _shard.Physics?.UpdateEntity(character);
+
         var currentPose = new CurrentPoseUpdate
         {
             Data = new AeroMessages.GSS.CurrentPoseUpdateData
@@ -90,7 +111,7 @@ public class MovementRelay
             {
                 if (sendJumpActioned)
                 {
-                    remoteClient.NetChannels[ChannelType.UnreliableGss].SendMessage(new JumpActioned { ShortTime = input.ShortTime }, character.EntityId);
+                    remoteClient.NetChannels[ChannelType.UnreliableGss].SendMessage(new JumpActioned { ShortTime = jumpShortTime }, character.EntityId);
                 }
 
                 remoteClient.NetChannels[ChannelType.UnreliableGss].SendMessage(currentPose, character.EntityId);
@@ -104,7 +125,7 @@ public class MovementRelay
         vehicle.SetPoseData(input);
 
         // Update with physics
-        _shard.Physics.UpdateEntity(vehicle);
+        _shard.Physics?.UpdateEntity(vehicle);
 
         if (vehicle.ControllingPlayer?.CharacterEntity != null)
         {
@@ -131,6 +152,14 @@ public class MovementRelay
                     HaveDebugData = 0
                 }
             });
+        }
+
+        foreach (var seat in vehicle.Occupants.Values)
+        {
+            if (seat.Occupant is CharacterEntity passenger && passenger != vehicle.ControllingPlayer?.CharacterEntity)
+            {
+                passenger.SetPosition(input.Position);
+            }
         }
     }
 }

@@ -10,11 +10,11 @@ namespace GameServer.Systems.Combat;
 
 public class HitFeedback
 {
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly ILogger _logger;
     private readonly EntityManager.EntityManager _entityMan;
 
-    public HitFeedback(Shard shard)
+    public HitFeedback(IShard shard)
     {
         _shard = shard;
         _entityMan = shard.EntityMan;

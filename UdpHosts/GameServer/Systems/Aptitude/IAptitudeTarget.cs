@@ -13,6 +13,7 @@ public interface IAptitudeTarget
     public IShard Shard { get; } // From BaseEntity
     public Vector3 Position { get; } // From BaseEntity
     public CharacterEntity Owner { get; }
+    public HostilityInfoData HostilityInfo { get; } // From BaseEntity
 
     public List<EffectState> GetActiveEffects();
     public EffectState AddEffect(Effect effect, Context context);

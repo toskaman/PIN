@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -11,6 +11,7 @@ using AeroMessages.GSS.Character.View;
 using BepuUtilities;
 using GameServer.Data;
 using GameServer.Entities.Deployable;
+using GameServer.Entities.TinyObject;
 using GameServer.Enums;
 using GameServer.StaticDB;
 using GameServer.StaticDB.Records.customdata;
@@ -36,6 +37,8 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 {
     public const byte MaxMapMarkerCount = 64;
     public const byte MaxTinyCount = 32;
+    public const float MaxAuthoritativeVelocity = 120f;
+    public const float MaxTeleportStepDistance = 150f;
     private const int _maxMovementSamples = 32; // ~1.6s at 20 samples/s
     private const int _maxExtrapolationMs = 100; // How far to predict beyond the newest sample
     private const float _fallbackRunSpeed = 4.5f; // TODO: Derive from SDB/character stats
@@ -84,10 +87,15 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public bool CanBleedout { get; set; }
     public short TimeSinceLastJump { get; set; }
     public bool IsAirborne { get; set; }
+    public bool IsTeleporting { get; set; }
     public bool IsMoving { get => MovementStateContainer.Sprint || MovementStateContainer.Movement; }
     public bool IsCrouching { get => MovementStateContainer.Crouch; }
     public bool IsAttached { get => AttachedToEntity != null; }
     public bool IsAlive { get => CharacterState.State.Equals(CharacterStateData.CharacterStatus.Living); }
+    public bool IsInForcedMovement { get; set; }
+    public bool IsShooting => Character_CombatView != null && Character_CombatView.WeaponBurstFiredProp > Character_CombatView.WeaponBurstEndedProp;
+    public List<uint> ExtraLootTables { get; } = [];
+    public uint TypeId { get; set; }
 
     public Dictionary<PermissionFlagsData.CharacterPermissionFlags, bool> CurrentPermissions { get; set; } = new Dictionary<PermissionFlagsData.CharacterPermissionFlags, bool>()
     {
@@ -130,6 +138,8 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public StaticInfoData StaticInfo { get; set; }
     public ulong ArmyGUID { get; set; }
     public sbyte ArmyIsOfficer { get; set; }
+    public ulong SquadId { get; set; }
+    public bool IsSquadLeader { get; set; }
     public CharacterStateData CharacterState { get; set; }
     public int TimePlayed { get; set; }
     public MaxVital MaxShields { get; private set; }
@@ -157,6 +167,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public IEntity AttachedToEntity { get; set; }
     public int SelectedLoadout { get; set; }
     public List<DeployableEntity> OwnedDeployables { get; set; } = [];
+    public List<TinyObjectEntity> OwnedTinyObjects { get; } = [];
     public RespawnTimesData? RespawnTimes { get; private set; }
     public IEntity InteractionTarget { get; set; }
 
@@ -257,6 +268,8 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
     public void LoadMonster(uint typeId)
     {
+        TypeId = typeId;
+
         // TODO: GetMonsterVisualOptions
         var monsterInfo = SDBInterface.GetMonster(typeId);
         var chassisWarpaint = SDBUtils.GetChassisWarpaint(monsterInfo.ChassisId, monsterInfo.FullbodyWarpaintPaletteId, monsterInfo.ArmorWarpaintPaletteId, monsterInfo.BodysuitWarpaintPaletteId, monsterInfo.GlowWarpaintPaletteId);
@@ -936,10 +949,37 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
     public void SetPoseData(MovementPoseData poseData, ushort shortTime)
     {
-        Position = poseData.PosRotState.Pos;
+        var targetPos = poseData.PosRotState.Pos;
+        var targetVel = poseData.Velocity;
+
+        // Anti-cheat & validation: reject NaNs or Infs
+        if (float.IsNaN(targetPos.X) || float.IsNaN(targetPos.Y) || float.IsNaN(targetPos.Z) ||
+            float.IsInfinity(targetPos.X) || float.IsInfinity(targetPos.Y) || float.IsInfinity(targetPos.Z))
+        {
+            targetPos = Position;
+            targetVel = Vector3.Zero;
+        }
+
+        // Clamp velocity vector magnitude to maximum authoritative velocity
+        if (targetVel.LengthSquared() > MaxAuthoritativeVelocity * MaxAuthoritativeVelocity)
+        {
+            targetVel = Vector3.Normalize(targetVel) * MaxAuthoritativeVelocity;
+        }
+
+        // Anti-cheat position sanity: if moving too far in a single pose update without a teleport flag
+        if (!IsTeleporting && Position != Vector3.Zero)
+        {
+            var delta = targetPos - Position;
+            if (delta.LengthSquared() > MaxTeleportStepDistance * MaxTeleportStepDistance)
+            {
+                targetPos = Position + (Vector3.Normalize(delta) * MaxTeleportStepDistance);
+            }
+        }
+
+        Position = targetPos;
         Orientation = poseData.PosRotState.Rot;
         MovementState = poseData.PosRotState.MovementState;
-        Velocity = poseData.Velocity;
+        Velocity = targetVel;
         AimDirection = poseData.Aim;
         MovementShortTime = shortTime;
         RefreshMovementView();
@@ -1111,9 +1151,16 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     {
         AttachedToEntity = entity;
         AttachedTo = newValue;
-        Collision.AttachmentPoseId = pose;
-        Collision.AttachmentPoseOffset = poseOffset;
-        Character_ObserverView.AttachedToProp = AttachedTo;
+        if (Collision != null)
+        {
+            Collision.AttachmentPoseId = pose;
+            Collision.AttachmentPoseOffset = poseOffset;
+        }
+
+        if (Character_ObserverView != null)
+        {
+            Character_ObserverView.AttachedToProp = AttachedTo;
+        }
 
         if (Character_BaseController != null)
         {
@@ -1125,10 +1172,18 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     {
         AttachedToEntity = null;
         AttachedTo = null;
-        Collision.AttachmentPoseId = 0;
-        Collision.AttachmentPoseOffset = Vector3.Zero;
-        Character_ObserverView.AttachedToProp = AttachedTo;
-        Character_ObserverView.SnapMountProp = 0;
+        if (Collision != null)
+        {
+            Collision.AttachmentPoseId = 0;
+            Collision.AttachmentPoseOffset = Vector3.Zero;
+        }
+
+        if (Character_ObserverView != null)
+        {
+            Character_ObserverView.AttachedToProp = AttachedTo;
+            Character_ObserverView.SnapMountProp = 0;
+        }
+
         if (Character_BaseController != null)
         {
             Character_BaseController.AttachedToProp = AttachedTo;
@@ -1159,10 +1214,15 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             Character_CombatView.GetType().GetProperty($"StatusEffects_{index}Prop").SetValue(Character_CombatView, null, null);
         }
 
-        Shard.EntityMan.FlushChanges(this);
+        Shard.EntityMan?.FlushChanges(this);
     }
 
-    public void AddMapMarker(ulong encounterId, PersonalMapMarkerData data)
+    public byte AddMapMarker(PersonalMapMarkerData data)
+    {
+        return AddMapMarker(data.EncounterId.Backing, data);
+    }
+
+    public byte AddMapMarker(ulong encounterId, PersonalMapMarkerData data)
     {
         byte firstFreeIndex = InvalidIndex;
         for (byte i = 0; i < MaxMapMarkerCount; i++)
@@ -1189,10 +1249,25 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         _mapMarkers[firstFreeIndex] = state;
 
         SetMapMarker(firstFreeIndex, data);
+        Shard.EntityMan?.FlushChanges(this);
+        return firstFreeIndex;
+    }
+
+    public void RemoveMapMarker(byte index)
+    {
+        if (index >= MaxMapMarkerCount || _mapMarkers[index] == null)
+        {
+            return;
+        }
+
+        _mapMarkers[index] = null;
+        SetMapMarker(index, null);
+        Shard.EntityMan?.FlushChanges(this);
     }
 
     public void RemoveEncounterMapMarkers(ulong encounterId)
     {
+        var changed = false;
         for (byte i = 0; i < _mapMarkers.Length; i++)
         {
             if (_mapMarkers[i] == null)
@@ -1202,8 +1277,34 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
             if (_mapMarkers[i].EncounterId.Backing == encounterId)
             {
+                _mapMarkers[i] = null;
                 SetMapMarker(i, null);
+                changed = true;
             }
+        }
+
+        if (changed)
+        {
+            Shard.EntityMan?.FlushChanges(this);
+        }
+    }
+
+    public void ClearMapMarkers()
+    {
+        var changed = false;
+        for (byte i = 0; i < _mapMarkers.Length; i++)
+        {
+            if (_mapMarkers[i] != null)
+            {
+                _mapMarkers[i] = null;
+                SetMapMarker(i, null);
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            Shard.EntityMan?.FlushChanges(this);
         }
     }
 
@@ -1271,7 +1372,23 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
         return _weaponDetailsCache[index, modeIndex];
     }
-    #nullable disable
+
+    /// <summary>
+    ///     Returns the muzzle height for NPC projectiles. It is the top of
+    ///     the scaled physics capsule of the rig. The AIEngine value
+    ///     NpcMuzzleFraction adjusts it.
+    /// </summary>
+    public float GetNpcMuzzleHeight()
+    {
+        var height = 1.62f;
+        if (Collision is CharacterCollisionComponent { PoseTypeRecord: not null } collision
+            && collision.PoseTypeRecord.PhysicsHeight > 0.1f)
+        {
+            height = collision.PoseTypeRecord.PhysicsHeight * Math.Max(collision.Scale, 0.1f);
+        }
+
+        return Math.Clamp(height * AIEngine.NpcMuzzleFraction, 0.3f, 4f);
+    }
 
     public Vector3 GetProjectileOrigin()
     {
@@ -1616,6 +1733,32 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         return true;
     }
 
+    public byte GetDamageResponseId()
+    {
+        if (IsPlayerControlled)
+        {
+            uint chassisId = CurrentLoadout?.ChassisID ?? 0;
+            if (chassisId != 0)
+            {
+                var battleframe = SDBInterface.GetBattleframe(chassisId);
+                if (battleframe != null)
+                {
+                    return battleframe.DamageResponse;
+                }
+            }
+        }
+        else if (TypeId != 0)
+        {
+            var monsterInfo = SDBInterface.GetMonster(TypeId);
+            if (monsterInfo != null)
+            {
+                return monsterInfo.DamageResponseId;
+            }
+        }
+
+        return 0;
+    }
+
     public ulong GetCurrentPermissionsValue()
     {
         ulong result = 0ul;
@@ -1650,6 +1793,11 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public void SetTinyObject(uint index, TinyObjectData data)
     {
         SetIndexOfArrayProperty(Character_TinyObjectView, "TinyObjects", index, data);
+    }
+
+    public void ClearTinyObject(uint index)
+    {
+        ClearIndexOfArrayProperty(Character_TinyObjectView, "TinyObjects", index);
     }
 
     public void SetInteractionTarget(IEntity target)
@@ -1792,12 +1940,12 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
     private void SetIndexOfArrayProperty(IAeroViewInterface view, string propertyName, uint index, object data)
     {
-        view.GetType().GetProperty($"{propertyName}_{index}Prop").SetValue(view, data, null);
+        view.GetType().GetProperty($"{propertyName}_{index}Prop")?.SetValue(view, data, null);
     }
 
     private void ClearIndexOfArrayProperty(IAeroViewInterface view, string propertyName, uint index)
     {
-        view.GetType().GetProperty($"{propertyName}_{index}Prop").SetValue(view, null, null);
+        view.GetType().GetProperty($"{propertyName}_{index}Prop")?.SetValue(view, null, null);
     }
 
     private uint GetFreeIndexOfArrayProperty(IAeroViewInterface view, string propertyName, uint max)
@@ -1805,7 +1953,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         uint firstFreeIndex = InvalidIndex;
         for (byte i = 0; i < max; i++)
         {
-            var obj = view.GetType().GetProperty($"{propertyName}_{i}Prop").GetValue(view);
+            var obj = view.GetType().GetProperty($"{propertyName}_{i}Prop")?.GetValue(view);
             if (obj == null)
             {
                 if (firstFreeIndex == InvalidIndex)
@@ -1824,7 +1972,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         bool result = false;
         for (byte i = 0; i < max; i++)
         {
-            var obj = view.GetType().GetProperty($"{propertyName}_{i}Prop").GetValue(view);
+            var obj = view.GetType().GetProperty($"{propertyName}_{i}Prop")?.GetValue(view);
             if (obj != null)
             {
                 result = true;
@@ -2197,16 +2345,16 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     {
         for (int i = 0; i < 32; i++)
         {
-            var sourceTime = GetType().GetProperty($"StatusEffectsChangeTime_{i}").GetValue(this);
-            var sourceData = GetType().GetProperty($"StatusEffects_{i}").GetValue(this);
+            var sourceTime = GetType().GetProperty($"StatusEffectsChangeTime_{i}")?.GetValue(this);
+            var sourceData = GetType().GetProperty($"StatusEffects_{i}")?.GetValue(this);
 
-            Character_CombatView.GetType().GetProperty($"StatusEffectsChangeTime_{i}Prop").SetValue(Character_CombatView, sourceTime, null);
-            Character_CombatView.GetType().GetProperty($"StatusEffects_{i}Prop").SetValue(Character_CombatView, sourceData, null);
+            Character_CombatView.GetType().GetProperty($"StatusEffectsChangeTime_{i}Prop")?.SetValue(Character_CombatView, sourceTime, null);
+            Character_CombatView.GetType().GetProperty($"StatusEffects_{i}Prop")?.SetValue(Character_CombatView, sourceData, null);
 
             if (Character_CombatController != null)
             {
-                Character_CombatController.GetType().GetProperty($"StatusEffectsChangeTime_{i}Prop").SetValue(Character_CombatController, sourceTime, null);
-                Character_CombatController.GetType().GetProperty($"StatusEffects_{i}Prop").SetValue(Character_CombatController, sourceData, null);
+                Character_CombatController.GetType().GetProperty($"StatusEffectsChangeTime_{i}Prop")?.SetValue(Character_CombatController, sourceTime, null);
+                Character_CombatController.GetType().GetProperty($"StatusEffects_{i}Prop")?.SetValue(Character_CombatController, sourceData, null);
             }
         }
     }
@@ -2228,7 +2376,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             Attributes = [],
         };
 
-        public WeaponTemplateResult Weapon;
+        public WeaponTemplateResult? Weapon;
         public uint WeaponId;
         public WeaponSpreadProfile SpreadProfile;
         public float RateOfFire;

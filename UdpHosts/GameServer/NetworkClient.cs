@@ -85,13 +85,20 @@ public class NetworkClient : INetworkClient
 
         var index = 0;
         var headerSize = Unsafe.SizeOf<GamePacketHeader>();
-        while (index + 2 < data.Length)
+        while (index + 2 <= data.Length)
         {
             var header = new GamePacketHeader(BinaryPrimitives.ReadUInt16BigEndian(data.Span.Slice(index, 2)));
 
-            if (header.Length == 0 || data.Length < header.Length + index)
+            if (header.Length < headerSize || data.Length < header.Length + index)
             {
                 break;
+            }
+
+            if (!NetChannels.ContainsKey(header.Channel))
+            {
+                Logger.Warning("Discarding game packet on unconfigured channel {Channel}", header.Channel);
+                index += header.Length;
+                continue;
             }
 
             var gamePacket = new GamePacket(header, data.Slice(index + headerSize, header.Length - headerSize), packet.Received);
@@ -205,124 +212,164 @@ public class NetworkClient : INetworkClient
 
     private void GSS_PacketAvailable(GamePacket packet)
     {
-        var typecode = packet.Read<byte>();
-        Span<byte> entity = stackalloc byte[8];
-        packet.Read(7).ToArray().CopyTo(entity);
-        var entityId = BitConverter.ToUInt64(entity) << 8;
-        var messageId = packet.Read<byte>();
-
-        WireIds.ResolveGssRoute(AssignedShard.Settings.GssProtocolVersion, typecode, out var ns, out var viewOrdinal);
-        var connection = Factory.Get(ns, viewOrdinal);
-
-        if (connection == null)
+        try
         {
-            Logger.Verbose("---> No controller for GSS typecode; Typecode = {Typecode} (ns-{Ns} view-{ViewOrdinal}) Entity = 0x{EntityId:X16} MsgID = {MessageId}!", typecode, ns, viewOrdinal, entityId, messageId);
-            Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
-            return;
-        }
+            if (packet.BytesRemaining < 9)
+            {
+                Logger.Warning("Malformed GSS packet: requires at least 9 bytes (1 typecode + 7 entityId + 1 messageId), but had {Remaining}", packet.BytesRemaining);
+                return;
+            }
 
-        Logger.Verbose("--> {Channel}: Typecode = {Typecode} ({TypecodeName}) Entity = 0x{EntityId:X16} MsgID = {MessageId}", packet.Header.Channel, typecode, connection.TypecodeName, entityId, messageId);
-        connection.HandlePacket(this, Player, entityId, messageId, packet, Logger);
+            var typecode = packet.Read<byte>();
+            Span<byte> entity = stackalloc byte[8];
+            packet.Read(7).ToArray().CopyTo(entity);
+            var entityId = BitConverter.ToUInt64(entity) << 8;
+            var messageId = packet.Read<byte>();
+
+            WireIds.ResolveGssRoute(AssignedShard.Settings.GssProtocolVersion, typecode, out var ns, out var viewOrdinal);
+            var connection = Factory.Get(ns, viewOrdinal);
+
+            if (connection == null)
+            {
+                Logger.Verbose("---> No controller for GSS typecode; Typecode = {Typecode} (ns-{Ns} view-{ViewOrdinal}) Entity = 0x{EntityId:X16} MsgID = {MessageId}!", typecode, ns, viewOrdinal, entityId, messageId);
+                Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
+                return;
+            }
+
+            Logger.Verbose("--> {Channel}: Typecode = {Typecode} ({TypecodeName}) Entity = 0x{EntityId:X16} MsgID = {MessageId}", packet.Header.Channel, typecode, connection.TypecodeName, entityId, messageId);
+            connection.HandlePacket(this, Player, entityId, messageId, packet, Logger);
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning(ex, "Error processing GSS packet on channel {Channel}", packet.Header.Channel);
+        }
     }
 
     private void Matrix_PacketAvailable(GamePacket packet)
     {
-        var wireId = packet.Read<byte>();
-        var ordinal = MatrixTables.FindMessage(AssignedShard.Settings.MatrixProtocolVersion, wireId);
-
-        if (ordinal < 0)
+        try
         {
-            Logger.Warning("---> Unrecognized Matrix Packet (mid-{MessageId}) on protocol {Version}!!!", wireId, AssignedShard.Settings.MatrixProtocolVersion);
-            Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
-            return;
+            if (packet.BytesRemaining < 1)
+            {
+                Logger.Warning("Malformed Matrix packet: requires at least 1 byte wireId, had 0");
+                return;
+            }
+
+            var wireId = packet.Read<byte>();
+            var ordinal = MatrixTables.FindMessage(AssignedShard.Settings.MatrixProtocolVersion, wireId);
+
+            if (ordinal < 0)
+            {
+                Logger.Warning("---> Unrecognized Matrix Packet (mid-{MessageId}) on protocol {Version}!!!", wireId, AssignedShard.Settings.MatrixProtocolVersion);
+                Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
+                return;
+            }
+
+            var messageId = (MatrixMessage)ordinal;
+            Logger.Verbose("--> {Channel}: MsgID = {Message} ({MessageId})", ChannelType.Matrix, messageId, wireId);
+
+            switch (messageId)
+            {
+                case MatrixMessage.Login:
+                    var aeroLogin = packet.Unpack<Login>();
+                    Player.Login(aeroLogin.CharacterGuid);
+                    break;
+                case MatrixMessage.EnterZoneAck:
+                    Factory.Get<BaseController>().Init(this, Player, AssignedShard, Logger);
+                    Factory.Get<CombatController>().Init(this, Player, AssignedShard, Logger);
+                    Factory.Get<MissionAndMarkerController>().Init(this, Player, AssignedShard, Logger);
+                    Player.EnterZoneAck();
+                    break;
+                case MatrixMessage.ExitZoneAck:
+                    Player.ExitZoneAck();
+                    break;
+                case MatrixMessage.KeyframeRequest:
+                    var query = packet.Unpack<KeyframeRequest>();
+                    Logger.Verbose("KeyframeRequest with {EntityRequests} entity requests and {RefRequests} ref requests. Total scoped for player: {ScopedEntitiesForPlayer}",
+                        query.EntityRequests?.Length ?? 0,
+                        query.RefRequests?.Length ?? 0,
+                        AssignedShard.EntityMan.GetNumberOfScopedEntities(Player));
+                    foreach (var request in query.EntityRequests)
+                    {
+                        byte typecode = (byte)(request.Entity & 0x00000000000000FFul);
+                        var entityId = request.Entity & 0xffffffffffffff00;
+                        AssignedShard.EntityMan.KeyframeRequest(this, Player, entityId, typecode, request.Checksum);
+                    }
+
+                    break;
+                case MatrixMessage.ClientStatus:
+                    NetChannels[ChannelType.Matrix].SendMessage(new MatrixStatus
+                    {
+                        MatrixBytesPerSecond = 0,
+                        GameShapedBytes = 0,
+                        PacketUploss = 0,
+                        PacketDownloss = 0,
+                        Unk5 = 0,
+                        IsEverlastingGobsocket = 0,
+                        HaveUnk7 = 0,
+                        Unk8 = []
+                    });
+                    break;
+                case MatrixMessage.LogInstrumentation:
+                    break;
+            }
         }
-
-        var messageId = (MatrixMessage)ordinal;
-        Logger.Verbose("--> {Channel}: MsgID = {Message} ({MessageId})", ChannelType.Matrix, messageId, wireId);
-
-        switch (messageId)
+        catch (Exception ex)
         {
-            case MatrixMessage.Login:
-                var aeroLogin = packet.Unpack<Login>();
-                Player.Login(aeroLogin.CharacterGuid);
-                break;
-            case MatrixMessage.EnterZoneAck:
-                Factory.Get<BaseController>().Init(this, Player, AssignedShard, Logger);
-                Factory.Get<CombatController>().Init(this, Player, AssignedShard, Logger);
-                Player.EnterZoneAck();
-                break;
-            case MatrixMessage.ExitZoneAck:
-                Player.ExitZoneAck();
-                break;
-            case MatrixMessage.KeyframeRequest:
-                var query = packet.Unpack<KeyframeRequest>();
-                Logger.Verbose("KeyframeRequest with {EntityRequests} entity requests and {RefRequests} ref requests. Total scoped for player: {ScopedEntitiesForPlayer}",
-                    query.EntityRequests?.Length ?? 0,
-                    query.RefRequests?.Length ?? 0,
-                    AssignedShard.EntityMan.GetNumberOfScopedEntities(Player));
-                foreach (var request in query.EntityRequests)
-                {
-                    byte typecode = (byte)(request.Entity & 0x00000000000000FFul);
-                    var entityId = request.Entity & 0xffffffffffffff00;
-                    AssignedShard.EntityMan.KeyframeRequest(this, Player, entityId, typecode, request.Checksum);
-                }
-
-                break;
-            case MatrixMessage.ClientStatus:
-                NetChannels[ChannelType.Matrix].SendMessage(new MatrixStatus
-                {
-                    MatrixBytesPerSecond = 0,
-                    GameShapedBytes = 0,
-                    PacketUploss = 0,
-                    PacketDownloss = 0,
-                    Unk5 = 0,
-                    IsEverlastingGobsocket = 0,
-                    HaveUnk7 = 0,
-                    Unk8 = []
-                });
-                break;
-            case MatrixMessage.LogInstrumentation:
-                break;
+            Logger.Warning(ex, "Error processing Matrix packet");
         }
     }
 
     private void Control_PacketAvailable(GamePacket packet)
     {
-        var messageId = packet.Read<ControlPacketType>();
-        Logger.Verbose("--> {Channel}: MsgID = {Message} ({MessageId})", ChannelType.Control, messageId, (byte)messageId);
-
-        switch (messageId)
+        try
         {
-            case ControlPacketType.CloseConnection:
-                Logger.Information("RECEIVED CloseConnection");
-                NetClientStatus = ClientStatus.Disconnecting;
-                AssignedShard.MigrateOut((INetworkPlayer)this);
-                break;
-            case ControlPacketType.MatrixAck:
-                // TODO: Track reliable packets
-                var matrixAckPackage = packet.Unpack<MatrixAck>();
-                Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(matrixAckPackage.AckForNum), ChannelType.Matrix);
-                break;
-            case ControlPacketType.ReliableGSSAck:
-                // TODO: Track reliable packets
-                var reliableGssAckPackage = packet.Unpack<GSSAck>();
-                Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(reliableGssAckPackage.AckForNum), ChannelType.ReliableGss);
-                break;
-            case ControlPacketType.TimeSyncRequest:
-                var timeSyncRequestPackage = packet.Unpack<TimeSyncRequest>();
-                NetChannels[ChannelType.Control].SendMessage(new TimeSyncResponse()
-                {
-                    ClientTime = timeSyncRequestPackage.ClientTime,
-                    ServerTime = unchecked(AssignedShard.CurrentTimeLong * 1000)
-                });
-                break;
-            case ControlPacketType.MTUProbe:
-                // TODO: ???
-                break;
-            default:
-                Logger.Warning("---> Unrecognized Control Packet {Message} ({MessageId:X2})!!!", messageId, (byte)messageId);
-                Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
-                break;
+            if (packet.BytesRemaining < 1)
+            {
+                Logger.Warning("Malformed Control packet: requires at least 1 byte messageId, had 0");
+                return;
+            }
+
+            var messageId = packet.Read<ControlPacketType>();
+            Logger.Verbose("--> {Channel}: MsgID = {Message} ({MessageId})", ChannelType.Control, messageId, (byte)messageId);
+
+            switch (messageId)
+            {
+                case ControlPacketType.CloseConnection:
+                    Logger.Information("RECEIVED CloseConnection");
+                    NetClientStatus = ClientStatus.Disconnecting;
+                    AssignedShard.MigrateOut((INetworkPlayer)this);
+                    break;
+                case ControlPacketType.MatrixAck:
+                    // TODO: Track reliable packets
+                    var matrixAckPackage = packet.Unpack<MatrixAck>();
+                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(matrixAckPackage.AckForNum), ChannelType.Matrix);
+                    break;
+                case ControlPacketType.ReliableGSSAck:
+                    // TODO: Track reliable packets
+                    var reliableGssAckPackage = packet.Unpack<GSSAck>();
+                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(reliableGssAckPackage.AckForNum), ChannelType.ReliableGss);
+                    break;
+                case ControlPacketType.TimeSyncRequest:
+                    var timeSyncRequestPackage = packet.Unpack<TimeSyncRequest>();
+                    NetChannels[ChannelType.Control].SendMessage(new TimeSyncResponse()
+                    {
+                        ClientTime = timeSyncRequestPackage.ClientTime,
+                        ServerTime = unchecked(AssignedShard.CurrentTimeLong * 1000)
+                    });
+                    break;
+                case ControlPacketType.MTUProbe:
+                    // TODO: ???
+                    break;
+                default:
+                    Logger.Warning("---> Unrecognized Control Packet {Message} ({MessageId:X2})!!!", messageId, (byte)messageId);
+                    Logger.Warning(">  {PacketData}", BitConverter.ToString(packet.PacketData.ToArray()).Replace("-", " "));
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning(ex, "Error processing Control packet");
         }
     }
 

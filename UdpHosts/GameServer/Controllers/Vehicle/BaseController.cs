@@ -1,4 +1,4 @@
-﻿using Aero.Protocol;
+using Aero.Protocol;
 using AeroMessages.GSS.Vehicle.Command;
 using GameServer.Entities;
 using GameServer.Extensions;
@@ -57,5 +57,30 @@ public class BaseController : Base
 
         var vehicle = entity as Entities.Vehicle.VehicleEntity;
         vehicle.SetEffectsFlags(query.UnkByte2_HeadlightEnabled);
+    }
+
+    [MessageID(GssVehicleCommand.ReceiveCollisionDamage)]
+    public void ReceiveCollisionDamage(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var query = packet.Unpack<ReceiveCollisionDamage>();
+        client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out IEntity entity);
+        if (entity is not Entities.Vehicle.VehicleEntity vehicle)
+        {
+            return;
+        }
+
+        const int collisionDamage = 150;
+        client.AssignedShard.Damage?.ApplyDamage(vehicle, collisionDamage);
+    }
+
+    [MessageID(GssVehicleCommand.SinAcquire_Source)]
+    public void SinAcquireSource(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var query = packet.Unpack<SinAcquireSource>();
+        client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out IEntity entity);
+        if (entity is not Entities.Vehicle.VehicleEntity vehicle)
+        {
+            return;
+        }
     }
 }

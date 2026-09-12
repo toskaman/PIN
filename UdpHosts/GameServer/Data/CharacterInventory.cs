@@ -153,6 +153,43 @@ public class CharacterInventory
         SendResourceUpdate(sdbId);
     }
 
+    public void AddItemOrResource(uint sdbId, uint quantity = 1)
+    {
+        if (sdbId == 0 || quantity == 0)
+        {
+            return;
+        }
+
+        var itemInfo = SDBInterface.GetRootItem(sdbId);
+        bool isResource = _resources.ContainsKey(sdbId) ||
+                          sdbId == 10 || // Crystite
+                          sdbId == 56 || // Beta Crystite / Credits
+                          sdbId == 82628 || // Melded Crystite
+                          (itemInfo != null && (itemInfo.Type == (byte)ItemType.ResourceItem || itemInfo.StackSize > 1));
+
+        if (isResource)
+        {
+            AddResource(sdbId, quantity);
+        }
+        else
+        {
+            for (uint i = 0; i < quantity; i++)
+            {
+                CreateItem(sdbId);
+            }
+        }
+    }
+
+    public uint GetResourceQuantity(uint sdbId)
+    {
+        return _resources.TryGetValue(sdbId, out var res) ? res.Quantity : 0u;
+    }
+
+    public bool HasItem(uint sdbId)
+    {
+        return _items.Values.Any(i => i.SdbId == sdbId);
+    }
+
     public bool ConsumeResource(uint sdbId, uint cost)
     {
         if (!_resources.TryGetValue(sdbId, out var res))
@@ -182,9 +219,36 @@ public class CharacterInventory
         }
     }
 
-    public uint GetResourceQuantity(uint sdbId)
+    public bool ConsumeItem(uint sdbId, uint quantity = 1)
     {
-        return _resources.TryGetValue(sdbId, out var value) ? value.Quantity : 0;
+        var matching = _items.Where(kvp => kvp.Value.SdbId == sdbId).Take((int)quantity).ToList();
+        if (matching.Count < quantity)
+        {
+            return false;
+        }
+
+        foreach (var kvp in matching)
+        {
+            _items.Remove(kvp.Key);
+        }
+
+        SendFullInventory();
+        return true;
+    }
+
+    public bool ConsumeItemOrResource(uint sdbId, uint quantity = 1)
+    {
+        if (_resources.ContainsKey(sdbId) || sdbId == 10 || sdbId == 56 || sdbId == 82628)
+        {
+            return ConsumeResource(sdbId, quantity);
+        }
+
+        if (_items.Values.Any(i => i.SdbId == sdbId))
+        {
+            return ConsumeItem(sdbId, quantity);
+        }
+
+        return false;
     }
 
     public void AddLoadout(Loadout loadout)
@@ -196,18 +260,22 @@ public class CharacterInventory
     {
         if (_items.Count > (255 * 3) - 1)
         {
-            throw new NotImplementedException("Too many items in inventory, CharacterInventory.SendFullInventory has to be updated");
+            _logger.Warning("Too many items in inventory ({Count}), clamping to maximum supported items for full inventory packet", _items.Count);
         }
 
         if (_resources.Count > 254)
         {
-            throw new NotImplementedException("Too many resources in inventory, CharacterInventory.SendFullInventory has to be updated");
+            _logger.Warning("Too many resources in inventory ({Count}), clamping to maximum supported resources for full inventory packet", _resources.Count);
         }
 
         if (_loadouts.Count > 254)
         {
-            throw new NotImplementedException("Too many loadouts in inventory, CharacterInventory.SendFullInventory has to be updated");
+            _logger.Warning("Too many loadouts in inventory ({Count}), clamping to maximum supported loadouts for full inventory packet", _loadouts.Count);
         }
+
+        var allItems = _items.Values.Take((255 * 3) - 1).ToArray();
+        var resourcesList = _resources.Values.Take(254).ToArray();
+        var loadoutsList = _loadouts.Values.Take(254).ToArray();
 
         var update = new InventoryUpdate()
         {
@@ -218,39 +286,41 @@ public class CharacterInventory
             ItemsPart2 = [],
             ItemsPart3Length = 0,
             ItemsPart3 = [],
-            Resources = [.. _resources.Values],
-            Loadouts = [.. _loadouts.Values],
+            Resources = resourcesList,
+            Loadouts = loadoutsList,
             Unk = 1,
             SecondItems = [],
             SecondResources = []
         };
 
-        if (_items.Count >= 255)
+        if (allItems.Length >= 255)
         {
-            var tmp = _items.Values.ToArray();
             update.ItemsPart1Length = 255;
-            update.ItemsPart1Full = tmp[..255];
-            if (_items.Count >= 510)
+            update.ItemsPart1Full = allItems[..255];
+            if (allItems.Length >= 510)
             {
                 update.ItemsPart2Length = 255;
-                update.ItemsPart2Full = tmp[255..510];
+                update.ItemsPart2Full = allItems[255..510];
 
-                update.ItemsPart3Length = (byte)tmp[510..^0].Length;
-                update.ItemsPart3 = tmp[510..^0];
+                update.ItemsPart3Length = (byte)allItems[510..^0].Length;
+                update.ItemsPart3 = allItems[510..^0];
             }
             else
             {
-                update.ItemsPart2Length = (byte)tmp[255..^0].Length;
-                update.ItemsPart2 = tmp[255..^0];
+                update.ItemsPart2Length = (byte)allItems[255..^0].Length;
+                update.ItemsPart2 = allItems[255..^0];
             }
         }
         else
         {
-            update.ItemsPart1Length = (byte)_items.Count;
-            update.ItemsPart1 = [.. _items.Values];
+            update.ItemsPart1Length = (byte)allItems.Length;
+            update.ItemsPart1 = allItems;
         }
 
-        _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        if (_player?.NetChannels != null && _player.NetChannels.ContainsKey(ChannelType.ReliableGss))
+        {
+            _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        }
     }
 
     public void SendItemUpdate(ulong guid)
@@ -280,7 +350,10 @@ public class CharacterInventory
             SecondResources = []
         };
 
-        _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        if (_player?.NetChannels != null && _player.NetChannels.ContainsKey(ChannelType.ReliableGss))
+        {
+            _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        }
     }
 
     public void SendResourceUpdate(uint sdbId)
@@ -310,7 +383,10 @@ public class CharacterInventory
             SecondResources = []
         };
 
-        _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        if (_player?.NetChannels != null && _player.NetChannels.ContainsKey(ChannelType.ReliableGss))
+        {
+            _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        }
     }
 
     public void SendEquipmentChanges(ulong oldItemGuid, ulong newItemGuid)
@@ -352,7 +428,10 @@ public class CharacterInventory
             SecondResources = []
         };
 
-        _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        if (_player?.NetChannels != null && _player.NetChannels.ContainsKey(ChannelType.ReliableGss))
+        {
+            _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+        }
     }
 
     public void EquipItemByGUID(int loadoutId, LoadoutSlotType slot, ulong guid)

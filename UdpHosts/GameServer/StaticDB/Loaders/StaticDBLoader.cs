@@ -6,6 +6,7 @@ using System.Linq;
 using FauFau.Formats;
 using Records.apt;
 using Records.aptfs;
+using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
 using Records.dbitems;
@@ -182,6 +183,26 @@ public class StaticDBLoader : ISDBLoader
         return LoadStaticDB<BattleframeVisuals>("dbitems::BattleframeVisuals")
         .GroupBy(row => row.VisualGroup)
         .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
+    public Dictionary<uint, LootTable> LoadLootTable()
+    {
+        return LoadStaticDB<LootTable>("dbitems::LootTable")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<ushort, List<LootTableItemDist>> LoadLootTableItemDist()
+    {
+        return LoadStaticDB<LootTableItemDist>("dbitems::LootTableItemDist")
+            .GroupBy(row => row.LootTableId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<ushort, List<LootTableSubTableDist>> LoadLootTableSubTableDist()
+    {
+        return LoadStaticDB<LootTableSubTableDist>("dbitems::LootTableSubTableDist")
+            .GroupBy(row => row.LootTableId)
+            .ToDictionary(g => g.Key, g => g.ToList());
     }
 
     public Dictionary<uint, AbilityModule> LoadAbilityModule()
@@ -1486,12 +1507,53 @@ public class StaticDBLoader : ISDBLoader
             .ToDictionary(row => row.Id);
     }
 
+    public Dictionary<uint, Mission> LoadMissions()
+    {
+        return LoadStaticDB<Mission>("clientmissions::Mission")
+            .DistinctBy(row => row.Id)
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, MissionChain> LoadMissionChains()
+    {
+        return LoadStaticDB<MissionChain>("clientmissions::MissionChain")
+            .DistinctBy(row => row.Id)
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, List<MissionChains>> LoadMissionChainsList()
+    {
+        return LoadStaticDB<MissionChains>("clientmissions::MissionChains")
+            .GroupBy(row => row.MissionchainId)
+            .ToDictionary(group => group.Key, group => group.OrderBy(g => g.Order).ToList());
+    }
+
+    public Dictionary<uint, List<GoldenPath>> LoadGoldenPath()
+    {
+        return LoadStaticDB<GoldenPath>("clientmissions::GoldenPath")
+            .GroupBy(row => row.MissionchainId)
+            .ToDictionary(group => group.Key, group => group.OrderBy(g => g.Order).ToList());
+    }
+
+    public Dictionary<uint, List<MissionObjective>> LoadMissionObjectives()
+    {
+        return LoadStaticDB<MissionObjective>("clientmissions::MissionObjective")
+            .GroupBy(row => row.MissionId)
+            .ToDictionary(group => group.Key, group => group.OrderBy(g => g.Order).ToList());
+    }
+
     private static T[] LoadStaticDB<T>(string tableName)
     where T : class, new()
     {
         HashSet<string> warningsSet = [];
 
         Table table = _sdb.GetTableByName(tableName);
+        if (table == null)
+        {
+            _logger.Warning("Table {TableName} not found in SDB", tableName);
+            return [];
+        }
+
         var list = new List<T>();
         var properties = typeof(T).GetProperties()
             .Select(propInfo =>
