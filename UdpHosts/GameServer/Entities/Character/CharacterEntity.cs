@@ -171,6 +171,35 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public RespawnTimesData? RespawnTimes { get; private set; }
     public IEntity InteractionTarget { get; set; }
 
+    public Dictionary<uint, uint> AbilityCooldowns { get; } = new();
+
+    public float CurrentEnergy
+    {
+        get
+        {
+            if (EnergyParams.Max <= 0)
+            {
+                return 0f;
+            }
+
+            uint now = Shard.CurrentTime;
+            if (now <= EnergyParams.Time)
+            {
+                return 0f;
+            }
+
+            uint elapsed = now - EnergyParams.Time;
+            if (elapsed < EnergyParams.Delay)
+            {
+                return 0f;
+            }
+
+            float rechargeTime = (elapsed - EnergyParams.Delay) / 1000f;
+            float rechargeRate = EnergyParams.Recharge > 0 ? EnergyParams.Recharge : 156f;
+            return Math.Min(EnergyParams.Max, rechargeTime * rechargeRate);
+        }
+    }
+
     public ushort StatusEffectsChangeTime_0 { get; set; }
     public ushort StatusEffectsChangeTime_1 { get; set; }
     public ushort StatusEffectsChangeTime_2 { get; set; }
@@ -1689,6 +1718,27 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         if (Character_BaseController != null)
         {
             Character_BaseController.CurrentShieldsProp = CurrentShields;
+        }
+    }
+
+    public void ConsumeEnergy(float amount)
+    {
+        float current = CurrentEnergy;
+        float remaining = Math.Max(0f, current - amount);
+        uint now = Shard.CurrentTime;
+        float rechargeRate = EnergyParams.Recharge > 0 ? EnergyParams.Recharge : 156f;
+        float neededRechargeSec = remaining / rechargeRate;
+        uint newTime = now - EnergyParams.Delay - (uint)(neededRechargeSec * 1000f);
+        EnergyParams = new EnergyParamsData
+        {
+            Max = EnergyParams.Max,
+            Delay = EnergyParams.Delay,
+            Recharge = EnergyParams.Recharge,
+            Time = newTime
+        };
+        if (Character_BaseController != null)
+        {
+            Character_BaseController.EnergyParamsProp = EnergyParams;
         }
     }
 

@@ -6,11 +6,11 @@ using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Initiate;
 
-public class ActiveInitiationCommmand : Command, ICommand
+public class ActiveInitiationCommand : Command, ICommand
 {
     private ActiveInitiationCommandDef Params;
 
-    public ActiveInitiationCommmand(ActiveInitiationCommandDef par)
+    public ActiveInitiationCommand(ActiveInitiationCommandDef par)
     : base(par)
     {
         Params = par;

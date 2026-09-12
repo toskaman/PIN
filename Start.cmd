@@ -1,3 +1,3 @@
-start /D .\ .\WebHostManager.exe
-start /D .\ .\MatrixServer.exe
-start /D .\ .\GameServer.exe
+call StartWebHostManager.bat
+call StartMatrixServer.bat
+call StartGameServer.bat

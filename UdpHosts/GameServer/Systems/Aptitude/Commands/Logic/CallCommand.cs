@@ -14,7 +14,14 @@ public class CallCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        context.Shard.Abilities.HandleActivateAbility(context.Shard, context.Initiator, Params.AbilityId, context.Shard.CurrentTime, new AptitudeTargets(), context.ExecutionId);
+        var targetsToPass = context.Targets.Count > 0 ? new AptitudeTargets(context.Targets) : new AptitudeTargets();
+        context.Shard.Abilities.HandleActivateAbility(
+            context.Shard,
+            context.Initiator ?? context.Self,
+            Params.AbilityId,
+            context.Shard.CurrentTime,
+            targetsToPass,
+            context.ExecutionId);
         result.SetPass();
         return;
     }
