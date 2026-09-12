@@ -72,6 +72,10 @@ public class SDBInterface
     private static Dictionary<uint, LootTable> _lootTable;
     private static Dictionary<ushort, List<LootTableItemDist>> _lootTableItemDist;
     private static Dictionary<ushort, List<LootTableSubTableDist>> _lootTableSubTableDist;
+    private static Dictionary<uint, VendorTokenMachine> _vendorTokenMachine = new();
+    private static Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> _vendorTokenKeyItems = new();
+    private static Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> _vendorTokenLootTables = new();
+    private static Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> _vendorTokenDisplayItems = new();
 
     // dbzonemetadata
     private static Dictionary<uint, ZoneRecord> _zoneRecord;
@@ -342,6 +346,10 @@ public class SDBInterface
         _lootTable = loader.LoadLootTable();
         _lootTableItemDist = loader.LoadLootTableItemDist();
         _lootTableSubTableDist = loader.LoadLootTableSubTableDist();
+        _vendorTokenMachine = loader.LoadVendorTokenMachine();
+        _vendorTokenKeyItems = loader.LoadVendorTokenKeyItems();
+        _vendorTokenLootTables = loader.LoadVendorTokenLootTables();
+        _vendorTokenDisplayItems = loader.LoadVendorTokenDisplayItems();
 
         // dbzonemetadata
         _zoneRecord = loader.LoadZoneRecord();
@@ -873,6 +881,11 @@ public class SDBInterface
     public static LootTable GetLootTable(uint id) => _lootTable?.GetValueOrDefault(id);
     public static List<LootTableItemDist> GetLootTableItemDist(ushort lootTableId) => _lootTableItemDist?.GetValueOrDefault(lootTableId) ?? [];
     public static List<LootTableSubTableDist> GetLootTableSubTableDist(ushort lootTableId) => _lootTableSubTableDist?.GetValueOrDefault(lootTableId) ?? [];
+    public static VendorTokenMachine GetVendorTokenMachine(uint id) => _vendorTokenMachine?.GetValueOrDefault(id);
+    public static IEnumerable<VendorTokenMachine> GetAllVendorTokenMachines() => _vendorTokenMachine.Values;
+    public static VendorTokenKeyItems GetVendorTokenKeyItem(uint machineId, uint keyItemId) => _vendorTokenKeyItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId));
+    public static List<VendorTokenLootTables> GetVendorTokenLootTables(uint machineId, uint keyItemId) => _vendorTokenLootTables?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
+    public static List<VendorTokenDisplayItems> GetVendorTokenDisplayItems(uint machineId, uint keyItemId) => _vendorTokenDisplayItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
 
     internal static void SetMissionsForTesting(Dictionary<uint, Mission> missions) => _missions = missions;
     internal static void SetMonstersForTesting(Dictionary<uint, Monster> monsters) => _monster = monsters;
@@ -887,5 +900,17 @@ public class SDBInterface
         _lootTable = lootTables;
         _lootTableItemDist = itemDists ?? [];
         _lootTableSubTableDist = subTableDists ?? [];
+    }
+
+    internal static void SetVendorTokensForTesting(
+        Dictionary<uint, VendorTokenMachine> machines = null,
+        Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> keyItems = null,
+        Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> lootTables = null,
+        Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> displayItems = null)
+    {
+        _vendorTokenMachine = machines ?? [];
+        _vendorTokenKeyItems = keyItems ?? [];
+        _vendorTokenLootTables = lootTables ?? [];
+        _vendorTokenDisplayItems = displayItems ?? [];
     }
 }

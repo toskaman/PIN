@@ -31,6 +31,7 @@ using Xunit;
 
 namespace PIN.Tests.Loot;
 
+[Collection("StaticDB")]
 public class LootTests : IDisposable
 {
     private readonly FakeShard _shard;

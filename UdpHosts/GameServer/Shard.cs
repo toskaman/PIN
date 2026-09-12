@@ -23,6 +23,7 @@ using GameServer.Systems.NpcDeath;
 using GameServer.Systems.PlayerRespawn;
 using GameServer.Systems.ProjectileSim;
 using GameServer.Systems.SystemEvents;
+using GameServer.Systems.Vendor;
 using GameServer.Systems.WeaponSim;
 using Shared.Common;
 using Shared.Udp;
@@ -83,6 +84,7 @@ public class Shard : IShard
         PlayerRespawn = new PlayerRespawnService(this, EventBus, new StandardPlayerRespawnRules(), CharacterLifecycle);
         Loot = new LootService(this);
         Friends = new FriendService(this);
+        Vendors = new VendorService(this);
         NpcDeath = new NpcDeathService(this, EventBus, npcDeathRules);
     }
 
@@ -113,6 +115,7 @@ public class Shard : IShard
     public PlayerRespawnService PlayerRespawn { get; }
     public LootService Loot { get; }
     public FriendService Friends { get; }
+    public VendorService Vendors { get; }
     public NpcDeathService NpcDeath { get; }
     public ulong InstanceId { get; }
     public uint ZoneId { get; private set; }

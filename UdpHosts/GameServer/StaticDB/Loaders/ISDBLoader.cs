@@ -69,6 +69,10 @@ public interface ISDBLoader
     Dictionary<uint, LootTable> LoadLootTable();
     Dictionary<ushort, List<LootTableItemDist>> LoadLootTableItemDist();
     Dictionary<ushort, List<LootTableSubTableDist>> LoadLootTableSubTableDist();
+    Dictionary<uint, VendorTokenMachine> LoadVendorTokenMachine();
+    Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> LoadVendorTokenKeyItems();
+    Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> LoadVendorTokenLootTables();
+    Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> LoadVendorTokenDisplayItems();
 
     // dbzonemetadata
     Dictionary<uint, ZoneRecord> LoadZoneRecord();

@@ -21,6 +21,7 @@ using GameServer.Systems.MovementRelay;
 using GameServer.Systems.PlayerRespawn;
 using GameServer.Systems.ProjectileSim;
 using GameServer.Systems.SystemEvents;
+using GameServer.Systems.Vendor;
 using GameServer.Systems.WeaponSim;
 using Serilog;
 
@@ -72,6 +73,7 @@ public class FakeShard : IShard
     public PlayerRespawnService PlayerRespawn { get; set; } = null!;
     public LootService Loot { get; set; } = null!;
     public FriendService Friends { get; set; } = null!;
+    public VendorService Vendors { get; set; } = null!;
     public uint ZoneId { get; set; } = 448;
     public ILogger Logger { get; set; }
     public GameServerSettings Settings { get; set; }

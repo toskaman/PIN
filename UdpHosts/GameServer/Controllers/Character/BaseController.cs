@@ -623,4 +623,46 @@ public class BaseController : Base
         var refresh = new FriendsListResponse { Unk1 = entries, Unk2 = 1 };
         client.NetChannels[ChannelType.ReliableGss].SendMessage(refresh, entityId);
     }
+
+    [MessageID(GssCharacterCommand.VendorPurchaseRequest)]
+    public void VendorPurchaseRequest(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.VendorPurchaseRequest>();
+        var shard = player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        var response = shard.Vendors.ProcessPurchase(player, req);
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(response, entityId);
+    }
+
+    [MessageID(GssCharacterCommand.VendorTokenMachineRequest)]
+    public void VendorTokenMachineRequest(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.VendorTokenMachineRequest>();
+        var shard = player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        var response = shard.Vendors.ProcessTokenMachineRoll(player, req);
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(response, entityId);
+    }
+
+    [MessageID(GssCharacterCommand.ClientUIEvent)]
+    public void ClientUIEvent(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.ClientUIEvent>();
+        player.CharacterEntity?.Shard?.Logger.Debug("ClientUIEvent received from player {PlayerId}: {Event}", player.PlayerId, req.Unk);
+    }
+
+    [MessageID(GssCharacterCommand.DismissTutorialId)]
+    public void DismissTutorialId(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.DismissTutorialId>();
+        player.CharacterEntity?.Shard?.Logger.Debug("DismissTutorialId received from player {PlayerId}: {TutorialId}", player.PlayerId, req.Unk1);
+    }
 }

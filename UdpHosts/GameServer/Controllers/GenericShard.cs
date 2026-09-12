@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Numerics;
 using Aero.Protocol;
@@ -159,5 +159,14 @@ public class GenericShard : Base
     [MessageID(GssMessage.VendorProductRequest)]
     public void VendorProductRequest(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
     {
+        var req = packet.Unpack<VendorProductRequest>();
+        var shard = client.AssignedShard ?? player.CharacterEntity?.Shard;
+        if (shard == null)
+        {
+            return;
+        }
+
+        var response = shard.Vendors.BuildVendorProductsResponse(req.TerminalId);
+        client.NetChannels[ChannelType.ReliableGss].SendMessage(response, entityId);
     }
 }

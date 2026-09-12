@@ -17,6 +17,7 @@ using GameServer.Systems.MovementRelay;
 using GameServer.Systems.PlayerRespawn;
 using GameServer.Systems.ProjectileSim;
 using GameServer.Systems.SystemEvents;
+using GameServer.Systems.Vendor;
 using GameServer.Systems.WeaponSim;
 using Serilog;
 using Shared.Udp;
@@ -50,6 +51,7 @@ public interface IShard : IPacketSender
     PlayerRespawnService PlayerRespawn { get; }
     LootService Loot { get; }
     FriendService Friends { get; }
+    VendorService Vendors { get; }
     uint ZoneId { get; }
     ILogger Logger { get; }
     GameServerSettings Settings { get; }

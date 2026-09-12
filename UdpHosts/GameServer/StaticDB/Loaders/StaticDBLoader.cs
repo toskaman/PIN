@@ -1465,6 +1465,32 @@ public class StaticDBLoader : ISDBLoader
         .ToDictionary(group => group.Key, group => group.ToList());
     }
 
+    public Dictionary<uint, VendorTokenMachine> LoadVendorTokenMachine()
+    {
+        return LoadStaticDB<VendorTokenMachine>("dbitems::VendorTokenMachine")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> LoadVendorTokenKeyItems()
+    {
+        return LoadStaticDB<VendorTokenKeyItems>("dbitems::VendorTokenKeyItems")
+            .ToDictionary(row => new KeyValuePair<uint, uint>(row.MachineId, row.KeyItemId));
+    }
+
+    public Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> LoadVendorTokenLootTables()
+    {
+        return LoadStaticDB<VendorTokenLootTables>("dbitems::VendorTokenLootTables")
+            .GroupBy(row => new KeyValuePair<uint, uint>(row.MachineId, row.KeyItemId))
+            .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
+    public Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> LoadVendorTokenDisplayItems()
+    {
+        return LoadStaticDB<VendorTokenDisplayItems>("dbitems::VendorTokenDisplayItems")
+            .GroupBy(row => new KeyValuePair<uint, uint>(row.MachineId, row.KeyItemId))
+            .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
     public Dictionary<uint, PhysicsMaterial> LoadPhysicsMaterial()
     {
         return LoadStaticDB<PhysicsMaterial>("dbphysicsmaterials::PhysicsMaterial")
