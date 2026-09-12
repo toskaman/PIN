@@ -220,19 +220,19 @@ public class VendorAndTokenMachineTests : IDisposable
 
         var req = new AeroMessages.GSS.Character.Command.VendorTokenMachineRequest
         {
-            Unk1 = 0, // Action: ROLL
-            Unk2 = 1, // Roll index
-            Unk3 = 1, // MachineId
-            Unk4 = 5001 // KeyItemId
+            Unk1 = (byte)TokenMachineAction.Roll,
+            Unk2 = 1,
+            Unk3 = 1,
+            Unk4 = 5001
         };
 
         var response = _shard.Vendors.ProcessTokenMachineRoll(_player, req);
 
         Assert.NotNull(response);
-        Assert.Equal((byte)0, response.Unk1);
-        Assert.Equal((byte)2, response.Unk5); // ROLLED
+        Assert.Equal((byte)TokenMachineAction.Roll, response.Unk1);
+        Assert.Equal((byte)TokenMachineState.Rolled, response.Unk5);
         Assert.NotEmpty(response.Unk6);
-        Assert.Equal(76132u, response.Unk6[0].Unk1); // Item SdbId
+        Assert.Equal(76132u, response.Unk6[0].Unk1);
 
         // Token consumed (2 -> 1)
         Assert.Equal(1u, _player.Inventory.GetResourceQuantity(5001));
@@ -242,11 +242,70 @@ public class VendorAndTokenMachineTests : IDisposable
     }
 
     [Fact]
+    public void VendorService_ProcessTokenMachineRoll_AppliesLootTableScaleAndClampsSlots()
+    {
+        // Setup Loot Table 889 that drops 10 Crystite (10)
+        var lootTables = new Dictionary<uint, LootTable>
+        {
+            { 889, new LootTable { Id = 889, Name = "ScaledRoll" } }
+        };
+        var itemDists = new Dictionary<ushort, List<LootTableItemDist>>
+        {
+            {
+                889,
+                new List<LootTableItemDist>
+                {
+                    new() { LootTableId = 889, ItemdropId = 10, MinQuantity = 10, MaxQuantity = 10, Probability = 10000 }
+                }
+            }
+        };
+        SDBInterface.SetLootTablesForTesting(lootTables, itemDists);
+
+        // 5 loot table entries with scale 2.0 (scaled qty = 20)
+        var key = new KeyValuePair<uint, uint>(106, 85771);
+        var tokenLoot = new Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>>
+        {
+            {
+                key,
+                new List<VendorTokenLootTables>
+                {
+                    new() { MachineId = 106, KeyItemId = 85771, LootTableId = 889, LootTableScale = 2.0f },
+                    new() { MachineId = 106, KeyItemId = 85771, LootTableId = 889, LootTableScale = 2.0f },
+                    new() { MachineId = 106, KeyItemId = 85771, LootTableId = 889, LootTableScale = 2.0f },
+                    new() { MachineId = 106, KeyItemId = 85771, LootTableId = 889, LootTableScale = 2.0f },
+                    new() { MachineId = 106, KeyItemId = 85771, LootTableId = 889, LootTableScale = 2.0f }
+                }
+            }
+        };
+        SDBInterface.SetVendorTokensForTesting(lootTables: tokenLoot);
+
+        _player.Inventory.AddResource(85771, 1);
+
+        var req = new AeroMessages.GSS.Character.Command.VendorTokenMachineRequest
+        {
+            Unk1 = (byte)TokenMachineAction.Roll,
+            Unk2 = 1,
+            Unk3 = 106,
+            Unk4 = 85771
+        };
+
+        var response = _shard.Vendors.ProcessTokenMachineRoll(_player, req);
+
+        Assert.NotNull(response);
+
+        // Clamped to 4 slots max
+        Assert.Equal(4, response.Unk6.Length);
+
+        // Each entry had 10 * 2.0 = 20 quantity
+        Assert.Equal(20u, response.Unk6[0].Unk2);
+    }
+
+    [Fact]
     public void VendorService_ProcessTokenMachineRoll_CommitAction_ReturnsIdle()
     {
         var req = new AeroMessages.GSS.Character.Command.VendorTokenMachineRequest
         {
-            Unk1 = 3, // Action: COMMIT
+            Unk1 = (byte)TokenMachineAction.Commit,
             Unk2 = 1,
             Unk3 = 1,
             Unk4 = 5001
@@ -255,8 +314,8 @@ public class VendorAndTokenMachineTests : IDisposable
         var response = _shard.Vendors.ProcessTokenMachineRoll(_player, req);
 
         Assert.NotNull(response);
-        Assert.Equal((byte)3, response.Unk1);
-        Assert.Equal((byte)0, response.Unk5); // IDLE
+        Assert.Equal((byte)TokenMachineAction.Commit, response.Unk1);
+        Assert.Equal((byte)TokenMachineState.Idle, response.Unk5);
         Assert.Empty(response.Unk6);
     }
 

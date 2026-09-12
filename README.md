@@ -72,10 +72,11 @@ PIN is a high-performance, server-authoritative reconstitution of the Firefall d
   - Red Bean store backend (`WebHost.Store`, `StoreController`, `StoreProduct`) serving active product catalogs (`GET /products.json`).
   - Marketplace API (`WebHost.Market`) with listing creation, buy order books, token & SDB searches, and fee calculations.
   - Crafting station manufacturing endpoints (`WebHost.InGameApi`, `WebHost.ClientApi`) for workbenches, recipes, and item claims.
-- **Vendors & Token Vending Machines (Milestone 28 Complete)**:
+- **Vendors & Token Vending Machines (Milestone 28 & 29 Complete)**:
   - Dynamic vendor catalog query and generation (`VendorProductRequest`, `VendorProductsResponse`) with custom and default supply catalogs.
   - Server-authoritative purchasing transactions (`VendorPurchaseRequest`, `VendorPurchaseResponse`) with Crystite / token validation and instant inventory delivery.
-  - Token Vending Machine simulation (`VendorTokenMachineRequest`, `VendorTokenMachineResponse`) supporting ROLL, REROLL, and COMMIT state machines integrated with SDB loot tables (`dbitems::VendorTokenMachine`, `dbitems::VendorTokenKeyItems`, `dbitems::VendorTokenLootTables`, `dbitems::VendorTokenDisplayItems`).
+  - Token Vending Machine simulation (`VendorTokenMachineRequest`, `VendorTokenMachineResponse`) supporting decoded `TokenMachineAction` (ROLL, REROLL, RICKROLL, COMMIT) and `TokenMachineState` (IDLE, STARTED, ROLLED, ERROR) state machines integrated with SDB loot tables (`dbitems::VendorTokenMachine`, `dbitems::VendorTokenKeyItems`, `dbitems::VendorTokenLootTables`, `dbitems::VendorTokenDisplayItems`).
+  - `LootTableScale` reward scaling, client UI 4-slot clamping, and resilient inventory resource updates upon quantity depletion (`Quantity = 0`).
   - Handling of auxiliary client UI commands (`ClientUIEvent`, `DismissTutorialId`).
 - **Social & Army Systems**:
   - Full army management with ranks, rosters, applications, and invitations (`IArmyRepository`).
@@ -87,7 +88,7 @@ PIN is a high-performance, server-authoritative reconstitution of the Firefall d
   - Inventory bag and gear slot mapping with SDB attribute binding.
   - Session logout state saving (`SaveCharacterSession`) for position, health, experience, and play time.
 - **Test Coverage & Quality Gate**:
-  - 100% automated test pass rate (163/163 tests passing in `PIN.Tests`).
+  - 100% automated test pass rate (164/164 tests passing in `PIN.Tests`).
   - Strict 0 compiler warnings and 0 compiler errors across all 25 projects in `PIN.sln`.
 
 ---
@@ -201,6 +202,7 @@ PIN is a high-performance, server-authoritative reconstitution of the Firefall d
 - [x] **13.3**: Server-authoritative vendor purchasing transaction pipeline (`VendorPurchaseRequest`, `VendorPurchaseResponse`) with currency validation.
 - [x] **13.4**: Token vending machine simulation (`VendorTokenMachineRequest`, `VendorTokenMachineResponse`) with loot table rolling and inventory synchronization.
 - [x] **13.5**: Client UI event handlers (`ClientUIEvent`, `DismissTutorialId`).
+- [x] **13.6**: Protocol reverse engineering & hardening: `TokenMachineAction` and `TokenMachineState` protocol decoding, `LootTableScale` reward multiplier, 4-slot client UI clamping, and partial inventory update 0-quantity resilience.
 
 ---
 

@@ -12,6 +12,30 @@ using Serilog;
 namespace GameServer.Systems.Vendor;
 
 /// <summary>
+/// Token Vending Machine Action Enum (decoded from client binary offset 0x1b8b474).
+/// </summary>
+public enum TokenMachineAction : byte
+{
+    Roll = 0,
+    Reroll = 1,
+    Rickroll = 2,
+    Commit = 3,
+    Unknown = 4
+}
+
+/// <summary>
+/// Token Vending Machine State Enum (decoded from client binary offset 0x1b8b524).
+/// </summary>
+public enum TokenMachineState : byte
+{
+    Idle = 0,
+    Started = 1,
+    Rolled = 2,
+    Error = 3,
+    Unknown = 4
+}
+
+/// <summary>
 /// Handles vendor catalog queries, purchases, and token vending machine interactions.
 /// </summary>
 public class VendorService
@@ -158,21 +182,21 @@ public class VendorService
     /// </summary>
     public VendorTokenMachineResponse ProcessTokenMachineRoll(IPlayer player, VendorTokenMachineRequest request)
     {
-        var action = request.Unk1;
+        var action = (TokenMachineAction)request.Unk1;
         var rollIndex = request.Unk2;
         var machineId = request.Unk3;
         var keyItemId = request.Unk4;
 
-        // Action 3 is COMMIT (finalize roll)
-        if (action == 3)
+        // Action 3 is COMMIT (finalize roll — client already has rewards, just ACK)
+        if (action == TokenMachineAction.Commit)
         {
             return new VendorTokenMachineResponse
             {
-                Unk1 = 3,
+                Unk1 = (byte)TokenMachineAction.Commit,
                 Unk2 = rollIndex,
                 Unk3 = machineId,
                 Unk4 = keyItemId,
-                Unk5 = 0, // IDLE
+                Unk5 = (byte)TokenMachineState.Idle,
                 Unk6 = []
             };
         }
@@ -194,7 +218,13 @@ public class VendorService
                 var loot = _shard.Loot.RollLootTable(entry.LootTableId);
                 if (loot != null && loot.Count > 0)
                 {
-                    rolledItems.AddRange(loot);
+                    // Apply LootTableScale as a quantity multiplier (rounded, minimum 1)
+                    float scale = entry.LootTableScale > 0f ? entry.LootTableScale : 1f;
+                    foreach (var (sdbId, qty) in loot)
+                    {
+                        uint scaledQty = Math.Max(1u, (uint)Math.Round(qty * scale));
+                        rolledItems.Add((sdbId, scaledQty));
+                    }
                 }
             }
         }
@@ -215,10 +245,13 @@ public class VendorService
             }
         }
 
+        // Clamp to max 4 reward slots (Lua: local stop = math.min(#d_vendor_response, 4))
+        var rewardItems = rolledItems.Take(4).ToList();
+
         // Grant rolled items to player inventory
         if (inv != null)
         {
-            foreach (var (sdbId, qty) in rolledItems)
+            foreach (var (sdbId, qty) in rewardItems)
             {
                 inv.AddItemOrResource(sdbId, qty);
             }
@@ -229,18 +262,18 @@ public class VendorService
         _logger.Information(
             "Token vendor machine {MachineId} rolled {Count} items for player {PlayerId} using token {KeyItemId}",
             machineId,
-            rolledItems.Count,
+            rewardItems.Count,
             player.PlayerId,
             keyItemId);
 
         return new VendorTokenMachineResponse
         {
-            Unk1 = action,
+            Unk1 = (byte)action,
             Unk2 = rollIndex,
             Unk3 = machineId,
             Unk4 = keyItemId,
-            Unk5 = 2, // ROLLED
-            Unk6 = rolledItems.Select(r => new VendorTokenThing
+            Unk5 = (byte)TokenMachineState.Rolled,
+            Unk6 = rewardItems.Select(r => new VendorTokenThing
             {
                 Unk1 = r.SdbId,
                 Unk2 = r.Quantity,

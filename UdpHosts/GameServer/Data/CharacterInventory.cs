@@ -363,7 +363,18 @@ public class CharacterInventory
             return;
         }
 
-        var resource = _resources[sdbId];
+        if (!_resources.TryGetValue(sdbId, out var resource))
+        {
+            resource = new Resource
+            {
+                SdbId = sdbId,
+                Quantity = 0,
+                TextKey = string.Empty,
+                SubInventory = 0,
+                Unk2 = 0
+            };
+        }
+
         var update = new InventoryUpdate()
         {
             ClearExistingData = 0,
