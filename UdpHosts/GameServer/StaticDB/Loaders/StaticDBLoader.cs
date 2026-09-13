@@ -9,6 +9,7 @@ using Records.aptfs;
 using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
+using Records.dbfabrication;
 using Records.dbitems;
 using Records.dbphysicsmaterials;
 using Records.dbvisualrecords;
@@ -1586,6 +1587,74 @@ public class StaticDBLoader : ISDBLoader
     {
         return LoadStaticDB<MissionWaypoint>("clientmissions::MissionWaypoint")
             .DistinctBy(row => row.Id)
+            .ToDictionary(row => row.Id);
+    }
+
+    // dbfabrication
+    public Dictionary<uint, Recipe> LoadRecipes()
+    {
+        return LoadStaticDB<Recipe>("dbfabrication::Recipe")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, List<Ingredient>> LoadIngredients()
+    {
+        return LoadStaticDB<Ingredient>("dbfabrication::Ingredient")
+            .GroupBy(row => row.IngredientGroupId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, IngredientGroup> LoadIngredientGroups()
+    {
+        return LoadStaticDB<IngredientGroup>("dbfabrication::IngredientGroup")
+            .ToDictionary(row => row.Id);
+    }
+
+    // dbitems::TinkerPlans
+    public Dictionary<uint, TinkerPlans> LoadTinkerPlans()
+    {
+        return LoadStaticDB<TinkerPlans>("dbitems::TinkerPlans")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, List<TinkerPlansInputItems>> LoadTinkerPlansInputItems()
+    {
+        return LoadStaticDB<TinkerPlansInputItems>("dbitems::TinkerPlansInputItems")
+            .GroupBy(row => row.TinkerplansId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<TinkerPlansOutputItems>> LoadTinkerPlansOutputItems()
+    {
+        return LoadStaticDB<TinkerPlansOutputItems>("dbitems::TinkerPlansOutputItems")
+            .GroupBy(row => row.TinkerplansId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<TinkerPlansInputItemArrays>> LoadTinkerPlansInputItemArrays()
+    {
+        return LoadStaticDB<TinkerPlansInputItemArrays>("dbitems::TinkerPlansInputItemArrays")
+            .GroupBy(row => row.TinkerplansId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<TinkerPlansInputSubtypes>> LoadTinkerPlansInputSubtypes()
+    {
+        return LoadStaticDB<TinkerPlansInputSubtypes>("dbitems::TinkerPlansInputSubtypes")
+            .GroupBy(row => row.TinkerplansId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<TinkerPlansOutputItemArrays>> LoadTinkerPlansOutputItemArrays()
+    {
+        return LoadStaticDB<TinkerPlansOutputItemArrays>("dbitems::TinkerPlansOutputItemArrays")
+            .GroupBy(row => row.TinkerplansId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, TinkerTools> LoadTinkerTools()
+    {
+        return LoadStaticDB<TinkerTools>("dbitems::TinkerTools")
             .ToDictionary(row => row.Id);
     }
 

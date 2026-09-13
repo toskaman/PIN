@@ -17,6 +17,7 @@ using Xunit.Abstractions;
 
 namespace PIN.Tests.Compatibility;
 
+[Collection("StaticDB")]
 public class MatrixExtractorTests
 {
     private const string SdbPath = @"E:\SteamLibrary\steamapps\common\Firefall\system\db\clientdb.sd2";

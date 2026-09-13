@@ -8,6 +8,7 @@ using Records.aptfs;
 using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
+using Records.dbfabrication;
 using Records.dbitems;
 using Records.dbphysicsmaterials;
 using Records.dbvisualrecords;
@@ -289,6 +290,20 @@ public class SDBInterface
     private static Dictionary<uint, List<MissionGiver>> _missionGivers = new();
     private static Dictionary<uint, MissionWaypoint> _missionWaypoints = new();
 
+    // dbfabrication
+    private static Dictionary<uint, Recipe> _recipes = new();
+    private static Dictionary<uint, List<Ingredient>> _ingredients = new();
+    private static Dictionary<uint, IngredientGroup> _ingredientGroups = new();
+
+    // dbitems::TinkerPlans
+    private static Dictionary<uint, TinkerPlans> _tinkerPlans = new();
+    private static Dictionary<uint, List<TinkerPlansInputItems>> _tinkerPlansInputItems = new();
+    private static Dictionary<uint, List<TinkerPlansOutputItems>> _tinkerPlansOutputItems = new();
+    private static Dictionary<uint, List<TinkerPlansInputItemArrays>> _tinkerPlansInputItemArrays = new();
+    private static Dictionary<uint, List<TinkerPlansInputSubtypes>> _tinkerPlansInputSubtypes = new();
+    private static Dictionary<uint, List<TinkerPlansOutputItemArrays>> _tinkerPlansOutputItemArrays = new();
+    private static Dictionary<uint, TinkerTools> _tinkerTools = new();
+
     public static void Init(StaticDB instance)
     {
         var loader = new StaticDBLoader(instance);
@@ -565,6 +580,20 @@ public class SDBInterface
         _missionRewards = loader.LoadMissionRewards();
         _missionGivers = loader.LoadMissionGivers();
         _missionWaypoints = loader.LoadMissionWaypoints();
+
+        // dbfabrication
+        _recipes = loader.LoadRecipes();
+        _ingredients = loader.LoadIngredients();
+        _ingredientGroups = loader.LoadIngredientGroups();
+
+        // dbitems::TinkerPlans
+        _tinkerPlans = loader.LoadTinkerPlans();
+        _tinkerPlansInputItems = loader.LoadTinkerPlansInputItems();
+        _tinkerPlansOutputItems = loader.LoadTinkerPlansOutputItems();
+        _tinkerPlansInputItemArrays = loader.LoadTinkerPlansInputItemArrays();
+        _tinkerPlansInputSubtypes = loader.LoadTinkerPlansInputSubtypes();
+        _tinkerPlansOutputItemArrays = loader.LoadTinkerPlansOutputItemArrays();
+        _tinkerTools = loader.LoadTinkerTools();
     }
 
     // dbcharacter
@@ -895,6 +924,23 @@ public class SDBInterface
     public static VendorTokenKeyItems GetVendorTokenKeyItem(uint machineId, uint keyItemId) => _vendorTokenKeyItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId));
     public static List<VendorTokenLootTables> GetVendorTokenLootTables(uint machineId, uint keyItemId) => _vendorTokenLootTables?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
     public static List<VendorTokenDisplayItems> GetVendorTokenDisplayItems(uint machineId, uint keyItemId) => _vendorTokenDisplayItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
+
+    // dbfabrication
+    public static Recipe GetRecipe(uint id) => _recipes.GetValueOrDefault(id);
+    public static IEnumerable<Recipe> GetRecipes() => _recipes.Values;
+    public static List<Ingredient> GetIngredientsByGroup(uint ingredientGroupId) => _ingredients.GetValueOrDefault(ingredientGroupId) ?? [];
+    public static IngredientGroup GetIngredientGroup(uint id) => _ingredientGroups.GetValueOrDefault(id);
+
+    // dbitems::TinkerPlans
+    public static TinkerPlans GetTinkerPlan(uint id) => _tinkerPlans.GetValueOrDefault(id);
+    public static IEnumerable<TinkerPlans> GetTinkerPlans() => _tinkerPlans.Values;
+    public static List<TinkerPlansInputItems> GetTinkerPlansInputItems(uint planId) => _tinkerPlansInputItems.GetValueOrDefault(planId) ?? [];
+    public static List<TinkerPlansOutputItems> GetTinkerPlansOutputItems(uint planId) => _tinkerPlansOutputItems.GetValueOrDefault(planId) ?? [];
+    public static List<TinkerPlansInputItemArrays> GetTinkerPlansInputItemArrays(uint planId) => _tinkerPlansInputItemArrays.GetValueOrDefault(planId) ?? [];
+    public static List<TinkerPlansInputSubtypes> GetTinkerPlansInputSubtypes(uint planId) => _tinkerPlansInputSubtypes.GetValueOrDefault(planId) ?? [];
+    public static List<TinkerPlansOutputItemArrays> GetTinkerPlansOutputItemArrays(uint planId) => _tinkerPlansOutputItemArrays.GetValueOrDefault(planId) ?? [];
+    public static TinkerTools GetTinkerTool(uint id) => _tinkerTools.GetValueOrDefault(id);
+    public static IEnumerable<TinkerTools> GetTinkerTools() => _tinkerTools.Values;
 
     internal static void SetMissionsForTesting(Dictionary<uint, Mission> missions) => _missions = missions;
     internal static void SetMissionRewardsForTesting(Dictionary<uint, List<MissionRewards>> rewards) => _missionRewards = rewards;

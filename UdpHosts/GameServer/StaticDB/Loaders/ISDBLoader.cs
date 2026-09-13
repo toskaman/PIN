@@ -6,6 +6,7 @@ using Records.aptfs;
 using Records.clientmissions;
 using Records.dbcharacter;
 using Records.dbencounterdata;
+using Records.dbfabrication;
 using Records.dbitems;
 using Records.dbphysicsmaterials;
 using Records.dbvisualrecords;
@@ -284,4 +285,18 @@ public interface ISDBLoader
     Dictionary<uint, List<MissionRewards>> LoadMissionRewards();
     Dictionary<uint, List<MissionGiver>> LoadMissionGivers();
     Dictionary<uint, MissionWaypoint> LoadMissionWaypoints();
+
+    // dbfabrication
+    Dictionary<uint, Recipe> LoadRecipes();
+    Dictionary<uint, List<Ingredient>> LoadIngredients();
+    Dictionary<uint, IngredientGroup> LoadIngredientGroups();
+
+    // dbitems::TinkerPlans
+    Dictionary<uint, TinkerPlans> LoadTinkerPlans();
+    Dictionary<uint, List<TinkerPlansInputItems>> LoadTinkerPlansInputItems();
+    Dictionary<uint, List<TinkerPlansOutputItems>> LoadTinkerPlansOutputItems();
+    Dictionary<uint, List<TinkerPlansInputItemArrays>> LoadTinkerPlansInputItemArrays();
+    Dictionary<uint, List<TinkerPlansInputSubtypes>> LoadTinkerPlansInputSubtypes();
+    Dictionary<uint, List<TinkerPlansOutputItemArrays>> LoadTinkerPlansOutputItemArrays();
+    Dictionary<uint, TinkerTools> LoadTinkerTools();
 }
