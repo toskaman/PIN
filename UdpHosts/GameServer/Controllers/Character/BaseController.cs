@@ -709,4 +709,101 @@ public class BaseController : Base
         var req = packet.Unpack<AeroMessages.GSS.Character.Command.DismissTutorialId>();
         player.CharacterEntity?.Shard?.Logger.Debug("DismissTutorialId received from player {PlayerId}: {TutorialId}", player.PlayerId, req.Unk1);
     }
+
+    [MessageID(GssCharacterCommand.ExecuteTinkeringPlan)]
+    public void ExecuteTinkeringPlan(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<AeroMessages.GSS.Character.Command.ExecuteTinkeringPlan>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleExecuteTinkeringPlan(netPlayer, req);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_Start)]
+    public void FabricationStart(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationStart>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationStart(netPlayer, req);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_FetchAllRecipes)]
+    public void FabricationFetchAllRecipes(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationFetchAllRecipes(netPlayer);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_FetchAllInstances)]
+    public void FabricationFetchAllInstances(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationFetchAllInstances(netPlayer);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_Claim)]
+    public void FabricationClaim(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationClaim>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationClaim(netPlayer, req);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_FetchInstance)]
+    public void FabricationFetchInstance(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationFetchInstance>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationFetchInstance(netPlayer, req.Unk1);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_ApplyAction)]
+    public void FabricationApplyAction(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationApplyAction>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationApplyAction(netPlayer, req);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_Finalize)]
+    public void FabricationFinalize(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationFinalize>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationFinalize(netPlayer, req);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.Fabrication_GenerateResult)]
+    public void FabricationGenerateResult(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var req = packet.Unpack<FabricationGenerateResult>();
+        var netPlayer = player as INetworkPlayer;
+        if (netPlayer != null && client.AssignedShard?.Fabrication != null)
+        {
+            client.AssignedShard.Fabrication.HandleFabricationGenerateResult(netPlayer, req);
+        }
+    }
 }

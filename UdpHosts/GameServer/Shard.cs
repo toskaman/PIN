@@ -89,6 +89,7 @@ public class Shard : IShard
         NpcDeath = new NpcDeathService(this, EventBus, npcDeathRules);
         Spawners = new AmbientSpawnerService(this, EventBus);
         Missions = new Systems.Missions.MissionService(this, EventBus);
+        Fabrication = new Systems.Fabrication.FabricationService(this);
     }
 
     public event Action<INetworkPlayer> PlayerDisconnected;
@@ -122,6 +123,7 @@ public class Shard : IShard
     public NpcDeathService NpcDeath { get; }
     public AmbientSpawnerService Spawners { get; }
     public Systems.Missions.IMissionService Missions { get; }
+    public Systems.Fabrication.IFabricationService Fabrication { get; }
     public ulong InstanceId { get; }
     public uint ZoneId { get; private set; }
     public ulong CurrentTimeLong { get; private set; }

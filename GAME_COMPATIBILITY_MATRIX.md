@@ -2,7 +2,7 @@
 
 **Target Client Build**: Firefall `prod-1962` (Patch 1.7.0.0 / 1.6)  
 **Architecture**: Hybrid Authoritative UDP GSS (Port 25001) + Matrix (Port 25000) + WebHostManager HTTP (Ports 4400-4411)  
-**Last Updated**: 2026-09-13 00:08:45 UTC  
+**Last Updated**: 2026-09-13 00:19:26 UTC  
 
 Allowed Status: `WORKING`, `PARTIAL`, `BROKEN`, `NOT IMPLEMENTED`, `UNKNOWN`, `BLOCKED`
 
@@ -20,7 +20,7 @@ Allowed Status: `WORKING`, `PARTIAL`, `BROKEN`, `NOT IMPLEMENTED`, `UNKNOWN`, `B
 | **Ambient Spawners & Camps** | AmbientSpawnerService, CharacterDiedEvent | Native | AmbientSpawnerService, Respawn timers (25-40s) | `WORKING` | Yes | Yes | N/A | High | P0 | 4 hostile camps active in Copacabana outskirts. |
 | **NPCs & Interactive Terminals** | CharInfo, Deployables (Garage, Printer, Board) | Native | EntityManager, DeployableEntity, Carryable | `WORKING` | Yes | Yes | N/A | High | P0 | Accord commander, guards, medics, terminals in Copacabana. |
 | **Missions & Objectives System** | Mission (1,154 rows), MissionManager.lua | Native | MissionAndMarkerController, MissionService | `PARTIAL` | Yes | Yes | Yes | High | P1 | Achievements working; expanding story & job board objectives. |
-| **Crafting / Industry / Blueprints** | Recipe (SDB), Molecular Printer (156) | Native | dbfabrication tables, BlueprintItems | `PARTIAL` | Yes | Yes | Yes | Medium | P1 | Terminal spawned; restoring manufacturing queues & costs. |
+| **Crafting / Industry / Blueprints** | Recipe (SDB), Molecular Printer (156), Tinkering (144 plans) | Native | FabricationService, SDB Loaders, GSS Handlers | `WORKING` | Yes | Yes | Yes | Medium | P1 | Full SDB wired (285 recipes, 144 tinker plans); FabricationService & GSS handlers active; /tinker and /craft commands implemented. |
 | **Inventory, Equipment & Loadouts** | CharacterInventory, RootItem (SDB) | Native | InventoryService, LoadoutSlots, Bag slots | `WORKING` | Yes | Yes | Yes | High | P0 | Weapon/module slots, item equipping, ammo tracking. |
 | **Loot Tables & Dropped Items** | LootTable (SDB), LootStoreExtension | Native | LootService, DropOnDeath, Proximity pickup | `WORKING` | Yes | Yes | Yes | High | P1 | Crystite, salvage, ammo drops on enemy death. |
 | **Vehicles (LGV, MGV, Gliders)** | VehicleInfo (SDB), VehicleEntity | Native | MovementRelay, VehicleEntity, CollisionDamage | `WORKING` | Yes | Yes | N/A | High | P1 | Driver & passenger seats, client-side driving physics. |

@@ -62,6 +62,22 @@ public class FabricationSdbTests
         // Check dbitems::TinkerPlansOutputItems
         var tinkerOutputs = LoadTableSafe<TinkerPlansOutputItems>(sdb, "dbitems::TinkerPlansOutputItems");
         _output.WriteLine($"dbitems::TinkerPlansOutputItems count: {tinkerOutputs?.Count ?? -1}");
+
+        foreach (var p in tinkerPlans?.Take(3) ?? [])
+        {
+            _output.WriteLine($"TinkerPlan Id={p.Id} CritChance={p.BaseCriticalChance} MinRank={p.MinRank} MaxRank={p.MaxRank}");
+            var inputs = tinkerInputs?.Where(i => i.TinkerplansId == p.Id);
+            foreach (var inp in inputs ?? [])
+            {
+                _output.WriteLine($"  Input: ItemId={inp.ItemId} Qty={inp.Quantity} IsGear={inp.IsGear} RankOffset={inp.RankOffset}");
+            }
+
+            var outputs = tinkerOutputs?.Where(o => o.TinkerplansId == p.Id);
+            foreach (var outp in outputs ?? [])
+            {
+                _output.WriteLine($"  Output: ItemId={outp.ItemId} IsGear={outp.IsGear} RankOffset={outp.RankOffset} CritType={outp.CriticalType}");
+            }
+        }
     }
 
     private System.Collections.Generic.List<T>? LoadTableSafe<T>(StaticDB sdb, string tableName)

@@ -55,6 +55,7 @@ public interface IShard : IPacketSender
     VendorService Vendors { get; }
     AmbientSpawnerService Spawners { get; }
     Systems.Missions.IMissionService Missions { get; }
+    Systems.Fabrication.IFabricationService Fabrication { get; }
     uint ZoneId { get; }
     ILogger Logger { get; }
     GameServerSettings Settings { get; }

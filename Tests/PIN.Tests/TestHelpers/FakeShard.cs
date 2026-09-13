@@ -76,6 +76,7 @@ public class FakeShard : IShard
     public VendorService Vendors { get; set; } = null!;
     public GameServer.Systems.Spawners.AmbientSpawnerService Spawners { get; set; } = null!;
     public GameServer.Systems.Missions.IMissionService Missions { get; set; } = null!;
+    public GameServer.Systems.Fabrication.IFabricationService Fabrication { get; set; } = null!;
     public uint ZoneId { get; set; } = 448;
     public ILogger Logger { get; set; }
     public GameServerSettings Settings { get; set; }
