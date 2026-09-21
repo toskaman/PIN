@@ -840,6 +840,9 @@ function OnActionResponse(resp, err, params)
 	Callback2.FireAndForget(lf.Refresh, nil, 0.3)
 end
 
+function OnQueueRow1Click() lf.OnQueueRowClick(1) end
+function OnQueueRow2Click() lf.OnQueueRowClick(2) end
+
 function lf.BuildQueueRows()
 	g_QueueRows = {}
 	for i = 1, 2 do
@@ -847,8 +850,7 @@ function lf.BuildQueueRows()
 		-- Reference frame: the two queue bars sit at y 652 and 688, 27 px tall.
 		w:SetDims("left:2; right:100%-2; top:" .. ((i - 1) * 36) .. "; height:27")
 		w:GetChild("Label"):SetText("Empty")
-		local slot = i
-		w:AddHandler("OnMouseDown", function() lf.OnQueueRowClick(slot) end)
+		w:GetChild("HitBox"):BindEvent("OnMouseDown", "OnQueueRow" .. i .. "Click")
 		table.insert(g_QueueRows, w)
 	end
 end
