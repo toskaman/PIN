@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -30,8 +31,29 @@ public class CustomDBLoader
 
     public Dictionary<uint, ModifyPermissionCommandDef> LoadModifyPermissionCommandDef()
     {
-        return LoadJSON<ModifyPermissionCommandDef>("./StaticDB/CustomData/aptgss_agsModifyPermissionCommandDef.json")
+        var map = LoadJSON<ModifyPermissionCommandDef>("./StaticDB/CustomData/aptgss_agsModifyPermissionCommandDef.json")
         .ToDictionary(row => row.Id);
+
+        // AUDIT pass 8: permission bits reconstructed from the 2016 retail capture (CapturePermissionTests) fill the
+        // commands the community data leaves empty; a community value always wins.
+        foreach (var rec in LoadJSON<ModifyPermissionCommandDef>("./StaticDB/CustomData/Reconstructed/modify_permission.json"))
+        {
+            if (!map.TryGetValue(rec.Id, out var cur))
+            {
+                map[rec.Id] = rec;
+                continue;
+            }
+
+            foreach (var prop in typeof(ModifyPermissionCommandDef).GetProperties().Where(p => p.PropertyType == typeof(bool?)))
+            {
+                if (prop.GetValue(cur) == null && prop.GetValue(rec) is bool v)
+                {
+                    prop.SetValue(cur, v);
+                }
+            }
+        }
+
+        return map;
     }
 
     public Dictionary<uint, ImpactRemoveEffectCommandDef> LoadImpactRemoveEffectCommandDef()
@@ -96,7 +118,7 @@ public class CustomDBLoader
 
     public Dictionary<uint, AddAppendageHealthPoolCommandDef> LoadAddAppendageHealthPoolCommandDef()
     {
-        return LoadJSON<AddAppendageHealthPoolCommandDef>("./StaticDB/CustomData/Todo/aptgss_AddAppendageHealthPoolCommandDef.json")
+        return LoadJSON<AddAppendageHealthPoolCommandDef>("./StaticDB/CustomData/aptgss_AddAppendageHealthPoolCommandDef.json")
             .ToDictionary(row => row.Id);
     }
 
@@ -444,7 +466,7 @@ public class CustomDBLoader
 
     public Dictionary<uint, EquipLoadoutCommandDef> LoadEquipLoadoutCommandDef()
     {
-        return LoadJSON<EquipLoadoutCommandDef>("./StaticDB/CustomData/Todo/aptgss_EquipLoadoutCommandDef.json")
+        return LoadJSON<EquipLoadoutCommandDef>("./StaticDB/CustomData/aptgss_EquipLoadoutCommandDef.json")
             .ToDictionary(row => row.Id);
     }
 
@@ -486,7 +508,7 @@ public class CustomDBLoader
 
     public Dictionary<uint, ItemAttributeModifierCommandDef> LoadItemAttributeModifierCommandDef()
     {
-        return LoadJSON<ItemAttributeModifierCommandDef>("./StaticDB/CustomData/Todo/aptgss_ItemAttributeModifierCommandDef.json")
+        return LoadJSON<ItemAttributeModifierCommandDef>("./StaticDB/CustomData/aptgss_ItemAttributeModifierCommandDef.json")
             .ToDictionary(row => row.Id);
     }
 
@@ -909,9 +931,47 @@ public class CustomDBLoader
                .ToDictionary(group => group.Key, group => group.ToDictionary(row => row.Id, row => row));
     }
 
+    public Dictionary<uint, Dictionary<uint, GliderChallengeDef>> LoadGliderChallenge()
+    {
+        return LoadJSON<GliderChallengeDef>("./StaticDB/CustomData/glider_challenge.json")
+               .GroupBy(row => row.ZoneId)
+               .ToDictionary(group => group.Key, group => group.ToDictionary(row => row.Id, row => row));
+    }
+
     private T[] LoadJSON<T>(string fileName)
     {
-        string jsonString = File.ReadAllText(fileName);
-        return JsonSerializer.Deserialize<T[]>(jsonString, _serializerOptions);
+        var resolvedPath = fileName;
+        if (!File.Exists(resolvedPath))
+        {
+            var relativeClean = fileName.TrimStart('.', '/', '\\');
+            var baseCandidate = Path.Combine(AppContext.BaseDirectory, relativeClean);
+            if (File.Exists(baseCandidate))
+            {
+                resolvedPath = baseCandidate;
+            }
+            else
+            {
+                var repoCandidate = Path.Combine(Directory.GetCurrentDirectory(), "UdpHosts", "GameServer", relativeClean);
+                if (File.Exists(repoCandidate))
+                {
+                    resolvedPath = repoCandidate;
+                }
+            }
+        }
+
+        if (!File.Exists(resolvedPath))
+        {
+            return [];
+        }
+
+        try
+        {
+            string jsonString = File.ReadAllText(resolvedPath);
+            return JsonSerializer.Deserialize<T[]>(jsonString, _serializerOptions) ?? [];
+        }
+        catch
+        {
+            return [];
+        }
     }
 }

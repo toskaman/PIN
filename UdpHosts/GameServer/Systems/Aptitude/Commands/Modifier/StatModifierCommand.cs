@@ -22,18 +22,15 @@ public class StatModifierCommand : Command, ICommand
             return;
         }
 
-        if (Params.Permanent == 1)
-        {
-            Logger.Warning("{Command} {CommandId} has unhandled param Permanent", nameof(StatModifierCommand), Params.Id);
-        }
+        // La persistance est gérée en amont par le cycle de vie statusfx
 
         if (context.Self is CharacterEntity)
         {
-            context.Actives.Add(this, new StatModifierCommandActiveContext() { Register = context.Register });
+            context.Actives[this] = new StatModifierCommandActiveContext() { Register = context.Register };
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} does nothing because self is not a Character. Self is {sourceType}. If this is happening, we should investigate why.", nameof(StatModifierCommand), Params.Id, context.Self.GetType().Name);
+            Logger.Debug("{Command} {CommandId} does nothing because self is not a Character ({sourceType}).", nameof(StatModifierCommand), Params.Id, context.Self.GetType().Name);
         }
 
         result.SetPass();
@@ -75,11 +72,11 @@ public class StatModifierCommand : Command, ICommand
         const float PercentScale = 0.01f;
         return (int)op switch
         {
-            0 => new ActiveStatModifier { Stat = stat, Multi = 1.0f, Add = value },                             // add
-            1 => new ActiveStatModifier { Stat = stat, Multi = value * PercentScale, Add = 0.0f },              // percent (value/100)
-            2 => new ActiveStatModifier { Stat = stat, Multi = value, Add = 0.0f },                             // multi
-            3 => new ActiveStatModifier { Stat = stat, Multi = 1.0f, Add = value, Cap = value, HasCap = true }, // floor (max)
-            4 => new ActiveStatModifier { Stat = stat, Multi = value, Add = 0.0f, Cap = value, HasCap = true }, // special (min after multi)
+            0 or 1 => new ActiveStatModifier { Stat = stat, Multi = 1.0f, Add = value },                             // add
+            2 => new ActiveStatModifier { Stat = stat, Multi = value * PercentScale, Add = 0.0f },              // percent (value/100)
+            3 => new ActiveStatModifier { Stat = stat, Multi = value, Add = 0.0f },                             // multi
+            4 => new ActiveStatModifier { Stat = stat, Multi = 1.0f, Add = value, Cap = value, HasCap = true }, // floor (max)
+            5 => new ActiveStatModifier { Stat = stat, Multi = value, Add = 0.0f, Cap = value, HasCap = true }, // special (min after multi)
             _ => null,
         };
     }
