@@ -1,6 +1,8 @@
-﻿using System.Linq;
+using System;
+using System.Linq;
 using System.Numerics;
 using GameServer.Entities;
+using GameServer.Entities.Character;
 using GameServer.Enums;
 using GameServer.StaticDB.Records.apt;
 
@@ -18,7 +20,10 @@ public class TargetPBAECommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        context.FormerTargets = new AptitudeTargets(context.Targets);
+        if (context.FormerTargets.Count == 0)
+        {
+            context.FormerTargets = new AptitudeTargets(context.Targets);
+        }
 
         // Unused:
         // Params.IgnoreWalls
@@ -27,7 +32,7 @@ public class TargetPBAECommand : Command, ICommand
         // Params.AimPosOffset
         // Params.UseInitPos
         // Params.UseBodyPosition
-        if (context.Targets.Count >= Params.MaxTargets)
+        if (Params.MaxTargets > 0 && context.Targets.Count >= Params.MaxTargets)
         {
             Logger.Warning("The context target count {contextTargetCount} exceeds the MaxTargets {paramMaxTargets} BEFORE command executes", context.Targets.Count, Params.MaxTargets);
         }
@@ -45,15 +50,13 @@ public class TargetPBAECommand : Command, ICommand
             Logger.Debug("{Command} {CommandId} has Filter set to 1, investigate what to do", nameof(TargetPBAECommand), Params.Id);
         }
 
-        if (Params.IncludeInteractives == 1)
-        {
-            // Presumably targets with interactions can or can not be targeted?
-            Logger.Debug("{Command} {CommandId} has IncludeInteractives set to 1, investigate what to do", nameof(TargetPBAECommand), Params.Id);
-        }
-
         // It seems that all 4 combos of UseInitPos and UseBodyPosition are possible (e.g. they can both be 0, both be 1 or be exclusive)
         // No idea what that implies...
-        Vector3 origin = context.Self.Position;
+        // AUDIT FIX: UseInitPos centres the query on the initiation position (projectile impact point, deployable
+        // spot, ...). It used to always be the caster's position, so every impact AoE hit around the shooter.
+        Vector3 origin = Params.UseInitPos == 1 ? context.InitPosition : context.Self.Position;
+        var activeInteractionTarget = (context.Self as CharacterEntity)?.InteractionTarget;
+
         var matches = context.Shard.Entities
         .Where((pair) =>
         {
@@ -65,8 +68,27 @@ public class TargetPBAECommand : Command, ICommand
                     return false;
                 }
 
-                var distance = Vector3.Distance(origin, compatibleEntity.Position);
-                if (distance <= radius)
+                bool isInteractingWithCandidate = compatibleEntity == activeInteractionTarget;
+                float effectiveRadius = radius;
+                if (Params.IncludeInteractives == 1 || isInteractingWithCandidate)
+                {
+                    if (compatibleEntity is BaseEntity baseEnt && baseEnt.Interaction != null)
+                    {
+                        effectiveRadius = MathF.Max(radius, baseEnt.Interaction.Radius);
+                    }
+
+                    if (isInteractingWithCandidate)
+                    {
+                        effectiveRadius += 1.0f;
+                    }
+                }
+
+                Vector3 diff = compatibleEntity.Position - origin;
+                float hDist = MathF.Sqrt(diff.X * diff.X + diff.Y * diff.Y);
+                float vDist = MathF.Abs(diff.Z);
+                float maxHeight = (compatibleEntity is BaseEntity be && be.Interaction?.Height > 0) ? be.Interaction.Height + 1.5f : 3.5f;
+
+                if (hDist <= effectiveRadius && (vDist <= maxHeight || isInteractingWithCandidate))
                 {
                     return true;
                 }
@@ -75,10 +97,20 @@ public class TargetPBAECommand : Command, ICommand
             return false;
         })
         .Select((pair) => pair.Value as BaseAptitudeEntity)
+        // AUDIT: closest first, so that MaxTargets keeps the nearest entities; with tiny objects (fire patches, clouds)
+        // now spawned, an arbitrary order could fill MaxTargets with them before the enemies next to the caster
+        .OrderBy(e => Vector3.DistanceSquared(e.Position, origin))
         .ToList();
-        matches.ForEach(context.Targets.Push);
 
-        if (context.Targets.Count >= Params.MaxTargets)
+        int maxToTake = Params.MaxTargets > 0 ? Math.Max(0, Params.MaxTargets - context.Targets.Count) : matches.Count;
+        foreach (var match in matches.Take(maxToTake))
+        {
+            context.Targets.Push(match);
+        }
+
+        // AUDIT: reaching MaxTargets is the normal cap (more tiny objects/NPCs in range than the ability hits), only a count
+        // above it is unexpected
+        if (Params.MaxTargets > 0 && context.Targets.Count > Params.MaxTargets)
         {
             Logger.Warning("The context target count {contextTargetCount} exceeds the MaxTargets {paramMaxTargets} AFTER command executes", context.Targets.Count, Params.MaxTargets);
         }

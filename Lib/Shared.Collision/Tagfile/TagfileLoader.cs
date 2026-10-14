@@ -119,7 +119,8 @@ public class TagfileLoader
                 break;
         }
 
-        throw new NotImplementedException($"ProcessTagObject could not process an object {obj}");
+        _logger.Warning("ProcessTagObject could not process an object {obj}", obj);
+        return [];
     }
 
     private StaticDescription[] ProcessContainer(HkpListShapeObject obj, ref ITagfileExternalStorage layer)

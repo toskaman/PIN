@@ -1,0 +1,1070 @@
+[
+  {
+    "id": 67819,
+    "type": 6,
+    "rule": "shared-graph",
+    "evidence": "cmd 67819 (ability 122 \u0027\u0027) \u2194 TinyObject 6: shares effect:163, effect:162, effect:164, pfx:102567 (score 4)"
+  },
+  {
+    "id": 67820,
+    "type": 6,
+    "rule": "shared-graph",
+    "evidence": "cmd 67820 (ability 122 \u0027\u0027) \u2194 TinyObject 6: shares effect:163, effect:162, effect:164, pfx:102567 (score 4)"
+  },
+  {
+    "id": 219832,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 219832 (ability 34428 \u0027\u0027) \u2194 TinyObject 115: shares stat:1730 (score 1)"
+  },
+  {
+    "id": 226171,
+    "type": 237,
+    "rule": "shared-graph",
+    "evidence": "cmd 226171 (ability 34594 \u0027\u0027) \u2194 TinyObject 237: shares effect:1063, pfx:133562 (score 1,5, next 105 0,5)"
+  },
+  {
+    "id": 226228,
+    "type": 41,
+    "rule": "shared-graph",
+    "evidence": "cmd 226228 (ability 31370 \u0027\u0027) \u2194 TinyObject 41: shares effect:1069, effect:253, pfx:122593, pfx:140409 (score 4,09, next 83 0,09)"
+  },
+  {
+    "id": 291273,
+    "type": 79,
+    "rule": "shared-graph",
+    "evidence": "cmd 291273 (ability 34993 \u0027NPC Wyrm Heavy - Spit\u0027) \u2194 TinyObject 79: shares effect:2933, effect:3150, effect:3198, effect:3149 (score 6)"
+  },
+  {
+    "id": 363794,
+    "type": 50,
+    "rule": "shared-graph",
+    "evidence": "cmd 363794 (ability 34669 \u0027\u0027) \u2194 TinyObject 50: shares stat:1085, pfx:147945 (score 1,5, next 36 0,5)"
+  },
+  {
+    "id": 364388,
+    "type": 98,
+    "rule": "shared-graph",
+    "evidence": "cmd 364388 (ability 35449 \u0027\u0027) \u2194 TinyObject 98: shares effect:3643, effect:3644, effect:3674 (score 3)"
+  },
+  {
+    "id": 365968,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 365968 (ability 33966 \u0027\u0027) \u2194 TinyObject 115: shares stat:1730 (score 1)"
+  },
+  {
+    "id": 365971,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 365971 (ability 33966 \u0027\u0027) \u2194 TinyObject 115: shares stat:1730 (score 1)"
+  },
+  {
+    "id": 426324,
+    "type": 116,
+    "rule": "shared-graph",
+    "evidence": "cmd 426324 (ability 35818 \u0027Antimatter Field\u0027) \u2194 TinyObject 116: shares stat:1189, stat:1191 (score 2)"
+  },
+  {
+    "id": 437299,
+    "type": 117,
+    "rule": "shared-graph",
+    "evidence": "cmd 437299 (ability 35858 \u0027Heavy Laser\u0027) \u2194 TinyObject 117: shares effect:4434, effect:4503, stat:1223 (score 3)"
+  },
+  {
+    "id": 452127,
+    "type": 79,
+    "rule": "shared-graph",
+    "evidence": "cmd 452127 (ability 34993 \u0027NPC Wyrm Heavy - Spit\u0027) \u2194 TinyObject 79: shares effect:2933, effect:3150, effect:3198, effect:3149 (score 6)"
+  },
+  {
+    "id": 453835,
+    "type": 70,
+    "rule": "shared-graph",
+    "evidence": "cmd 453835 (ability 34760 \u0027Meldingmander Breath Attack\u0027) \u2194 TinyObject 70: shares effect:2576, effect:2573, effect:2575, pfx:203026 (score 4)"
+  },
+  {
+    "id": 527353,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 527353 (ability 33829 \u0027\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 527361,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 527361 (ability 33829 \u0027\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 562400,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 562400 (ability 36875 \u0027Putrid Acid Burst\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 562408,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 562408 (ability 36875 \u0027Putrid Acid Burst\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 640322,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 640322 (ability 37328 \u0027\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 640330,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 640330 (ability 37328 \u0027\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 655904,
+    "type": 118,
+    "rule": "shared-graph",
+    "evidence": "cmd 655904 (ability 35891 \u0027Chosen ELITE Plasma Impact Ability\u0027) \u2194 TinyObject 118: shares effect:4706, pfx:233763, stat:1582, effect:5235 (score 1,56, next 126 0,5)"
+  },
+  {
+    "id": 657533,
+    "type": 137,
+    "rule": "shared-graph",
+    "evidence": "cmd 657533 (ability 36359 \u0027\u0027) \u2194 TinyObject 137: shares effect:9672, pfx:240130, pfx:124444 (score 2,14, next 291 0,14)"
+  },
+  {
+    "id": 726881,
+    "type": 272,
+    "rule": "id-proximity",
+    "evidence": "cmd 726881 (ability 37663 \u0027\u0027) \u2194 TinyObject 272 (behaviour of 272): its effect chains were authored next to this command (id distance 3; nearest other behaviour 271 at 43)"
+  },
+  {
+    "id": 729748,
+    "type": 273,
+    "rule": "id-proximity",
+    "evidence": "cmd 729748 (ability 37698 \u0027\u0027) \u2194 TinyObject 273 (behaviour of 273): its effect chains were authored next to this command (id distance 7; nearest other behaviour 274 at 1027)"
+  },
+  {
+    "id": 777433,
+    "type": 269,
+    "rule": "shared-graph",
+    "evidence": "cmd 777433 (ability 37587 \u0027Fire Grenade - Ability Impact\u0027) \u2194 TinyObject 269: shares pfx:184748 (score 1)"
+  },
+  {
+    "id": 803487,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 803487 (ability 37999 \u0027\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 803503,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 803503 (ability 37999 \u0027\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 803507,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 803507 (ability 37999 \u0027\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 815311,
+    "type": 280,
+    "rule": "id-proximity",
+    "evidence": "cmd 815311 (ability 38030 \u0027\u0027) \u2194 TinyObject 280 (behaviour of 280): its effect chains were authored next to this command (id distance 1; nearest other behaviour 134 at 3921)"
+  },
+  {
+    "id": 841223,
+    "type": 283,
+    "rule": "id-proximity",
+    "evidence": "cmd 841223 (ability 38086 \u0027\u0027) \u2194 TinyObject 283 (behaviour of 283): its effect chains were authored next to this command (id distance 5; nearest other behaviour 109 at 8710)"
+  },
+  {
+    "id": 873452,
+    "type": 237,
+    "rule": "shared-graph",
+    "evidence": "cmd 873452 (ability 38268 \u0027Start Shooting Lava Balls\u0027) \u2194 TinyObject 237: shares effect:1063, pfx:133562 (score 1,5, next 105 0,5)"
+  },
+  {
+    "id": 881266,
+    "type": 137,
+    "rule": "shared-graph",
+    "evidence": "cmd 881266 (ability 38173 \u0027\u0027) \u2194 TinyObject 137: shares effect:9672, pfx:240130, pfx:124444 (score 2,14, next 291 0,14)"
+  },
+  {
+    "id": 889402,
+    "type": 291,
+    "rule": "shared-graph",
+    "evidence": "cmd 889402 (ability 38358 \u0027\u0027) \u2194 TinyObject 291: shares effect:8941, pfx:244760, pfx:124444, stat:1582 (score 1,67, next 285 0,5)"
+  },
+  {
+    "id": 934029,
+    "type": 8,
+    "rule": "shared-graph\u002Bcommon-behaviour",
+    "evidence": "cmd 934029 (ability 227 \u0027OLD Poison Trail\u0027) \u2194 TinyObject 8: shares stat:1588, stat:1469, stat:1092, stat:112 (score 1,17); the tied types 73,136 all apply its spawn effect 298"
+  },
+  {
+    "id": 988337,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 988337 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 988338,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 988338 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 988339,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 988339 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 1041766,
+    "type": 240,
+    "rule": "shared-graph",
+    "evidence": "cmd 1041766 (ability 37402 \u0027Nautilus Inkball Projectile Impact Ability\u0027) \u2194 TinyObject 240: shares effect:6836, pfx:254469, stat:1582, effect:5235 (score 2,06, next 8 0,06)"
+  },
+  {
+    "id": 1042289,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 1042289 (ability 35594 \u0027Melding Acid Burst\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 1042297,
+    "type": 49,
+    "rule": "shared-graph",
+    "evidence": "cmd 1042297 (ability 35594 \u0027Melding Acid Burst\u0027) \u2194 TinyObject 49: shares effect:1277, effect:345 (score 1,25, next 30 0,25)"
+  },
+  {
+    "id": 1052960,
+    "type": 20,
+    "rule": "id-proximity",
+    "evidence": "cmd 1052960 (ability 39500 \u0027\u0027) \u2194 TinyObject 20 (behaviour of 20): its effect chains were authored next to this command (id distance 8; nearest other behaviour 317 at 94)"
+  },
+  {
+    "id": 1082580,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1082580 (ability 34615 \u0027\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1141413,
+    "type": 137,
+    "rule": "shared-graph",
+    "evidence": "cmd 1141413 (ability 36395 \u0027NPC - Magma Scorpion - Default Effects Ability Apply\u0027) \u2194 TinyObject 137: shares effect:6707, pfx:240802 (score 2)"
+  },
+  {
+    "id": 1149891,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 1149891 (ability 35789 \u0027Resonating Bolts Impact - New\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 1149895,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 1149895 (ability 35789 \u0027Resonating Bolts Impact - New\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 1152078,
+    "type": 50,
+    "rule": "shared-graph",
+    "evidence": "cmd 1152078 (ability 31432 \u0027\u0027) \u2194 TinyObject 50: shares stat:1085, pfx:147945 (score 1,5, next 36 0,5)"
+  },
+  {
+    "id": 1175071,
+    "type": 339,
+    "rule": "shared-graph",
+    "evidence": "cmd 1175071 (ability 40001 \u0027Trailblaze\u0027) \u2194 TinyObject 339: shares effect:12101, effect:12105, stat:1468, stat:1126 (score 3,75, next 373 1,75)"
+  },
+  {
+    "id": 1196686,
+    "type": 50,
+    "rule": "shared-graph",
+    "evidence": "cmd 1196686 (ability 31432 \u0027\u0027) \u2194 TinyObject 50: shares stat:1085, pfx:147945 (score 1,5, next 36 0,5)"
+  },
+  {
+    "id": 1202764,
+    "type": 343,
+    "rule": "shared-graph",
+    "evidence": "cmd 1202764 (ability 40155 \u0027Overseer - Grenade Volley\u0027) \u2194 TinyObject 343: shares effect:12374 (score 1)"
+  },
+  {
+    "id": 1205792,
+    "type": 345,
+    "rule": "id-proximity",
+    "evidence": "cmd 1205792 (ability 40179 \u0027Diseased Culex Ammo Impact Ability\u0027) \u2194 TinyObject 345 (behaviour of 345): its effect chains were authored next to this command (id distance 1; nearest other behaviour 343 at 2451)"
+  },
+  {
+    "id": 1238844,
+    "type": 284,
+    "rule": "shared-graph",
+    "evidence": "cmd 1238844 (ability 35700 \u0027Charge Rifle (Scoped) Bullet - Impact\u0027) \u2194 TinyObject 284: shares effect:8431, effect:8432, stat:1498, pfx:221849 (score 4)"
+  },
+  {
+    "id": 1247000,
+    "type": 105,
+    "rule": "shared-graph",
+    "evidence": "cmd 1247000 (ability 35445 \u0027OLD Emergency Response\u0027) \u2194 TinyObject 105: shares effect:6076, stat:1415, stat:1106, stat:1105 (score 5,5, next 237 0,5)"
+  },
+  {
+    "id": 1255664,
+    "type": 373,
+    "rule": "shared-graph",
+    "evidence": "cmd 1255664 (ability 40448 \u0027PvP Trailblaze\u0027) \u2194 TinyObject 373: shares effect:12801, effect:12802, stat:4, stat:35 (score 6,75, next 339 1,75)"
+  },
+  {
+    "id": 1259523,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1259523 (ability 40486 \u0027\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1265412,
+    "type": 294,
+    "rule": "shared-graph",
+    "evidence": "cmd 1265412 (ability 38504 \u0027Anti Air Grenade Ability\u0027) \u2194 TinyObject 294: shares effect:9201, stat:1582, effect:5235 (score 1,06, next 8 0,06)"
+  },
+  {
+    "id": 1267042,
+    "type": 376,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1267042 (ability 40522 \u0027PvP Healing Pillar\u0027) \u2194 TinyObject 376: shares stat:881, stat:1101, stat:1102, stat:1488 (score 3, tied with 82 3; tie broken by command-id distance 4134 vs 221375)"
+  },
+  {
+    "id": 1279819,
+    "type": 285,
+    "rule": "shared-graph",
+    "evidence": "cmd 1279819 (ability 38114 \u0027\u0027) \u2194 TinyObject 285: shares effect:8492, effect:11745, effect:8491, effect:12998 (score 10,7, next 291 0,5)"
+  },
+  {
+    "id": 1281349,
+    "type": 8,
+    "rule": "shared-graph\u002Bcommon-behaviour",
+    "evidence": "cmd 1281349 (ability 40592 \u0027Poison Trail\u0027) \u2194 TinyObject 8: shares stat:1588, stat:1469, stat:112, stat:113 (score 0,92); the tied types 73,136 all apply its spawn effect 298"
+  },
+  {
+    "id": 1282660,
+    "type": 79,
+    "rule": "shared-graph",
+    "evidence": "cmd 1282660 (ability 34996 \u0027Wyrm Spit Impact\u0027) \u2194 TinyObject 79: shares effect:2933, effect:3150, effect:3198, effect:3149 (score 6)"
+  },
+  {
+    "id": 1305877,
+    "type": 393,
+    "rule": "shared-graph",
+    "evidence": "cmd 1305877 (ability 40699 \u0027NPC Cryo Grenade - Impact\u0027) \u2194 TinyObject 393: shares effect:13181, effect:15199, pfx:122546, stat:1582 (score 2,15, next 444 0,65)"
+  },
+  {
+    "id": 1311368,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311368 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311369,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311369 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311370,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311370 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311371,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311371 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311372,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311372 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311373,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311373 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311374,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311374 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311375,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311375 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311376,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311376 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311377,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311377 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311378,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311378 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311379,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311379 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311380,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311380 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311381,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311381 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1311382,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1311382 (ability 39989 \u0027Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1320135,
+    "type": 396,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1320135 (ability 40759 \u0027Crematorium Flamethrower Ammo Impact\u0027) \u2194 TinyObject 396: shares effect:13288, pfx:218717, pfx:445217, pfx:124444 (score 0,71, tied with 305 0,71; tie broken by command-id distance 1417 vs 33165)"
+  },
+  {
+    "id": 1353299,
+    "type": 305,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1353299 (ability 39117 \u0027Rebel Rioter Molotov Burst Ability\u0027) \u2194 TinyObject 305: shares effect:13288, pfx:218717, pfx:445217, pfx:124444 (score 0,71, tied with 399 0,71; tie broken by command-id distance 1 vs 26720)"
+  },
+  {
+    "id": 1364026,
+    "type": 390,
+    "rule": "shared-graph",
+    "evidence": "cmd 1364026 (ability 40666 \u0027Desecrated Minor Fungus Ammo Impact\u0027) \u2194 TinyObject 390: shares effect:13147, pfx:448091, effect:13151, stat:1841 (score 4,2, next 391 2,2)"
+  },
+  {
+    "id": 1364632,
+    "type": 390,
+    "rule": "shared-graph",
+    "evidence": "cmd 1364632 (ability 40666 \u0027Desecrated Minor Fungus Ammo Impact\u0027) \u2194 TinyObject 390: shares effect:13147, pfx:448091, effect:13151, stat:1841 (score 4,2, next 391 2,2)"
+  },
+  {
+    "id": 1379453,
+    "type": 284,
+    "rule": "shared-graph",
+    "evidence": "cmd 1379453 (ability 41170 \u0027PvP Charge Rifle (Scoped) Bullet - Impact\u0027) \u2194 TinyObject 284: shares effect:8431, effect:8432, stat:1498, pfx:221849 (score 4)"
+  },
+  {
+    "id": 1383435,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383435 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383436,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383436 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383437,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383437 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383438,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383438 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383439,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383439 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383440,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383440 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383441,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383441 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383442,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383442 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383443,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383443 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383444,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383444 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383445,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383445 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383446,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383446 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383447,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383447 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383448,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383448 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1383449,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1383449 (ability 38641 \u0027Nannite Proximity Grenade - Impact\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1389221,
+    "type": 294,
+    "rule": "shared-graph",
+    "evidence": "cmd 1389221 (ability 41215 \u0027M17_SOS - Anti Air Tracking Grenade Ammo Impact - (Aliyan EMP)\u0027) \u2194 TinyObject 294: shares effect:9201, stat:1582, effect:5235 (score 1,06, next 8 0,06)"
+  },
+  {
+    "id": 1404864,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404864 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404865,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404865 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404866,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404866 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404867,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404867 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404868,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404868 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404869,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404869 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404870,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404870 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404871,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404871 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404872,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404872 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404873,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404873 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404874,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404874 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404875,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404875 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404876,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404876 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404877,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404877 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1404878,
+    "type": 413,
+    "rule": "shared-graph",
+    "evidence": "cmd 1404878 (ability 41224 \u0027\u0027) \u2194 TinyObject 413: shares effect:14111, effect:5111, pfx:435701, pfx:435704 (score 2,91, next 297 2,01)"
+  },
+  {
+    "id": 1406044,
+    "type": 388,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1406044 (ability 41245 \u0027Melding Bio Injector impact - friend or foe\u0027) \u2194 TinyObject 388: shares pfx:457577, stat:954 (score 1,09, tied with 425 1,09; tie broken by command-id distance 5128 vs 121195)"
+  },
+  {
+    "id": 1408954,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1408954 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1408955,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1408955 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1408956,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1408956 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1411935,
+    "type": 427,
+    "rule": "shared-graph",
+    "evidence": "cmd 1411935 (ability 38111 \u0027\u0027) \u2194 TinyObject 427: shares pfx:178306, effect:13288, pfx:218717, pfx:445217 (score 1,71, next 305 0,71)"
+  },
+  {
+    "id": 1457740,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 1457740 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 1457741,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 1457741 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 1457742,
+    "type": 100,
+    "rule": "shared-graph",
+    "evidence": "cmd 1457742 (ability 35483 \u0027Engi Sticky Nade - Impact\u0027) \u2194 TinyObject 100: shares effect:3729, effect:5111, stat:1245, pfx:212394 (score 1,56, next 275 1)"
+  },
+  {
+    "id": 1480504,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1480504 (ability 40725 \u0027PvP Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1480505,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1480505 (ability 40725 \u0027PvP Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1480506,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1480506 (ability 40725 \u0027PvP Fuel ball impact\u0027) \u2194 TinyObject 443: shares effect:12434, pfx:445125, pfx:445127, pfx:445128 (score 5)"
+  },
+  {
+    "id": 1482403,
+    "type": 443,
+    "rule": "shared-graph",
+    "evidence": "cmd 1482403 (ability 41552 \u0027PvP Inferno Dash\u0027) \u2194 TinyObject 443: shares stat:972, stat:1524, stat:971 (score 2,5, next 111 0,5)"
+  },
+  {
+    "id": 1515422,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1515422 (ability 41725 \u0027PvP Recon - Cryo Shot\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1515426,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1515426 (ability 41725 \u0027PvP Recon - Cryo Shot\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1516403,
+    "type": 115,
+    "rule": "shared-graph",
+    "evidence": "cmd 1516403 (ability 35789 \u0027Resonating Bolts Impact - New\u0027) \u2194 TinyObject 115: shares stat:1175, stat:2004, stat:1173, stat:1731 (score 5)"
+  },
+  {
+    "id": 1523899,
+    "type": 110,
+    "rule": "shared-graph",
+    "evidence": "cmd 1523899 (ability 35627 \u0027Fuel Air Bomb\u0027) \u2194 TinyObject 110: shares stat:2047, stat:1900, stat:976 (score 1,75, next 374 0,75)"
+  },
+  {
+    "id": 1543390,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543390 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1543391,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543391 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1543392,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543392 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1543393,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543393 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1543394,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543394 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1543395,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1543395 (ability 41278 \u0027PvP Bastion - Regulation Sticky Grenade - Impact\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394, stat:29 (score 1,41, next 275 1)"
+  },
+  {
+    "id": 1583695,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583695 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583696,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583696 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583697,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583697 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583698,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583698 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583699,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583699 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583700,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583700 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583701,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583701 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583702,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583702 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583703,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583703 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583704,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583704 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583705,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583705 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583706,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583706 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583707,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583707 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583708,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583708 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1583709,
+    "type": 297,
+    "rule": "shared-graph",
+    "evidence": "cmd 1583709 (ability 41915 \u0027\u0027) \u2194 TinyObject 297: shares effect:5111, pfx:435701, pfx:435704, pfx:435702 (score 2,01, next 413 1,91)"
+  },
+  {
+    "id": 1587045,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587045 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587046,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587046 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587047,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587047 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587048,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587048 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587049,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587049 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587050,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587050 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587051,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587051 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587052,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587052 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587053,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587053 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587054,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587054 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587055,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587055 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587056,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587056 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587057,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587057 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587058,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587058 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587059,
+    "type": 422,
+    "rule": "shared-graph",
+    "evidence": "cmd 1587059 (ability 41917 \u0027\u0027) \u2194 TinyObject 422: shares effect:14147, stat:1245, pfx:212394 (score 1,31, next 275 1)"
+  },
+  {
+    "id": 1587909,
+    "type": 346,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1587909 (ability 35527 \u0027Pulsar\u0027) \u2194 TinyObject 346: shares stat:979, stat:981 (score 1,5, tied with 340 1,5; tie broken by command-id distance 78 vs 25930)"
+  },
+  {
+    "id": 1587910,
+    "type": 346,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1587910 (ability 35527 \u0027Pulsar\u0027) \u2194 TinyObject 346: shares stat:979, stat:981 (score 1,5, tied with 340 1,5; tie broken by command-id distance 77 vs 25929)"
+  },
+  {
+    "id": 1587911,
+    "type": 346,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1587911 (ability 35527 \u0027Pulsar\u0027) \u2194 TinyObject 346: shares stat:979, stat:981 (score 1,5, tied with 340 1,5; tie broken by command-id distance 76 vs 25928)"
+  },
+  {
+    "id": 1589642,
+    "type": 454,
+    "rule": "id-proximity",
+    "evidence": "cmd 1589642 (ability 40212 \u0027Fuel Cloud\u0027) \u2194 TinyObject 454 (behaviour of 395): its effect chains were authored next to this command (id distance 1; nearest other behaviour 442 at 40)"
+  },
+  {
+    "id": 1590999,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1590999 (ability 39405 \u0027Cryo Bolt\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1591003,
+    "type": 444,
+    "rule": "shared-graph",
+    "evidence": "cmd 1591003 (ability 39405 \u0027Cryo Bolt\u0027) \u2194 TinyObject 444: shares stat:1137, effect:3098, stat:1065, stat:1424 (score 1,55, next 445 1,3)"
+  },
+  {
+    "id": 1611161,
+    "type": 374,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1611161 (ability 35628 \u0027\u0027) \u2194 TinyObject 374: shares stat:974, stat:976 (score 0,75, tied with 440 0,75; tie broken by command-id distance 3105 vs 134717)"
+  },
+  {
+    "id": 1618564,
+    "type": 469,
+    "rule": "shared-graph",
+    "evidence": "cmd 1618564 (ability 41988 \u0027\u0027) \u2194 TinyObject 469: shares stat:2056, stat:2061, stat:2058, effect:13428 (score 3,5, next 425 1)"
+  },
+  {
+    "id": 1619000,
+    "type": 111,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1619000 (ability 39257 \u0027Afterburner\u0027) \u2194 TinyObject 111: shares stat:971 (score 0,5, tied with 443 0,5; tie broken by command-id distance 3625 vs 136295)"
+  },
+  {
+    "id": 1631446,
+    "type": 67,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1631446 (ability 34734 \u0027Creeping Death\u0027) \u2194 TinyObject 67: shares stat:1112, stat:122, stat:1416 (score 1,17, tied with 387 1,17; tie broken by command-id distance 2699 vs 147342)"
+  },
+  {
+    "id": 1631818,
+    "type": 340,
+    "rule": "shared-graph\u002Bid-proximity",
+    "evidence": "cmd 1631818 (ability 35527 \u0027Pulsar\u0027) \u2194 TinyObject 340: shares stat:2096, stat:981 (score 1,5, tied with 346 1,5; tie broken by command-id distance 14 vs 43819)"
+  },
+  {
+    "id": 1634373,
+    "type": 91,
+    "rule": "shared-graph",
+    "evidence": "cmd 1634373 (ability 35345 \u0027Smoke Screen\u0027) \u2194 TinyObject 91: shares stat:1074, stat:2031, stat:1770, stat:1076 (score 4)"
+  },
+  {
+    "id": 1635485,
+    "type": 482,
+    "rule": "shared-graph",
+    "evidence": "cmd 1635485 (ability 42087 \u0027\u0027) \u2194 TinyObject 482: shares effect:15548 (score 1)"
+  },
+  {
+    "id": 1635486,
+    "type": 482,
+    "rule": "shared-graph",
+    "evidence": "cmd 1635486 (ability 42087 \u0027\u0027) \u2194 TinyObject 482: shares effect:15548 (score 1)"
+  },
+  {
+    "id": 1635487,
+    "type": 482,
+    "rule": "shared-graph",
+    "evidence": "cmd 1635487 (ability 42087 \u0027\u0027) \u2194 TinyObject 482: shares effect:15548 (score 1)"
+  }
+]

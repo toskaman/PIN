@@ -18,7 +18,7 @@ public class ApplySinCardCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // todo aptitude: handle setting SinCardFields
+
         if (Params.Type == null || Params.Type == 0)
         {
             result.SetPass();

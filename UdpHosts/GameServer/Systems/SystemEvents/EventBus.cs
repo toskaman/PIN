@@ -8,11 +8,16 @@ public sealed class EventBus : IEventBus
     private readonly object _handlersLock = new();
     private readonly object _queueLock = new();
     private readonly Dictionary<Type, List<Delegate>> _handlers = [];
+    private readonly Dictionary<Type, List<Action<object>>> _dynamicHandlers = [];
     private readonly Queue<object> _eventQueue = new();
+    private readonly List<object> _flushBuffer = [];
+    private volatile Dictionary<Type, Delegate[]> _typedHandlersSnapshot = [];
+    private volatile Dictionary<Type, Action<object>[]> _dynamicHandlersSnapshot = [];
 
     public IDisposable Subscribe<TEvent>(Action<TEvent> handler)
     {
         var type = typeof(TEvent);
+        Action<object> dynamicWrapper = obj => handler((TEvent)obj);
 
         lock (_handlersLock)
         {
@@ -22,7 +27,16 @@ public sealed class EventBus : IEventBus
                 _handlers[type] = handlers;
             }
 
+            if (!_dynamicHandlers.TryGetValue(type, out var dynHandlers))
+            {
+                dynHandlers = [];
+                _dynamicHandlers[type] = dynHandlers;
+            }
+
             handlers.Add(handler);
+            dynHandlers.Add(dynamicWrapper);
+
+            RebuildSnapshots();
         }
 
         return new Subscription(() =>
@@ -33,10 +47,18 @@ public sealed class EventBus : IEventBus
                 {
                     handlers.Remove(handler);
 
+                    if (_dynamicHandlers.TryGetValue(type, out var dynHandlers))
+                    {
+                        dynHandlers.Remove(dynamicWrapper);
+                    }
+
                     if (handlers.Count == 0)
                     {
                         _handlers.Remove(type);
+                        _dynamicHandlers.Remove(type);
                     }
+
+                    RebuildSnapshots();
                 }
             }
         });
@@ -44,7 +66,13 @@ public sealed class EventBus : IEventBus
 
     public void Publish<TEvent>(TEvent evt)
     {
-        Dispatch(evt);
+        if (_typedHandlersSnapshot.TryGetValue(typeof(TEvent), out var handlers))
+        {
+            for (int i = 0; i < handlers.Length; i++)
+            {
+                ((Action<TEvent>)handlers[i])(evt);
+            }
+        }
     }
 
     public void Enqueue<TEvent>(TEvent evt)
@@ -57,7 +85,6 @@ public sealed class EventBus : IEventBus
 
     public void Flush()
     {
-        List<object> batch;
         lock (_queueLock)
         {
             if (_eventQueue.Count == 0)
@@ -65,59 +92,45 @@ public sealed class EventBus : IEventBus
                 return;
             }
 
-            batch = new List<object>(_eventQueue.Count);
+            _flushBuffer.Clear();
             while (_eventQueue.Count > 0)
             {
-                batch.Add(_eventQueue.Dequeue());
+                _flushBuffer.Add(_eventQueue.Dequeue());
             }
         }
 
-        foreach (var evt in batch)
+        var dynSnapshots = _dynamicHandlersSnapshot;
+        for (int i = 0; i < _flushBuffer.Count; i++)
         {
-            DispatchDynamic(evt);
+            var evt = _flushBuffer[i];
+            if (dynSnapshots.TryGetValue(evt.GetType(), out var handlers))
+            {
+                for (int j = 0; j < handlers.Length; j++)
+                {
+                    handlers[j](evt);
+                }
+            }
         }
+
+        _flushBuffer.Clear();
     }
 
-    private void Dispatch<TEvent>(TEvent evt)
+    private void RebuildSnapshots()
     {
-        var type = typeof(TEvent);
-        Delegate[] snapshot;
-
-        lock (_handlersLock)
+        var typedNew = new Dictionary<Type, Delegate[]>(_handlers.Count);
+        foreach (var (k, v) in _handlers)
         {
-            if (!_handlers.TryGetValue(type, out var handlers))
-            {
-                return;
-            }
-
-            snapshot = handlers.ToArray();
+            typedNew[k] = v.ToArray();
         }
 
-        foreach (var handler in snapshot)
+        var dynNew = new Dictionary<Type, Action<object>[]>(_dynamicHandlers.Count);
+        foreach (var (k, v) in _dynamicHandlers)
         {
-            ((Action<TEvent>)handler)(evt);
-        }
-    }
-
-    private void DispatchDynamic(object evt)
-    {
-        var type = evt.GetType();
-        Delegate[] snapshot;
-
-        lock (_handlersLock)
-        {
-            if (!_handlers.TryGetValue(type, out var handlers))
-            {
-                return;
-            }
-
-            snapshot = handlers.ToArray();
+            dynNew[k] = v.ToArray();
         }
 
-        foreach (var handler in snapshot)
-        {
-            handler.DynamicInvoke(evt);
-        }
+        _typedHandlersSnapshot = typedNew;
+        _dynamicHandlersSnapshot = dynNew;
     }
 
     private sealed class Subscription : IDisposable
@@ -138,7 +151,6 @@ public sealed class EventBus : IEventBus
             }
 
             _disposed = true;
-
             _unsubscribe();
         }
     }

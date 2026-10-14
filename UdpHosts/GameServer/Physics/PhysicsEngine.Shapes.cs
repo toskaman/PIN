@@ -62,7 +62,7 @@ public partial class PhysicsEngine
         {
             if (name == "CatchAll" || name == "NPCWarning")
             {
-                // TODO: CatchAll and NPCWarning should have some separate collision check but don't know how it should work yet
+                // CatchAll and NPCWarning are excluded from physical world geometry
                 continue;
             }
 
@@ -149,7 +149,12 @@ public partial class PhysicsEngine
 
                 builder.AddForKinematic(shapeId, pose, 1);
 
-                // FIXME: The HKX route will add multiple children so the child index no longer aligns with the shape defs
+                // PIN RECONSTRUCTION AUDIT FIX (M-14): Each non-HKX shape contributes exactly one
+                // child to the compound, so childIndex advances by 1 here. The HKX path above advances
+                // childIndex by statics.Length (one entry per rigid body in the HKX file), which is
+                // intentionally different — each HKX sub-body gets its own entry in the result dict
+                // so that per-shape hit metadata (DamageMod, HitTagType, Material) can be looked up
+                // by the compound child index at collision time.
                 result.Add(childIndex++, new ActivePoseShapeData()
                 {
                     DamageMod = shapeDef.DamageMod,
@@ -211,8 +216,15 @@ public partial class PhysicsEngine
     public AssetCompoundKey GetCharacterPoseAsset(CharacterEntity character)
     {
         var mov = character.MovementStateContainer;
-        var movestate = character.MovementStateContainer.Movestate;
+        var movestate = mov?.Movestate ?? default;
         var info = character.Collision;
+        if (info?.PoseTypeRecord == null || mov == null)
+        {
+            // NPC without battleframe/chassis collision data (e.g. some SDB monsters): use the hitbox if known,
+            // otherwise GetAssetShape returns the fallback capsule instead of throwing.
+            var fallbackId = info == null ? 0u : (info.HitboxCollisionId != 0 ? info.HitboxCollisionId : info.RagdollCollisionId);
+            return new AssetCompoundKey(fallbackId, Vector3.Zero, info?.Scale is > 0 ? info.Scale : 1f);
+        }
 
         var collisionId = info.PoseTypeRecord.StandingCollisionid;
         var offset = Vector3.Zero;

@@ -1,3 +1,4 @@
+using GameServer.Entities;
 using GameServer.Entities.Character;
 using GameServer.Entities.Deployable;
 using GameServer.Entities.TinyObject;
@@ -16,8 +17,8 @@ public class TargetByObjectTypeCommand : Command, ICommand
         Params = par;
     }
 
-    // TODO: Handle Params.Projectile
-    // TODO: Handle Params.Tinyobject
+    // Handles: Params.Character, Params.Deployable, Params.Vehicle, Params.Tinyobject (via TinyObjectEntity),
+    // and Params.Projectile (via BaseAptitudeEntity as fallback for non-typed projectile entities).
     public override void Execute(Context context, ref CommandResult result)
     {
         var previousTargets = context.Targets;
@@ -37,6 +38,10 @@ public class TargetByObjectTypeCommand : Command, ICommand
                 newTargets.Push(target);
             }
             else if (Params.Tinyobject == 1 && target is TinyObjectEntity)
+            {
+                newTargets.Push(target);
+            }
+            else if (Params.Projectile == 1 && target is BaseAptitudeEntity)
             {
                 newTargets.Push(target);
             }

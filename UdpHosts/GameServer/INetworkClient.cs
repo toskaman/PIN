@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Net;
@@ -28,6 +28,9 @@ public interface INetworkClient
     ConcurrentQueue<Memory<byte>> SequencedMessages { get; }
 
     void Init(IPlayer player, IShard shard, IPacketSender sender);
+
+    /// <summary>Points the client at another shard without touching its channels (zone transfer).</summary>
+    void ReassignShard(IShard shard);
     void HandlePacket(ReadOnlyMemory<byte> data, Packet packet);
     void NetworkTick(double deltaTime, ulong currentTime, CancellationToken ct);
     void Send(Memory<byte> packet);
@@ -35,4 +38,6 @@ public interface INetworkClient
 
     void SendDebugChat(string message);
     void SendDebugLog(string log);
+    void SendChat(string message, Enums.ChatChannel channel = Enums.ChatChannel.Say);
+    void SendConsoleCommand(string command);
 }

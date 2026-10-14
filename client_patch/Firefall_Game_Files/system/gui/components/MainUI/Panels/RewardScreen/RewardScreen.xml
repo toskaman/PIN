@@ -1,0 +1,139 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<Component xmlns="http://www.red5studios.com/"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.red5studios.com/ ../../../../schemas/component.xsd">
+	<Info
+		title="RewardScreen"
+		author="Red 5 Studios"
+		description="Encouter Rewards Screen"
+		url="http://www.red5studios.com/"
+		uiVersion="1000"
+	/>
+	<Events>
+		<Event name="ON_COMPONENT_LOAD"					bind="OnComponentLoad"/>
+		<Event name="ON_ENCOUNTER_REWARD"				bind="OnEncounterReward"/>
+		<Event name="ON_LOOT_COLLECTED"					bind="OnLootCollected"/>
+		<Event name="ON_PLAYER_READY"					bind="OnPlayerReady"/>
+		<Event name="ON_ENTER_ZONE"						bind="OnEnterZone"/>
+		<Event name="TUTORIAL_STARTING"					bind="OnCloseRequest"/>
+        <Event name="MY_SYSTEM_UI_OPENED"				bind="OnSystemUIOpened"/>
+
+
+
+    </Events>
+
+	<Textures>
+		<Texture name="IconBorder" src="./icon_border.png" premultiplied="false" />
+		<Texture name="IconBackDrop" src="./icon_backdrop.png" premultiplied="false" />
+		<Texture name="BackgroundBlue" src="./textures/fade_blue.png" premultiplied="false" />
+		<Texture name="BackgroundPurple" src="./textures/fade_purple.png" premultiplied="false" />
+		<Texture name="BackgroundRed" src="./textures/fade_red.png" premultiplied="false" />
+		<Texture name="SwipeBlue" src="./textures/swipe_blue.png" premultiplied="false" >
+			<Region name="InvertX" left="158" top="0" right="0" bottom="70" />
+		</Texture>
+		<Texture name="SwipePurple" src="./textures/swipe_purple.png" premultiplied="false" >
+			<Region name="InvertX" left="158" top="0" right="0" bottom="70" />
+		</Texture>
+		<Texture name="SwipeRed" src="./textures/swipe_red.png" premultiplied="false" >
+			<Region name="InvertX" left="158" top="0" right="0" bottom="70" />
+		</Texture>
+		<Texture name="GlowBlue" src="./textures/box_glow_blue.png" premultiplied="false" />
+		<Texture name="GlowPurple" src="./textures/box_glow_purple.png" premultiplied="false" />
+		<Texture name="GlowRed" src="./textures/box_glow_red.png" premultiplied="false" />
+		<Texture name="VerticalLine" src="./textures/glow_line.png" premultiplied="false" />
+	</Textures>
+
+	<Styles>
+		<StyleSheet name="BlueBackDrop" parent="PanelSubBackDrop">
+			alpha:0.7;
+			tint:#112233;
+		</StyleSheet>
+		<StyleSheet name="GreyBackDrop" parent="PanelSubBackDrop">
+			alpha:0.7;
+			tint:#222222;
+		</StyleSheet>
+		<StyleSheet name="CenterText">
+			valign:center;
+			halign:center;
+		</StyleSheet>
+	</Styles>
+
+	<BluePrints>
+		<BluePrint name="StatEntry" instantiable="true">
+			<StillArt name="Background" dimensions="dock:fill" style="texture:BackgroundBlue;" />
+			<Text name="Stat" dimensions="left:5; top:10; right:60%-5; bottom:100%;" style="font:Demi_12; valign:center;"/>
+			<Text name="Value" dimensions="left:60%+5; top:10; right:100%-5; bottom:100%-5;" style="font:Demi_12; halign:right; valign:center; color:orange;"/>
+			<StillArt name="Swipe" dimensions="left:0; top:-5; bottom:100%+5; right:100%+20;" style="texture:SwipeBlue; region:InvertX;" />
+			<StillArt name="Glow" dimensions="left:-20%; top:-20%; right:120%; bottom:120%" style="texture:GlowBlue; alpha:0; exposure:0.25;" />
+			<Text name="Fatigued" key="CAIS_FATIGUE" dimensions="right:100%-5; bottom:100%-9; width:150; height:25;" style="font:Demi_10; halign:right; valign:bottom; color:hostile; visible:false;" />
+		</BluePrint>
+		<BluePrint name="PlayerEntry" instantiable="true">
+			<StillArt name="Background" dimensions="dock:fill" style="texture:BackgroundBlue;" />
+			<Text name="Stat" dimensions="top:0; left:0; width:100%; height:50%;" style="font:Demi_12; valign:center;"/>
+			<Text name="Subtitle" dimensions="top:50%; left:0; width:100%; height:50%;" style="font:Demi_10; valign:center;"/>
+			<Text name="Value" dimensions="top:50%; left:0; width:100%; height:50%;" style="font:Demi_10; halign:right; valign:center; color:orange;"/>`
+			<StillArt name="Swipe" dimensions="left:0; top:-5; bottom:100%+5; right:100%+20;" style="texture:SwipeBlue; region:InvertX;" />
+			<StillArt name="Glow" dimensions="left:-20%; top:-20%; right:120%; bottom:120%" style="texture:GlowBlue; alpha:0; exposure:0.25;" />
+		</BluePrint>
+		<BluePrint name="RewardEntry" instantiable="true">
+			<StillArt name="Background" dimensions="dock:fill" style="texture:BackgroundBlue;" />
+			<ListLayout name="Foreground" dimensions="left:5; top:10; right:100%-5; bottom:100%-5;" style="horizontal:true; hpadding:5;">
+				<Group name="Icon" dimensions="top:0; left:0; bottom:100%; aspect:1.0;" />
+				<ListLayout name="Text" dimensions="left:0; top:0; width:250; bottom:100%;" style="vertical:true; vpadding:5;">
+					<Group name="Padding" dimensions="left:0; top:0; width:0; height:0;" />
+					<Text name="Title" dimensions="left:0; top:0; width:100%; height:20;" style="font:Demi_12; color:orange; wrap:true;" />
+					<Group name="Padding" dimensions="left:0; top:0; width:0; height:0;" />
+					<Text name="Subtitle" dimensions="left:0; top:0; width:100%; height:20;" style="font:Demi_10; color:white;" />
+				</ListLayout>
+			</ListLayout>
+			<Text name="Fatigued" key="CAIS_FATIGUE" dimensions="right:100%-5; bottom:100%-10; width:150; height:25;" style="font:Demi_10; halign:right; valign:bottom; color:hostile; visible:false;" />
+			<StillArt name="Swipe" dimensions="left:-20; top:-7; bottom:100%+7; right:100%;" style="texture:SwipeBlue;" />
+			<StillArt name="Glow" dimensions="left:-20%; top:-20%; right:120%; bottom:120%" style="texture:GlowBlue; alpha:0; exposure:0.25;" />
+		</BluePrint>
+	</BluePrints>
+
+	<Frames><!-- The dimensions of Main are set in the Lua code-->
+		<WindowFrame name="PaperdollContainer" dimensions="dock:fill;" visible="false" depth="1" style="movable:false; close-show:false; header-height:0;">
+			<Children>
+				<StillArt name="LockboxPaperdoll" dimensions="dock:fill;" />
+			</Children>
+		</WindowFrame>
+
+		<WindowFrame name="Main" dimensions="center-x:50%; center-y:50%; width:750; height:65%" visible="false" depth="0" style="movable:true; footer-height:60; header-height:0;" unfreezable="true"><!-- PanelLayer3 -->
+			<Children>
+				<Group id="Tooltip" dimensions="left:0; width:10; top:0; height:10;" style="visible:false"/>
+				<Group id="Title" dimensions="center-x:50%; width:573; top:-50; height:72">
+					<StillArt name="glow" dimensions="center-x:50%; width:573; center-y:50%; height:200" style="texture:BGHeaderGlow;"/>
+					<StillArt name="art_left" dimensions="center-x:50%; center-y:50%; width:125; height:72" style="texture:BGHeaderPlate; region:left"/>
+					<StillArt name="art_center" dimensions="center-x:50%; center-y:50%; width:82; height:72" style="texture:BGHeaderPlate; region:center"/>
+					<StillArt name="art_right" dimensions="center-x:50%; center-y:50%; width:125; height:72" style="texture:BGHeaderPlate; region:right"/>
+					<Text id="header" dimensions="center-x:50%; center-y:50%; height:100%; width:100%" style="valign:center; halign:center; font:Demi_23;"/>
+				</Group>
+				<Group dimensions="left:0; right:100%; top:10; bottom:100%;">
+					<Text id="StatsColumnTitle" dimensions="top:10; bottom:40; left:10; width:355" style="font:Demi_13; halign:center; valign:center; color:friendly;" key="STATS"/>
+					<Text dimensions="top:10; bottom:40; right:100%-10; width:355" style="font:Demi_13; halign:center; valign:center; color:friendly;" key="REWARDS_COLUMN"/>
+					<StillArt id="Divider" dimensions="top:0; height:100%; width:21; center-x:50%;" style="texture:VerticalLine"/>
+					<ListLayout id="LeftGroup" dimensions="top:40; bottom:100%-10; left:10; right:50%-10" />
+					<Group id="RightGroup" dimensions="top:40; bottom:100%-10; right:100%-10; width:355" />
+					<Button id="ClaimButton" dimensions="center-x:50%; bottom:100%+40; width:150; height:32" class="ButtonSuccess" style="font:Demi_10;" key="MAILBOX_CLAIM">
+						<Events>
+							<OnSubmit bind="ClaimButtonClick"/>
+						</Events>
+					</Button>
+					<Group id="CAISGroup" dimensions="left:50%+100; bottom:100%+50; right:100%; height:64" style="visible:false">
+						<StillArt id="warning_icon" dimensions="bottom:100%; right:100%-14; width:64; height:54;" style="texture:CAISWarning;"/>
+						<StillArt id="warning_bg" dimensions="top:6; right:100%-68; width:71; height:35;" style="texture:CAISBG;"/>
+						<Text name="mode_name" dimensions="right:100%-90; top:12; left:0; height:100%-2;" style="font:Demi_9; halign:right; valign:top; drop-shadow:true; color:red"/>
+						<Text name="CAIS_description" dimensions="right:100%-90; top:27; left:0; bottom:100%;" style="font:Demi_8; halign:right; valign:top; drop-shadow:true; color:red;"/>
+					</Group>
+				</Group>
+				<Group id="FosterGrp" dimensions="dock:fill" style="visible:false;" />
+			</Children>
+			<OnMessage bind="OnMessage"/>
+			<OnOpen bind="OnOpen"/>
+			<OnClose bind="OnClose"/>
+			<OnEscape bind="OnEscape"/>
+		</WindowFrame>
+	</Frames>
+</Component>

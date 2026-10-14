@@ -1,3 +1,4 @@
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Activation;
@@ -14,29 +15,18 @@ public class InstantActivationCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        /*
-        if (context.Self is CharacterEntity { IsPlayerControlled: true } character)
+        context.ActivationCommitted = true;
+
+        if (context.Self is CharacterEntity character)
         {
-            var player = character.Player;
-            var message = new AbilityActivated
-            {
-                ActivatedAbilityId = context.AbilityId,
-                ActivatedTime = context.InitTime,
-                AbilityCooldownsData = new AbilityCooldownsData
-                {
-                    ActiveCooldowns_Group1 = Array.Empty<ActiveCooldown>(),
-                    ActiveCooldowns_Group2 = Array.Empty<ActiveCooldown>(),
-                    Unk = 0,
-                    GlobalCooldown_Activated_Time = context.InitTime,
-                    GlobalCooldown_ReadyAgain_Time = context.InitTime + Params.GlobalCooldown,
-                }
-            };
-            Logger.Information("ActivateAbility {ActivatedAbilityId} at {ActivatedTime}", message.ActivatedAbilityId, message.ActivatedTime);
-            player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
+            // AUDIT FIX: cooldowns are resolved with their regop (most player abilities author "1000 ms x register"
+            // where the register holds the item-stat cooldown in seconds), and category/global cooldowns are stored.
+            uint local = AbilityCooldownHelper.Resolve(context, Params.LocalCooldown, Params.DurationRegop);
+            uint category = AbilityCooldownHelper.Resolve(context, Params.CategoryCooldown, Params.DurationRegop);
+            AbilityCooldownHelper.Apply(context, character, context.AbilityId, local, Params.Category, category, Params.GlobalCooldown);
+            AbilitySystem.SendAbilityActivated(context, character);
         }
-        */
 
         result.SetPass();
-        return;
     }
 }

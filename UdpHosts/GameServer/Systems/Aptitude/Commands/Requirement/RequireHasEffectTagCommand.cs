@@ -1,4 +1,5 @@
 ﻿using GameServer.StaticDB;
+using System.Collections.Generic;
 using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Requirement;
@@ -17,7 +18,8 @@ public class RequireHasEffectTagCommand : Command, ICommand
     {
         Logger.Debug("[{Command} {CommandId}] EffectTag: {TagId}", nameof(RequireHasEffectTagCommand), Params.Id, Params.TagId);
         bool cmdResult = false;
-        var effectTagEffectIds = SDBInterface.GetStatusEffectTag(Params.TagId);
+        // AUDIT FIX: unknown tag ids returned null and threw NullReferenceException (runtime audit, ability 34039).
+        var effectTagEffectIds = SDBInterface.GetStatusEffectTag(Params.TagId) ?? new HashSet<uint>();
 
         if (context.Targets.Count > 0)
         {

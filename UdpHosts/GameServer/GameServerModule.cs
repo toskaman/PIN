@@ -26,7 +26,6 @@ public class GameServerModule : Module
     private static void RegisterTypes(ContainerBuilder builder)
     {
         builder.RegisterType<GameServerSettings>().SingleInstance();
-        builder.RegisterType<SDB>().SingleInstance();
         builder.RegisterType<GameServer>();
     }
 
@@ -62,6 +61,14 @@ public class GameServerModule : Module
                 {
                     settings.LogLevel = result;
                 }
+            }
+
+            // PIN_LOG_LEVEL overrides the configured level without editing App.config (e.g. Information for long test
+            // runs: Debug writes every aptitude command synchronously to the console, ~850 MB per release run, and
+            // stalls the shard ticks long enough for clients to show "CONNECTION PROBLEMS").
+            if (Enum.TryParse(Environment.GetEnvironmentVariable("PIN_LOG_LEVEL"), true, out LogEventLevel envLevel))
+            {
+                settings.LogLevel = envLevel;
             }
 
             var logOutputs = ConfigurationManager.AppSettings["serilog:write-to"];
@@ -145,6 +152,76 @@ public class GameServerModule : Module
                 {
                     Log.Error($"Cannot parse BatchOutgoingPackets setting value");
                 }
+            }
+
+            if (ConfigurationManager.AppSettings["AdminCharacterNames"] is { } adminNames)
+            {
+                settings.AdminCharacterNames = adminNames.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            }
+
+            if (ConfigurationManager.AppSettings["AdminAccountUids"] is { } adminUids)
+            {
+                settings.AdminAccountUids = adminUids.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["MaxClients"], out int maxClients) && maxClients > 0)
+            {
+                settings.MaxClients = maxClients;
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["MaxSessionsPerAddress"], out int maxPerAddress) && maxPerAddress > 0)
+            {
+                settings.MaxSessionsPerAddress = maxPerAddress;
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["MaxPendingSessions"], out int maxPending) && maxPending > 0)
+            {
+                settings.MaxPendingSessions = maxPending;
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["PendingSessionTimeoutSeconds"], out int pendingTimeout) && pendingTimeout > 0)
+            {
+                settings.PendingSessionTimeoutSeconds = pendingTimeout;
+            }
+
+            if (bool.TryParse(ConfigurationManager.AppSettings["AdminCommandsForEveryone"], out bool adminForEveryone))
+            {
+                settings.AdminCommandsForEveryone = adminForEveryone;
+            }
+
+            if (bool.TryParse(ConfigurationManager.AppSettings["EnableLocalAdminCommandBridge"], out bool enableLocalAdminCommandBridge))
+            {
+                settings.EnableLocalAdminCommandBridge = enableLocalAdminCommandBridge;
+            }
+
+            if (bool.TryParse(ConfigurationManager.AppSettings["EnableTestDrive"], out bool enableTestDrive))
+            {
+                settings.EnableTestDrive = enableTestDrive;
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["TestDrivePort"], out int testDrivePort) && testDrivePort > 0)
+            {
+                settings.TestDrivePort = testDrivePort;
+            }
+
+            if (ConfigurationManager.AppSettings["TestDriveToken"] is { } testDriveToken)
+            {
+                settings.TestDriveToken = testDriveToken;
+            }
+
+            if (ConfigurationManager.AppSettings["TestDriveBindAddress"] is { Length: > 0 } testDriveBind)
+            {
+                settings.TestDriveBindAddress = testDriveBind;
+            }
+
+            if (bool.TryParse(ConfigurationManager.AppSettings["TestDriveWireTap"], out bool testDriveWireTap))
+            {
+                settings.TestDriveWireTap = testDriveWireTap;
+            }
+
+            if (int.TryParse(ConfigurationManager.AppSettings["TestDriveWireDetail"], out int testDriveWireDetail))
+            {
+                settings.TestDriveWireDetail = testDriveWireDetail;
             }
 
             if (!File.Exists(settings.StaticDBPath))
@@ -240,6 +317,9 @@ public class GameServerModule : Module
                         "logs/master_.log",
                         outputTemplate: LogTemplate(true),
                         rollingInterval: RollingInterval.Day,
+                        rollOnFileSizeLimit: true,
+ retainedFileCountLimit: null,
+ retainedFileTimeLimit: System.TimeSpan.FromDays(30) /* RGPD: logs hold IP addresses; keep 30 days */,
                         restrictedToMinimumLevel: minLevelFile)
                     .WriteTo.Map(
                         "System",
@@ -248,6 +328,9 @@ public class GameServerModule : Module
                             $"logs/systems/{system}_.log",
                             outputTemplate: LogTemplate(false),
                             rollingInterval: RollingInterval.Day,
+                            rollOnFileSizeLimit: true,
+ retainedFileCountLimit: null,
+ retainedFileTimeLimit: System.TimeSpan.FromDays(30) /* RGPD: logs hold IP addresses; keep 30 days */,
                             restrictedToMinimumLevel: minLevelFile));
             }
 
@@ -296,7 +379,7 @@ public class GameServerModule : Module
 
             return sdb;
         })
-        .As<SDB>().SingleInstance();
+        .As<SDB>().ExternallyOwned();
     }
 
     /// <summary>

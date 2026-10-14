@@ -3,6 +3,16 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Lib\Shared.Common\Shared.Common.csproj" />
         <ProjectReference Include="..\..\Lib\Shared.Web\Shared.Web.csproj" />
+        <ProjectReference Include="..\WebHost.ClientApi\WebHost.ClientApi.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.20" />
+      <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.2" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Include="StoreArt\*.png" CopyToOutputDirectory="PreserveNewest" />
     </ItemGroup>
 
 </Project>

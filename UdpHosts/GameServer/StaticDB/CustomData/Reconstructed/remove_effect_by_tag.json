@@ -1,0 +1,434 @@
+[
+  {
+    "id": 1150086,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2709 (APPLY)",
+    "ability": 34852
+  },
+  {
+    "id": 1150089,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2709 (UPDATE)",
+    "ability": 34852
+  },
+  {
+    "id": 1150071,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2749 (APPLY)",
+    "ability": 34879
+  },
+  {
+    "id": 1150074,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2749 (UPDATE)",
+    "ability": 34879
+  },
+  {
+    "id": 1150057,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2751 (APPLY)",
+    "ability": 34881
+  },
+  {
+    "id": 1150060,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 2751 (UPDATE)",
+    "ability": 34881
+  },
+  {
+    "id": 415553,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 2959",
+    "ability": 35027
+  },
+  {
+    "id": 1148429,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 3279 (APPLY)",
+    "ability": 35184
+  },
+  {
+    "id": 1148432,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 3279 (UPDATE)",
+    "ability": 35184
+  },
+  {
+    "id": 1148423,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 3281 (APPLY)",
+    "ability": 35186
+  },
+  {
+    "id": 1148426,
+    "tags": [
+      8
+    ],
+    "rule": "own: chain of effect 3281 (UPDATE)",
+    "ability": 35186
+  },
+  {
+    "id": 415562,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 3334",
+    "ability": 35207
+  },
+  {
+    "id": 415571,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 3339",
+    "ability": 35208
+  },
+  {
+    "id": 415576,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 3340",
+    "ability": 35209
+  },
+  {
+    "id": 403213,
+    "tags": [
+      7
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 4117",
+    "ability": 35462
+  },
+  {
+    "id": 796045,
+    "tags": [
+      18
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 5035",
+    "ability": 36134
+  },
+  {
+    "id": 1081395,
+    "tags": [
+      38
+    ],
+    "rule": "checked: RequireHasEffectTag tag 38",
+    "ability": 36754
+  },
+  {
+    "id": 1081391,
+    "tags": [
+      38
+    ],
+    "rule": "checked: TargetByEffectTag tag 38",
+    "ability": 36754
+  },
+  {
+    "id": 1081400,
+    "tags": [
+      38
+    ],
+    "rule": "checked: RequireHasEffectTag tag 38",
+    "ability": 36754
+  },
+  {
+    "id": 801915,
+    "tags": [
+      22
+    ],
+    "rule": "own: chain of effect 7845 (APPLY)",
+    "ability": 36819
+  },
+  {
+    "id": 1118441,
+    "tags": [
+      20
+    ],
+    "rule": "own: chain of effect 6027 (REMOVE)",
+    "ability": 36926
+  },
+  {
+    "id": 619950,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 6485",
+    "ability": 37203
+  },
+  {
+    "id": 629354,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 2959",
+    "ability": 37297
+  },
+  {
+    "id": 629358,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 3340",
+    "ability": 37298
+  },
+  {
+    "id": 629362,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 3339",
+    "ability": 37299
+  },
+  {
+    "id": 692335,
+    "tags": [
+      22
+    ],
+    "rule": "own: chain of effect 7160 (APPLY)",
+    "ability": 37500
+  },
+  {
+    "id": 730307,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 7638",
+    "ability": 37706
+  },
+  {
+    "id": 730319,
+    "tags": [
+      9
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 7640",
+    "ability": 37708
+  },
+  {
+    "id": 835887,
+    "tags": [
+      22
+    ],
+    "rule": "own: chain of effect 7853 (APPLY)",
+    "ability": 37792
+  },
+  {
+    "id": 829638,
+    "tags": [
+      22
+    ],
+    "rule": "own: chain of effect 7858 (APPLY)",
+    "ability": 37800
+  },
+  {
+    "id": 1000590,
+    "tags": [
+      31
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 9299",
+    "ability": 38541
+  },
+  {
+    "id": 1000583,
+    "tags": [
+      31
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 9854",
+    "ability": 38805
+  },
+  {
+    "id": 1147750,
+    "tags": [
+      10
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 4328",
+    "ability": 39112
+  },
+  {
+    "id": 1000574,
+    "tags": [
+      31
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 10352",
+    "ability": 39178
+  },
+  {
+    "id": 1273401,
+    "tags": [
+      34
+    ],
+    "rule": "own: chain of effect 10658 (APPLY)",
+    "ability": 39349
+  },
+  {
+    "id": 1081561,
+    "tags": [
+      37
+    ],
+    "rule": "checked: RequireHasEffectTag tag 37",
+    "ability": 39664
+  },
+  {
+    "id": 1081557,
+    "tags": [
+      37
+    ],
+    "rule": "checked: TargetByEffectTag tag 37",
+    "ability": 39664
+  },
+  {
+    "id": 1081566,
+    "tags": [
+      37
+    ],
+    "rule": "checked: RequireHasEffectTag tag 37",
+    "ability": 39664
+  },
+  {
+    "id": 1201024,
+    "tags": [
+      31
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 12349",
+    "ability": 40145
+  },
+  {
+    "id": 1370274,
+    "tags": [
+      11
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13402",
+    "ability": 40824
+  },
+  {
+    "id": 1333533,
+    "tags": [
+      55
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13446",
+    "ability": 40858
+  },
+  {
+    "id": 1333522,
+    "tags": [
+      55
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13454",
+    "ability": 40863
+  },
+  {
+    "id": 1333546,
+    "tags": [
+      55
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13455",
+    "ability": 40864
+  },
+  {
+    "id": 1333593,
+    "tags": [
+      55
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13458",
+    "ability": 40866
+  },
+  {
+    "id": 1333633,
+    "tags": [
+      45
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13461",
+    "ability": 40867
+  },
+  {
+    "id": 1334334,
+    "tags": [
+      45
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13470",
+    "ability": 40880
+  },
+  {
+    "id": 1335966,
+    "tags": [
+      45
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13491",
+    "ability": 40890
+  },
+  {
+    "id": 1379140,
+    "tags": [
+      51
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13891",
+    "ability": 41161
+  },
+  {
+    "id": 1379405,
+    "tags": [
+      48
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13900",
+    "ability": 41166
+  },
+  {
+    "id": 1379419,
+    "tags": [
+      48
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13901",
+    "ability": 41167
+  },
+  {
+    "id": 1633926,
+    "tags": [
+      48
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 14474",
+    "ability": 41168
+  },
+  {
+    "id": 1379447,
+    "tags": [
+      48
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 13903",
+    "ability": 41169
+  },
+  {
+    "id": 1403037,
+    "tags": [
+      47
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 14082",
+    "ability": 41249
+  },
+  {
+    "id": 1432811,
+    "tags": [
+      51
+    ],
+    "rule": "exclusive: next ImpactApplyEffect 14369",
+    "ability": 41390
+  }
+]

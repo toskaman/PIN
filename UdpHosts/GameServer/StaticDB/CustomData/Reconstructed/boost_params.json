@@ -1,0 +1,758 @@
+[
+  {
+    "id": 267873,
+    "effect_id": 2243,
+    "duration_seconds": 600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 267873 (ability 34573: Reputation Boost 50%, 10 minutes / Reputation Boost - 50% for 10 mins): reputation \u002B50% 600 s \u2192 stat 51 \u00D71,5 \u2192 effect 2243 (of 2243, 12331, 12332)"
+  },
+  {
+    "id": 267877,
+    "effect_id": 2244,
+    "duration_seconds": 600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 267877 (ability 34574: Crystite Boost - 50% for 10 mins): crystite \u002B50% 600 s \u2192 stat 30 \u00D71,5 \u2192 effect 2244 (of 2244)"
+  },
+  {
+    "id": 346795,
+    "effect_id": 3095,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "negated-effect",
+    "evidence": "cmd 346795 (ability 35085: Horn of Plenty / Applies a 1 hour 5% XP boost to target player if they aren\u0027t already getting an hourly XP boost / Red Pocket): the ability refuses targets that already have 2791/3095; the one multiplying by 1,05 is 3095, 3600 s from the description"
+  },
+  {
+    "id": 409370,
+    "effect_id": 4221,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 409370 (ability 35746: Crystite Boost 20%, 1 hour / Player receives a passive Crystite bonus / Crystite Boost - 20% for 1 hour): crystite \u002B20% 3600 s \u2192 stat 30 \u00D71,2 \u2192 effect 4221 (of 4221, 14035)"
+  },
+  {
+    "id": 409423,
+    "effect_id": 4221,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 409423 (ability 35750: Crystite Boost 20%, 3 hour / Player receives a passive Crystite bonus / Crystite Boost - 20% for 3 hours): crystite \u002B20% 10800 s \u2192 stat 30 \u00D71,2 \u2192 effect 4221 (of 4221, 14035)"
+  },
+  {
+    "id": 409435,
+    "effect_id": 4221,
+    "duration_seconds": 28800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 409435 (ability 35751: Crystite Boost 20%, 8 hours / Player receives a passive Crystite bonus / Crystite Boost - 20% for 8 hours): crystite \u002B20% 28800 s \u2192 stat 30 \u00D71,2 \u2192 effect 4221 (of 4221, 14035)"
+  },
+  {
+    "id": 411284,
+    "effect_id": 2243,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 411284 (ability 35775: Reputation Boost 50%, 60 minutes Powerup / Player receives an increase to all ore collected / Reputation Boost - 50% for 60 mins): reputation \u002B50% 3600 s \u2192 stat 51 \u00D71,5 \u2192 effect 2243 (of 2243, 12331, 12332)"
+  },
+  {
+    "id": 411286,
+    "effect_id": 5469,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 411286 (ability 35119: XP Boost 10%, 60 minutes Powerup / Player receives a passive xp bonus / XP Boost - 10% for 60 mins): xp \u002B10% 3600 s \u2192 stat 28 \u00D71,1 \u2192 effect 5469 (of 5469, 3134, 3168)"
+  },
+  {
+    "id": 419020,
+    "effect_id": 4275,
+    "duration_seconds": 0,
+    "permanent": true,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 419020 (ability 35781: Reputation Boost - 5% Permanent / Player receives a 5% increase to all resources collected / Reputation Boost - 5% Permanently): reputation \u002B5% permanent \u2192 stat 52/51 \u00D71,05 \u2192 effect 4275 (of 4275)"
+  },
+  {
+    "id": 420745,
+    "effect_id": 4220,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 420745 (ability 35749: Reputation Boost 20%, 1 hour / Player receives a passive Resource bonus / Reputation Boost - 20% for 1 hour): reputation \u002B20% 3600 s \u2192 stat 51 \u00D71,2 \u2192 effect 4220 (of 4220, 4146, 7314)"
+  },
+  {
+    "id": 420752,
+    "effect_id": 4220,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 420752 (ability 35747: Reputation Boost 20%, 3 hour / Player receives a passive Resource bonus / Reputation Boost - 20% for 3 hours): reputation \u002B20% 10800 s \u2192 stat 51 \u00D71,2 \u2192 effect 4220 (of 4220, 4146, 7314)"
+  },
+  {
+    "id": 420759,
+    "effect_id": 4220,
+    "duration_seconds": 28800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 420759 (ability 35745: Reputation Boost 20%, 8 hour / Player receives a passive Resource bonus / Reputation Boost - 20% for 8 hours): reputation \u002B20% 28800 s \u2192 stat 51 \u00D71,2 \u2192 effect 4220 (of 4220, 4146, 7314)"
+  },
+  {
+    "id": 433123,
+    "effect_id": 2332,
+    "duration_seconds": 60,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 433123 (ability 34618: XP Boost \u002B400%, 1 minute Powerup / Player receives a passive xp bonus / XP Boost: 5x for 1 min): xp \u002B400% 60 s \u2192 stat 28 \u00D75 \u2192 effect 2332 (of 2332)"
+  },
+  {
+    "id": 521445,
+    "effect_id": 5471,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 521445 (ability 36549: Crystite Boost 10%, 1 hour / Player receives a passive Crystite bonus / Crystite Boost - 10% for 1 hour): crystite \u002B10% 3600 s \u2192 stat 30 \u00D71,1 \u2192 effect 5471 (of 5471)"
+  },
+  {
+    "id": 521459,
+    "effect_id": 5470,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 521459 (ability 36550: Reputation Boost 10%, 1 hour / Player receives a passive Resource bonus / Reputation Boost - 10% for 1 hour): reputation \u002B10% 3600 s \u2192 stat 51 \u00D71,1 \u2192 effect 5470 (of 5470)"
+  },
+  {
+    "id": 673997,
+    "effect_id": 2791,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 673997 (ability 34901: XP Boost 20%, 3 hours / Player receives a passive xp bonus / XP Boost - 20% for 3 hours): xp \u002B20% 10800 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674020,
+    "effect_id": 2791,
+    "duration_seconds": 259200,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674020 (ability 34572: XP Boost 20%, 3 days / XP Boost - 20% for 3 days): xp \u002B20% 259200 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674026,
+    "effect_id": 2791,
+    "duration_seconds": 86400,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674026 (ability 34876: XP Boost 20%, 1 day / XP Boost - 20% for 1 day): xp \u002B20% 86400 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674053,
+    "effect_id": 5222,
+    "duration_seconds": 2592000,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674053 (ability 34878: XP Boost 50%, 30 days / Player receives a passive xp bonus / XP Boost - 50% for 30 days): xp \u002B50% 2592000 s \u2192 stat 28 \u00D71,5 \u2192 effect 5222 (of 5222, 2242)"
+  },
+  {
+    "id": 674059,
+    "effect_id": 5222,
+    "duration_seconds": 432000,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674059 (ability 34886: XP Boost - 50% for 5 days): xp \u002B50% 432000 s \u2192 stat 28 \u00D71,5 \u2192 effect 5222 (of 5222, 2242)"
+  },
+  {
+    "id": 674072,
+    "effect_id": 2755,
+    "duration_seconds": 0,
+    "permanent": true,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 674072 (ability 34889: ): xp \u002B10% permanent \u2192 stat 32 \u00D71,1 \u2192 effect 2755 (of 2755, 2758)"
+  },
+  {
+    "id": 674080,
+    "effect_id": 2791,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674080 (ability 34900: XP Boost 20%, 1 hour / Player receives a passive xp bonus / XP Boost - 20% for 1 hour): xp \u002B20% 3600 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674086,
+    "effect_id": 2791,
+    "duration_seconds": 28800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674086 (ability 34902: XP Boost 20%, 8 hours / Player receives a passive xp bonus / XP Boost - 20% for 8 hours): xp \u002B20% 28800 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674092,
+    "effect_id": 2791,
+    "duration_seconds": 864000,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674092 (ability 35497: XP Boost 20%, 10 days / Player receives a passive xp bonus / XP Boost - 20% for 10 days): xp \u002B20% 864000 s \u2192 stat 28 \u00D71,2 \u2192 effect 2791 (of 2791, 3094)"
+  },
+  {
+    "id": 674098,
+    "effect_id": 5469,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674098 (ability 36548: XP Boost 10%, 1 hour / Player receives a passive xp bonus / XP Boost - 10% for 1 hour): xp \u002B10% 3600 s \u2192 stat 28 \u00D71,1 \u2192 effect 5469 (of 5469, 3134, 3168)"
+  },
+  {
+    "id": 674911,
+    "effect_id": 6876,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674911 (ability 37416: XP Powerup 20%, 1 hour - Zone Factor / Player receives a passive xp bonus / \u002B20% XP for the next 60 minutes): xp \u002B20% zone factor 3600 s \u2192 stat 34 \u00D71,2 \u2192 effect 6876 (of 6876)"
+  },
+  {
+    "id": 674914,
+    "effect_id": 6877,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674914 (ability 37417: XP Powerup 15%, 1 hour - Zone Factor / Player receives a passive xp bonus / \u002B15% XP for the next 60 minutes): xp \u002B15% zone factor 3600 s \u2192 stat 34 \u00D71,15 \u2192 effect 6877 (of 6877)"
+  },
+  {
+    "id": 674917,
+    "effect_id": 6878,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 674917 (ability 37418: XP Powerup 10%, 1 hour - Zone Factor / Player receives a passive xp bonus / \u002B10% XP for the next 60 minutes): xp \u002B10% zone factor 3600 s \u2192 stat 34 \u00D71,1 \u2192 effect 6878 (of 6878)"
+  },
+  {
+    "id": 674922,
+    "effect_id": 6879,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674922 (ability 37419: XP Powerup 5%, 1 hour - Zone Factor / Player receives a passive xp bonus / \u002B5% XP for the next 60 minutes): xp \u002B5% zone factor 3600 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 674925,
+    "effect_id": 6876,
+    "duration_seconds": 1800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674925 (ability 37420: XP Powerup 20%, 30 minutes - Zone Factor / Player receives a passive xp bonus / \u002B20% XP for the next 30 minutes): xp \u002B20% zone factor 1800 s \u2192 stat 34 \u00D71,2 \u2192 effect 6876 (of 6876)"
+  },
+  {
+    "id": 674928,
+    "effect_id": 6877,
+    "duration_seconds": 1800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674928 (ability 37421: XP Powerup 15%, 30 minutes - Zone Factor / Player receives a passive xp bonus / \u002B15% XP for the next 30 minutes): xp \u002B15% zone factor 1800 s \u2192 stat 34 \u00D71,15 \u2192 effect 6877 (of 6877)"
+  },
+  {
+    "id": 674931,
+    "effect_id": 6878,
+    "duration_seconds": 1800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 674931 (ability 37422: XP Powerup 10%, 30 minutes - Zone Factor / Player receives a passive xp bonus / \u002B10% XP for the next 30 minutes): xp \u002B10% zone factor 1800 s \u2192 stat 34 \u00D71,1 \u2192 effect 6878 (of 6878)"
+  },
+  {
+    "id": 674934,
+    "effect_id": 6879,
+    "duration_seconds": 1800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674934 (ability 37423: XP Powerup 5%, 30 minutes - Zone Factor / Player receives a passive xp bonus / \u002B5% XP for the next 30 minutes): xp \u002B5% zone factor 1800 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 674937,
+    "effect_id": 6876,
+    "duration_seconds": 900,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674937 (ability 37424: XP Powerup 20%, 15 minutes - Zone Factor / Player receives a passive xp bonus / \u002B20% XP for the next 15 minutes): xp \u002B20% zone factor 900 s \u2192 stat 34 \u00D71,2 \u2192 effect 6876 (of 6876)"
+  },
+  {
+    "id": 674940,
+    "effect_id": 6877,
+    "duration_seconds": 900,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674940 (ability 37425: XP Powerup 15%, 15 minutes - Zone Factor / Player receives a passive xp bonus / \u002B15% XP for the next 15 minutes): xp \u002B15% zone factor 900 s \u2192 stat 34 \u00D71,15 \u2192 effect 6877 (of 6877)"
+  },
+  {
+    "id": 674943,
+    "effect_id": 6878,
+    "duration_seconds": 900,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 674943 (ability 37426: XP Powerup 10%, 15 minutes - Zone Factor / Player receives a passive xp bonus / \u002B10% XP for the next 15 minutes): xp \u002B10% zone factor 900 s \u2192 stat 34 \u00D71,1 \u2192 effect 6878 (of 6878)"
+  },
+  {
+    "id": 674950,
+    "effect_id": 6879,
+    "duration_seconds": 900,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 674950 (ability 37427: XP Powerup 5%, 15 minutes - Zone Factor / Player receives a passive xp bonus / \u002B5% XP for the next 15 minutes): xp \u002B5% zone factor 900 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 712073,
+    "effect_id": 7312,
+    "duration_seconds": 604800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 712073 (ability 34877: XP Boost 25%, 7 days / XP Boost - 25% for 7 days): xp \u002B25% 604800 s \u2192 stat 28 \u00D71,25 \u2192 effect 7312 (of 7312)"
+  },
+  {
+    "id": 712266,
+    "effect_id": 7319,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 712266 (ability 37566: XP Boost 100%, 1 hour / Player receives a passive xp bonus / XP Boost - 100% for 1 hour): xp \u002B100% 3600 s \u2192 stat 28 \u00D72 \u2192 effect 7319 (of 7319, 4948, 10343)"
+  },
+  {
+    "id": 712271,
+    "effect_id": 7320,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 712271 (ability 37567: Reputation Boost 100%, 1 hour / Player receives a reputation gain bonus / Reputation Boost - 100% for 1 hour): reputation \u002B100% 3600 s \u2192 stat 51 \u00D72 \u2192 effect 7320 (of 7320)"
+  },
+  {
+    "id": 724991,
+    "effect_id": 7478,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 724991 (ability 37616: Reputation Powerup 5%, 1 hour - Zone Factor / Player receives a passive CY bonus / \u002B5% Reputation for the next 60 minutes): reputation \u002B5% zone factor 3600 s \u2192 stat 53 \u00D71,05 \u2192 effect 7478 (of 7478)"
+  },
+  {
+    "id": 725000,
+    "effect_id": 7479,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725000 (ability 37617: Reputation Powerup 10%, 1 hour - Zone Factor / Player receives a passive CY bonus / \u002B10% Reputation for the next 60 minutes): reputation \u002B10% zone factor 3600 s \u2192 stat 53 \u00D71,1 \u2192 effect 7479 (of 7479)"
+  },
+  {
+    "id": 725099,
+    "effect_id": 6916,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725099 (ability 37614: CY Powerup 5%, 1 hour - Zone Factor / Player receives a passive CY bonus / \u002B5% CY for the next 60 minutes): cy \u002B5% zone factor 3600 s \u2192 stat 42 \u00D71,05 \u2192 effect 6916 (of 6916)"
+  },
+  {
+    "id": 725101,
+    "effect_id": 6917,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725101 (ability 37615: CY Powerup 10%, 1 hour - Zone Factor / Player receives a passive CY bonus / \u002B10% CY for the next 60 minutes): cy \u002B10% zone factor 3600 s \u2192 stat 42 \u00D71,1 \u2192 effect 6917 (of 6917)"
+  },
+  {
+    "id": 725142,
+    "effect_id": 6917,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725142 (ability 37619: Daily Login Day 5 Powerup / Day 5 bonuses / \u002B10% XP, CY, and Reputation for the next 60 minutes): cy \u002B10% zone factor 3600 s \u2192 stat 42 \u00D71,1 \u2192 effect 6917 (of 6917)"
+  },
+  {
+    "id": 725143,
+    "effect_id": 6878,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725143 (ability 37619: Daily Login Day 5 Powerup / Day 5 bonuses / \u002B10% XP, CY, and Reputation for the next 60 minutes): xp \u002B10% zone factor 3600 s \u2192 stat 34 \u00D71,1 \u2192 effect 6878 (of 6878)"
+  },
+  {
+    "id": 725144,
+    "effect_id": 7479,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725144 (ability 37619: Daily Login Day 5 Powerup / Day 5 bonuses / \u002B10% XP, CY, and Reputation for the next 60 minutes): reputation \u002B10% zone factor 3600 s \u2192 stat 53 \u00D71,1 \u2192 effect 7479 (of 7479)"
+  },
+  {
+    "id": 725152,
+    "effect_id": 6916,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725152 (ability 37621: Daily Login Day 3 Powerup / Day 3 bonuses / \u002B5% XP, CY, and Reputation for the next 60 minutes): cy \u002B5% zone factor 3600 s \u2192 stat 42 \u00D71,05 \u2192 effect 6916 (of 6916)"
+  },
+  {
+    "id": 725153,
+    "effect_id": 6879,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725153 (ability 37621: Daily Login Day 3 Powerup / Day 3 bonuses / \u002B5% XP, CY, and Reputation for the next 60 minutes): xp \u002B5% zone factor 3600 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 725154,
+    "effect_id": 7478,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725154 (ability 37621: Daily Login Day 3 Powerup / Day 3 bonuses / \u002B5% XP, CY, and Reputation for the next 60 minutes): reputation \u002B5% zone factor 3600 s \u2192 stat 53 \u00D71,05 \u2192 effect 7478 (of 7478)"
+  },
+  {
+    "id": 725157,
+    "effect_id": 6916,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725157 (ability 37620: Daily Login Day 4 Powerup / Day 4 bonuses / \u002B10% XP, \u002B5% CY and Reputation for the next 60 minutes): cy \u002B5% zone factor 3600 s \u2192 stat 42 \u00D71,05 \u2192 effect 6916 (of 6916)"
+  },
+  {
+    "id": 725158,
+    "effect_id": 6878,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 725158 (ability 37620: Daily Login Day 4 Powerup / Day 4 bonuses / \u002B10% XP, \u002B5% CY and Reputation for the next 60 minutes): xp \u002B10% zone factor 3600 s \u2192 stat 34 \u00D71,1 \u2192 effect 6878 (of 6878)"
+  },
+  {
+    "id": 725159,
+    "effect_id": 7478,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725159 (ability 37620: Daily Login Day 4 Powerup / Day 4 bonuses / \u002B10% XP, \u002B5% CY and Reputation for the next 60 minutes): reputation \u002B5% zone factor 3600 s \u2192 stat 53 \u00D71,05 \u2192 effect 7478 (of 7478)"
+  },
+  {
+    "id": 725162,
+    "effect_id": 6916,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725162 (ability 37622: Daily Login Day 2 Powerup / Day 2 bonuses / \u002B5% XP and CY for the next 60 minutes): cy \u002B5% zone factor 3600 s \u2192 stat 42 \u00D71,05 \u2192 effect 6916 (of 6916)"
+  },
+  {
+    "id": 725163,
+    "effect_id": 6879,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725163 (ability 37622: Daily Login Day 2 Powerup / Day 2 bonuses / \u002B5% XP and CY for the next 60 minutes): xp \u002B5% zone factor 3600 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 725166,
+    "effect_id": 6879,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 725166 (ability 37623: ): xp \u002B5% zone factor 3600 s \u2192 stat 34 \u00D71,05 \u2192 effect 6879 (of 6879, 4195)"
+  },
+  {
+    "id": 803406,
+    "effect_id": 4276,
+    "duration_seconds": 0,
+    "permanent": true,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 803406 (ability 35782: Reputation Boost - 10% Permanent / Player receives a 10% increase to all reputation gain / Reputation Boost \u002B10%, 6 months): reputation \u002B10% permanent \u2192 stat 52/51 \u00D71,1 \u2192 effect 4276 (of 4276, 5470)"
+  },
+  {
+    "id": 833553,
+    "effect_id": 8347,
+    "duration_seconds": 86400,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "lockout-effect",
+    "evidence": "cmd 833553 (ability 38065: Inject Experimental Stimulants / Experimental Stimulants): the ability\u0027s ConditionalBranch refuses characters that have 8347 and its else branch holds this command; no chain applies 8347: it is the lockout this command grants, 86400 s (forums.firefall.com experimental-stimulants-cred-questions / bug-exp\u00E9rimental-stimulant: once per 24 hours)"
+  },
+  {
+    "id": 963192,
+    "effect_id": 10005,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "carrier-neighbour",
+    "evidence": "cmd 963192 (ability 38917: Wintertide Log / Celebrate Wintertide with an ice cream party. / Wintertide Log, 1-Use): the command runs in the APPLY chain of effect 10004; the only unapplied gain-stat effect next to it is 10005; firefall.com news 2014-12-16: \u0022a small temporary XP boost\u0022; duration not published, 1 h assumed like the SDB\u0027s other single-use \u002B5 % XP boosts (Horn of Plenty, candies)"
+  },
+  {
+    "id": 1000735,
+    "effect_id": 7319,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1000735 (ability 39174: XP Boost 100%, 1 hour / Player receives a passive xp bonus / XP Boost - 100% for 1 hour): xp \u002B100% 3600 s \u2192 stat 28 \u00D72 \u2192 effect 7319 (of 7319, 4948, 10343)"
+  },
+  {
+    "id": 1102669,
+    "effect_id": 6917,
+    "duration_seconds": 900,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bretail-effect",
+    "evidence": "cmd 1102669 (ability 39754: CY Powerup 10%, 15 minutes - Zone Factor / Player receives a passive CY bonus / \u002B10% CY for the next 15 minutes): cy \u002B10% zone factor 900 s \u2192 stat 42 \u00D71,1 \u2192 effect 6917 (of 6917)"
+  },
+  {
+    "id": 1109446,
+    "effect_id": 10016,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "carrier-neighbour",
+    "evidence": "cmd 1109446 (ability 38914: Present: Surprize! / Celebrate Wintertide with an surprize / Present: Surprise, 1-Use): the command runs in the APPLY chain of effect 10017; the only unapplied gain-stat effect next to it is 10016; firefall.com news 2014-12-16: \u0022a small temporary XP boost\u0022; duration not published, 1 h assumed like the SDB\u0027s other single-use \u002B5 % XP boosts (Horn of Plenty, candies)"
+  },
+  {
+    "id": 1197674,
+    "effect_id": 7319,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1197674 (ability 40122: XP Boost 100%, 3 hours / Player receives a passive xp bonus / XP Boost - 100% for 3 hour): xp \u002B100% 10800 s \u2192 stat 28 \u00D72 \u2192 effect 7319 (of 7319, 4948, 10343)"
+  },
+  {
+    "id": 1197680,
+    "effect_id": 5222,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1197680 (ability 40123: XP Boost 50%, 3 Hours / Player receives a passive xp bonus / XP Boost - 50% for 3 hour): xp \u002B50% 10800 s \u2192 stat 28 \u00D71,5 \u2192 effect 5222 (of 5222, 2242)"
+  },
+  {
+    "id": 1199598,
+    "effect_id": 2243,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1199598 (ability 40130: Reputation Boost 50%, 1 hour / Player receives a reputation gain bonus / Reputation Boost - 50% for 1 hour): reputation \u002B50% 3600 s \u2192 stat 51 \u00D71,5 \u2192 effect 2243 (of 2243, 12331, 12332)"
+  },
+  {
+    "id": 1199603,
+    "effect_id": 2243,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1199603 (ability 40131: Reputation Boost 50%, 3 hours / Player receives a reputation gain bonus / Reputation Boost - 50% for 3 hours): reputation \u002B50% 10800 s \u2192 stat 51 \u00D71,5 \u2192 effect 2243 (of 2243, 12331, 12332)"
+  },
+  {
+    "id": 1199608,
+    "effect_id": 7320,
+    "duration_seconds": 10800,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1199608 (ability 40132: Reputation Boost 100%, 3 hours / Player receives a reputation gain bonus / Reputation Boost - 100% for 3 hours): reputation \u002B100% 10800 s \u2192 stat 51 \u00D72 \u2192 effect 7320 (of 7320)"
+  },
+  {
+    "id": 1229417,
+    "effect_id": 5222,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "name\u002Bstat",
+    "evidence": "cmd 1229417 (ability 40341: XP Boost 50%, 1 Hour / Player receives a passive xp bonus / XP Boost - 50% for 1 hour): xp \u002B50% 3600 s \u2192 stat 28 \u00D71,5 \u2192 effect 5222 (of 5222, 2242)"
+  },
+  {
+    "id": 1336389,
+    "effect_id": 12760,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1336389 (ability 40421: Advanced Jet Enhancer Ability / \u002B30% Air Thrust Speed, \u002B30% Jet Energy / The Skylord): \u0022\u002B30% Jet Energy for an hour, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 12 \u00D71,3: 12760, 3600 s"
+  },
+  {
+    "id": 1336402,
+    "effect_id": 12758,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1336402 (ability 40418: Advanced Combat Enhancer Ability / dmg \u002B10%, dmg taken -10% / The Militant): \u0022Damage Dealt \u002B15%, Damage Taken -15%, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 4 \u00D70,85, stat 5 \u00D71,15: 12758, 3600 s"
+  },
+  {
+    "id": 1336412,
+    "effect_id": 12759,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1336412 (ability 40414: Advanced Speed Enhancer Ability / \u002B20% Movement Speed / The Wind Runner): \u0022\u002B20% Movement Speed, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 1 \u00D71,2: 12759, 3600 s"
+  },
+  {
+    "id": 1420005,
+    "effect_id": 14033,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1420005 (ability 41227: Spicy Candy / Applies a 10% health boost to the user and the targeted player\u0027s health for a limited time): the ability refuses characters that already have 14033 (RequireHasEffect Negate) and no chain applies 14033: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1420010,
+    "effect_id": 14033,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1420010 (ability 41227: Spicy Candy / Applies a 10% health boost to the user and the targeted player\u0027s health for a limited time): the ability refuses characters that already have 14033 (RequireHasEffect Negate) and no chain applies 14033: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421055,
+    "effect_id": 14034,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421055 (ability 41228: Honey Candy / Increases your speed and the targeted player\u0027s speed by 20% for a limited time): the ability refuses characters that already have 14034 (RequireHasEffect Negate) and no chain applies 14034: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421060,
+    "effect_id": 14034,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421060 (ability 41228: Honey Candy / Increases your speed and the targeted player\u0027s speed by 20% for a limited time): the ability refuses characters that already have 14034 (RequireHasEffect Negate) and no chain applies 14034: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421285,
+    "effect_id": 14035,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421285 (ability 41229: Tart Candy / Applies a 1 hour 5% XP boost to target player if they aren\u0027t already getting an hourly XP boost): the ability refuses characters that already have 14035 (RequireHasEffect Negate) and no chain applies 14035: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421316,
+    "effect_id": 14035,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421316 (ability 41229: Tart Candy / Applies a 1 hour 5% XP boost to target player if they aren\u0027t already getting an hourly XP boost): the ability refuses characters that already have 14035 (RequireHasEffect Negate) and no chain applies 14035: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421568,
+    "effect_id": 14036,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421568 (ability 41230: Sweet Candy / Applies a 1 hour 5% XP boost to target player if they aren\u0027t already getting an hourly XP boost): the ability refuses characters that already have 14036 (RequireHasEffect Negate) and no chain applies 14036: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1421573,
+    "effect_id": 14036,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1421573 (ability 41230: Sweet Candy / Applies a 1 hour 5% XP boost to target player if they aren\u0027t already getting an hourly XP boost): the ability refuses characters that already have 14036 (RequireHasEffect Negate) and no chain applies 14036: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1425006,
+    "effect_id": 14032,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1425006 (ability 41226: Friendship Boost / Applies the Friendship Boost for 30 minutes. Squadmates gain \u002B25%.): the ability refuses characters that already have 14032 (RequireHasEffect Negate) and no chain applies 14032: it is the granted effect (own duration chain)"
+  },
+  {
+    "id": 1564479,
+    "effect_id": 12756,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1564479 (ability 40411: Speed Enhancer): \u0022\u002B5% Movement Speed, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 1 \u00D71,05: 12756, 3600 s"
+  },
+  {
+    "id": 1564482,
+    "effect_id": 12341,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1564482 (ability 40137: Combat Enhancer): \u0022-10% Damage taken in combat, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 4 \u00D70,9: 12341, 3600 s"
+  },
+  {
+    "id": 1564485,
+    "effect_id": 12757,
+    "duration_seconds": 3600,
+    "permanent": false,
+    "apply_effect": false,
+    "rule": "described-stats",
+    "evidence": "cmd 1564485 (ability 40412: HKM Enhancer): \u0022\u002B25% HKM Ability Charge Up Speed, last for 1 hour\u0022 \u2014 the only unapplied effect whose modifiers are exactly stat 56 \u00D71,25: 12757, 3600 s"
+  },
+  {
+    "id": 1615246,
+    "effect_id": 15378,
+    "duration_seconds": 0,
+    "permanent": false,
+    "apply_effect": true,
+    "rule": "gated-effect",
+    "evidence": "cmd 1615246 (ability 41969: ): the ability refuses characters that already have 15378 (RequireHasEffect Negate) and no chain applies 15378: it is the granted effect (own duration chain)"
+  }
+]

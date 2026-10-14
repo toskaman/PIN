@@ -1,15 +1,17 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Numerics;
 using Aero.Protocol;
 using AeroMessages.GSS.Character;
 using AeroMessages.GSS.Character.Command;
 using AeroMessages.GSS.Character.Event;
+using GameServer.Entities;
 using GameServer.Entities.Character;
 using GameServer.Extensions;
 using GameServer.Packets;
 using GameServer.StaticDB;
 using GameServer.Systems.Aptitude;
+using GameServer.Systems.Aptitude.Commands.Interaction;
 using Serilog;
 
 namespace GameServer.Controllers.Character;
@@ -27,7 +29,8 @@ public class CombatController : Base
     [MessageID(GssCharacterCommand.FireInputIgnored)]
     public void FireInputIgnored(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
     {
-        // TODO: Implement
+        var msg = packet.Unpack<FireInputIgnored>();
+        _logger?.Debug("FireInputIgnored: Character 0x{CharId:X16}, Time {Time}, Ignored {Ignored}", player.CharacterEntity?.EntityId ?? 0, msg.Time, msg.Ignored);
     }
 
     [MessageID(GssCharacterCommand.FireBurst)]
@@ -35,6 +38,7 @@ public class CombatController : Base
     {
         var query = packet.Unpack<FireBurst>();
         player.CharacterEntity.SetFireBurst(query.Time);
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.FireWeaponProjectile)]
@@ -72,7 +76,11 @@ public class CombatController : Base
         }
         else
         {
-            player.HandleFireWeaponProjectile(fireWeaponProjectile.Time, fireWeaponProjectile.AimDirection, shooterVelocity);
+            // Rejected (rate of fire / exhausted clip): no projectile was created, so none is echoed.
+            if (!player.HandleFireWeaponProjectile(fireWeaponProjectile.Time, fireWeaponProjectile.AimDirection, shooterVelocity))
+            {
+                return;
+            }
 
             var weaponProjectileFired = new WeaponProjectileFired
             {
@@ -86,11 +94,26 @@ public class CombatController : Base
         }
     }
 
+    /// <summary>
+    /// AUDIT: client ragdoll-hit report for one of its traces (debugweapon trace types Ragdoll_Hit / Validated).
+    /// The retail server does not answer it directly: in the 2016-11-15 capture only 168 of 759 reports are followed by
+    /// a ProjectileHitReported, and 844 of 847 ProjectileHitReported events follow the server's own hit simulation
+    /// (see ProjectileSim.SendProjectileHitReported). Damage is authoritative server-side, so the report is only
+    /// logged; this also silences the "Unhandled message" warning (682x in the live log).
+    /// </summary>
+    [MessageID(GssCharacterCommand.ReportProjectileHit)]
+    public void ReportProjectileHit(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var hit = packet.Unpack<ReportProjectileHit>();
+        _logger?.Verbose("Client reported projectile hit trace={TraceRef} time={Time} material={Material}", hit.TraceRef, hit.ShortTime, hit.PhysicsMaterialId);
+    }
+
     [MessageID(GssCharacterCommand.FireEnd)]
     public void FireEnd(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
     {
         var query = packet.Unpack<FireEnd>();
         player.CharacterEntity.SetFireEnd(query.Time);
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.FireCancel)]
@@ -98,6 +121,7 @@ public class CombatController : Base
     {
         var query = packet.Unpack<FireCancel>();
         player.CharacterEntity.SetFireCancel(query.Time);
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.UseScope)]
@@ -109,6 +133,7 @@ public class CombatController : Base
            Mode = (byte)query.InScope,
            Time = query.Time,
         });
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.SelectWeapon)]
@@ -122,6 +147,7 @@ public class CombatController : Base
             Unk2 = 0,
             Time = query.Time,
         });
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.SelectFireMode)]
@@ -133,6 +159,7 @@ public class CombatController : Base
            Mode = query.FireMode,
            Time = query.Time,
         });
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.ReloadWeapon)]
@@ -140,6 +167,8 @@ public class CombatController : Base
     {
         var query = packet.Unpack<ReloadWeapon>();
         player.CharacterEntity.SetWeaponReloaded(query.Time);
+        player.CharacterEntity.Shard?.WeaponSim?.OnWeaponReloaded(player.CharacterEntity.EntityId);
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.CancelReload)]
@@ -147,6 +176,7 @@ public class CombatController : Base
     {
         var query = packet.Unpack<CancelReload>();
         player.CharacterEntity.SetWeaponReloadCancelled(query.Time);
+        player.CharacterEntity.Shard?.EntityMan?.FlushChanges(player.CharacterEntity);
     }
 
     [MessageID(GssCharacterCommand.ActivateConsumable)]
@@ -159,41 +189,73 @@ public class CombatController : Base
             return;
         }
 
+        var character = player.CharacterEntity;
         var abilityModule = SDBInterface.GetAbilityModule(query.ItemSdbId);
-        if (abilityModule == null)
+        uint abilityId = abilityModule?.AbilityChainId ?? 0;
+
+        // AUDIT: rental activation items whose ability is missing from the retail SDB (Jump Pad / Hoverpad / Ranger MGV
+        // rentals) behave like their siblings: time-limited cache_item_unlocks of the reusable item, item consumed.
+        if (character != null && abilityId != 0 && SDBInterface.GetAbilityData(abilityId) == null
+            && StaticDB.RentalItems.Get(query.ItemSdbId) is { } rental
+            && character.Player?.Inventory?.HasItemOrResource(query.ItemSdbId) == true)
         {
+            uint expires = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds() + (uint)rental.DurationSeconds;
+            character.GrantUnlocks("cache_item_unlocks", [rental.Unlock], expires);
+            character.Player.Inventory.ConsumeItemOrResource(query.ItemSdbId, 1);
             return;
         }
 
-        uint abilityId = abilityModule.AbilityChainId;
-        if (abilityId != 0)
+        if (abilityId == 0 || character == null)
         {
-            var character = player.CharacterEntity;
-            var activationTime = query.Time;
-            if (character.IsPlayerControlled)
+            if (character != null)
             {
-                var message = new AbilityActivated
-                {
-                    ActivatedAbilityId = abilityId,
-                    ActivatedTime = activationTime,
-                    AbilityCooldownsData = new AbilityCooldownsData
-                    {
-                        ActiveCooldowns_Group1 = Array.Empty<ActiveCooldown>(),
-                        ActiveCooldowns_Group2 = Array.Empty<ActiveCooldown>(),
-                        Unk = 0,
-                        GlobalCooldown_Activated_Time = activationTime,
-                        GlobalCooldown_ReadyAgain_Time = activationTime + 300,
-                    }
-                };
-                _logger.ForContext<AbilitySystem>()
-                       .Information("ActivateAbility {ActivatedAbilityId} at {ActivatedTime}", message.ActivatedAbilityId, message.ActivatedTime);
-                character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
+                AbilitySystem.SendAbilityFailed(null, character, abilityId, query.Time);
             }
 
-            var initiator = character as IAptitudeTarget;
-            var shard = player.CharacterEntity.Shard;
-            var targets = new AptitudeTargets();
-            shard.Abilities.HandleActivateAbility(shard, initiator, abilityId, activationTime, targets);
+            return;
+        }
+
+        var activationTime = query.Time;
+
+        // AUDIT FIX: the player must actually own a single-use consumable (it could be activated from a stale hotbar).
+        // Subtype 81 = reusable, flag 0x2080 = infinite/permanent, plus the three always-available default items.
+        var rootItem = SDBInterface.GetRootItem(query.ItemSdbId);
+        bool singleUse = rootItem != null && rootItem.ItemSubtype != 81 && (rootItem.Flags & 0x2080) == 0 && query.ItemSdbId != 56811 && query.ItemSdbId != 56826 && query.ItemSdbId != 75117;
+
+        // AUDIT: reusable items owned as "cache_item_unlocks" (retail: LGVs, glider pads, pets; rentals until expiry)
+        // are not inventory stacks and are never consumed.
+        if (character.HasUnlock("cache_item_unlocks", query.ItemSdbId))
+        {
+            singleUse = false;
+        }
+        var inventory = character.Player?.Inventory;
+        if (singleUse && inventory != null && !inventory.HasItemOrResource(query.ItemSdbId))
+        {
+            _logger.Information("ActivateConsumable: {ItemSdbId} not in inventory", query.ItemSdbId);
+            AbilitySystem.SendAbilityFailed(null, character, abilityId, activationTime);
+            return;
+        }
+
+        if (character.AbilityCooldowns.TryGetValue(abilityId, out uint cdEnd) && cdEnd > activationTime)
+        {
+            _logger.ForContext<AbilitySystem>()
+                   .Information("ActivateConsumable: Item {ItemSdbId} (Ability {AbilityId}) on cooldown until {CdEnd} (now {Now})",
+                       query.ItemSdbId, abilityId, cdEnd, activationTime);
+            AbilitySystem.SendAbilityFailed(null, character, abilityId, activationTime);
+            return;
+        }
+
+        var shard = character.Shard;
+        var exec = shard.Abilities.ExecuteAbility(shard, character, abilityId, activationTime, new AptitudeTargets(), query.ItemSdbId);
+        ReportActivationOutcome(character, abilityId, activationTime, exec);
+
+        // AUDIT FIX: consume exactly once and only when the activation went through. Chains that contain a
+        // ConsumeItem command consume the activating item themselves (Context.ItemConsumed); for the others we keep
+        // the previous single-use heuristic (subtype 81 = reusable, flag 0x2080 = infinite/permanent).
+        bool succeeded = exec is { } e && (e.Result.Success || e.Context.ActivationCommitted);
+        if (succeeded && singleUse && !(exec?.Context.ItemConsumed ?? false))
+        {
+            inventory?.ConsumeItemOrResource(query.ItemSdbId, 1);
         }
     }
 
@@ -211,11 +273,13 @@ public class CombatController : Base
         var abilitySlot = activateAbility.AbilitySlotIndex;
         var character = player.CharacterEntity;
         uint abilityId = 0;
+        uint slottedModuleId = 0;
 
         // Using the local data until we can get the loadout remotely
         if (character.CurrentLoadout != null)
         {
             var moduleId = character.CurrentLoadout.GetAbilityModuleIdBySlotIndex(abilitySlot);
+            slottedModuleId = moduleId;
             if (moduleId != 0)
             {
                 var abilityModule = SDBInterface.GetAbilityModule(moduleId);
@@ -285,44 +349,226 @@ public class CombatController : Base
         if (abilityId != 0)
         {
             var activationTime = activateAbility.Time;
-            if (character.IsPlayerControlled)
+
+            if (!AccordSkillSlotGate.CanActivate(character, abilitySlot))
             {
-                var message = new AbilityActivated
-                {
-                    ActivatedAbilityId = abilityId,
-                    ActivatedTime = activationTime,
-                    AbilityCooldownsData = new AbilityCooldownsData
-                    {
-                        ActiveCooldowns_Group1 = Array.Empty<ActiveCooldown>(),
-                        ActiveCooldowns_Group2 = Array.Empty<ActiveCooldown>(),
-                        Unk = 0,
-                        GlobalCooldown_Activated_Time = activationTime,
-                        GlobalCooldown_ReadyAgain_Time = activationTime + 300,
-                    }
-                };
-                _logger.ForContext<AbilitySystem>()
-                       .Information("ActivateAbility {ActivatedAbilityId} at {ActivatedTime}", message.ActivatedAbilityId, message.ActivatedTime);
-                character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
+                AbilitySystem.SendAbilityFailed(null, character, abilityId, activationTime);
+                return;
             }
+
+            if (character.AbilityCooldowns.TryGetValue(abilityId, out uint cdEnd) && cdEnd > activationTime)
+            {
+                _logger.ForContext<AbilitySystem>()
+                       .Information("ActivateAbility: Ability {AbilityId} on cooldown until {CdEnd} (now {Now})",
+                           abilityId, cdEnd, activationTime);
+                AbilitySystem.SendAbilityFailed(null, character, abilityId, activationTime);
+                return;
+            }
+
+            // AUDIT FIX: AbilityActivated is no longer sent before the chain runs; see ReportActivationOutcome.
+            _logger.ForContext<AbilitySystem>().Information("ActivateAbility {AbilityId} at {ActivatedTime}", abilityId, activationTime);
 
             var initiator = character as IAptitudeTarget;
             var shard = player.CharacterEntity.Shard;
-            var targets = activateAbility.Targets
-            .Where(entityId =>
-            {
-                try
-                {
-                    return shard.Entities[entityId.Backing & 0xffffffffffffff00] != null;
-                }
-                catch
-                {
-                    return false;
-                }
-            })
-            .Select(entityId => (IAptitudeTarget)shard.Entities[entityId.Backing & 0xffffffffffffff00])
-            .ToArray();
 
-            shard.Abilities.HandleActivateAbility(shard, initiator, abilityId, activationTime, new AptitudeTargets(targets));
+            var targets = activateAbility.Targets
+                .Select(eid => FindTargetEntity(shard, eid))
+                .Where(e => e != null)
+                .Cast<IAptitudeTarget>()
+                .ToArray();
+
+            // AbilityInteract (Default button E, slot 4, ability 187)
+            if (abilitySlot == 4 || abilityId == 187)
+            {
+                BaseEntity interactableTarget = null;
+                foreach (var t in targets)
+                {
+                    if (t is BaseEntity baseEntity && baseEntity.IsInteractable())
+                    {
+                        interactableTarget = baseEntity;
+                        break;
+                    }
+                }
+
+                if (interactableTarget == null && activateAbility.Targets.Length > 0)
+                {
+                    foreach (var eid in activateAbility.Targets)
+                    {
+                        var e = FindTargetEntity(shard, eid);
+                        if (e is BaseEntity baseEntity && baseEntity.IsInteractable())
+                        {
+                            interactableTarget = baseEntity;
+                            break;
+                        }
+                    }
+                }
+
+                // Fallback: If no target in packet, find nearest interactable entity within range
+                if (interactableTarget == null)
+                {
+                    interactableTarget = shard.Entities.Values
+                        .OfType<BaseEntity>()
+                        .Where(e => e.IsInteractable() && Vector3.Distance(e.Position, character.Position) <= MathF.Max(e.Interaction?.Radius > 0 ? e.Interaction.Radius + 2.0f : 6.0f, 6.0f))
+                        .OrderBy(e => Vector3.Distance(e.Position, character.Position))
+                        .FirstOrDefault();
+                }
+
+                if (interactableTarget is IAptitudeTarget aptitudeTarget)
+                {
+                    if (targets.Length == 0)
+                    {
+                        targets = [aptitudeTarget];
+                    }
+
+                    _logger?.Information("Executing BeginInteractionCommand for Character 0x{CharId:X16} on Target 0x{TargetId:X16} (Type {TargetType})",
+                        character.EntityId, interactableTarget.EntityId, interactableTarget.GetType().Name);
+                    var beginCmd = new BeginInteractionCommand(1);
+                    var cmdResult = new CommandResult { Success = true };
+                    var context = new Context(shard, character)
+                    {
+                        ExecutionId = Guid.NewGuid(),
+                        InitTime = activationTime,
+                        Targets = new AptitudeTargets(aptitudeTarget)
+                    };
+                    beginCmd.Execute(context, ref cmdResult);
+                }
+                else
+                {
+                    _logger?.Warning("ActivateAbility Interact (Slot 4) for Character 0x{CharId:X16} but no interactable target found", character.EntityId);
+                }
+            }
+
+            var exec = shard.Abilities.ExecuteAbility(shard, initiator, abilityId, activationTime, new AptitudeTargets(targets), slottedModuleId);
+            ReportActivationOutcome(character, abilityId, activationTime, exec);
+
+            // AUDIT pass 9: the activated item instance's module actions (Medical System prefixes, ability-module bonuses)
+            if (exec is { } done && (done.Result.Success || done.Context.ActivationCommitted))
+            {
+                shard.Abilities.OnAbilityActivationCommitted(character, slottedModuleId, abilitySlot, activationTime);
+            }
         }
+        else
+        {
+            _logger.Information("ActivateAbility: nothing slotted in slot {Slot}", abilitySlot);
+        }
+    }
+
+    /// <summary>
+    /// AUDIT: answers the client after the ability chain ran: AbilityActivated (with the cooldowns really applied)
+    /// when the activation committed, AbilityFailed when a requirement (cooldown, energy, state, ...) rejected it.
+    /// </summary>
+    private void ReportActivationOutcome(CharacterEntity character, uint abilityId, uint activationTime, (Context Context, CommandResult Result)? exec)
+    {
+        if (exec is not { } e)
+        {
+            AbilitySystem.SendAbilityFailed(null, character, abilityId, activationTime);
+            return;
+        }
+
+        if (e.Context.ActivationMessageSent)
+        {
+            return;
+        }
+
+        if (e.Result.Success || e.Context.ActivationCommitted)
+        {
+            AbilitySystem.SendAbilityActivated(e.Context, character);
+        }
+        else
+        {
+            _logger.Information("Ability {AbilityId} rejected by its chain ({Result})", abilityId, e.Result);
+            AbilitySystem.SendAbilityFailed(e.Context, character, abilityId, activationTime);
+        }
+    }
+
+    [MessageID(GssCharacterCommand.DeactivateAbility)]
+    public void DeactivateAbility(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var deactivateAbility = packet.Unpack<DeactivateAbility>();
+        var character = player.CharacterEntity;
+        if (character == null)
+        {
+            return;
+        }
+
+        uint abilityId = 0;
+        var abilitySlot = deactivateAbility.AbilitySlotIndex;
+
+        if (character.CurrentLoadout != null)
+        {
+            var moduleId = character.CurrentLoadout.GetAbilityModuleIdBySlotIndex(abilitySlot);
+            if (moduleId != 0)
+            {
+                var abilityModule = SDBInterface.GetAbilityModule(moduleId);
+                if (abilityModule != null)
+                {
+                    abilityId = abilityModule.AbilityChainId;
+                }
+            }
+        }
+
+        if (abilityId == 0)
+        {
+            if (abilitySlot == 4)
+            {
+                abilityId = 187; // Interact
+            }
+            else if (abilitySlot == 13)
+            {
+                abilityId = 43; // SIN Targetting
+            }
+        }
+
+        var isChanneledInteraction = false;
+        if (abilitySlot == 4 || abilityId == 187)
+        {
+            if (character.InteractionTarget is BaseEntity baseEnt && baseEnt.Interaction?.DurationMs > 0 && character.InteractionTimer != null)
+            {
+                // Channeled interaction (e.g. SIN Uplink 2000ms): do NOT abort on key release.
+                // In Firefall, 'E' starts the channeled interaction and it completes automatically unless cancelled by distance.
+                _logger?.Debug("DeactivateAbility (Interact) ignored for active channeled interaction on Character 0x{CharId:X16}", character.EntityId);
+                isChanneledInteraction = true;
+            }
+            else if (character.InteractionTarget is IAptitudeTarget aptitudeTarget)
+            {
+                _logger?.Information("Executing EndInteractionCommand for Character 0x{CharId:X16} on release (Target 0x{TargetId:X16})",
+                    character.EntityId, character.InteractionTarget.EntityId);
+                var endCmd = new EndInteractionCommand(1);
+                var cmdResult = new CommandResult { Success = true };
+                var context = new Context(character.Shard, character)
+                {
+                    ExecutionId = Guid.NewGuid(),
+                    InitTime = character.Shard.CurrentTime,
+                    Targets = new AptitudeTargets(aptitudeTarget)
+                };
+                endCmd.Execute(context, ref cmdResult);
+            }
+        }
+
+        if (abilityId != 0 && !isChanneledInteraction)
+        {
+            character.Shard.Abilities.HandleDeactivateAbility(character.Shard, character, abilityId);
+        }
+    }
+
+    private static IEntity FindTargetEntity(IShard shard, AeroMessages.Common.EntityId entityId)
+    {
+        if (shard.Entities.TryGetValue(entityId.Backing, out var entity))
+        {
+            return entity;
+        }
+
+        var stripped = entityId.Backing & 0xffffffffffffff00;
+        if (shard.Entities.TryGetValue(stripped, out entity))
+        {
+            return entity;
+        }
+
+        if (entityId.Id != 0 && shard.Entities.TryGetValue(entityId.Id, out entity))
+        {
+            return entity;
+        }
+
+        return null;
     }
 }

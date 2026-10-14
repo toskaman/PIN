@@ -1,5 +1,6 @@
 using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.aptfs;
+using GameServer.Systems.Resources;
 
 namespace GameServer.Systems.Aptitude.Commands.Calldown;
 
@@ -20,8 +21,9 @@ public class ResourceNodeBeaconCalldownCommand : Command, ICommand
         if (request != null)
         {
             var encounterMan = context.Shard.EncounterMan;
-            uint nodeType = 20; // TODO: Figure out how to use and determine these
             var position = request.Position;
+            uint zoneId = (caller as CharacterEntity)?.Player?.CurrentZone?.ID ?? 448;
+            uint nodeType = ResourceVeinService.ResolveNodeTypeAtPosition(zoneId, position);
             encounterMan.CreateThumper(nodeType, position, caller as CharacterEntity, Params);
 
             if (caller is CharacterEntity character && character.Player?.Inventory != null)

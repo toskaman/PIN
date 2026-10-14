@@ -1,5 +1,6 @@
 using AeroMessages.GSS;
 using GameServer.Entities;
+using GameServer.Entities.Character;
 using GameServer.Systems.Aptitude;
 using Serilog;
 
@@ -17,11 +18,31 @@ public class HostilityResolver
         _factionHostility = _staticFactionHostility;
     }
 
+    private static bool CheckDuelHostility(IAptitudeTarget source, IAptitudeTarget target)
+    {
+        if (source is CharacterEntity a && target is CharacterEntity b)
+        {
+            if (a.CurrentDuelState == global::GameServer.Enums.DuelState.Dueling && b.CurrentDuelState == global::GameServer.Enums.DuelState.Dueling)
+            {
+                if (a.DuelOpponentId == b.EntityId && b.DuelOpponentId == a.EntityId)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public static HostilityStance GetStance(IAptitudeTarget source, IAptitudeTarget target)
     {
         if (source == null || target == null)
         {
             return HostilityStance.Neutral;
+        }
+
+        if (CheckDuelHostility(source, target))
+        {
+            return HostilityStance.Hostile;
         }
 
         if (source.EntityId == target.EntityId)
@@ -37,6 +58,11 @@ public class HostilityResolver
         if (source == null || target == null || source.EntityId == target.EntityId)
         {
             return false;
+        }
+
+        if (CheckDuelHostility(source, target))
+        {
+            return true;
         }
 
         uint sourceFaction = source.HostilityInfo.FactionId;
@@ -58,6 +84,11 @@ public class HostilityResolver
     public static bool IsFriendly(IAptitudeTarget source, IAptitudeTarget target)
     {
         if (source == null || target == null)
+        {
+            return false;
+        }
+
+        if (CheckDuelHostility(source, target))
         {
             return false;
         }
@@ -85,6 +116,10 @@ public class HostilityResolver
 
     public bool CanDamage(IEntity attacker, IEntity target)
     {
+        if (attacker is IAptitudeTarget a && target is IAptitudeTarget t)
+        {
+            return GetStance(a, t) == HostilityStance.Hostile;
+        }
         return GetStance(attacker.HostilityInfo, target.HostilityInfo) == HostilityStance.Hostile;
     }
 

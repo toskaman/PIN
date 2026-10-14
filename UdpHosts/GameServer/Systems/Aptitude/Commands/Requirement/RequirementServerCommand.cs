@@ -1,4 +1,4 @@
-using GameServer.StaticDB.Records.aptfs;
+﻿using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Requirement;
 
@@ -14,7 +14,7 @@ public class RequirementServerCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // TODO: Investigate Params.Local, Params.LocalInit
+        // NOTE (Research): Investigate Params.Local, Params.LocalInit
         if (Params.Server == 1)
         {
             result.SetPass();
@@ -22,7 +22,7 @@ public class RequirementServerCommand : Command, ICommand
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} returns false", nameof(RequirementServerCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} returns false (client-only branch: Server=0)", nameof(RequirementServerCommand), Params.Id);
             result.SetFail();
         }
     }

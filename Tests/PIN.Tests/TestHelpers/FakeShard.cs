@@ -27,7 +27,7 @@ using Serilog;
 
 namespace PIN.Tests.TestHelpers;
 
-public class FakeShard : IShard
+public class FakeShard : IShard, IDisposable
 {
     private ulong _nextGuid = 100_000;
 
@@ -46,6 +46,11 @@ public class FakeShard : IShard
         Damage = new DamageSystem(EventBus, this, new GameServer.Systems.NpcDeath.StandardNpcDeathRules());
         EntityMan = new EntityManager(this);
         Abilities = new AbilitySystem(this);
+        Warfront = new GameServer.Systems.Warfront.WarfrontDirector(this);
+        CharacterLifecycle = new CharacterLifecycleService(this, EventBus, new StandardCharacterLifecycleRules());
+        PlayerRespawn = new PlayerRespawnService(this, EventBus, new StandardPlayerRespawnRules(), CharacterLifecycle);
+        Squads = new GameServer.Systems.Squads.SquadService(this);
+        Chat = new ChatService(this, EventBus);
     }
 
     public event Action<INetworkPlayer>? PlayerDisconnected;
@@ -67,16 +72,20 @@ public class FakeShard : IShard
     public ProjectileSim ProjectileSim { get; set; } = null!;
     public WeaponSim WeaponSim { get; set; } = null!;
     public ChatService Chat { get; set; } = null!;
+    public GameServer.Systems.Squads.SquadService Squads { get; set; } = null!;
     public AdminService Admin { get; set; } = null!;
     public DamageSystem Damage { get; set; } = null!;
+    public GameServer.Systems.Combat.CombatSim Combat { get; set; } = null!;
     public CharacterLifecycleService CharacterLifecycle { get; set; } = null!;
     public PlayerRespawnService PlayerRespawn { get; set; } = null!;
     public LootService Loot { get; set; } = null!;
     public FriendService Friends { get; set; } = null!;
     public VendorService Vendors { get; set; } = null!;
+    public GameServer.Systems.NpcDeath.NpcDeathService NpcDeath { get; set; } = null!;
     public GameServer.Systems.Spawners.AmbientSpawnerService Spawners { get; set; } = null!;
     public GameServer.Systems.Missions.IMissionService Missions { get; set; } = null!;
     public GameServer.Systems.Fabrication.IFabricationService Fabrication { get; set; } = null!;
+    public GameServer.Systems.Warfront.IWarfrontDirector Warfront { get; set; } = null!;
     public uint ZoneId { get; set; } = 448;
     public ILogger Logger { get; set; }
     public GameServerSettings Settings { get; set; }
@@ -84,7 +93,23 @@ public class FakeShard : IShard
     public ulong CurrentTimeLong { get; set; } = 1000;
     public uint CurrentTime => unchecked((uint)CurrentTimeLong);
 
-    public ulong GetNextGuid(byte type = 0) => Interlocked.Increment(ref _nextGuid);
+    public ulong GetNextGuid(byte type = 0) => (Interlocked.Increment(ref _nextGuid) << 8) | type;
+
+    // PIN RECONSTRUCTION FIX (BUG-0072): minimal test-double implementation of IShard.ActivateZone.
+    // Mirrors Shard.ActivateZone's behavior (update ZoneId, load physics for the zone, spawn its
+    // entities) without the production locking, since tests construct/use a FakeShard single-threaded.
+    public void ActivateZone(uint zoneId)
+    {
+        if (zoneId == ZoneId)
+        {
+            return;
+        }
+
+        Physics?.LoadZone(zoneId);
+        ZoneId = zoneId;
+        EntityMan?.ActivateZoneEntities(zoneId);
+        EncounterMan?.SpawnInstanceBossIfNeeded(zoneId);
+    }
 
     public void Run(CancellationToken ct)
     {
@@ -105,4 +130,9 @@ public class FakeShard : IShard
     public bool MigrateIn(INetworkPlayer player) => true;
 
     public Task<bool> SendAsync(Memory<byte> packet, IPEndPoint endPoint) => Task.FromResult(true);
+
+    public void Dispose()
+    {
+        Physics?.Dispose();
+    }
 }

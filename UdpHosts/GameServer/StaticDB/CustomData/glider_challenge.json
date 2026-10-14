@@ -1,0 +1,191 @@
+[
+  {
+    "id": 1,
+    "zone_id": 448,
+    "registrar_deployable_id": 2525,
+    "mission_id": 673,
+    "leaderboard_id": 673,
+    "label": 156505,
+    "comment": "Copa Cruisin' (Coral Forest - Easy)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 185.0, "Y": 275.0, "Z": 493.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 210.0, "Y": 320.0, "Z": 405.0 }
+    },
+    "time_limit_ms": 80000,
+    "gold_time_ms": 40000,
+    "silver_time_ms": 55000,
+    "bronze_time_ms": 70000
+  },
+  {
+    "id": 2,
+    "zone_id": 448,
+    "registrar_deployable_id": 2526,
+    "mission_id": 674,
+    "leaderboard_id": 674,
+    "label": 141983,
+    "comment": "Shanty Streamline (Coral Forest - Medium)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -1455.0, "Y": 355.0, "Z": 542.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -1218.0, "Y": 587.0, "Z": 492.0 }
+    },
+    "time_limit_ms": 90000,
+    "gold_time_ms": 45000,
+    "silver_time_ms": 60000,
+    "bronze_time_ms": 75000
+  },
+  {
+    "id": 3,
+    "zone_id": 448,
+    "registrar_deployable_id": 2527,
+    "mission_id": 675,
+    "leaderboard_id": 675,
+    "label": 151665,
+    "comment": "Pinpoint (Coral Forest - Hard)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -1648.0, "Y": 1465.0, "Z": 642.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -1743.0, "Y": 1304.0, "Z": 510.0 }
+    },
+    "time_limit_ms": 75000,
+    "gold_time_ms": 35000,
+    "silver_time_ms": 50000,
+    "bronze_time_ms": 65000
+  },
+  {
+    "id": 4,
+    "zone_id": 1030,
+    "registrar_deployable_id": 2528,
+    "mission_id": 676,
+    "leaderboard_id": 676,
+    "label": 262787,
+    "comment": "Dredge Drift (Sertao - Easy)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -450.0, "Y": -225.0, "Z": 738.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": -500.0, "Y": -200.0, "Z": 735.0 }
+    },
+    "time_limit_ms": 85000,
+    "gold_time_ms": 40000,
+    "silver_time_ms": 55000,
+    "bronze_time_ms": 70000
+  },
+  {
+    "id": 5,
+    "zone_id": 1030,
+    "registrar_deployable_id": 2529,
+    "mission_id": 677,
+    "leaderboard_id": 677,
+    "label": 262728,
+    "comment": "Spire Spiral (Sertao - Medium)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 685.0, "Y": 465.0, "Z": 726.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 640.0, "Y": 480.0, "Z": 715.0 }
+    },
+    "time_limit_ms": 90000,
+    "gold_time_ms": 45000,
+    "silver_time_ms": 60000,
+    "bronze_time_ms": 75000
+  },
+  {
+    "id": 6,
+    "zone_id": 1030,
+    "registrar_deployable_id": 2530,
+    "mission_id": 678,
+    "leaderboard_id": 678,
+    "label": 201540,
+    "comment": "Dust Eater (Sertao - Hard)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 493.0, "Y": -1014.0, "Z": 762.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 550.0, "Y": -1100.0, "Z": 740.0 }
+    },
+    "time_limit_ms": 95000,
+    "gold_time_ms": 50000,
+    "silver_time_ms": 65000,
+    "bronze_time_ms": 80000
+  },
+  {
+    "id": 7,
+    "zone_id": 162,
+    "registrar_deployable_id": 2531,
+    "mission_id": 679,
+    "leaderboard_id": 679,
+    "label": 202626,
+    "comment": "Lava Lounge (Devil's Tusk - Easy)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 825.0, "Y": -220.0, "Z": 87.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 850.0, "Y": -200.0, "Z": 85.0 }
+    },
+    "time_limit_ms": 85000,
+    "gold_time_ms": 40000,
+    "silver_time_ms": 55000,
+    "bronze_time_ms": 70000
+  },
+  {
+    "id": 8,
+    "zone_id": 162,
+    "registrar_deployable_id": 2532,
+    "mission_id": 680,
+    "leaderboard_id": 680,
+    "label": 201665,
+    "comment": "Fire Whiplash (Devil's Tusk - Medium)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 1222.0, "Y": 475.0, "Z": 72.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 1200.0, "Y": 450.0, "Z": 72.0 }
+    },
+    "time_limit_ms": 90000,
+    "gold_time_ms": 45000,
+    "silver_time_ms": 60000,
+    "bronze_time_ms": 75000
+  },
+  {
+    "id": 9,
+    "zone_id": 162,
+    "registrar_deployable_id": 2533,
+    "mission_id": 681,
+    "leaderboard_id": 681,
+    "label": 324601,
+    "comment": "Upheaval (Devil's Tusk - Hard)",
+    "start": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 516.0, "Y": 657.0, "Z": 137.0 }
+    },
+    "finish": {
+      "orientation": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 },
+      "position": { "X": 520.0, "Y": -10.0, "Z": 175.0 }
+    },
+    "time_limit_ms": 100000,
+    "gold_time_ms": 55000,
+    "silver_time_ms": 70000,
+    "bronze_time_ms": 85000
+  }
+]

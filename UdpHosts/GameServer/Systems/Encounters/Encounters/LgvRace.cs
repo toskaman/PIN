@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using AeroMessages.Common;
 using AeroMessages.GSS.AreaVisualData;
 using AeroMessages.GSS.Character;
@@ -7,6 +7,7 @@ using AeroMessages.GSS.Character.Event;
 using AeroMessages.GSS.Generic.Event.EncounterView;
 using GameServer.Entities;
 using GameServer.Entities.AreaVisualData;
+using GameServer.Enums;
 using GameServer.GRPC;
 using GameServer.StaticDB.Records.customdata.Encounters;
 using GrpcGameServerAPIClient;
@@ -29,6 +30,7 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
     private readonly uint _leaderboardId;
     private readonly uint _bonusTimeMs;
     private readonly AreaVisualDataEntity _finishLine;
+    private readonly Entities.Vehicle.VehicleEntity _vehicle;
 
     public LgvRace(IShard shard, ulong entityId, INetworkPlayer soloParticipant, LgvRaceDef data)
         : base(shard, entityId, soloParticipant)
@@ -48,16 +50,25 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
             {
                 EncounterId = entityId, Instance = this, Events = EncounterComponent.Event.ExitAttachment
             };
+        _vehicle = vehicle;
+        vehicle.AddOccupant(SoloParticipant.CharacterEntity);
 
-        View = new HudTimerView()
-               {
-                   hudtimer_labelProp = data.Label,
-                   hudtimer_timerProp = new SinCardTimer()
-                   {
-                       Micro = (_startTime + data.TimeLimitMs) * 1000,
-                       State = SinCardTimer.TimerState.CountingDown,
-                   },
-               };
+        View = new RaceView()
+        {
+            race_typeProp = 0,
+            track_nameProp = data.Label,
+            challenge_nameProp = data.Label,
+            waypoint_counterProp = 0,
+            waypoint_goalProp = 1,
+            lap_counterProp = 0,
+            lap_goalProp = 1,
+            objective_timerProp = new SinCardTimer()
+            {
+                Micro = (_startTime + data.TimeLimitMs) * 1000,
+                State = SinCardTimer.TimerState.CountingDown,
+            },
+            race_startedProp = 1,
+        };
 
         PlayDialog(data.StartDialog);
 
@@ -101,7 +112,7 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
                 EncounterId = entityId,
                 Instance = this,
                 Events = EncounterComponent.Event.Proximity,
-                ProximityDistance = 3,
+                ProximityDistance = 15,
             };
         Shard.EncounterMan.AddCheckingOfProximity(_finishLine, this);
 
@@ -123,7 +134,7 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
             });
     }
 
-    public override HudTimerView View { get; }
+    public override RaceView View { get; }
 
     public void OnExitAttachment(BaseEntity targetEntity, INetworkPlayer player)
     {
@@ -216,6 +227,8 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
                     TitleTextId = _lgvRace,
                 };
 
+        SoloParticipant?.CharacterEntity?.AddExperience(exp, rewardType: (byte)XpRewardType.FromEncounter);
+        SoloParticipant?.CharacterEntity?.UnlockAchievement(183671);
         SoloParticipant.NetChannels[ChannelType.ReliableGss].SendMessage(msg, SoloParticipant.CharacterEntity.EntityId);
 
         _ = GRPCService.SendCommandAsync(new Command()
@@ -240,7 +253,11 @@ public class LgvRace : BaseEncounter, IExitAttachmentHandler, IProximityHandler,
 
     private void RemoveEntities()
     {
+        if (_vehicle != null)
+        {
+            Shard.EntityMan.Remove(_vehicle);
+        }
         Shard.EntityMan.Remove(_finishLine);
-        SoloParticipant.CharacterEntity.RemoveEncounterMapMarkers(EntityId);
+        SoloParticipant?.CharacterEntity?.RemoveEncounterMapMarkers(EntityId);
     }
 }

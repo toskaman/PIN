@@ -18,16 +18,19 @@ public class TinyObjectCreateCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        if (Params.Type == 0)
+        // AUDIT: the type is server-only data (1 of 575 commands has it in the aptgss dump); the others come from the
+        // evidence-based reconstruction (research/audit/TINY_OBJECTS.md).
+        uint type = Params.Type != 0 ? Params.Type : TinyObjectCreateParams.TypeFor(Params.Id);
+        if (type == 0)
         {
-            Logger.Warning("Don't know which TinyObject to spawn in {Command} {CommandId}.", nameof(TinyObjectCreateCommand), Params.Id);
+            Logger.Debug("Don't know which TinyObject to spawn in {Command} {CommandId}.", nameof(TinyObjectCreateCommand), Params.Id);
             result.SetPass();
             return;
         }
 
-        if (SDBInterface.GetTinyObject(Params.Type) == null)
+        if (SDBInterface.GetTinyObject(type) == null)
         {
-            Logger.Warning("Invalid TinyObject type {Type} in {Command} {CommandId}.", Params.Type, nameof(TinyObjectCreateCommand), Params.Id);
+            Logger.Warning("Invalid TinyObject type {Type} in {Command} {CommandId}.", type, nameof(TinyObjectCreateCommand), Params.Id);
             result.SetPass();
             return;
         }
@@ -41,7 +44,7 @@ public class TinyObjectCreateCommand : Command, ICommand
         }
 
         var position = context.Targets.Count > 0 ? context.Targets.First().Position : characterEntity.Position;
-        var tinyObjectEntity = context.Shard.EntityMan.SpawnTinyObject(Params.Type, position, characterEntity);
+        var tinyObjectEntity = context.Shard.EntityMan.SpawnTinyObject(type, position, characterEntity);
         if (tinyObjectEntity != null)
         {
             context.Targets.Push(tinyObjectEntity);

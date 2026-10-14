@@ -1,4 +1,3 @@
-using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.customdata;
 
 namespace GameServer.Systems.Aptitude.Commands.Unlock;
@@ -21,8 +20,15 @@ public class UnlockBattleframesCommand : Command, ICommand
             return;
         }
 
-        if (context.Self is CharacterEntity character)
+        foreach (var character in UnlockCommandHelper.Recipients(context))
         {
+            if (character.Player?.Inventory?.EnsureBattleframeLoadout(Params.SdbId) != true)
+            {
+                result.SetFail();
+                return;
+            }
+
+            character.GrantUnlocks("battleframe", [Params.SdbId]);
         }
 
         result.SetPass();

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1105080,
+    "chassis_id": 121023,
+    "rule": "name",
+    "evidence": "ability 38780 \u0027Polymorph: Headless Horseman\u0027 (items: Polymorph: Headless Horseman, Developer): APPLY chain of effect 9816 \u2194 chassis item 121023 \u0027Polymorph: Headless Horseman Battleframe\u0027"
+  },
+  {
+    "id": 1105291,
+    "chassis_id": 121387,
+    "rule": "name",
+    "evidence": "ability 39197 \u0027Polymorph: Bot, Developer\u0027 (items: Polymorph: Bot, Developer): APPLY chain of effect 10394 \u2194 chassis item 121387 \u0027Polymorph: Bot Battleframe\u0027"
+  },
+  {
+    "id": 1105307,
+    "chassis_id": 122649,
+    "rule": "name",
+    "evidence": "ability 39198 \u0027Polymorph: Turret Bot, Developer\u0027 (items: Polymorph: Turret Bot, Developer / Polymorph: Camera Bot, Developer): APPLY chain of effect 10396 \u2194 chassis item 122649 \u0027Polymorph: Turret Bot Battleframe\u0027"
+  },
+  {
+    "id": 1105358,
+    "chassis_id": 124592,
+    "rule": "name",
+    "evidence": "ability 39734 \u0027Polymorph: Chosen Predator\u0027 (items: Polymorph: Chosen Predator): APPLY chain of effect 11558 \u2194 chassis item 124592 \u0027Polymorph: Chosen Predator Battleframe\u0027"
+  },
+  {
+    "id": 1275568,
+    "chassis_id": 139667,
+    "rule": "name",
+    "evidence": "ability 40563 \u0027Polymorph: RoboRabbit, Developer\u0027 (items: Polymorph: RoboRabbit, Developer): APPLY chain of effect 12972 \u2194 chassis item 139667 \u0027Polymorph: RoboRabbit Battleframe\u0027"
+  },
+  {
+    "id": 1615098,
+    "chassis_id": 122530,
+    "rule": "name",
+    "evidence": "ability 39152 \u0027Polymorph: Chosen Warmonger, Developer\u0027 (items: Polymorph: Chosen Warmonger, Developer): APPLY chain of effect 10304 \u2194 chassis item 122530 \u0027Polymorph: Chosen Warmonger Battleframe\u0027"
+  }
+]

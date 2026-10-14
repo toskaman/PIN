@@ -33,7 +33,11 @@ public class NetworkClient : INetworkClient
     private const int _maxDatagramPayload = PacketServer.MTU - _protocolHeaderSize;
 
     private readonly List<Memory<byte>> _outgoingBatch = [];
+    private readonly Channel[] _channelLookup = new Channel[4];
     private bool _batchOutgoing;
+    private ulong? _authenticatedCharacter;
+    private bool _requiresAuthentication = true;
+    private bool _loggedOrphanGss;
 
     protected internal NetworkClient(IPEndPoint endPoint, uint socketId, ILogger logger)
     {
@@ -61,14 +65,41 @@ public class NetworkClient : INetworkClient
         Sender = sender;
         NetClientStatus = ClientStatus.Connecting;
         AssignedShard = shard;
+        _requiresAuthentication = Shared.Common.Accounts.LoginGrants.IsStrictMode(
+            System.IO.Path.GetDirectoryName(Data.LocalCharacterPersistence.FindStoragePath() ?? string.Empty));
         _batchOutgoing = shard.Settings.BatchOutgoingPackets;
         SequencedMessages = new();
 
         NetChannels = Channel.GetChannels(this, Logger, AssignedShard.Settings.GssProtocolVersion, AssignedShard.Settings.MatrixProtocolVersion).ToImmutableDictionary();
+        _channelLookup[(int)ChannelType.Control] = NetChannels[ChannelType.Control];
+        _channelLookup[(int)ChannelType.Matrix] = NetChannels[ChannelType.Matrix];
+        _channelLookup[(int)ChannelType.ReliableGss] = NetChannels[ChannelType.ReliableGss];
+        _channelLookup[(int)ChannelType.UnreliableGss] = NetChannels[ChannelType.UnreliableGss];
+
         NetChannels[ChannelType.Control].PacketAvailable += Control_PacketAvailable;
         NetChannels[ChannelType.Matrix].PacketAvailable += Matrix_PacketAvailable;
         NetChannels[ChannelType.ReliableGss].PacketAvailable += GSS_PacketAvailable;
         NetChannels[ChannelType.UnreliableGss].PacketAvailable += GSS_PacketAvailable;
+    }
+
+    public void ReassignShard(IShard shard)
+    {
+        AssignedShard = shard ?? throw new ArgumentNullException(nameof(shard));
+        Sender = shard;
+    }
+
+    public void ResetChannels()
+    {
+        foreach (var channel in NetChannels.Values)
+        {
+            if (channel != NetChannels[ChannelType.Control] && channel != NetChannels[ChannelType.Matrix])
+            {
+                channel.ResetState();
+            }
+        }
+        
+        // Also clear any sequenced outgoing messages queued up
+        SequencedMessages.Clear();
     }
 
     public void HandlePacket(ReadOnlyMemory<byte> data, Packet packet)
@@ -94,7 +125,16 @@ public class NetworkClient : INetworkClient
                 break;
             }
 
-            if (!NetChannels.ContainsKey(header.Channel))
+            var channelIdx = (byte)header.Channel;
+            if (channelIdx >= 4)
+            {
+                Logger.Warning("Discarding game packet on unconfigured channel {Channel}", header.Channel);
+                index += header.Length;
+                continue;
+            }
+
+            var targetChannel = _channelLookup[channelIdx];
+            if (targetChannel == null)
             {
                 Logger.Warning("Discarding game packet on unconfigured channel {Channel}", header.Channel);
                 index += header.Length;
@@ -104,7 +144,7 @@ public class NetworkClient : INetworkClient
             var gamePacket = new GamePacket(header, data.Slice(index + headerSize, header.Length - headerSize), packet.Received);
 
             // Logger.Verbose("-> {0} = R:{1} S:{2} L:{3}", header.Channel, header.ResendCount, header.IsSplit, header.Length);
-            NetChannels[header.Channel].HandlePacket(gamePacket);
+            targetChannel.HandlePacket(gamePacket);
 
             index += header.Length;
         }
@@ -132,6 +172,14 @@ public class NetworkClient : INetworkClient
         if (AssignedShard != null)
         {
             AssignedShard.Chat.SendToPlayer(message, ChatChannel.Debug, this);
+        }
+    }
+
+    public void SendChat(string message, ChatChannel channel = ChatChannel.Say)
+    {
+        if (AssignedShard != null)
+        {
+            AssignedShard.Chat.SendToPlayer(message, channel, this);
         }
     }
 
@@ -167,6 +215,22 @@ public class NetworkClient : INetworkClient
                 };
                 NetChannels[ChannelType.UnreliableGss].SendMessage(response, AssignedShard.InstanceId);
             }
+        }
+    }
+
+    public void SendConsoleCommand(string command)
+    {
+        if (AssignedShard != null && !string.IsNullOrWhiteSpace(command))
+        {
+            var response = new TempConsoleMessage()
+            {
+                ConsoleCommand = command,
+                ChatNotification = string.Empty,
+                ConsoleNoticeMessage = string.Empty,
+                DebugReportArgType = string.Empty,
+                DebugReportArgData = string.Empty,
+            };
+            NetChannels[ChannelType.ReliableGss].SendMessage(response, AssignedShard.InstanceId);
         }
     }
 
@@ -212,6 +276,26 @@ public class NetworkClient : INetworkClient
 
     private void GSS_PacketAvailable(GamePacket packet)
     {
+        if (_requiresAuthentication && !_authenticatedCharacter.HasValue)
+        {
+            Logger.Warning("Refused GSS before account authentication on socket {SocketId}", SocketId);
+            return;
+        }
+
+        // QA 2026-10-06 (multi-client): a session whose character was taken over by a newer Login (same character
+        // from another client) or already migrated out has no CharacterEntity; its leftover GSS traffic used to
+        // throw NullReferenceException in every handler (MovementInput, ClientQueryInteractionStatus...).
+        if (Player?.CharacterEntity == null)
+        {
+            if (!_loggedOrphanGss)
+            {
+                _loggedOrphanGss = true;
+                Logger.Warning("Dropping GSS on socket {SocketId}: no character entity (session superseded or not in world)", SocketId);
+            }
+
+            return;
+        }
+
         try
         {
             if (packet.BytesRemaining < 9)
@@ -266,13 +350,40 @@ public class NetworkClient : INetworkClient
             }
 
             var messageId = (MatrixMessage)ordinal;
+            if (_requiresAuthentication && !_authenticatedCharacter.HasValue && messageId != MatrixMessage.Login)
+            {
+                Logger.Warning("Refused Matrix {Message} before account authentication on socket {SocketId}", messageId, SocketId);
+                return;
+            }
+
             Logger.Verbose("--> {Channel}: MsgID = {Message} ({MessageId})", ChannelType.Matrix, messageId, wireId);
 
             switch (messageId)
             {
                 case MatrixMessage.Login:
                     var aeroLogin = packet.Unpack<Login>();
+
+                    // Strict login requires the account's opaque Oracle ticket plus current character ownership.
+                    var storage = System.IO.Path.GetDirectoryName(Data.LocalCharacterPersistence.FindStoragePath() ?? string.Empty);
+                    if (Shared.Common.Accounts.LoginGrants.IsStrictMode(storage) &&
+                        !Shared.Common.Accounts.LoginGrants.IsTicketGranted(storage, aeroLogin.CharacterGuid, aeroLogin.Ticket, RemoteEndpoint?.Address, DateTime.UtcNow))
+                    {
+                        Logger.Warning("Refused Login for character {CharacterGuid:x} from {Endpoint}: no valid account ticket", aeroLogin.CharacterGuid, RemoteEndpoint);
+                        break;
+                    }
+
+                    if (_authenticatedCharacter.HasValue)
+                    {
+                        if ((_authenticatedCharacter.Value & 0xffffffffffffff00ul) != (aeroLogin.CharacterGuid & 0xffffffffffffff00ul))
+                        {
+                            Logger.Warning("Refused character switch on authenticated socket {SocketId}", SocketId);
+                        }
+
+                        break; // Reliable retransmission must not restart the player lifecycle.
+                    }
+
                     Player.Login(aeroLogin.CharacterGuid);
+                    _authenticatedCharacter = aeroLogin.CharacterGuid;
                     break;
                 case MatrixMessage.EnterZoneAck:
                     Factory.Get<BaseController>().Init(this, Player, AssignedShard, Logger);
@@ -310,7 +421,16 @@ public class NetworkClient : INetworkClient
                         Unk8 = []
                     });
                     break;
+                case MatrixMessage.SynchronizationRequest:
+                    NetChannels[ChannelType.Matrix].SendMessage(new SynchronizationResponse());
+                    break;
+                case MatrixMessage.DEV_ExecuteCommand:
+                    var devCmd = packet.Unpack<DEVExecuteCommand>();
+                    Logger.Information("Matrix DEV_ExecuteCommand type={Type} args={Args}", devCmd.Type, string.Join(' ', devCmd.Arguments ?? []));
+                    break;
                 case MatrixMessage.LogInstrumentation:
+                    var logInstr = packet.Unpack<LogInstrumentation>();
+                    Logger.Information("Client Instrumentation [{Type}] {Action}: {Message} | UI: {UIComponentName} | Data: {Data}", logInstr.Type, logInstr.Action, logInstr.Message, logInstr.UIComponentName, logInstr.Data);
                     break;
             }
         }
@@ -341,17 +461,25 @@ public class NetworkClient : INetworkClient
                     AssignedShard.MigrateOut((INetworkPlayer)this);
                     break;
                 case ControlPacketType.MatrixAck:
-                    // TODO: Track reliable packets
                     var matrixAckPackage = packet.Unpack<MatrixAck>();
-                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(matrixAckPackage.AckForNum), ChannelType.Matrix);
+                    var matrixSeq = Utils.SimpleFixEndianness(matrixAckPackage.AckForNum);
+                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, matrixSeq, ChannelType.Matrix);
+                    NetChannels[ChannelType.Matrix].HandleAck(matrixSeq);
                     break;
                 case ControlPacketType.ReliableGSSAck:
-                    // TODO: Track reliable packets
                     var reliableGssAckPackage = packet.Unpack<GSSAck>();
-                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, Utils.SimpleFixEndianness(reliableGssAckPackage.AckForNum), ChannelType.ReliableGss);
+                    var gssSeq = Utils.SimpleFixEndianness(reliableGssAckPackage.AckForNum);
+                    Logger.Verbose("--> {Channel} Ack for {AckForNum} on {ForChannel}.", ChannelType.Control, gssSeq, ChannelType.ReliableGss);
+                    NetChannels[ChannelType.ReliableGss].HandleAck(gssSeq);
                     break;
                 case ControlPacketType.TimeSyncRequest:
                     var timeSyncRequestPackage = packet.Unpack<TimeSyncRequest>();
+                    uint clientMs = unchecked((uint)(timeSyncRequestPackage.ClientTime / 1000));
+                    if (Player != null && clientMs > Player.RequestedClientTime)
+                    {
+                        Player.RequestedClientTime = clientMs;
+                    }
+
                     NetChannels[ChannelType.Control].SendMessage(new TimeSyncResponse()
                     {
                         ClientTime = timeSyncRequestPackage.ClientTime,
@@ -359,7 +487,7 @@ public class NetworkClient : INetworkClient
                     });
                     break;
                 case ControlPacketType.MTUProbe:
-                    // TODO: ???
+                    Logger.Verbose("MTUProbe received, size: {Size}", packet.BytesRemaining);
                     break;
                 default:
                     Logger.Warning("---> Unrecognized Control Packet {Message} ({MessageId:X2})!!!", messageId, (byte)messageId);

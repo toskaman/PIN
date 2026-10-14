@@ -31,11 +31,13 @@ public abstract class Base
         Namespace = attr.Namespace;
         ViewOrdinal = attr.ViewOrdinal;
         TypecodeName = attr.TypecodeName;
+        TestDriveRouteName = attr.TestDriveRouteName;
     }
 
     public int Namespace { get; }
     public int ViewOrdinal { get; }
     public string TypecodeName { get; }
+    private string TestDriveRouteName { get; }
 
     public abstract void Init(INetworkClient client, IPlayer player, IShard shard, ILogger logger);
 
@@ -45,9 +47,19 @@ public abstract class Base
 
         if (!GetDispatchTable(version).TryGetValue(msgId, out var method))
         {
+            if (Systems.TestDrive.TestDriveWire.Enabled)
+            {
+                Systems.TestDrive.TestDriveWire.Inbound(client, TestDriveRouteName, GetUnhandledMessageLookup(version, msgId), entityId, msgId, packet.BytesRemaining, handled: false);
+            }
+
             logger.Warning("Unhandled message {TypecodeName}::{MessageName} (tc-{Typecode} mid-{MessageId}) from Entity 0x{EntityId:X8}", TypecodeName, GetUnhandledMessageLookup(version, msgId), GetTypecode(version), msgId, entityId);
             logger.Warning(">  {PacketData}", BitConverter.ToString(packet.Peek(packet.BytesRemaining).ToArray()).Replace("-", " "));
             return;
+        }
+
+        if (Systems.TestDrive.TestDriveWire.Enabled)
+        {
+            Systems.TestDrive.TestDriveWire.Inbound(client, TestDriveRouteName, method.Name, entityId, msgId, packet.BytesRemaining, handled: true);
         }
 
         try

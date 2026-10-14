@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using AeroMessages.GSS;
@@ -102,7 +102,26 @@ public class CharacterLoadout
 
     public Dictionary<LoadoutSlotType, uint> SlottedItems = [];
 
-    // Module and Character Scalars is an assumption that has not been completely confirmed. I'm not sure what the exact rule for separation between the two categories is.
+    /// <summary>AUDIT pass 9: modules of the slotted item instances (dbitems::ItemModule ids), by slot.</summary>
+    public Dictionary<LoadoutSlotType, uint[]> SlottedModules = [];
+
+    /// <summary>AUDIT pass 9: the loadout's perks (their AttributeRange rows count like an item's).</summary>
+    public uint[] Perks = [];
+
+    /// <summary>
+    /// AUDIT pass 9: level whose dbitems::LevelCategoryScalars "Power Rating" (10003) is sent as attribute category 1
+    /// (retail: EffectiveLevel 30 → 10003 = 1.5). 0 = not known.
+    /// </summary>
+    public int EffectiveLevel { get; set; }
+
+    /// <summary>
+    /// AUDIT pass 10: the character (frame) level. When it is above <see cref="EffectiveLevel"/> the character is level
+    /// synced and the Power-Rating attributes follow <see cref="PowerRatingLevelSync"/>. 0 = not known (no sync).
+    /// </summary>
+    public int Level { get; set; }
+
+    // AttributeCategories1 (ItemModuleScalars) = level category scalars; AttributeCategories2 (ItemCharacterScalars) = the
+    // items' and modules' ItemCharacterScalars (pass 9, from the retail capture's CharacterStats).
     public Dictionary<ushort, float> ItemAttributes = [];
     public Dictionary<ushort, float> ItemModuleScalars = [];
     public Dictionary<ushort, float> ItemCharacterScalars = [];
@@ -143,6 +162,7 @@ public class CharacterLoadout
         { 7, 3.75f }, // Health Regen
         { 12, 10 }, // Run Speed
         { 35, 500 }, // Jet Energy
+        { 36, 250 }, // Jet Energy Recharge Delay (AUDIT pass 9: retail CharacterStats, every loadout; no item carries it)
         { 37, 1.75f }, // Jump Height
         { 1121, 150 }, // Jet Spring Cost
         { 1451, 100 }, // Power Rating
@@ -167,6 +187,21 @@ public class CharacterLoadout
     public CharacterLoadout(LoadoutReferenceData refData)
     {
         InitFromLoadoutReferenceData(refData);
+    }
+
+    /// <summary>
+    /// AUDIT: copy used for temporary overrides (polymorph battleframe, TemporaryEquipment weapon): same attributes and
+    /// visuals, own slot/attribute dictionaries so the original loadout is left untouched and can be restored.
+    /// </summary>
+    public CharacterLoadout CloneForOverride()
+    {
+        var copy = (CharacterLoadout)MemberwiseClone();
+        copy.SlottedItems = new Dictionary<LoadoutSlotType, uint>(SlottedItems);
+        copy.SlottedModules = new Dictionary<LoadoutSlotType, uint[]>(SlottedModules);
+        copy.ItemAttributes = new Dictionary<ushort, float>(ItemAttributes);
+        copy.ItemModuleScalars = new Dictionary<ushort, float>(ItemModuleScalars);
+        copy.ItemCharacterScalars = new Dictionary<ushort, float>(ItemCharacterScalars);
+        return copy;
     }
 
     public int LoadoutID { get; set; }
@@ -218,9 +253,9 @@ public class CharacterLoadout
         return new VisualsBlock
         {
             Decals = [],
-            Gradients = ChassisWarpaint.Gradients,
-            Colors = ChassisWarpaint.Colors,
-            Palettes = ChassisWarpaint.Palettes,
+            Gradients = ChassisWarpaint?.Gradients ?? [],
+            Colors = ChassisWarpaint?.Colors ?? [],
+            Palettes = ChassisWarpaint?.Palettes ?? [],
             Patterns = [],
             OrnamentGroupIds = [],
             CziMapAssetIds = [],
@@ -292,7 +327,7 @@ public class CharacterLoadout
         var itemId = SlottedItems.GetValueOrDefault(LoadoutSlotType.Primary);
         if (itemId != 0)
         {
-            MergeItemAttributeRange(result, itemId);
+            MergeItemAttributeRange(result, itemId, SlottedModules.GetValueOrDefault(LoadoutSlotType.Primary), Level, EffectiveLevel);
         }
 
         return [.. result
@@ -312,7 +347,7 @@ public class CharacterLoadout
         var itemId = SlottedItems.GetValueOrDefault(LoadoutSlotType.Secondary);
         if (itemId != 0)
         {
-            MergeItemAttributeRange(result, itemId);
+            MergeItemAttributeRange(result, itemId, SlottedModules.GetValueOrDefault(LoadoutSlotType.Secondary), Level, EffectiveLevel);
         }
 
         return [.. result
@@ -352,18 +387,26 @@ public class CharacterLoadout
         })];
     }
 
-    private static void MergeItemAttributeRange(Dictionary<ushort, float> result, uint itemId)
+    private static void MergeItemAttributeRange(Dictionary<ushort, float> result, uint itemId, uint[] modules = null, int characterLevel = 0, int effectiveLevel = 0)
     {
-        var itemAttributes = SDBInterface.GetItemAttributeRange(itemId);
-        foreach (var range in itemAttributes.Values)
+        // AUDIT pass 9: per-level values and instance modules (see ComputeItemInstanceAttributes); pass 10: level sync
+        foreach (var (attributeId, value) in ComputeItemInstanceAttributes(itemId, modules, null, characterLevel, effectiveLevel))
         {
-            if (result.ContainsKey(range.AttributeId))
+            result[attributeId] = result.GetValueOrDefault(attributeId) + value;
+        }
+
+        // a module's optional gear module (e.g. a weapon prefix's elemental chamber) brings its own attributes
+        foreach (var module in modules ?? [])
+        {
+            var gearModule = module == 0 ? 0 : SDBInterface.GetItemModule(module)?.OptionalGearModuleId ?? 0;
+            if (gearModule == 0)
             {
-                result[range.AttributeId] += range.Base;
+                continue;
             }
-            else
+
+            foreach (var (attributeId, range) in SDBInterface.GetItemAttributeRange(gearModule))
             {
-                result.Add(range.AttributeId, range.Base);
+                result[attributeId] = result.GetValueOrDefault(attributeId) + range.Base;
             }
         }
 
@@ -404,94 +447,177 @@ public class CharacterLoadout
     {
         VehicleID = 77087;
         GliderID = 81423;
+
+        if (refData == null)
+        {
+            LoadoutID = 26164;
+            ChassisID = 76164;
+            BackpackID = SDBUtils.GetChassisDefaultBackpack(ChassisID);
+            ChassisWarpaint = SDBUtils.GetChassisWarpaint(ChassisID, 0, 0, 0, 0);
+            CalculateItemAttributes();
+            return;
+        }
+
         LoadoutID = refData.LoadoutId;
         ChassisID = refData.ChassisId;
         BackpackID = SDBUtils.GetChassisDefaultBackpack(ChassisID);
         ChassisWarpaint = SDBUtils.GetChassisWarpaint(ChassisID, 0, 0, 0, 0);
 
         // Assume PvE
-        foreach (var (slot, type) in refData.SlottedItemsPvE)
+        if (refData.SlottedItemsPvE != null)
         {
-            SlottedItems.Add(slot, type);
+            foreach (var (slot, type) in refData.SlottedItemsPvE)
+            {
+                SlottedItems.Add(slot, type);
+            }
         }
+
+        if (refData.SlotModulesPvE != null)
+        {
+            foreach (var (slot, modules) in refData.SlotModulesPvE)
+            {
+                SlottedModules[slot] = modules ?? [];
+            }
+        }
+
+        Perks = refData.PerksPvE ?? [];
 
         CalculateItemAttributes();
     }
 
-    private void ApplyItemStats(uint itemTypeId, Dictionary<ushort, float> totalAttributes, Dictionary<ushort, float> totalModuleScalars, Dictionary<ushort, float> totalCharacterScalars)
+    /// <summary>
+    /// AUDIT pass 9: an item instance's attributes as the retail server computed them (verified against the 2016 capture's
+    /// CharacterStats, `research/captures/2016-11-15/CHARACTER_STATS_REPLAY.md`):
+    /// <list type="bullet">
+    /// <item>each AttributeRange row is base + per_level × (item level − 1) (Dragonfly Jet Energy 586.756 = 500 + 17.35 + 34.7 + 34.7);</item>
+    /// <item>a module's AttributeRange rows add (base + per_level × (host level − 1)) × the host row's module_effect (1 when
+    /// the host has no row): "Gear Prefix: Grenade Damage" 18.64 × 0.5 → Grenade Damage Bonus 9.3209;</item>
+    /// <item>a module's ItemModuleScalars (value + per_level × (host level − 1)) sum per attribute category and scale the host's
+    /// attributes of that category by value × category effectiveness × row module_effect / 100, dividing for inverse
+    /// attributes (Rate Enhancer −24 + prefix −18.26 → rate of fire 150 / 1.1986 = 125.145; Force Enhancer +17 → ×1.17);</item>
+    /// <item>ItemCharacterScalars of the item and of its modules add (value + per_level × (level − 1)) × effectiveness / 100
+    /// to attribute category 2 (retail 10035 = 0.91, 10010 = 0.153).</item>
+    /// </list>
+    /// AUDIT pass 10: for a level-synced character (<paramref name="characterLevel"/> above <paramref name="effectiveLevel"/>)
+    /// the item's own Power-Rating rows are scaled by <see cref="PowerRatingLevelSync.Factor"/>.
+    /// </summary>
+    public static Dictionary<ushort, float> ComputeItemInstanceAttributes(uint itemTypeId, uint[] modules, Dictionary<ushort, float> characterScalars, int characterLevel = 0, int effectiveLevel = 0)
     {
-        var itemAttributes = SDBInterface.GetItemAttributeRange(itemTypeId);
-        foreach (var range in itemAttributes.Values)
+        var own = SDBInterface.GetItemAttributeRange(itemTypeId);
+        int level = Math.Max(1, (int)(SDBInterface.GetRootItem(itemTypeId)?.Level ?? 1));
+        var values = own.ToDictionary(k => k.Key, k => (k.Value.Base + (k.Value.PerLevel * (level - 1))) * PowerRatingLevelSync.Factor(k.Value, level, characterLevel, effectiveLevel));
+        var categorySums = new Dictionary<ushort, float>();
+
+        static float Effectiveness(ushort category) => SDBInterface.GetAttributeCategory(category)?.ModuleEffectiveness ?? 1f;
+        void AddCharacterScalars(uint source)
         {
-            if (totalAttributes.ContainsKey(range.AttributeId))
+            if (characterScalars == null)
             {
-                totalAttributes[range.AttributeId] += range.Base;
+                return;
             }
-            else
+
+            foreach (var (category, (value, perLevel)) in SDBInterface.GetItemCharacterScalars(source))
             {
-                totalAttributes.Add(range.AttributeId, range.Base);
+                characterScalars[category] = characterScalars.GetValueOrDefault(category) + ((value + (perLevel * (level - 1))) * Effectiveness(category) / 100f);
             }
         }
 
-        var itemModuleScalars = SDBInterface.GetItemModuleScalars(itemTypeId);
-        foreach ((ushort attributeCategoryId, (float value, float perLevel)) in itemModuleScalars)
+        foreach (var module in modules ?? [])
         {
-            var attributeCategory = SDBInterface.GetAttributeCategory(attributeCategoryId);
-            if (!totalCharacterScalars.ContainsKey(attributeCategoryId))
+            if (module == 0)
             {
-                totalCharacterScalars.Add(attributeCategoryId, 0.0f);
+                continue;
             }
 
-            if (attributeCategory.IsScalar == 1)
+            foreach (var (attributeId, range) in SDBInterface.GetItemAttributeRange(module))
             {
-                totalCharacterScalars[attributeCategoryId] += totalCharacterScalars[attributeCategoryId] / 100 * attributeCategory.ModuleEffectiveness;
+                float effect = own.TryGetValue(attributeId, out var hostRow) ? hostRow.ModuleEffect : 1f;
+                values[attributeId] = values.GetValueOrDefault(attributeId) + ((range.Base + (range.PerLevel * (level - 1))) * effect);
             }
-            else
+
+            foreach (var (category, (value, perLevel)) in SDBInterface.GetItemModuleScalars(module))
             {
-                totalCharacterScalars[attributeCategoryId] += value - 1;
+                categorySums[category] = categorySums.GetValueOrDefault(category) + value + (perLevel * (level - 1));
+            }
+
+            AddCharacterScalars(module);
+        }
+
+        if (categorySums.Count > 0)
+        {
+            foreach (var attributeId in values.Keys.ToList())
+            {
+                var definition = SDBInterface.GetAttributeDefinition(attributeId);
+                if (definition == null || !categorySums.TryGetValue((ushort)definition.AttributeCategory, out var sum) || sum == 0)
+                {
+                    continue;
+                }
+
+                float rowEffect = own.TryGetValue(attributeId, out var row) ? row.ModuleEffect : 1f;
+                float m = sum * Effectiveness((ushort)definition.AttributeCategory) * rowEffect / 100f;
+                if (definition.Inverse == 1)
+                {
+                    values[attributeId] = 1f - m > 0.01f ? values[attributeId] / (1f - m) : values[attributeId];
+                }
+                else
+                {
+                    values[attributeId] *= 1f + m;
+                }
             }
         }
 
-        var itemCharacterScalars = SDBInterface.GetItemCharacterScalars(itemTypeId);
-        foreach ((ushort attributeCategoryId, (float value, float perLevel)) in itemCharacterScalars)
-        {
-            var attributeCategory = SDBInterface.GetAttributeCategory(attributeCategoryId);
-            if (!totalModuleScalars.ContainsKey(attributeCategoryId))
-            {
-                totalModuleScalars.Add(attributeCategoryId, 0.0f);
-            }
+        AddCharacterScalars(itemTypeId);
+        return values;
+    }
 
-            if (attributeCategory.IsScalar == 1)
-            {
-                totalModuleScalars[attributeCategoryId] += totalModuleScalars[attributeCategoryId] / 100 * attributeCategory.ModuleEffectiveness;
-            }
-            else
-            {
-                totalModuleScalars[attributeCategoryId] += value - 1;
-            }
+    private void ApplyItemStats(uint itemTypeId, uint[] modules, Dictionary<ushort, float> totalAttributes, Dictionary<ushort, float> totalCharacterScalars)
+    {
+        foreach (var (attributeId, value) in ComputeItemInstanceAttributes(itemTypeId, modules, totalCharacterScalars, Level, EffectiveLevel))
+        {
+            totalAttributes[attributeId] = totalAttributes.GetValueOrDefault(attributeId) + value;
         }
     }
 
     private void CalculateItemAttributes()
     {
-        var attributes = new Dictionary<ushort, float>()
-        {
-            { 12, 2.5f }, // Temporary base Run Speed boost because it's so slow otherwise
-        };
-        var moduleScalars = new Dictionary<ushort, float>()
-        {
-        };
-        var characterScalars = new Dictionary<ushort, float>()
-        {
-        };
+        // AUDIT pass 9: the "+2.5 run speed" placeholder is gone — retail sends attribute 12 = 6.25 for the Mammoth (6 +
+        // Quick-Pivot Servos 0.25) and the Dragonfly (6.25) with RunSpeedMult 1 (capture 2016-11-15).
+        var attributes = new Dictionary<ushort, float>();
+        var moduleScalars = new Dictionary<ushort, float>();
+        var characterScalars = new Dictionary<ushort, float>();
 
-        ApplyItemStats(ChassisID, attributes, moduleScalars, characterScalars);
+        ApplyItemStats(ChassisID, [], attributes, characterScalars);
         foreach (var pair in SlottedItems)
         {
             if (LoadoutAbilitySlots.Contains(pair.Key) || LoadoutChassisSlots.Contains(pair.Key))
             {
-                ApplyItemStats(pair.Value, attributes, moduleScalars, characterScalars);
+                ApplyItemStats(pair.Value, SlottedModules.GetValueOrDefault(pair.Key), attributes, characterScalars);
             }
+        }
+
+        // AUDIT pass 9: perks (Fully Loaded clip size +20, Thick Hide bonus health +25, Fast Hands reload −20 …)
+        foreach (var perk in Perks ?? [])
+        {
+            if (perk != 0)
+            {
+                ApplyItemStats(perk, [], attributes, null);
+            }
+        }
+
+        // AUDIT pass 10: dbitems::LevelItemAttributes of the effective level (Health: level 30 → 1930). Retail health at
+        // EffectiveLevel 30 = chassis 100 + synced gear + 1930 for the Mammoth (10967.07) and the Dragonfly (8070.49).
+        if (EffectiveLevel > 0)
+        {
+            foreach (var (attributeId, value) in SDBInterface.GetLevelItemAttributes((uint)EffectiveLevel))
+            {
+                attributes[attributeId] = attributes.GetValueOrDefault(attributeId) + value;
+            }
+        }
+
+        // retail sends only non-zero attributes (e.g. no Bonus Health Percent for a Dragonfly whose gear rows are all 0)
+        foreach (var key in attributes.Where(kv => kv.Value == 0f).Select(kv => kv.Key).ToList())
+        {
+            attributes.Remove(key);
         }
 
         foreach (var pair in _fallbackAttributes)
@@ -500,6 +626,11 @@ public class CharacterLoadout
             {
                 attributes.Add(pair.Key, pair.Value);
             }
+        }
+
+        if (EffectiveLevel > 0 && SDBInterface.GetLevelCategoryScalar(10003u, (uint)EffectiveLevel) is { Scalar: > 0 } powerRating)
+        {
+            moduleScalars[10003] = powerRating.Scalar / 100f;
         }
 
         foreach (var pair in _fallbackModuleScalars)
@@ -521,5 +652,19 @@ public class CharacterLoadout
         ItemAttributes = attributes;
         ItemModuleScalars = moduleScalars;
         ItemCharacterScalars = characterScalars;
+    }
+
+    /// <summary>AUDIT pass 9: recomputes the stats for a character level (attribute category 1 = its Power Rating scalar).</summary>
+    public void SetEffectiveLevel(int level) => SetLevels(level, level);
+
+    /// <summary>AUDIT pass 10: character level and effective (zone) level; an effective level below the level syncs the stats.</summary>
+    public void SetLevels(int level, int effectiveLevel)
+    {
+        if (level != Level || effectiveLevel != EffectiveLevel)
+        {
+            Level = level;
+            EffectiveLevel = effectiveLevel;
+            CalculateItemAttributes();
+        }
     }
 }

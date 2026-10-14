@@ -7,7 +7,11 @@ internal class MovementStateContainer
 {
     public ushort MovementStateValue;
     public MovementFlags Flags => (MovementFlags)(MovementStateValue & 0x00FF);
-    public Movestate Movestate => (Movestate)((MovementStateValue & 0xF000) >> 8);
+    public Movestate Movestate
+    {
+        get => (Movestate)((MovementStateValue & 0xF000) >> 8);
+        set => MovementStateValue = (ushort)((MovementStateValue & 0x0FFF) | (((byte)value) << 8));
+    }
 
     /// <summary>
     ///     Corresponds to the <see cref="MovementFlags.Crouch" /> flag

@@ -1,4 +1,4 @@
-﻿using GameServer.Entities.Character;
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Requirement;
@@ -13,15 +13,12 @@ public class RequireNeedsAmmoCommand : Command, ICommand
         Params = par;
     }
 
-    // todo recheck controller props
     public override void Execute(Context context, ref CommandResult result)
     {
         bool cmdResult = false;
-
-        // NOTE: Investigate target handling
         var target = context.Self;
 
-        if (target is CharacterEntity character)
+        if (target is CharacterEntity character && character.Character_CombatController != null)
         {
             if (Params.CheckPrimary == 1)
             {
@@ -47,12 +44,9 @@ public class RequireNeedsAmmoCommand : Command, ICommand
         {
             result.SetFail();
         }
-
-        return;
     }
 
     public override void Reset(Context context)
     {
-        return;
     }
 }

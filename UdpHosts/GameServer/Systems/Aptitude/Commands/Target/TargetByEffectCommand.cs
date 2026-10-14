@@ -1,4 +1,6 @@
-﻿using GameServer.StaticDB.Records.aptfs;
+using System.Collections.Generic;
+using System.Linq;
+using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Target;
 
@@ -14,45 +16,38 @@ public class TargetByEffectCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // todo Params.FilterList, equal to 1 in 1086 instances, 0 in 6 instances
         var previousTargets = context.Targets;
         var newTargets = new AptitudeTargets();
 
-        Logger.Debug("prev: {Count}", previousTargets.Count);
-        foreach (IAptitudeTarget target in previousTargets)
+        IEnumerable<IAptitudeTarget> candidates = previousTargets;
+        if (Params.FilterList == 0 && previousTargets.Count == 0)
         {
-            foreach (EffectState active in target.GetActiveEffects())
+            if (context.Shard?.Entities != null && context.Shard.Entities.Count > 0)
             {
-                if (active == null)
-                {
-                    continue;
-                }
+                candidates = context.Shard.Entities.Values.OfType<IAptitudeTarget>();
+            }
+            else if (context.Self != null)
+            {
+                candidates = [context.Self];
+            }
+        }
 
-                var condition = Params.EffectId == active.Effect.Id && active.Stacks >= Params.StackCount;
-                if (Params.Negate == 1)
-                {
-                    condition = !condition;
-                }
+        foreach (IAptitudeTarget target in candidates)
+        {
+            if (target == null)
+            {
+                continue;
+            }
 
-                if (condition)
-                {
-                    if (Params.SameInitiator == 1)
-                    {
-                        var condition2 = Params.Negate == 1
-                                             ? context.Initiator == active.Context.Initiator
-                                             : context.Initiator != active.Context.Initiator;
-                        if (condition2)
-                        {
-                            newTargets.Push(target);
-                        }
-                    }
-                    else
-                    {
-                        newTargets.Push(target);
-                    }
+            bool hasMatchingEffect = TargetHasEffect(target, context);
+            if (Params.Negate == 1)
+            {
+                hasMatchingEffect = !hasMatchingEffect;
+            }
 
-                    break;
-                }
+            if (hasMatchingEffect)
+            {
+                newTargets.Push(target);
             }
         }
 
@@ -66,11 +61,33 @@ public class TargetByEffectCommand : Command, ICommand
         }
 
         result.SetPass();
-        return;
+    }
+
+    private bool TargetHasEffect(IAptitudeTarget target, Context context)
+    {
+        uint minStacks = Params.StackCount > 0 ? Params.StackCount : 1;
+        foreach (EffectState active in target.GetActiveEffects())
+        {
+            if (active?.Effect == null)
+            {
+                continue;
+            }
+
+            if (active.Effect.Id == Params.EffectId && active.Stacks >= minStacks)
+            {
+                if (Params.SameInitiator == 1 && context.Initiator?.EntityId != active.Context?.Initiator?.EntityId)
+                {
+                    continue;
+                }
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public override void Reset(Context context)
     {
-        return;
     }
 }

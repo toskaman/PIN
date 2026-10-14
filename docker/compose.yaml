@@ -3,12 +3,15 @@ services:
         container_name: PIN.Seq
         image: datalust/seq
         restart: always
+        # Release 2026-10-03: logs contain player addresses and account activity. Authentication stays enabled and
+        # both ports listen on loopback only; reach the UI through an SSH tunnel or an authenticated proxy.
+        # Set SEQ_FIRSTRUN_ADMINPASSWORD (e.g. in a .env file next to this compose file) before the first start.
         environment:
             - ACCEPT_EULA=Y
-            - SEQ_FIRSTRUN_NOAUTHENTICATION=True
+            - SEQ_FIRSTRUN_ADMINPASSWORD=${SEQ_FIRSTRUN_ADMINPASSWORD:?Set SEQ_FIRSTRUN_ADMINPASSWORD before starting Seq}
         ports:
-            - "8081:80"
-            - "5341:5341"
+            - "127.0.0.1:8081:80"
+            - "127.0.0.1:5341:5341"
         volumes:
             - seq_data:/data
 

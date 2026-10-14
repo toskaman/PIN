@@ -1,4 +1,4 @@
-﻿using GameServer.Entities.Character;
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.customdata;
 
 namespace GameServer.Systems.Aptitude.Commands.Other;
@@ -28,8 +28,13 @@ public class UnpackItemCommand : Command, ICommand
             return;
         }
 
-        // todo: consume package by sdb_id and give item by sdb_id to self
-        character.Player.Inventory.CreateItem(Params.ItemSdbId);
+        if (!character.Player.Inventory.ConsumeItemOrResource(Params.PackageSdbId))
+        {
+            result.SetFail();
+            return;
+        }
+
+        character.Player.Inventory.AddItemOrResource(Params.ItemSdbId, 1);
 
         result.SetPass();
         return;

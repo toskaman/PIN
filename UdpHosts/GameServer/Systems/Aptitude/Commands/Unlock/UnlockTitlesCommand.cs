@@ -1,3 +1,4 @@
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.customdata;
 
 namespace GameServer.Systems.Aptitude.Commands.Unlock;
@@ -20,7 +21,15 @@ public class UnlockTitlesCommand : Command, ICommand
             return;
         }
 
-        // todo aptitude: unlock title
+        if (context.Self is CharacterEntity character)
+        {
+            var info = character.StaticInfo;
+            info.TitleId = (ushort)Params.TitleId;
+            character.SetStaticInfo(info);
+
+            Logger.Information("UnlockTitlesCommand: Character {EntityId} unlocked/equipped TitleId {TitleId}", character.EntityId, Params.TitleId);
+        }
+
         result.SetPass();
         return;
     }

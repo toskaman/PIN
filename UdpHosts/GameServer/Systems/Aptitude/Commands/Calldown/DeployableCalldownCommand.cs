@@ -1,4 +1,5 @@
 using GameServer.Entities.Character;
+using GameServer.StaticDB;
 using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Calldown;
@@ -30,7 +31,11 @@ public class DeployableCalldownCommand : Command, ICommand
 
             if (character?.Player?.Inventory != null && request.DeployableId != 0)
             {
-                character.Player.Inventory.ConsumeItemOrResource(request.DeployableId, 1);
+                var root = SDBInterface.GetRootItem(request.DeployableId);
+                if (root == null || root.ItemSubtype != 81)
+                {
+                    character.Player.Inventory.ConsumeItemOrResource(request.DeployableId, 1);
+                }
             }
 
             result.SetPass();

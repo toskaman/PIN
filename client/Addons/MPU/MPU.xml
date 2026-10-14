@@ -5,7 +5,7 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 	<Info
 		title="MPU"
 		author="PIN"
-		description="Classic nanoprinter, rebuilt from the 0.8 reference frames"
+		description="Classic nanoprinter, modern cyber-tactical interface"
 		url="http://127.0.0.1"
 		uiVersion="1000"
 	/>
@@ -18,34 +18,39 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 	</Events>
 
 	<Colors>
-		<!-- Colours sampled off the reference frames at 1920x1080. -->
-		<Color name="HeadBarTop"	value="#949494"/>
-		<Color name="HeadBarBot"	value="#6E6E6E"/>
-		<Color name="HeadText"		value="#000000"/>
-		<Color name="PanelBody"		value="#1D1D1D"/>
-		<Color name="PanelEdge"		value="#8A8A8A"/>
-		<Color name="BodyText"		value="#D5D5D5"/>
+		<!-- Modern Cyber-Tactical Palette -->
+		<Color name="HeadBarTop"	value="#182535"/>
+		<Color name="HeadBarBot"	value="#0C141E"/>
+		<Color name="HeadText"		value="#E6F2FF"/>
+		<Color name="PanelBody"		value="#0B1118"/>
+		<Color name="PanelEdge"		value="#243A4F"/>
+		<Color name="BodyText"		value="#C8DAEA"/>
 		<Color name="FilterText"	value="#FFE800"/>
 		<Color name="Craftable"		value="#3FD23F"/>
-		<Color name="NotCraftable"	value="#C8C8C8"/>
-		<Color name="RowSelected"	value="#585858"/>
-		<Color name="ConsRow"		value="#2A2A2A"/>
-		<Color name="TimerAmber"	value="#EBA51C"/>
-		<Color name="BuildGreen"	value="#12801A"/>
-		<Color name="BuildGreenEdge" value="#1FAE1F"/>
-		<Color name="QueueRowTop"	value="#949494"/>
-		<Color name="QueueRowBot"	value="#808080"/>
-		<Color name="QueueFill"	value="#4A90D9"/>
-		<Color name="QueueReady"	value="#4CAF50"/>
-		<!-- Modernisation pass: same palette, added sheen/glow/accent only. -->
-		<Color name="HeadBarGloss"	value="#E4E4E4"/>
+		<Color name="NotCraftable"	value="#708A9E"/>
+		<Color name="RowSelected"	value="#163A5C"/>
+		<Color name="ConsRow"		value="#0B131C"/>
+		<Color name="TimerAmber"	value="#FFAA00"/>
+		<Color name="BuildGreen"	value="#0F8226"/>
+		<Color name="BuildGreenEdge" value="#30FF60"/>
+		<Color name="QueueRowTop"	value="#111822"/>
+		<Color name="QueueRowBot"	value="#090E15"/>
+		<Color name="QueueFill"	value="#1E88E5"/>
+		<Color name="QueueReady"	value="#00E676"/>
+		<Color name="HeadBarGloss"	value="#FFFFFF"/>
 		<Color name="ButtonGloss"	value="#FFFFFF"/>
-		<Color name="RowAccent"	value="#EBA51C"/>
-		<Color name="FilterGlow"	value="#FFE800"/>
+		<Color name="RowAccent"	value="#00E5FF"/>
+		<Color name="FilterGlow"	value="#00E5FF"/>
+		<Color name="PanelBack"     value="#080D14"/>
+		<Color name="PanelGlow"     value="#00E5FF"/>
+		<Color name="AccentCyan"    value="#00E5FF"/>
+		<Color name="BarBgColor"    value="#0A1118"/>
+		<Color name="TrackGreen"    value="#3FD23F"/>
+		<Color name="TrackAmber"    value="#FFA028"/>
+		<Color name="TrackRed"      value="#FF453A"/>
 	</Colors>
 
 	<Styles>
-		<!-- The 0.8 crafting screen uses the client's Eurostile faces (Demi_*). -->
 		<StyleSheet name="HeadLabel" parent="#Text">
 			font:Demi_10;
 			halign:left;
@@ -79,16 +84,16 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 			color:#FFFFFF;
 		</StyleSheet>
 		<StyleSheet name="Banner" parent="#Text">
-			font:Demi_12;
+			font:Demi_11;
 			halign:center;
 			valign:center;
-			color:#F2F2F2;
+			color:#8EB2CE;
 		</StyleSheet>
 		<StyleSheet name="PillText" parent="#Text">
 			font:Demi_10;
 			halign:center;
 			valign:center;
-			color:#1A1205;
+			color:TimerAmber;
 		</StyleSheet>
 		<StyleSheet name="ButtonText" parent="#Text">
 			font:Demi_10;
@@ -97,7 +102,7 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 			color:#FFFFFF;
 		</StyleSheet>
 		<StyleSheet name="IngText" parent="#Text">
-			font:Demi_8;
+			font:Demi_9;
 			halign:center;
 			valign:center;
 			color:#EEF4F8;
@@ -105,55 +110,89 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 	</Styles>
 
 	<BluePrints>
-		<!-- Grey title bar: a vertical gradient strip with black label text. -->
+		<!-- Cyber title bar: sleek dark obsidian navy with neon cyan accent and crisp ice-white label. -->
 		<BluePrint name="HeadBar" instantiable="true">
 			<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:HeadBarTop"/>
-			<StillArt dimensions="left:0; right:100%; bottom:100%; height:50%" style="texture:colors; region:white; tint:HeadBarBot; alpha:0.85"/>
-			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:HeadBarGloss; alpha:0.9"/>
-			<Text name="Label" dimensions="left:6; right:100%-4; top:0; bottom:100%" class="HeadLabel"/>
+			<StillArt dimensions="left:0; right:100%; bottom:100%; height:55%" style="texture:colors; region:white; tint:HeadBarBot; alpha:0.9"/>
+			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#FFFFFF; alpha:0.18"/>
+			<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:AccentCyan; alpha:0.65"/>
+			<StillArt dimensions="left:0; width:3; top:0; bottom:100%" style="texture:colors; region:white; tint:AccentCyan; alpha:0.95"/>
+			<Text name="Label" dimensions="left:9; right:100%-4; top:0; bottom:100%" class="HeadLabel"/>
 		</BluePrint>
 
-		<!-- Panel body: near-black fill with a thin light edge. -->
+		<!-- Panel body: dark tactical glass fill with subtle top cyan sheen and sharp corner brackets. -->
 		<BluePrint name="PanelBox" instantiable="true">
-			<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:PanelBody"/>
-			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:PanelEdge; alpha:0.75"/>
-			<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:PanelEdge; alpha:0.75"/>
+			<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:PanelBack; alpha:0.90"/>
+			<StillArt dimensions="left:1; right:100%-1; top:1; height:36" style="texture:gradients; region:white_down; tint:#4CACFF; alpha:0.04"/>
+			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:PanelEdge; alpha:0.85"/>
+			<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:PanelEdge; alpha:0.65"/>
 			<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:PanelEdge; alpha:0.75"/>
 			<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:PanelEdge; alpha:0.75"/>
+			<!-- Corner tactical brackets -->
+			<StillArt dimensions="left:0; width:5; top:0; height:1" style="texture:colors; region:white; tint:PanelGlow; alpha:0.9"/>
+			<StillArt dimensions="left:0; width:1; top:0; height:5" style="texture:colors; region:white; tint:PanelGlow; alpha:0.9"/>
+			<StillArt dimensions="right:100%; width:5; top:0; height:1" style="texture:colors; region:white; tint:PanelGlow; alpha:0.9"/>
+			<StillArt dimensions="right:100%; width:1; top:0; height:5" style="texture:colors; region:white; tint:PanelGlow; alpha:0.9"/>
+			<StillArt dimensions="left:0; width:5; bottom:100%; height:1" style="texture:colors; region:white; tint:PanelGlow; alpha:0.6"/>
+			<StillArt dimensions="left:0; width:1; bottom:100%; height:5" style="texture:colors; region:white; tint:PanelGlow; alpha:0.6"/>
+			<StillArt dimensions="right:100%; width:5; bottom:100%; height:1" style="texture:colors; region:white; tint:PanelGlow; alpha:0.6"/>
+			<StillArt dimensions="right:100%; width:1; bottom:100%; height:5" style="texture:colors; region:white; tint:PanelGlow; alpha:0.6"/>
 			<Group name="Content" dimensions="left:2; right:100%-2; top:2; bottom:100%-2"/>
 		</BluePrint>
 
 		<BluePrint name="TreeRow" instantiable="true">
-			<StillArt name="Sel" dimensions="dock:fill" style="texture:colors; region:white; tint:RowSelected; alpha:0"/>
-			<StillArt name="Accent" dimensions="left:0; width:2; top:0; bottom:100%" style="texture:colors; region:white; tint:RowAccent; alpha:0"/>
+			<StillArt name="Sel" dimensions="dock:fill" style="texture:gradients; region:white_right; tint:RowSelected; alpha:0"/>
+			<StillArt name="Accent" dimensions="left:0; width:3; top:0; bottom:100%" style="texture:colors; region:white; tint:RowAccent; alpha:0"/>
 			<Text name="Label" dimensions="left:0; right:100%; top:0; bottom:100%" class="TreeRow"/>
 		</BluePrint>
 
 		<BluePrint name="ConsRow" instantiable="true">
 			<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:ConsRow"/>
-			<Text name="Label" dimensions="left:5; right:100%-4; top:0; bottom:100%" class="BodyLine"/>
+			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:PanelEdge; alpha:0.35"/>
+			<Text name="Label" dimensions="left:6; right:100%-4; top:0; bottom:100%" class="BodyLine"/>
 		</BluePrint>
 
 		<BluePrint name="QueueRow" instantiable="true">
 			<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:QueueRowTop"/>
 			<StillArt dimensions="left:0; right:100%; bottom:100%; height:50%" style="texture:colors; region:white; tint:QueueRowBot; alpha:0.9"/>
+			<StillArt dimensions="left:0; right:100%; top:0; height:35%" style="texture:gradients; region:white_down; tint:#FFFFFF; alpha:0.08"/>
+			<!-- Subtle inset outline -->
+			<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#223548; alpha:0.75"/>
+			<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#152230; alpha:0.75"/>
+			<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#223548; alpha:0.75"/>
+			<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#223548; alpha:0.75"/>
 			<!-- Progress fill: width is driven from Lua as the job's elapsed fraction; alpha 0 when the slot is empty. -->
 			<StillArt name="Fill" dimensions="left:0; width:0%; top:0; bottom:100%" style="texture:colors; region:white; tint:QueueFill; alpha:0"/>
-			<Text name="Label" dimensions="left:5; right:56%; top:0; bottom:100%" style="font:Demi_9; halign:left; valign:center; color:#101010"/>
-			<Text name="Timer" dimensions="left:56%; right:100%-4; top:0; bottom:100%" style="font:Demi_8; halign:right; valign:center; color:#101010"/>
+			<StillArt name="FillGlow" dimensions="left:0; width:2; top:0; bottom:100%" style="texture:colors; region:white; tint:#FFFFFF; alpha:0"/>
+			<!-- PIN RECONSTRUCTION (nanoprinter fix, 21/09): claim confirmation flash, driven only by
+			     lf.PlayClaimFlash - TickQueue never sets this widget's params, so the two never race. -->
+			<StillArt name="ClaimFlash" dimensions="dock:fill" style="texture:colors; region:white; tint:QueueReady; alpha:0"/>
+			<Text name="Label" dimensions="left:8; right:52%; top:0; bottom:100%" style="font:Demi_9; halign:left; valign:center; color:#C2D9ED"/>
+			<Text name="Timer" dimensions="left:52%; right:100%-6; top:0; bottom:100%" style="font:Demi_8; halign:right; valign:center; color:#00E5FF"/>
 			<FocusBox name="HitBox" dimensions="dock:fill"/>
 		</BluePrint>
 
 		<!-- Ingredient plate on the printer platform. -->
 		<BluePrint name="IngPlate" instantiable="true">
-			<StillArt name="Tint" dimensions="dock:fill" style="texture:colors; region:white; tint:#1E3C50; alpha:0.32"/>
-			<StillArt name="Edge" dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#96C8E6; alpha:0.6"/>
-			<StillArt name="EdgeB" dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#96C8E6; alpha:0.6"/>
-			<StillArt name="EdgeL" dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#96C8E6; alpha:0.6"/>
-			<StillArt name="EdgeR" dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#96C8E6; alpha:0.6"/>
-			<Text name="Name" dimensions="left:2; right:100%-2; top:6; height:18" style="font:Demi_9; halign:center; valign:center; color:#FFFFFF"/>
-			<Text name="Req"  dimensions="left:2; right:100%-2; top:26; height:14" class="IngText"/>
-			<Text name="Avail" dimensions="left:2; right:100%-2; top:40; height:14" class="IngText"/>
+			<!-- Glassmorphic base: translucent dark fill so 3D rotating model is visible behind -->
+			<StillArt name="Tint" dimensions="dock:fill" style="texture:colors; region:white; tint:#09121B; alpha:0.55"/>
+			<StillArt name="Gloss" dimensions="left:0; right:100%; top:0; height:45%" style="texture:gradients; region:white_down; tint:#FFFFFF; alpha:0.08"/>
+			<!-- Top indicator line: green if available, red if missing -->
+			<StillArt name="Accent" dimensions="left:0; right:100%; top:0; height:2" style="texture:colors; region:white; tint:TrackGreen; alpha:0.95"/>
+			<!-- Clean glass border outline -->
+			<StillArt name="EdgeB" dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#22405A; alpha:0.75"/>
+			<StillArt name="EdgeL" dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#22405A; alpha:0.75"/>
+			<StillArt name="EdgeR" dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#22405A; alpha:0.75"/>
+			<!-- Labels: distinct typography hierarchy -->
+			<Text name="Name" dimensions="left:3; right:100%-3; top:5; height:16" style="font:Demi_10; halign:center; valign:center; color:#FFFFFF"/>
+			<Text name="Req"  dimensions="left:3; right:100%-3; top:23; height:15" class="IngText"/>
+			<Text name="Avail" dimensions="left:3; right:100%-3; top:39; height:15" class="IngText"/>
+			<!-- Mini gauge track: 6px tall, stylish dark rail with dynamic fill -->
+			<Group name="Gauge" dimensions="left:8; right:100%-8; bottom:100%-6; height:6" style="clip-children:true">
+				<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:#060C12; alpha:0.90"/>
+				<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#FFFFFF; alpha:0.12"/>
+				<StillArt name="GaugeFill" dimensions="left:0; width:100%; top:0; bottom:100%" style="texture:colors; region:white; tint:TrackGreen; alpha:0.95"/>
+			</Group>
 		</BluePrint>
 	</BluePrints>
 
@@ -166,15 +205,19 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 
 				<!-- left column -->
 				<Group id="NanoHead"  dimensions="left:0.21%; width:19.64%; top:8.02%; height:15" blueprint="HeadBar"/>
-				<Group id="FilterBox" dimensions="left:0.42%; width:19.22%; top:10.17%; height:14">
-					<StillArt dimensions="dock:fill" style="texture:colors; region:black"/>
+				<Group id="FilterBox" dimensions="left:0.21%; width:19.64%; top:10.0%; height:18">
+					<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:#0A0F15"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#253B50"/>
+					<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#253B50"/>
+					<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#253B50"/>
+					<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#253B50"/>
 					<Group id="FilterGlow" dimensions="dock:fill" style="alpha:0">
 						<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:FilterGlow"/>
 						<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:FilterGlow"/>
 						<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:FilterGlow"/>
 						<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:FilterGlow"/>
 					</Group>
-					<TextInput id="Filter" dimensions="left:4; right:100%-4; top:0; bottom:100%" class="FilterInput">
+					<TextInput id="Filter" dimensions="left:5; right:100%-5; top:0; bottom:100%" class="FilterInput">
 						<Events>
 							<OnGotFocus bind="OnFilterFocus"/>
 							<OnLostFocus bind="OnFilterBlur"/>
@@ -187,8 +230,18 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 				<Group id="QueueHead" dimensions="left:0.21%; width:19.64%; top:58.33%; height:16" blueprint="HeadBar"/>
 				<Group id="QueueBox"  dimensions="left:0.21%; width:19.64%; top:60.37%; bottom:77.78%" blueprint="PanelBox"/>
 
-				<Text id="Wallet1" dimensions="left:0.5%; width:14%; top:93.33%; height:16" style="font:Demi_9; halign:left; valign:center; color:#FFFFFF"/>
-				<Text id="Wallet2" dimensions="left:0.5%; width:14%; top:95.19%; height:16" style="font:Demi_9; halign:left; valign:center; color:#FFFFFF"/>
+				<!-- Wallet Currency Box: sleek tactical readout with authentic currency icons -->
+				<Group id="WalletBox" dimensions="left:0.21%; width:19.64%; top:79.2%; height:46" blueprint="PanelBox">
+					<!-- Red Beans Row -->
+					<StillArt dimensions="left:8; width:16; top:4; height:18" style="texture:currency_new; region:redbean_32"/>
+					<Text dimensions="left:28; width:75; top:4; height:17" style="font:Demi_9; halign:left; valign:center; color:#FF7A7A" text="RED BEANS"/>
+					<Text id="Wallet1" dimensions="left:105; right:100%-8; top:4; height:17" style="font:Demi_10; halign:right; valign:center; color:#FFFFFF"/>
+					<StillArt dimensions="left:6; right:100%-6; top:23; height:1" style="texture:colors; region:white; tint:#223548; alpha:0.5"/>
+					<!-- Crystite Row -->
+					<StillArt dimensions="left:8; width:16; top:25; height:18" style="texture:currency_new; region:crystite_32"/>
+					<Text dimensions="left:28; width:75; top:25; height:17" style="font:Demi_9; halign:left; valign:center; color:#50E5FF" text="CRYSTITE"/>
+					<Text id="Wallet2" dimensions="left:105; right:100%-8; top:25; height:17" style="font:Demi_10; halign:right; valign:center; color:#FFFFFF"/>
+				</Group>
 
 				<!-- right column -->
 				<Group id="DescHead" dimensions="left:79.79%; right:100%; top:8.15%; height:18" blueprint="HeadBar"/>
@@ -205,31 +258,80 @@ xsi:schemaLocation="http://www.red5studios.com/ ../../../system/gui/schemas/comp
 
 				<!-- centre -->
 				<Group id="TimerPill" dimensions="center-x:50%; width:10.79%; top:14.61%; height:25">
-					<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:TimerAmber"/>
-					<StillArt dimensions="left:0; right:100%; top:0; height:40%" style="texture:colors; region:white; tint:ButtonGloss; alpha:0.18"/>
+					<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:#151008; alpha:0.88"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:45%" style="texture:gradients; region:white_down; tint:#FFFFFF; alpha:0.15"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:TimerAmber; alpha:0.85"/>
+					<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:TimerAmber; alpha:0.85"/>
+					<StillArt dimensions="left:0; width:2; top:0; bottom:100%" style="texture:colors; region:white; tint:TimerAmber; alpha:0.95"/>
+					<StillArt dimensions="right:100%; width:2; top:0; bottom:100%" style="texture:colors; region:white; tint:TimerAmber; alpha:0.95"/>
 					<Text id="TimerText" dimensions="dock:fill" class="PillText"/>
 				</Group>
 
 				<Group id="PlatformRing" dimensions="center-x:50%; width:46%; center-y:88%; height:13%"/>
-				<Group id="Ingredients"  dimensions="center-x:50%; width:36.6%; top:67.76%; height:62"/>
+				<Group id="Ingredients"  dimensions="center-x:50%; width:36.6%; top:67.0%; height:70"/>
+
+				<!-- Interactive 3D item inspection -->
+				<FocusBox id="ModelDrag" dimensions="center-x:50%; width:36%; top:20%; height:34%" style="cursor:sys_move">
+					<Events>
+						<OnMouseDown bind="OnModelDragStart"/>
+						<OnMouseMove bind="OnModelDragMove"/>
+						<OnMouseUp   bind="OnModelDragEnd"/>
+					</Events>
+				</FocusBox>
 
 				<Group id="BuildButton" dimensions="center-x:50%; width:10.79%; top:55.44%; height:26">
 					<StillArt name="Fill" dimensions="dock:fill" style="texture:colors; region:white; tint:BuildGreen"/>
-					<StillArt name="Gloss" dimensions="left:0; right:100%; top:0; height:40%" style="texture:colors; region:white; tint:ButtonGloss; alpha:0.15"/>
+					<StillArt name="Gloss" dimensions="left:0; right:100%; top:0; height:45%" style="texture:gradients; region:white_down; tint:#FFFFFF; alpha:0.25"/>
 					<StillArt name="Edge" dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:BuildGreenEdge"/>
 					<StillArt name="EdgeB" dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:BuildGreenEdge"/>
 					<StillArt name="EdgeL" dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:BuildGreenEdge"/>
 					<StillArt name="EdgeR" dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:BuildGreenEdge"/>
+					<StillArt dimensions="left:0; width:3; top:0; height:2" style="texture:colors; region:white; tint:#FFFFFF; alpha:0.7"/>
+					<StillArt dimensions="right:100%; width:3; top:0; height:2" style="texture:colors; region:white; tint:#FFFFFF; alpha:0.7"/>
 					<Text id="BuildText" dimensions="dock:fill" class="ButtonText"/>
 					<FocusBox dimensions="dock:fill">
 						<Events>
+							<OnMouseEnter bind="OnBuildHoverEnter"/>
+							<OnMouseLeave bind="OnBuildHoverLeave"/>
 							<OnMouseDown bind="OnBuildClick"/>
 						</Events>
 					</FocusBox>
 				</Group>
 
-				<Text id="ItemName" dimensions="center-x:50%; width:50%; top:63.04%; height:26" class="CentreTitle"/>
-				<Text id="StatusLine" dimensions="center-x:50%; width:40%; top:58.60%; height:16" style="font:Demi_9; halign:center; valign:center; color:TimerAmber"/>
+				<!-- Status readout below MANUFACTURE button -->
+				<Text id="StatusLine" dimensions="center-x:50%; width:40%; top:58.20%; height:18" style="font:Demi_10; halign:center; valign:center; color:TimerAmber"/>
+
+				<!-- Holographic Item Name Plaque: sleek cyber title header -->
+				<Group id="ItemNamePlate" dimensions="center-x:50%; width:28%; top:61.2%; height:30">
+					<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:#09121B; alpha:0.70"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:45%" style="texture:gradients; region:white_down; tint:#FFFFFF; alpha:0.08"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:#00E5FF; alpha:0.85"/>
+					<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#22405A; alpha:0.60"/>
+					<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#00E5FF; alpha:0.85"/>
+					<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#00E5FF; alpha:0.85"/>
+					<StillArt dimensions="center-x:50%; width:50%; bottom:100%; height:1" style="texture:colors; region:white; tint:#00E5FF; alpha:0.85"/>
+					<Text id="ItemName" dimensions="dock:fill" class="CentreTitle"/>
+				</Group>
+
+				<!-- Pin-to-HUD toggle: shows the selected manufacturing nanoprint on the main game
+				     HUD (see the CraftPin addon) with live missing-resource status and its own quick-
+				     craft button, so the player does not have to reopen this panel to check on it.
+				     Only shown for Build-mode entries - see MPU.lua's lf.UpdatePinButton. -->
+				<Group id="PinButton" dimensions="left:64.3%; width:6.6%; top:61.2%; height:30">
+					<StillArt name="Fill" dimensions="dock:fill" style="texture:colors; region:white; tint:#111C28; alpha:0.85"/>
+					<StillArt dimensions="left:0; right:100%; top:0; height:1" style="texture:colors; region:white; tint:AccentCyan; alpha:0.5"/>
+					<StillArt dimensions="left:0; right:100%; bottom:100%; height:1" style="texture:colors; region:white; tint:#22405A; alpha:0.6"/>
+					<StillArt dimensions="left:0; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#22405A; alpha:0.6"/>
+					<StillArt dimensions="right:100%; width:1; top:0; bottom:100%" style="texture:colors; region:white; tint:#22405A; alpha:0.6"/>
+					<Text id="PinText" dimensions="dock:fill" style="font:Demi_9; halign:center; valign:center; color:#8FAAC0"/>
+					<FocusBox dimensions="dock:fill" style="cursor:sys_arrow">
+						<Events>
+							<OnMouseEnter bind="OnPinHoverEnter"/>
+							<OnMouseLeave bind="OnPinHoverLeave"/>
+							<OnMouseDown bind="OnPinClick"/>
+						</Events>
+					</FocusBox>
+				</Group>
 			</Children>
 			<OnMessage bind="OnFrameMessage"/>
 			<OnOpen bind="OnFrameOpen"/>

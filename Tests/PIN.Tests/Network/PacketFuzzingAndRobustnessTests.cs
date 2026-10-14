@@ -169,6 +169,33 @@ public class PacketFuzzingAndRobustnessTests
     }
 
     [Fact]
+    public void CharacterEntity_SetPoseData_StalePoseAfterServerTeleport_IsIgnoredUntilArrival()
+    {
+        var destination = new Vector3(100, 20, 30);
+        _character.BeginServerTeleport(destination); // as TeleportServerCommand does
+        _character.Position = destination;
+
+        MovementPoseData Pose(Vector3 pos, ushort time) => new()
+        {
+            ShortTime = time,
+            MovementType = MovementDataType.PosRotState,
+            Velocity = Vector3.Zero,
+            PosRotState = new MovementPosRotState { Pos = pos, Rot = Quaternion.Identity, MovementState = 0 },
+        };
+
+        // Sent by the client before it applied the ForcedMovement: still at the old place, 6 m away.
+        _character.SetPoseData(Pose(new Vector3(94, 20, 30), 110), 110);
+        Assert.Equal(destination, _character.Position);
+        Assert.True(_character.IsTeleporting);
+
+        // The client has landed at the destination: accepted, teleport done.
+        var landed = new Vector3(100.5f, 20, 29.8f);
+        _character.SetPoseData(Pose(landed, 111), 111);
+        Assert.Equal(landed, _character.Position);
+        Assert.False(_character.IsTeleporting);
+    }
+
+    [Fact]
     public void CharacterEntity_SetPoseData_ExcessiveTeleportStep_ClampedToMaxDistance()
     {
         var initialPos = new Vector3(10, 20, 30);

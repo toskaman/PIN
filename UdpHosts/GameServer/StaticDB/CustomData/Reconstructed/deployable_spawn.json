@@ -1,0 +1,602 @@
+[
+  {
+    "id": 132637,
+    "deployable_type_id": 223,
+    "rule": "shared-graph\u002Bmode",
+    "evidence": "cmd 132637 (ability 30909 \u0027\u0027) \u2194 deployable 223 \u0027\u0027: shares effect:892, effect:891, effect:889, effect:887 (score 1,6, next 223 1,6)"
+  },
+  {
+    "id": 140861,
+    "deployable_type_id": 223,
+    "rule": "shared-graph\u002Bmode",
+    "evidence": "cmd 140861 (ability 30909 \u0027\u0027) \u2194 deployable 223 \u0027\u0027: shares effect:892, effect:891, effect:889, effect:887 (score 1,6, next 223 1,6)"
+  },
+  {
+    "id": 141252,
+    "deployable_type_id": 226,
+    "rule": "shared-graph",
+    "evidence": "cmd 141252 (ability 31288 \u0027\u0027) \u2194 deployable 226 \u0027\u0027: shares effect:1002 (score 1)"
+  },
+  {
+    "id": 233151,
+    "deployable_type_id": 610,
+    "rule": "name",
+    "evidence": "cmd 233151 (ability 34645 \u0027Large Scottish Sword\u0027, items: Large Scottish Sword) \u2194 deployable 610 \u0027Large Scottish Sword\u0027"
+  },
+  {
+    "id": 377716,
+    "deployable_type_id": 657,
+    "rule": "shared-graph\u002Bmode",
+    "evidence": "cmd 377716 (ability 35602 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares stat:125, stat:124 (score 1, next 4009 1)"
+  },
+  {
+    "id": 383325,
+    "deployable_type_id": 930,
+    "rule": "ability-batch",
+    "evidence": "cmd 383325 (ability 35516 \u0027Chosen Drone Shield\u0027, items: Chosen Drone Shield): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 918 \u0027Chosen Artillery Cannon\u0027/930 \u0027Chosen Shield Deployable\u0027/1236 \u0027\u0027/1272 \u0027\u0027/1293 \u0027\u0027/1769 \u0027Warfront Artillery Cannon\u0027/1770 \u0027\u0027/2258 \u0027Chosen Mortar\u0027; only 930\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 383343,
+    "deployable_type_id": 979,
+    "rule": "ability-batch",
+    "evidence": "cmd 383343 (ability 35641 \u0027Chosen Engineer Shield\u0027, items: Chosen Engineer Shield): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 955 \u0027Arcporter Pylon\u0027/979 \u0027Chosen Shield Deployable\u0027/1015 \u0027Arcporter Pylon\u0027/1200 \u0027\u0027/1206 \u0027\u0027/1646 \u0027_ED-2000\u0027/2642 \u0027Harvester Security Core\u0027/4376 \u0027\u0027; only 979\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 425468,
+    "deployable_type_id": 656,
+    "rule": "name-word",
+    "evidence": "cmd 425468 (ability 34807 \u0027Gravity field - deploy\u0027): \u0022gravity field\u0022 is in exactly one deployable name: 656 \u0027Gravity Field Grenade - Gravity Sphere\u0027"
+  },
+  {
+    "id": 462144,
+    "deployable_type_id": 981,
+    "rule": "name-word",
+    "evidence": "cmd 462144 (ability 35638 \u0027Tether Field - Create field\u0027): \u0022tether field\u0022 is in exactly one deployable name: 981 \u0027Tether Field - Area\u0027"
+  },
+  {
+    "id": 512853,
+    "deployable_type_id": 1372,
+    "rule": "shared-graph",
+    "evidence": "cmd 512853 (ability 165 \u0027\u0027, items: ) \u2194 deployable 1372 \u0027\u0027: shares ability:36412 (score 1)"
+  },
+  {
+    "id": 524134,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 524134 (ability 36590 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 526582,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 526582 (ability 36604 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 526692,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 526692 (ability 36607 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 527106,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 527106 (ability 36591 \u0027\u0027, items: ) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 531515,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 531515 (ability 36663 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 559845,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 559845 (ability 36857 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 565703,
+    "deployable_type_id": 1310,
+    "rule": "ability-batch",
+    "evidence": "cmd 565703 (ability 36307 \u0027Advanced Sonic Detonator\u0027, items: Sonic Hi Frequency Detonator): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 1308 \u0027\u0027/1309 \u0027\u0027/1310 \u0027Sonic Ultra Detonator\u0027/1312 \u0027\u0027; only 1310\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 579841,
+    "deployable_type_id": 1766,
+    "rule": "ability-batch",
+    "evidence": "cmd 579841 (ability 36967 \u0027Accord Explosives Projectile Impact Ability\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 1766 \u0027Accord Explosive\u0027; only 1766\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 624045,
+    "deployable_type_id": 1688,
+    "rule": "ability-batch",
+    "evidence": "cmd 624045 (ability 36841 \u0027Dog Bait (tossed) - Impact\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 657 \u0027Remote Explosive\u0027/659 \u0027Riot Gun Auto-Turret\u0027/1372 \u0027\u0027/1688 \u0027Rotten Brontodon Meat\u0027/1801 \u0027\u0027/2131 \u0027Sensor\u0027; only 1688\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 711483,
+    "deployable_type_id": 2199,
+    "rule": "name-word",
+    "evidence": "cmd 711483 (ability 37562 \u0027Magneto Mine Impact\u0027): \u0022magneto mine\u0022 is in exactly one deployable name: 2199 \u0027Magneto Mine\u0027"
+  },
+  {
+    "id": 715790,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 715790 (ability 37582 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 727951,
+    "deployable_type_id": 657,
+    "rule": "shared-graph",
+    "evidence": "cmd 727951 (ability 37685 \u0027\u0027) \u2194 deployable 657 \u0027Remote Explosive\u0027: shares effect:2537, ability:34758, effect:2536, stat:125 (score 3,5, next 4009 1)"
+  },
+  {
+    "id": 796278,
+    "deployable_type_id": 612,
+    "rule": "ability-batch",
+    "evidence": "cmd 796278 (ability 34651 \u0027Quick Deploy Forcefield\u0027, items: Stock Deployable Shield / Regulation Deployable Shield): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 254 \u0027Forcefield III\u0027/611 \u0027\u0027/612 \u0027Energy Shield\u0027/614 \u0027_DuelMarker\u0027/910 \u0027\u0027; only 612\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 821685,
+    "deployable_type_id": 899,
+    "rule": "name-word",
+    "evidence": "cmd 821685 (ability 35488 \u0027Sentinel Pod - Impact\u0027): \u0022sentinel\u0022 is in exactly one deployable name: 899 \u0027Sentinel Pod\u0027"
+  },
+  {
+    "id": 865459,
+    "deployable_type_id": 662,
+    "rule": "shared-graph",
+    "evidence": "cmd 865459 (ability 34768 \u0027\u0027, items: ) \u2194 deployable 662 \u0027\u0027: shares stat:752, stat:750 (score 2)"
+  },
+  {
+    "id": 899520,
+    "deployable_type_id": 683,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 899520 (ability 34744 \u0027Supply Station\u0027, items: Stock Supply Station / Regulation Supply Station) \u2194 deployable 683 \u0027Supply Station\u0027 (of 2 same-named, graph score 0,5)"
+  },
+  {
+    "id": 901694,
+    "deployable_type_id": 2695,
+    "rule": "name-word",
+    "evidence": "cmd 901694 (ability 38444 \u0027Melding Arena Bomb - Impact\u0027): \u0022melding arena\u0022 is in exactly one deployable name: 2695 \u0027_Melding Arena\u0027"
+  },
+  {
+    "id": 968856,
+    "deployable_type_id": 501,
+    "rule": "shared-graph",
+    "evidence": "cmd 968856 (ability 38700 \u0027\u0027, items: ) \u2194 deployable 501 \u0027\u0027: shares effect:848 (score 1)"
+  },
+  {
+    "id": 998973,
+    "deployable_type_id": 501,
+    "rule": "shared-graph",
+    "evidence": "cmd 998973 (ability 38700 \u0027\u0027, items: ) \u2194 deployable 501 \u0027\u0027: shares effect:848 (score 1)"
+  },
+  {
+    "id": 1009229,
+    "deployable_type_id": 3054,
+    "rule": "name",
+    "evidence": "cmd 1009229 (ability 39208 \u0027NPC - Razorwind Assassin Twin 01 - Proximity Mine\u0027, items: NPC - Razorwind Assassin Twin 01 - Proximity Mine) \u2194 deployable 3054 \u0027_Razorwind Assassin Twin 01 - Proximity Mine\u0027"
+  },
+  {
+    "id": 1011097,
+    "deployable_type_id": 3074,
+    "rule": "ability-batch",
+    "evidence": "cmd 1011097 (ability 39233 \u0027NPC - Razorwind Assassin Twin 02 - Artillery Strike\u0027, items: NPC - Razorwind Assassin Twin 02 - Artillery Strike): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 3070 \u0027\u0027/3074 \u0027Razorwind Assasin Twin 02 - Artillery Strike - Beacon\u0027; only 3074\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1034801,
+    "deployable_type_id": 3116,
+    "rule": "ability-batch",
+    "evidence": "cmd 1034801 (ability 39337 \u0027Crystite Aranha Turret Spawn Ability\u0027, items: Crystite Aranha Turret Spawn Ability Module): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 3111 \u0027\u0027/3116 \u0027Crystite Turret\u0027; only 3116\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1078420,
+    "deployable_type_id": 3221,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1078420 (ability 39448 \u0027NPC - Kara Novan - Proximity Mine\u0027, items: NPC - Kara Novan - Proximity Mine) \u2194 deployable 3221 \u0027Kara Novan - Proximity Mine\u0027 (of 2 same-named, graph score 0)"
+  },
+  {
+    "id": 1087794,
+    "deployable_type_id": 998,
+    "rule": "shared-graph\u002Bmode",
+    "evidence": "cmd 1087794 (ability 35567 \u0027Artillery Strike\u0027, items: Stock Accord Artillery Strike / Regulation Accord Artillery Strike) \u2194 deployable 998 \u0027Spawns a beacon that indicated the artillery strike target area.\u0027: shares stat:1069, stat:1071, stat:1070, stat:1431 (score 1,5, next 4294 1,5)"
+  },
+  {
+    "id": 1117560,
+    "deployable_type_id": 524,
+    "rule": "name-word",
+    "evidence": "cmd 1117560 (ability 37275 \u0027L - 99 - Sonic Detonator BFM\u0027, items: L - 99 - Sonic Detonator BFM): \u0022sonic detonator\u0022 is in exactly one deployable name: 524 \u0027Sonic Detonator\u0027"
+  },
+  {
+    "id": 1117960,
+    "deployable_type_id": 3516,
+    "rule": "name",
+    "evidence": "cmd 1117960 (ability 39779 \u0027Pulse Generator\u0027, items: \u0002\u0001\u000FPulse Generator / \u0002\u0001\tOverclock) \u2194 deployable 3516 \u0027Pulse Generator\u0027"
+  },
+  {
+    "id": 1118489,
+    "deployable_type_id": 1732,
+    "rule": "name-word",
+    "evidence": "cmd 1118489 (ability 36915 \u0027Rust Bucket - Sonic Detonator apply ability\u0027, items: Rust Bucket - Sonic Detonator BFM): \u0022rust bucket\u0022 is in exactly one deployable name: 1732 \u0027Rust Bucket - Sonic Detonator\u0027"
+  },
+  {
+    "id": 1153898,
+    "deployable_type_id": 3569,
+    "rule": "ability-batch",
+    "evidence": "cmd 1153898 (ability 39901 \u0027NPC Reaper Captain Anchor Impact Ability\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 3520 \u0027\u0027/3569 \u0027Anchor\u0027/4070 \u0027Jump Pad\u0027; only 3569\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1191915,
+    "deployable_type_id": 657,
+    "rule": "name",
+    "evidence": "cmd 1191915 (ability 34668 \u0027Remote Explosive\u0027, items: Stock Remote Explosive / Regulation Remote Explosive) \u2194 deployable 657 \u0027Remote Explosive\u0027"
+  },
+  {
+    "id": 1196685,
+    "deployable_type_id": 3689,
+    "rule": "shared-graph\u002Bfamily",
+    "evidence": "cmd 1196685 (ability 31432 \u0027\u0027) \u2194 deployable 3689 \u0027Teleportal\u0027: shares stat:1085 (score 0,5, next 4078 0,5)"
+  },
+  {
+    "id": 1218625,
+    "deployable_type_id": 3156,
+    "rule": "element-family",
+    "evidence": "cmd 1218625 (ability 39406 \u0027Deployable Shield\u0027, items: \u0002\u0001\u0011Deployable Shield / \u0002\u0001\rEnergy Shield): branch element value 0 of item stat 1793; ItemAttributeTransfer family 3156 \u0027Energy Shield\u0027/3735 \u0027Thermal Shield\u0027/3736 \u0027Cryogenic Shield\u0027/3737 \u0027Chemical Shield\u0027/3738 \u0027Melding Shield\u0027/4374 \u0027Energy Shield\u0027 \u2192 3156 \u0027Energy Shield\u0027"
+  },
+  {
+    "id": 1218627,
+    "deployable_type_id": 3735,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1218627 (ability 39406 \u0027Deployable Shield\u0027, items: \u0002\u0001\u0011Deployable Shield / \u0002\u0001\rEnergy Shield): branch element value 1 of item stat 1793; ItemAttributeTransfer family 3156 \u0027Energy Shield\u0027/3735 \u0027Thermal Shield\u0027/3736 \u0027Cryogenic Shield\u0027/3737 \u0027Chemical Shield\u0027/3738 \u0027Melding Shield\u0027/4374 \u0027Energy Shield\u0027 \u2192 3735 \u0027Thermal Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1218629,
+    "deployable_type_id": 3736,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1218629 (ability 39406 \u0027Deployable Shield\u0027, items: \u0002\u0001\u0011Deployable Shield / \u0002\u0001\rEnergy Shield): branch element value 2 of item stat 1793; ItemAttributeTransfer family 3156 \u0027Energy Shield\u0027/3735 \u0027Thermal Shield\u0027/3736 \u0027Cryogenic Shield\u0027/3737 \u0027Chemical Shield\u0027/3738 \u0027Melding Shield\u0027/4374 \u0027Energy Shield\u0027 \u2192 3736 \u0027Cryogenic Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1218631,
+    "deployable_type_id": 3737,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1218631 (ability 39406 \u0027Deployable Shield\u0027, items: \u0002\u0001\u0011Deployable Shield / \u0002\u0001\rEnergy Shield): branch element value 3 of item stat 1793; ItemAttributeTransfer family 3156 \u0027Energy Shield\u0027/3735 \u0027Thermal Shield\u0027/3736 \u0027Cryogenic Shield\u0027/3737 \u0027Chemical Shield\u0027/3738 \u0027Melding Shield\u0027/4374 \u0027Energy Shield\u0027 \u2192 3737 \u0027Chemical Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1218633,
+    "deployable_type_id": 3738,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1218633 (ability 39406 \u0027Deployable Shield\u0027, items: \u0002\u0001\u0011Deployable Shield / \u0002\u0001\rEnergy Shield): branch element value 4 of item stat 1793; ItemAttributeTransfer family 3156 \u0027Energy Shield\u0027/3735 \u0027Thermal Shield\u0027/3736 \u0027Cryogenic Shield\u0027/3737 \u0027Chemical Shield\u0027/3738 \u0027Melding Shield\u0027/4374 \u0027Energy Shield\u0027 \u2192 3738 \u0027Melding Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1231021,
+    "deployable_type_id": 1211,
+    "rule": "ability-batch",
+    "evidence": "cmd 1231021 (ability 36078 \u0027Overclocking Station - Impact\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 1211 \u0027Overclocking Station - Deployable\u0027; only 1211\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1231027,
+    "deployable_type_id": 894,
+    "rule": "name",
+    "evidence": "cmd 1231027 (ability 35460 \u0027Overclocking Station\u0027, items: Stock Overclocking Station / Regulation Overclocking Station) \u2194 deployable 894 \u0027Overclocking Station\u0027"
+  },
+  {
+    "id": 1233506,
+    "deployable_type_id": 3775,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1233506 (ability 212 \u0027\u0027, items: \u0002\u0001\u0006Crater): branch element value 1 of item stat 1814; ItemAttributeTransfer family 1330 \u0027Craterdome Energy Shield\u0027/3775 \u0027Craterdome Thermal Shield\u0027/3776 \u0027Craterdome Cryo Shield\u0027/3777 \u0027Craterdome Chemical Shield\u0027/3778 \u0027Craterdome Melding Shield\u0027 \u2192 3775 \u0027Craterdome Thermal Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1233508,
+    "deployable_type_id": 3776,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1233508 (ability 212 \u0027\u0027, items: \u0002\u0001\u0006Crater): branch element value 2 of item stat 1814; ItemAttributeTransfer family 1330 \u0027Craterdome Energy Shield\u0027/3775 \u0027Craterdome Thermal Shield\u0027/3776 \u0027Craterdome Cryo Shield\u0027/3777 \u0027Craterdome Chemical Shield\u0027/3778 \u0027Craterdome Melding Shield\u0027 \u2192 3776 \u0027Craterdome Cryo Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1233510,
+    "deployable_type_id": 3777,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1233510 (ability 212 \u0027\u0027, items: \u0002\u0001\u0006Crater): branch element value 3 of item stat 1814; ItemAttributeTransfer family 1330 \u0027Craterdome Energy Shield\u0027/3775 \u0027Craterdome Thermal Shield\u0027/3776 \u0027Craterdome Cryo Shield\u0027/3777 \u0027Craterdome Chemical Shield\u0027/3778 \u0027Craterdome Melding Shield\u0027 \u2192 3777 \u0027Craterdome Chemical Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1233512,
+    "deployable_type_id": 3778,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1233512 (ability 212 \u0027\u0027, items: \u0002\u0001\u0006Crater): branch element value 4 of item stat 1814; ItemAttributeTransfer family 1330 \u0027Craterdome Energy Shield\u0027/3775 \u0027Craterdome Thermal Shield\u0027/3776 \u0027Craterdome Cryo Shield\u0027/3777 \u0027Craterdome Chemical Shield\u0027/3778 \u0027Craterdome Melding Shield\u0027 \u2192 3778 \u0027Craterdome Melding Shield\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1233514,
+    "deployable_type_id": 1330,
+    "rule": "element-family",
+    "evidence": "cmd 1233514 (ability 212 \u0027\u0027, items: \u0002\u0001\u0006Crater): branch element value 0 of item stat 1814; ItemAttributeTransfer family 1330 \u0027Craterdome Energy Shield\u0027/3775 \u0027Craterdome Thermal Shield\u0027/3776 \u0027Craterdome Cryo Shield\u0027/3777 \u0027Craterdome Chemical Shield\u0027/3778 \u0027Craterdome Melding Shield\u0027 \u2192 1330 \u0027Craterdome Energy Shield\u0027"
+  },
+  {
+    "id": 1247006,
+    "deployable_type_id": 3810,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1247006 (ability 40432 \u0027PvP Immolation Oven\u0027, items: \u0002\u0001\f\u0004PvP Immolate) \u2194 deployable 3810 \u0027_PvP Immolation Oven\u0027 (of 2 same-named, graph score 1,33)"
+  },
+  {
+    "id": 1290343,
+    "deployable_type_id": 501,
+    "rule": "shared-graph",
+    "evidence": "cmd 1290343 (ability 40645 \u0027\u0027) \u2194 deployable 501 \u0027\u0027: shares effect:848, stat:29, effect:3753, effect:12050 (score 4,17, next 3734 2,17)"
+  },
+  {
+    "id": 1306373,
+    "deployable_type_id": 3915,
+    "rule": "shared-graph",
+    "evidence": "cmd 1306373 (ability 40701 \u0027\u0027, items: ) \u2194 deployable 3915 \u0027\u0027: shares stat:1853, stat:1852 (score 2)"
+  },
+  {
+    "id": 1314891,
+    "deployable_type_id": 3939,
+    "rule": "ability-batch",
+    "evidence": "cmd 1314891 (ability 40753 \u0027PvP Gravity Field\u0027, items: \u0002\u0001\u0019\u0004PvP Gravity Field Grenade): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 3939 \u0027PvP Gravity Field Grenade - Gravity Sphere\u0027; only 3939\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1320337,
+    "deployable_type_id": 3945,
+    "rule": "name-word",
+    "evidence": "cmd 1320337 (ability 40771 \u0027Biogoo Grenade - Impact\u0027): \u0022biogoo grenade\u0022 is in exactly one deployable name: 3945 \u0027Biogoo Grenade\u0027"
+  },
+  {
+    "id": 1323027,
+    "deployable_type_id": 3903,
+    "rule": "name-word",
+    "evidence": "cmd 1323027 (ability 40662 \u0027Desecrated Ammo Impact\u0027): \u0022desecrated\u0022 is in exactly one deployable name: 3903 \u0027Desecrated Fungus\u0027"
+  },
+  {
+    "id": 1337374,
+    "deployable_type_id": 894,
+    "rule": "name",
+    "evidence": "cmd 1337374 (ability 40898 \u0027NPC Overclocking Station Ability\u0027, items: NPC Overclocking Station Ability Module) \u2194 deployable 894 \u0027Overclocking Station\u0027"
+  },
+  {
+    "id": 1344052,
+    "deployable_type_id": 4007,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1344052 (ability 40940 \u0027PvP Smoke Screen\u0027, items: \u0002\u0001\fSmoke Screen) \u2194 deployable 4007 \u0027PvP Smokescreen\u0027 (of 2 same-named, graph score 1)"
+  },
+  {
+    "id": 1361188,
+    "deployable_type_id": 4388,
+    "rule": "shared-graph",
+    "evidence": "cmd 1361188 (ability 39839 \u0027[Auxiliary] Grenade, Freeze\u0027, items: \u0002\u0001\u000EFreeze Grenade) \u2194 deployable 4388 \u0027\u0027: shares stat:1741, stat:1746, stat:1734 (score 3, next 1014 1,05)"
+  },
+  {
+    "id": 1378429,
+    "deployable_type_id": 1734,
+    "rule": "name-word",
+    "evidence": "cmd 1378429 (ability 39136 \u0027Signal Flare - Scarlet\u0027, items: Scarlet\u0027s Comm-Code): \u0022signal flare\u0022 is in exactly one deployable name: 1734 \u0027Signal Flare\u0027"
+  },
+  {
+    "id": 1390075,
+    "deployable_type_id": 1018,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1390075 (ability 41216 \u0027Healing Generator\u0027, items: Healing Generator) \u2194 deployable 1018 \u0027Healing Generator\u0027 (of 2 same-named, graph score 1,5)"
+  },
+  {
+    "id": 1391540,
+    "deployable_type_id": 4087,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391540 (ability 41209 \u0027\u0027): branch \u0027attr:melding autocannon\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 4087 \u0027Melding Autocannon Crystal Shield\u0027"
+  },
+  {
+    "id": 1391542,
+    "deployable_type_id": 2669,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391542 (ability 41209 \u0027\u0027): branch \u0027Energy\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 2669 \u0027Micro Energy Shield\u0027"
+  },
+  {
+    "id": 1391544,
+    "deployable_type_id": 3790,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391544 (ability 41209 \u0027\u0027): branch \u0027Melding\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3790 \u0027Micro Melding Shield\u0027"
+  },
+  {
+    "id": 1391546,
+    "deployable_type_id": 3791,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391546 (ability 41209 \u0027\u0027): branch \u0027Chemical\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3791 \u0027Micro Chemical Shield\u0027"
+  },
+  {
+    "id": 1391548,
+    "deployable_type_id": 3792,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391548 (ability 41209 \u0027\u0027): branch \u0027Thermal\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3792 \u0027Micro Thermal Shield\u0027"
+  },
+  {
+    "id": 1391550,
+    "deployable_type_id": 3793,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1391550 (ability 41209 \u0027\u0027): branch \u0027Cryo\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3793 \u0027Micro Cryo Shield\u0027"
+  },
+  {
+    "id": 1395800,
+    "deployable_type_id": 4087,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395800 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027attr:melding autocannon\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 4087 \u0027Melding Autocannon Crystal Shield\u0027"
+  },
+  {
+    "id": 1395802,
+    "deployable_type_id": 2669,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395802 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027Energy\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 2669 \u0027Micro Energy Shield\u0027"
+  },
+  {
+    "id": 1395804,
+    "deployable_type_id": 3790,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395804 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027Melding\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3790 \u0027Micro Melding Shield\u0027"
+  },
+  {
+    "id": 1395806,
+    "deployable_type_id": 3791,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395806 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027Chemical\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3791 \u0027Micro Chemical Shield\u0027"
+  },
+  {
+    "id": 1395808,
+    "deployable_type_id": 3792,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395808 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027Thermal\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3792 \u0027Micro Thermal Shield\u0027"
+  },
+  {
+    "id": 1395810,
+    "deployable_type_id": 3793,
+    "rule": "damage-type-branch",
+    "evidence": "cmd 1395810 (ability 38408 \u0027Gatling Alt Fire Deployed Forcefield Impact\u0027): branch \u0027Cryo\u0027; the only family (same constructed ability) with one member per branch: 4087 \u0027Melding Autocannon Crystal Shield\u0027/2669 \u0027Micro Energy Shield\u0027/3790 \u0027Micro Melding Shield\u0027/3791 \u0027Micro Chemical Shield\u0027/3792 \u0027Micro Thermal Shield\u0027/3793 \u0027Micro Cryo Shield\u0027 \u2192 3793 \u0027Micro Cryo Shield\u0027"
+  },
+  {
+    "id": 1417703,
+    "deployable_type_id": 4131,
+    "rule": "ability-batch",
+    "evidence": "cmd 1417703 (ability 41289 \u0027[DT Zone Event] Deploy Healing Genrator\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 4131 \u0027Healing Dome Station\u0027; only 4131\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1433726,
+    "deployable_type_id": 4176,
+    "rule": "ability-batch",
+    "evidence": "cmd 1433726 (ability 41398 \u0027Baneclawn - Gravity well - deploy\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 4115 \u0027Reactor Core Temperature Stabilizer\u0027/4176 \u0027Baneclaw - Gravity Well\u0027/4250 \u0027\u0027; only 4176\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1439918,
+    "deployable_type_id": 3037,
+    "rule": "name-word",
+    "evidence": "cmd 1439918 (ability 41446 \u0027Ophanim Totem Spawn Ability\u0027, items: Ophanim Totem Spawn Ability Module): \u0022ophanim totem\u0022 is in exactly one deployable name: 3037 \u0027Ophanim Totem\u0027"
+  },
+  {
+    "id": 1450317,
+    "deployable_type_id": 657,
+    "rule": "name",
+    "evidence": "cmd 1450317 (ability 40943 \u0027PvP Remote Explosive\u0027, items: \u0002\u0001\u0014\u0004PvP Remote Explosive) \u2194 deployable 657 \u0027Remote Explosive\u0027"
+  },
+  {
+    "id": 1459207,
+    "deployable_type_id": 4091,
+    "rule": "shared-graph",
+    "evidence": "cmd 1459207 (ability 41505 \u0027\u0027, items: ) \u2194 deployable 4091 \u0027_Cryo Barrel\u0027: shares effect:13288 (score 1)"
+  },
+  {
+    "id": 1471583,
+    "deployable_type_id": 683,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1471583 (ability 41531 \u0027Supply Station\u0027, items: \u0002\u0001\u000ESupply Station) \u2194 deployable 683 \u0027Supply Station\u0027 (of 2 same-named, graph score 0,5)"
+  },
+  {
+    "id": 1483284,
+    "deployable_type_id": 4247,
+    "rule": "ability-batch",
+    "evidence": "cmd 1483284 (ability 41554 \u0027[LIVE][NIAN] Summon Minion Impact\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 4247 \u0027_Invisible Object\u0027; only 4247\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1488624,
+    "deployable_type_id": 4078,
+    "rule": "shared-graph\u002Bfamily",
+    "evidence": "cmd 1488624 (ability 41179 \u0027PvP Teleport Grenade\u0027, items: PvP Teleport Grenade) \u2194 deployable 4078 \u0027PvP Teleportal\u0027: shares stat:1085 (score 0,5, next 4078 0,5)"
+  },
+  {
+    "id": 1491850,
+    "deployable_type_id": 940,
+    "rule": "element-family",
+    "evidence": "cmd 1491850 (ability 35229 \u0027Shield Wall\u0027, items: Stock Energy Wall / Regulation Energy Wall): branch element value 0 of item stat 1807; ItemAttributeTransfer family 940 \u0027Energy Wall\u0027/3759 \u0027Thermal Wall\u0027/3760 \u0027Cryo Wall\u0027/3761 \u0027Chemical Wall\u0027/3762 \u0027Melding Wall\u0027/4229 \u0027\u0027/4318 \u0027\u0027 \u2192 940 \u0027Energy Wall\u0027"
+  },
+  {
+    "id": 1491852,
+    "deployable_type_id": 3759,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1491852 (ability 35229 \u0027Shield Wall\u0027, items: Stock Energy Wall / Regulation Energy Wall): branch element value 1 of item stat 1807; ItemAttributeTransfer family 940 \u0027Energy Wall\u0027/3759 \u0027Thermal Wall\u0027/3760 \u0027Cryo Wall\u0027/3761 \u0027Chemical Wall\u0027/3762 \u0027Melding Wall\u0027/4229 \u0027\u0027/4318 \u0027\u0027 \u2192 3759 \u0027Thermal Wall\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1491854,
+    "deployable_type_id": 3760,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1491854 (ability 35229 \u0027Shield Wall\u0027, items: Stock Energy Wall / Regulation Energy Wall): branch element value 2 of item stat 1807; ItemAttributeTransfer family 940 \u0027Energy Wall\u0027/3759 \u0027Thermal Wall\u0027/3760 \u0027Cryo Wall\u0027/3761 \u0027Chemical Wall\u0027/3762 \u0027Melding Wall\u0027/4229 \u0027\u0027/4318 \u0027\u0027 \u2192 3760 \u0027Cryo Wall\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1491856,
+    "deployable_type_id": 3761,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1491856 (ability 35229 \u0027Shield Wall\u0027, items: Stock Energy Wall / Regulation Energy Wall): branch element value 3 of item stat 1807; ItemAttributeTransfer family 940 \u0027Energy Wall\u0027/3759 \u0027Thermal Wall\u0027/3760 \u0027Cryo Wall\u0027/3761 \u0027Chemical Wall\u0027/3762 \u0027Melding Wall\u0027/4229 \u0027\u0027/4318 \u0027\u0027 \u2192 3761 \u0027Chemical Wall\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1491858,
+    "deployable_type_id": 3762,
+    "rule": "element-family\u002Border",
+    "evidence": "cmd 1491858 (ability 35229 \u0027Shield Wall\u0027, items: Stock Energy Wall / Regulation Energy Wall): branch element value 4 of item stat 1807; ItemAttributeTransfer family 940 \u0027Energy Wall\u0027/3759 \u0027Thermal Wall\u0027/3760 \u0027Cryo Wall\u0027/3761 \u0027Chemical Wall\u0027/3762 \u0027Melding Wall\u0027/4229 \u0027\u0027/4318 \u0027\u0027 \u2192 3762 \u0027Melding Wall\u0027 (values 1\u20134 follow the elemental deployables\u0027 id order, the same Thermal/Cryo/Chemical/Melding order in every family)"
+  },
+  {
+    "id": 1516047,
+    "deployable_type_id": 4289,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1516047 (ability 41727 \u0027PvP SIN Beacon\u0027, items: SIN Beacon) \u2194 deployable 4289 \u0027PvP SIN Beacon\u0027 (of 2 same-named, graph score 0,75)"
+  },
+  {
+    "id": 1519960,
+    "deployable_type_id": 4294,
+    "rule": "name-word",
+    "evidence": "cmd 1519960 (ability 39590 \u0027PvP Artillery Strike\u0027, items: PvP Accord Artillery Strike): \u0022artillery strike\u0022 is in exactly one deployable name: 4294 \u0027PvP Artillery Strike - Beacon\u0027"
+  },
+  {
+    "id": 1523709,
+    "deployable_type_id": 4140,
+    "rule": "name-word",
+    "evidence": "cmd 1523709 (ability 41296 \u0027Melding Nano Missile Impact\u0027): \u0022melding nano\u0022 is in exactly one deployable name: 4140 \u0027Melding Nano Missile Turret\u0027"
+  },
+  {
+    "id": 1564026,
+    "deployable_type_id": 3869,
+    "rule": "ability-batch",
+    "evidence": "cmd 1564026 (ability 40617 \u0027[DoD] Defense turret - Projectile impact\u0027): deployables whose spawn/constructed ability is next to the creator\u0027s abilities: 3869 \u0027Energy Shield\u0027/3874 \u0027Crystite Chamber\u0027; only 3869\u0027s name or own abilities share a word pair with the creator"
+  },
+  {
+    "id": 1571910,
+    "deployable_type_id": 683,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1571910 (ability 39423 \u0027Supply Station\u0027, items: \u0002\u0001\u000ESupply Station / David\u0027s Magic Supply Station) \u2194 deployable 683 \u0027Supply Station\u0027 (of 2 same-named, graph score 0,5)"
+  },
+  {
+    "id": 1591184,
+    "deployable_type_id": 3587,
+    "rule": "shared-graph",
+    "evidence": "cmd 1591184 (ability 39914 \u0027[Auxiliary] Melee, Hammer - Shockwave Variant\u0027, items: \u0001\u0011Rage of the Earth) \u2194 deployable 3587 \u0027\u0027: shares stat:1745, stat:1439, stat:1779 (score 3)"
+  },
+  {
+    "id": 1596002,
+    "deployable_type_id": 4063,
+    "rule": "shared-graph",
+    "evidence": "cmd 1596002 (ability 41719 \u0027\u0027, items: ) \u2194 deployable 4063 \u0027\u0027: shares effect:13524, effect:13523, effect:3161 (score 2,1, next 633 1)"
+  },
+  {
+    "id": 1608828,
+    "deployable_type_id": 1018,
+    "rule": "name\u002Bgraph",
+    "evidence": "cmd 1608828 (ability 34753 \u0027Healing Generator\u0027, items: \u0002\u0001\u0011Healing Generator / David\u0027s Magic Healing Generator) \u2194 deployable 1018 \u0027Healing Generator\u0027 (of 2 same-named, graph score 1,5)"
+  },
+  {
+    "id": 1615540,
+    "deployable_type_id": 568,
+    "rule": "name",
+    "evidence": "cmd 1615540 (ability 34526 \u0027SIN Beacon\u0027, items: Stock SIN Beacon / Regulation SIN Beacon) \u2194 deployable 568 \u0027SIN Beacon\u0027"
+  },
+  {
+    "id": 1619534,
+    "deployable_type_id": 633,
+    "rule": "shared-graph\u002Bmode",
+    "evidence": "cmd 1619534 (ability 34957 \u0027Decoy\u0027, items: Stock Decoy / Regulation Decoy) \u2194 deployable 633 \u0027Decoy Projector\u0027: shares effect:348, ability:35249, stat:1425, stat:927 (score 2,25, next 1522 2,25)"
+  },
+  {
+    "id": 1634363,
+    "deployable_type_id": 3689,
+    "rule": "shared-graph\u002Bfamily",
+    "evidence": "cmd 1634363 (ability 31430 \u0027\u0027) \u2194 deployable 3689 \u0027Teleportal\u0027: shares stat:1085 (score 0,5, next 4078 0,5)"
+  },
+  {
+    "id": 1635343,
+    "deployable_type_id": 4388,
+    "rule": "shared-graph",
+    "evidence": "cmd 1635343 (ability 39839 \u0027[Auxiliary] Grenade, Freeze\u0027, items: \u0002\u0001\u000EFreeze Grenade) \u2194 deployable 4388 \u0027\u0027: shares stat:1741, stat:1746, stat:1734 (score 3, next 1014 1,05)"
+  }
+]

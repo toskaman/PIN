@@ -26,7 +26,7 @@ public class RequireIsNPCCommand : Command, ICommand
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(RequireIsNPCCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(RequireIsNPCCommand), Params.Id);
         }
 
         if (Params.Negate == 1)

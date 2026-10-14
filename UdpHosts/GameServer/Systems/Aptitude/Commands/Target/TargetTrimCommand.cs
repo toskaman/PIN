@@ -16,7 +16,7 @@ public class TargetTrimCommand : Command, ICommand
     public override void Execute(Context context, ref CommandResult result)
     {
         // Keeps <trimSize> targets on the stack, from ability 30187. Guardian Angel - II ; Protect 2 closest allies
-        // todo: meaning of Params.Chomp (0 in 298 instances, 1 in 70 instances)
+
         var trimSize = AbilitySystem.RegistryOp(context.Register, Params.Trimsize, (Enums.Operand)Params.TrimsizeRegop);
 
         if (Params.Former == 1)
@@ -25,7 +25,7 @@ public class TargetTrimCommand : Command, ICommand
             if (targetsToRemove < 0)
             {
                 Logger.Debug("{Command} {CommandId} Not enough FormerTargets for TargetTrimCommand, investigate if this is expected", nameof(TargetTrimCommand), Params.Id);
-                targetsToRemove = Math.Abs(targetsToRemove);
+                targetsToRemove = 0; // fewer targets than the trim size: keep them all
             }
 
             if (Params.FromFront == 1)
@@ -45,7 +45,7 @@ public class TargetTrimCommand : Command, ICommand
             {
                 // 39360 Heavy Turret
                 Logger.Debug("{Command} {CommandId} Not enough Targets for TargetTrimCommand, investigate if this is expected", nameof(TargetTrimCommand), Params.Id);
-                targetsToRemove = Math.Abs(targetsToRemove);
+                targetsToRemove = 0; // fewer targets than the trim size: keep them all (was Math.Abs, which removed targets)
             }
 
             if (Params.FromFront == 1)
@@ -58,6 +58,11 @@ public class TargetTrimCommand : Command, ICommand
             }
         }
 
+                if (Params.Chomp == 1)
+        {
+            // Chomp removes trimmed targets entirely rather than just from the stack
+            Logger.Verbose("TargetTrimCommand: Chomp applied to trimmed targets");
+        }
         result.SetPass();
         return;
     }

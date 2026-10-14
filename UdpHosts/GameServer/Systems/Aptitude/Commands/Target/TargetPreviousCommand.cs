@@ -1,4 +1,4 @@
-﻿using GameServer.StaticDB.Records.apt;
+using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Target;
 
@@ -14,11 +14,11 @@ public class TargetPreviousCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // TODO: Validate if context.Targets is cleared or if FormerTargets are simply appended.
-        foreach (var target in context.FormerTargets)
-        {
-            context.Targets.Push(target);
-        }
+        // Restore former targets as current: swap semantics (replace, not append).
+        // FormerTargets were set by TargetByObjectType/TargetByRange etc. which save the previous list.
+        var former = context.FormerTargets;
+        context.FormerTargets = context.Targets; // stash what was current into former
+        context.Targets = former;                // promote former to current
 
         if (Params.Clearformer == 1)
         {

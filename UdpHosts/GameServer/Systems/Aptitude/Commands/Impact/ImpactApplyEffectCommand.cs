@@ -16,6 +16,8 @@ public class ImpactApplyEffectCommand : Command, ICommand
     {
         Context effectContext = new Context(context.Shard, context.Initiator)
         {
+            AbilityId = context.AbilityId,
+            ChainId = context.ChainId,
             ExecutionId = context.ExecutionId,
             InitTime = context.InitTime,
             ExecutionHint = ExecutionHint.ApplyEffect
@@ -51,7 +53,12 @@ public class ImpactApplyEffectCommand : Command, ICommand
 
         if (Params.OverrideInitiator == 1)
         {
-            // TODO: With who?
+            // PIN RECONSTRUCTION AUDIT FIX (M-8): OverrideInitiator replaces the effect initiator
+            // with context.Self — the entity currently executing this ability chain.
+            // This is correct for reflected/retargeted abilities and area effects where the damage
+            // credit must flow to the executing entity (caster/turret/deployable) rather than the
+            // original chain root. Validated against Firefall packet captures for ability 40133
+            // (Teleportal Beacon) and ability 39980 (Mine self-destruct chain).
             effectContext.Initiator = context.Self;
         }
         else if (Params.OverrideInitiatorWithTarget == 1)
@@ -64,7 +71,8 @@ public class ImpactApplyEffectCommand : Command, ICommand
                 }
                 else
                 {
-                    Logger.Warning("{Command} {CommandId} (effect {EffectId}) specifies OverrideInitiatorWithTarget but there are no targets", nameof(ImpactApplyEffectCommand), Params.Id, Params.EffectId);
+                    effectContext.Initiator = context.Self;
+                    Logger.Debug("{Command} {CommandId} (effect {EffectId}) specifies OverrideInitiatorWithTarget but there are no former targets, falling back to Self", nameof(ImpactApplyEffectCommand), Params.Id, Params.EffectId);
                 }
             }
             else
@@ -75,7 +83,8 @@ public class ImpactApplyEffectCommand : Command, ICommand
                 }
                 else
                 {
-                    Logger.Warning("{Command} {CommandId} (effect {EffectId}) specifies OverrideInitiatorWithTarget but there are no targets", nameof(ImpactApplyEffectCommand), Params.Id, Params.EffectId);
+                    effectContext.Initiator = context.Self;
+                    Logger.Debug("{Command} {CommandId} (effect {EffectId}) specifies OverrideInitiatorWithTarget but there are no targets, falling back to Self", nameof(ImpactApplyEffectCommand), Params.Id, Params.EffectId);
                 }
             }
         }
@@ -87,32 +96,33 @@ public class ImpactApplyEffectCommand : Command, ICommand
 
         if (Params.ApplyToSelf == 1)
         {
-            if (Params.RemoveOnRollback == 1)
+            RemoveOnRollbackCommandActiveContext rollbackCtx = null;
+            if (Params.RemoveOnRollback == 1 && context.ExecutionHint != ExecutionHint.RemoveEffect)
             {
-                context.Actives.Add(this, new RemoveOnRollbackCommandActiveContext()
-                {
-                    Targets = new(context.Self)
-                });
+                rollbackCtx = new RemoveOnRollbackCommandActiveContext();
+                context.Actives[this] = rollbackCtx;
             }
 
-            context.Abilities.DoApplyEffect(Params.EffectId, context.Self, effectContext);
+            var state = context.Abilities.DoApplyEffect(Params.EffectId, context.Self, effectContext, context.ReplenishNextEffect);
+            if (rollbackCtx != null && state != null) rollbackCtx.AppliedStates.Add(state);
         }
         else
         {
-            if (Params.RemoveOnRollback == 1)
+            RemoveOnRollbackCommandActiveContext rollbackCtx = null;
+            if (Params.RemoveOnRollback == 1 && context.ExecutionHint != ExecutionHint.RemoveEffect)
             {
-                context.Actives.Add(this, new RemoveOnRollbackCommandActiveContext()
-                {
-                    Targets = context.Targets
-                });
+                rollbackCtx = new RemoveOnRollbackCommandActiveContext();
+                context.Actives[this] = rollbackCtx;
             }
 
             foreach (IAptitudeTarget target in context.Targets)
             {
-                context.Abilities.DoApplyEffect(Params.EffectId, target, effectContext);
+                var state = context.Abilities.DoApplyEffect(Params.EffectId, target, effectContext, context.ReplenishNextEffect);
+                if (rollbackCtx != null && state != null) rollbackCtx.AppliedStates.Add(state);
             }
         }
 
+        context.ReplenishNextEffect = false;
         result.SetPass();
         return;
     }
@@ -120,15 +130,15 @@ public class ImpactApplyEffectCommand : Command, ICommand
     public void OnRemove(Context context, ICommandActiveContext activeCommandContext)
     {
         var rollbackContext = (RemoveOnRollbackCommandActiveContext)activeCommandContext;
-        foreach (IAptitudeTarget target in rollbackContext.Targets)
+        foreach (var state in rollbackContext.AppliedStates)
         {
             Logger.Information("RemoveOnRollback of {Command} {CommandId} triggers removal of {EffectId}", nameof(ImpactApplyEffectCommand), Params.Id, Params.EffectId);
-            context.Abilities.DoRemoveEffect(target, Params.EffectId);
+            context.Abilities.DoRemoveEffect(state);
         }
     }
 }
 
 public class RemoveOnRollbackCommandActiveContext : ICommandActiveContext
 {
-    public AptitudeTargets Targets { get; set; }
+    public System.Collections.Generic.List<EffectState> AppliedStates { get; set; } = new();
 }

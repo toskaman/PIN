@@ -1,5 +1,6 @@
 namespace GameServer.StaticDB;
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using FauFau.Formats;
@@ -17,8 +18,16 @@ using Records.vcs;
 
 public class SDBInterface
 {
+    private static Records.dbelitelevels.EliteLevelsUpgradeTable[] _eliteStatUpgrades = [];
+    private static Records.dbelitelevels.EliteLevelsTableEntries[] _eliteStatBonuses = [];
+
+    public static IReadOnlyList<Records.dbelitelevels.EliteLevelsUpgradeTable> EliteStatUpgrades => _eliteStatUpgrades;
+    public static IReadOnlyList<Records.dbelitelevels.EliteLevelsTableEntries> EliteStatBonuses => _eliteStatBonuses;
     // dbcharacter
     private static Dictionary<uint, CharCreateLoadout> _charCreateLoadout;
+    private static Dictionary<uint, List<AbilityGroupModule>> _abilityGroupModules = new();
+    private static Dictionary<uint, List<AbilityGroupPassive>> _abilityGroupPassives = new();
+    private static Dictionary<uint, List<BattleframeSlot>> _battleframeSlots = new();
     private static Dictionary<uint, Dictionary<byte, CharCreateLoadoutSlots>> _charCreateLoadoutSlots;
     private static Dictionary<uint, Deployable> _deployable;
     private static Dictionary<uint, DeployableFunction> _deployableFunction;
@@ -27,13 +36,17 @@ public class SDBInterface
     private static List<FactionRelations> _factionRelations;
     private static Dictionary<uint, List<FactionReputations>> _factionReputations;
     private static Dictionary<uint, Monster> _monster;
+    private static Dictionary<byte, MonsterScaling> _monsterScaling;
     private static Dictionary<uint, Turret> _turret;
+    private static Dictionary<uint, TurretWeapon> _turretWeapon;
+    private static Dictionary<uint, List<TurretWeapon>> _turretWeaponsByTurretType;
     private static Dictionary<uint, PoseType> _poseType;
     private static Dictionary<uint, CharInfo> _charInfo;
     private static Dictionary<byte, DamageType> _damageType;
     private static Dictionary<byte, DamageResponse> _damageResponse;
     private static Dictionary<uint, DamageResponseDamageType> _damageResponseDamageType;
     private static Dictionary<uint, TinyObject> _tinyObject;
+    private static Dictionary<uint, XPRewardType> _xpRewardTypes = new();
 
     // dbencounterdata
     private static Dictionary<uint, MapMarkerInfo> _mapMarkerInfo;
@@ -66,7 +79,11 @@ public class SDBInterface
     private static Dictionary<uint, LevelBand> _levelBand;
     private static Dictionary<uint, ResourceNodeBeacon> _resourceNodeBeacon;
     private static Dictionary<KeyValuePair<uint, uint>, LevelCategoryScalars> _levelCategoryScalars;
+    private static Dictionary<KeyValuePair<uint, uint>, LevelItemAttributes> _levelItemAttributes;
     private static Dictionary<uint, FrameProgressionLevel> _frameProgressionLevel;
+    private static Dictionary<uint, PerkModule> _perkModules;
+    private static Dictionary<uint, PerkPointCategory> _perkPointCategories;
+    private static Dictionary<uint, LoadoutSlot> _loadoutSlots;
     private static Dictionary<uint, Blueprints> _blueprints;
     private static Dictionary<uint, List<Blueprint_Items>> _blueprintItems;
     private static Dictionary<uint, List<BattleframeVisuals>> _battleframeVisuals;
@@ -77,9 +94,14 @@ public class SDBInterface
     private static Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> _vendorTokenKeyItems = new();
     private static Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> _vendorTokenLootTables = new();
     private static Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> _vendorTokenDisplayItems = new();
+    private static Dictionary<uint, List<ItemModuleSlots>> _itemModuleSlots = new();
+    private static Dictionary<uint, ItemModule> _itemModules = new();
+    private static Dictionary<uint, ItemModuleType> _itemModuleTypes = new();
 
     // dbzonemetadata
     private static Dictionary<uint, ZoneRecord> _zoneRecord;
+    private static Dictionary<uint, ResourceNodeType> _resourceNodeType;
+    private static Dictionary<uint, List<ResourceNodeTypeResource>> _resourceNodeTypeResource;
 
     // apt
     private static Dictionary<uint, BaseCommandDef> _baseCommandDef;
@@ -289,6 +311,60 @@ public class SDBInterface
     private static Dictionary<uint, List<MissionRewards>> _missionRewards = new();
     private static Dictionary<uint, List<MissionGiver>> _missionGivers = new();
     private static Dictionary<uint, MissionWaypoint> _missionWaypoints = new();
+    private static Dictionary<string, System.Numerics.Vector3> _chunkOrigins = LoadChunkOrigins();
+
+    private static Dictionary<string, System.Numerics.Vector3> LoadChunkOrigins()
+    {
+        var result = new Dictionary<string, System.Numerics.Vector3>();
+        var candidates = new List<string>
+        {
+            System.IO.Path.Combine(System.AppContext.BaseDirectory, "StaticDB", "CustomData", "chunk_origins.json"),
+            System.IO.Path.Combine("StaticDB", "CustomData", "chunk_origins.json"),
+            System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "UdpHosts", "GameServer", "StaticDB", "CustomData", "chunk_origins.json")
+        };
+
+        var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+        while (dir != null)
+        {
+            candidates.Add(System.IO.Path.Combine(dir.FullName, "UdpHosts", "GameServer", "StaticDB", "CustomData", "chunk_origins.json"));
+            candidates.Add(System.IO.Path.Combine(dir.FullName, "StaticDB", "CustomData", "chunk_origins.json"));
+            dir = dir.Parent;
+        }
+
+        dir = new System.IO.DirectoryInfo(System.IO.Directory.GetCurrentDirectory());
+        while (dir != null)
+        {
+            candidates.Add(System.IO.Path.Combine(dir.FullName, "UdpHosts", "GameServer", "StaticDB", "CustomData", "chunk_origins.json"));
+            candidates.Add(System.IO.Path.Combine(dir.FullName, "StaticDB", "CustomData", "chunk_origins.json"));
+            dir = dir.Parent;
+        }
+
+        string path = candidates.FirstOrDefault(System.IO.File.Exists);
+        if (path != null)
+        {
+            try
+            {
+                var json = System.IO.File.ReadAllText(path);
+                var raw = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, float[]>>(json);
+                if (raw != null)
+                {
+                    foreach (var (key, coords) in raw)
+                    {
+                        if (coords != null && coords.Length >= 3)
+                        {
+                            result[key] = new System.Numerics.Vector3(coords[0], coords[1], coords[2]);
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // ignore
+            }
+        }
+
+        return result;
+    }
 
     // dbfabrication
     private static Dictionary<uint, Recipe> _recipes = new();
@@ -308,6 +384,9 @@ public class SDBInterface
     {
         var loader = new StaticDBLoader(instance);
 
+        _eliteStatUpgrades = loader.LoadEliteStatUpgrades();
+        _eliteStatBonuses = loader.LoadEliteStatBonuses();
+
         // dbcharacter
         _charCreateLoadout = loader.LoadCharCreateLoadout();
         _charCreateLoadoutSlots = loader.LoadCharCreateLoadoutSlots();
@@ -318,13 +397,17 @@ public class SDBInterface
         _factionRelations = loader.LoadFactionRelations();
         _factionReputations = loader.LoadFactionReputations();
         _monster = loader.LoadMonster();
+        _monsterScaling = loader.LoadMonsterScaling();
         _turret = loader.LoadTurret();
+        _turretWeapon = loader.LoadTurretWeapon();
+        _turretWeaponsByTurretType = _turretWeapon?.Values.GroupBy(tw => tw.TurretTypeId).ToDictionary(g => g.Key, g => g.ToList()) ?? [];
         _poseType = loader.LoadPoseType();
         _charInfo = loader.LoadCharInfo();
         _damageType = loader.LoadDamageType();
         _damageResponse = loader.LoadDamageResponse();
         _damageResponseDamageType = loader.LoadDamageResponseDamageType();
         _tinyObject = loader.LoadTinyObject();
+        _xpRewardTypes = loader.LoadXPRewardType();
 
         // dbencounterdata
         _mapMarkerInfo = loader.LoadMapMarkerInfo();
@@ -346,6 +429,9 @@ public class SDBInterface
         _rootItem = loader.LoadRootItem();
         _abilityModule = loader.LoadAbilityModule();
         _battleframe = loader.LoadBattleframe();
+        _abilityGroupModules = loader.LoadAbilityGroupModules();
+        _abilityGroupPassives = loader.LoadAbilityGroupPassives();
+        _battleframeSlots = loader.LoadBattleframeSlots();
         _carryableObject = loader.LoadCarryableObject();
         _weapons = loader.LoadWeapons();
         _weaponTemplates = loader.LoadWeaponTemplates();
@@ -357,7 +443,11 @@ public class SDBInterface
         _levelBand = loader.LoadLevelBand();
         _resourceNodeBeacon = loader.LoadResourceNodeBeacon();
         _levelCategoryScalars = loader.LoadLevelCategoryScalars();
+        _levelItemAttributes = loader.LoadLevelItemAttributes();
         _frameProgressionLevel = loader.LoadFrameProgressionLevel();
+        _perkModules = loader.LoadPerkModules();
+        _perkPointCategories = loader.LoadPerkPointCategories();
+        _loadoutSlots = loader.LoadLoadoutSlots();
         _blueprints = loader.LoadBlueprints();
         _blueprintItems = loader.LoadBlueprintItems();
         _battleframeVisuals = loader.LoadBattleframeVisuals();
@@ -368,9 +458,14 @@ public class SDBInterface
         _vendorTokenKeyItems = loader.LoadVendorTokenKeyItems();
         _vendorTokenLootTables = loader.LoadVendorTokenLootTables();
         _vendorTokenDisplayItems = loader.LoadVendorTokenDisplayItems();
+        _itemModuleSlots = loader.LoadItemModuleSlots();
+        _itemModules = loader.LoadItemModules();
+        _itemModuleTypes = loader.LoadItemModuleTypes();
 
         // dbzonemetadata
         _zoneRecord = loader.LoadZoneRecord();
+        _resourceNodeType = loader.LoadResourceNodeType();
+        _resourceNodeTypeResource = loader.LoadResourceNodeTypeResource();
 
         // apt
         _statusEffectData = loader.LoadStatusEffectData();
@@ -580,6 +675,7 @@ public class SDBInterface
         _missionRewards = loader.LoadMissionRewards();
         _missionGivers = loader.LoadMissionGivers();
         _missionWaypoints = loader.LoadMissionWaypoints();
+        _chunkOrigins = LoadChunkOrigins();
 
         // dbfabrication
         _recipes = loader.LoadRecipes();
@@ -594,38 +690,49 @@ public class SDBInterface
         _tinkerPlansInputSubtypes = loader.LoadTinkerPlansInputSubtypes();
         _tinkerPlansOutputItemArrays = loader.LoadTinkerPlansOutputItemArrays();
         _tinkerTools = loader.LoadTinkerTools();
+
+        loader.ReleaseRawSdb();
+        GC.Collect(2, GCCollectionMode.Aggressive, true, true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(2, GCCollectionMode.Aggressive, true, true);
     }
 
     // dbcharacter
-    public static CharCreateLoadout GetCharCreateLoadout(uint id) => _charCreateLoadout.GetValueOrDefault(id);
-    public static CharCreateLoadout[] GetCharCreateLoadoutsByFrame(uint frameId) => [.. _charCreateLoadout
+    public static CharCreateLoadout GetCharCreateLoadout(uint id) => _charCreateLoadout?.GetValueOrDefault(id);
+    public static CharCreateLoadout[] GetCharCreateLoadoutsByFrame(uint frameId) => _charCreateLoadout != null ? [.. _charCreateLoadout
     .Select(pair => pair.Value)
-    .Where(value => value.FrameId == frameId)];
+    .Where(value => value.FrameId == frameId)] : [];
 
-    public static AttributeCategory GetAttributeCategory(uint id) => _attributeCategory.GetValueOrDefault(id);
-    public static AttributeDefinition GetAttributeDefinition(uint id) => _attributeDefinition.GetValueOrDefault(id);
+    public static AttributeCategory GetAttributeCategory(uint id) => _attributeCategory?.GetValueOrDefault(id);
+    public static AttributeDefinition GetAttributeDefinition(uint id) => _attributeDefinition?.GetValueOrDefault(id);
     public static Dictionary<ushort, AttributeRange> GetItemAttributeRange(uint itemId)
     {
-        return _attributeRange
-        .Where(pair => pair.Key.Key.Equals(itemId))
-        .Select(pair => new KeyValuePair<ushort, AttributeRange>(pair.Key.Value, pair.Value))
-        .ToDictionary();
+        return _attributeRange == null
+            ? []
+            : _attributeRange
+                .Where(pair => pair.Key.Key.Equals(itemId))
+                .Select(pair => new KeyValuePair<ushort, AttributeRange>(pair.Key.Value, pair.Value))
+                .ToDictionary();
     }
 
     public static Dictionary<ushort, (float, float)> GetItemModuleScalars(uint itemId)
     {
-        return _itemModuleScalars
-        .Where(pair => pair.Key.Key.Equals(itemId))
-        .Select(pair => new KeyValuePair<ushort, (float value, float perLevel)>(pair.Value.AttributeCategory, (pair.Value.Value, pair.Value.PerLevel)))
-        .ToDictionary();
+        return _itemModuleScalars == null
+            ? []
+            : _itemModuleScalars
+                .Where(pair => pair.Key.Key.Equals(itemId))
+                .Select(pair => new KeyValuePair<ushort, (float value, float perLevel)>(pair.Value.AttributeCategory, (pair.Value.Value, pair.Value.PerLevel)))
+                .ToDictionary();
     }
 
     public static Dictionary<ushort, (float, float)> GetItemCharacterScalars(uint itemId)
     {
-        return _itemCharacterScalars
-        .Where(pair => pair.Key.Key.Equals(itemId))
-        .Select(pair => new KeyValuePair<ushort, (float value, float perLevel)>(pair.Value.AttributeCategory, (pair.Value.Value, pair.Value.PerLevel)))
-        .ToDictionary();
+        return _itemCharacterScalars == null
+            ? []
+            : _itemCharacterScalars
+                .Where(pair => pair.Key.Key.Equals(itemId))
+                .Select(pair => new KeyValuePair<ushort, (float value, float perLevel)>(pair.Value.AttributeCategory, (pair.Value.Value, pair.Value.PerLevel)))
+                .ToDictionary();
     }
 
     public static Dictionary<byte, CharCreateLoadoutSlots> GetCharCreateLoadoutSlots(uint id) => _charCreateLoadoutSlots?.GetValueOrDefault(id);
@@ -662,31 +769,39 @@ public class SDBInterface
     }
 
     public static TinyObject GetTinyObject(uint id) => _tinyObject?.GetValueOrDefault(id);
+    public static XPRewardType GetXPRewardType(uint id) => _xpRewardTypes?.GetValueOrDefault(id);
+    public static IEnumerable<XPRewardType> GetXPRewardTypes() => _xpRewardTypes != null ? _xpRewardTypes.Values : [];
     public static Faction GetFaction(uint id) => _faction?.GetValueOrDefault(id);
     public static List<Faction> GetFactions() => _faction != null ? [.. _faction.Select(pair => pair.Value)] : [];
     public static List<FactionRelations> GetFactionRelations() => _factionRelations ?? [];
     public static List<FactionReputations> GetFactionReputations(uint id) => _factionReputations?.GetValueOrDefault(id) ?? [];
 
     public static Monster GetMonster(uint id) => _monster?.GetValueOrDefault(id);
-    public static Turret GetTurret(uint id) => _turret.GetValueOrDefault(id);
+    public static MonsterScaling GetMonsterScaling(byte level) => _monsterScaling?.GetValueOrDefault(level);
+    public static Turret GetTurret(uint id) => _turret?.GetValueOrDefault(id);
+    public static TurretWeapon GetTurretWeapon(uint id) => _turretWeapon?.GetValueOrDefault(id);
+    public static List<TurretWeapon> GetTurretWeaponsByTurretType(uint turretTypeId) => _turretWeaponsByTurretType?.GetValueOrDefault(turretTypeId) ?? [];
     public static PoseType GetPoseType(uint id) => _poseType.GetValueOrDefault(id);
-    public static CharInfo GetCharInfo(uint id) => _charInfo.GetValueOrDefault(id);
+    public static CharInfo GetCharInfo(uint id) => _charInfo?.GetValueOrDefault(id);
 
     // dbencounterdata
-    public static MapMarkerInfo GetMapMarkerInfo(uint id) => _mapMarkerInfo.GetValueOrDefault(id);
-    public static SinCardTemplate GetSinCardTemplate(uint id) => _sinCardTemplate.GetValueOrDefault(id);
+    public static MapMarkerInfo GetMapMarkerInfo(uint id) => _mapMarkerInfo?.GetValueOrDefault(id);
+    public static SinCardTemplate GetSinCardTemplate(uint id) => _sinCardTemplate?.GetValueOrDefault(id);
 
     // dbphysicsMaterial
-    public static PhysicsMaterial GetPhysicsMaterial(uint id) => _physicsMaterial.GetValueOrDefault(id);
+    public static PhysicsMaterial GetPhysicsMaterial(uint id) => _physicsMaterial?.GetValueOrDefault(id);
 
     // dbvisualrecords
-    public static WarpaintPalette GetWarpaintPalette(uint id) => _warpaintPalettes.GetValueOrDefault(id);
-    public static VisualRecord GetVisualRecord(uint id) => _visualRecord.GetValueOrDefault(id);
+    public static WarpaintPalette GetWarpaintPalette(uint id) => _warpaintPalettes?.GetValueOrDefault(id);
+    public static VisualRecord GetVisualRecord(uint id) => _visualRecord?.GetValueOrDefault(id);
 
     // dbitems
     public static RootItem GetRootItem(uint id) => _rootItem?.GetValueOrDefault(id);
-    public static AbilityModule GetAbilityModule(uint id) => _abilityModule.GetValueOrDefault(id);
-    public static Battleframe GetBattleframe(uint id) => _battleframe.GetValueOrDefault(id);
+    public static AbilityModule? GetAbilityModule(uint id) => _abilityModule?.GetValueOrDefault(id);
+    public static Battleframe? GetBattleframe(uint id) => _battleframe?.GetValueOrDefault(id);
+    public static IReadOnlyList<AbilityGroupModule> GetAbilityGroupModules(uint groupId) => _abilityGroupModules?.GetValueOrDefault(groupId) ?? [];
+    public static IReadOnlyList<AbilityGroupPassive> GetAbilityGroupPassives(uint groupId) => _abilityGroupPassives?.GetValueOrDefault(groupId) ?? [];
+    public static IReadOnlyList<BattleframeSlot> GetBattleframeSlots(uint battleframeId) => _battleframeSlots?.GetValueOrDefault(battleframeId) ?? [];
     public static CarryableObject GetCarryableObject(uint id) => _carryableObject.GetValueOrDefault(id);
     public static Weapons GetWeapon(uint id) => _weapons.GetValueOrDefault(id);
     public static WeaponTemplates GetWeaponTemplate(uint id) => _weaponTemplates.GetValueOrDefault(id);
@@ -695,21 +810,35 @@ public class SDBInterface
     public static WeaponScope GetWeaponScope(uint id) => _weaponScope.GetValueOrDefault(id);
     public static WeaponUnderbarrel GetWeaponUnderbarrel(uint id) => _weaponUnderbarrel.GetValueOrDefault(id);
     public static Ammo GetAmmo(uint id) => _ammo.GetValueOrDefault(id);
-    public static LevelBand GetLevelBand(uint id) => _levelBand.GetValueOrDefault(id);
-    public static ResourceNodeBeacon GetResourceNodeBeacon(uint id) => _resourceNodeBeacon.GetValueOrDefault(id);
-    public static LevelCategoryScalars GetLevelCategoryScalar(uint attributeCategory, uint level) => _levelCategoryScalars.GetValueOrDefault(new KeyValuePair<uint, uint>(attributeCategory, level));
-    public static FrameProgressionLevel GetFrameProgressionLevel(uint level) => _frameProgressionLevel.GetValueOrDefault(level);
+    public static LevelBand GetLevelBand(uint id) => _levelBand?.GetValueOrDefault(id);
+    public static ResourceNodeBeacon GetResourceNodeBeacon(uint id) => _resourceNodeBeacon != null ? _resourceNodeBeacon.GetValueOrDefault(id) : null;
+    /// <summary>AUDIT pass 10: dbitems::LevelItemAttributes rows of a level (attribute → value; Health 6 only: level 30 → 1930).</summary>
+    public static Dictionary<ushort, float> GetLevelItemAttributes(uint level) => _levelItemAttributes == null
+        ? []
+        : _levelItemAttributes.Values.Where(r => r.Level == level && r.Value != 0).GroupBy(r => (ushort)r.AttributeId).ToDictionary(g => g.Key, g => g.First().Value);
+
+    /// <summary>AUDIT pass 10: the whole dbitems::AttributeRange table (item, attribute) → row (Power-Rating curves).</summary>
+    public static IReadOnlyDictionary<KeyValuePair<uint, ushort>, AttributeRange> GetAttributeRangeTable() => _attributeRange;
+
+    public static LevelCategoryScalars GetLevelCategoryScalar(uint attributeCategory, uint level) => _levelCategoryScalars != null ? _levelCategoryScalars.GetValueOrDefault(new KeyValuePair<uint, uint>(attributeCategory, level)) : null;
+    public static FrameProgressionLevel GetFrameProgressionLevel(uint level) => _frameProgressionLevel?.GetValueOrDefault(level);
+    public static PerkModule GetPerkModule(uint id) => _perkModules?.GetValueOrDefault(id);
+    public static PerkPointCategory GetPerkPointCategory(uint id) => _perkPointCategories?.GetValueOrDefault(id);
+    public static LoadoutSlot GetLoadoutSlot(uint id) => _loadoutSlots?.GetValueOrDefault(id);
     public static Blueprints GetBlueprint(uint id) => _blueprints.GetValueOrDefault(id);
     public static List<Blueprint_Items> GetBlueprintItems(uint blueprintId) => _blueprintItems.GetValueOrDefault(blueprintId);
     public static List<BattleframeVisuals> GetBattleframeVisuals(uint id) => _battleframeVisuals.GetValueOrDefault(id);
 
     // dbzonemetadata
-    public static ZoneRecord GetZoneRecord(uint id) => _zoneRecord.GetValueOrDefault(id);
+    public static ZoneRecord GetZoneRecord(uint id) => _zoneRecord?.GetValueOrDefault(id);
+    public static ResourceNodeType GetResourceNodeType(uint id) => _resourceNodeType?.GetValueOrDefault(id);
+    public static List<ResourceNodeTypeResource> GetResourceNodeTypeResources(uint nodeTypeId) => _resourceNodeTypeResource?.GetValueOrDefault(nodeTypeId);
+    public static IReadOnlyDictionary<uint, ResourceNodeType> GetAllResourceNodeTypes() => _resourceNodeType;
 
     // apt
     public static BaseCommandDef GetBaseCommandDef(uint id) => _baseCommandDef.GetValueOrDefault(id);
     public static CommandType GetCommandType(uint id) => _commandType.GetValueOrDefault(id);
-    public static AbilityData GetAbilityData(uint id) => _abilityData.GetValueOrDefault(id);
+    public static AbilityData GetAbilityData(uint id) => _abilityData?.GetValueOrDefault(id);
     public static ActiveInitiationCommandDef GetActiveInitiationCommandDef(uint id) => _activeInitiationCommandDef.GetValueOrDefault(id);
     public static StatusEffectData GetStatusEffectData(uint id) => _statusEffectData.GetValueOrDefault(id);
     public static HashSet<uint> GetStatusEffectTag(uint id) => _statusEffectTag.GetValueOrDefault(id);
@@ -786,7 +915,7 @@ public class SDBInterface
     public static FireProjectileCommandDef GetFireProjectileCommandDef(uint id) => _fireProjectileCommandDef.GetValueOrDefault(id);
     public static ResourceNodeBeaconCalldownCommandDef GetResourceNodeBeaconCalldownCommandDef(uint id) => _resourceNodeBeaconCalldownCommandDef.GetValueOrDefault(id);
     public static AttemptToCalldownVehicleCommandDef GetAttemptToCalldownVehicleCommandDef(uint id) => _attemptToCalldownVehicleCommandDef.GetValueOrDefault(id);
-    public static RegisterClientProximityCommandDef GetRegisterClientProximityCommandDef(uint id) => _rregisterClientProximityCommandDef.GetValueOrDefault(id);
+    public static RegisterClientProximityCommandDef? GetRegisterClientProximityCommandDef(uint id) => _rregisterClientProximityCommandDef?.GetValueOrDefault(id);
     public static CombatFlagsCommandDef GetCombatFlagsCommandDef(uint id) => _combatFlagsCommandDef.GetValueOrDefault(id);
     public static ApplyFreezeCommandDef GetApplyFreezeCommandDef(uint id) => _applyFreezeCommandDef.GetValueOrDefault(id);
     public static OrientationLockCommandDef GetOrientationLockCommandDef(uint id) => _orientationLockCommandDef.GetValueOrDefault(id);
@@ -911,11 +1040,40 @@ public class SDBInterface
     public static IEnumerable<Mission> GetAchievements() => _missions.Values.Where(m => m.IsAchievement == 1);
     public static MissionChain GetMissionChain(uint id) => _missionChain.GetValueOrDefault(id);
     public static List<MissionChains> GetMissionChains(uint missionChainId) => _missionChains.GetValueOrDefault(missionChainId) ?? [];
+    public static IEnumerable<KeyValuePair<uint, List<MissionChains>>> GetAllMissionChains() => _missionChains;
     public static List<GoldenPath> GetGoldenPath(uint missionChainId) => _goldenPath.GetValueOrDefault(missionChainId) ?? [];
+    public static IEnumerable<KeyValuePair<uint, List<GoldenPath>>> GetAllGoldenPaths() => _goldenPath;
     public static List<MissionObjective> GetMissionObjectives(uint missionId) => _missionObjectives.GetValueOrDefault(missionId) ?? [];
     public static List<MissionRewards> GetMissionRewards(uint missionId) => _missionRewards.GetValueOrDefault(missionId) ?? [];
     public static List<MissionGiver> GetMissionGiversByMonster(uint monsterId) => _missionGivers.GetValueOrDefault(monsterId) ?? [];
     public static MissionWaypoint GetMissionWaypoint(uint waypointId) => _missionWaypoints.GetValueOrDefault(waypointId);
+
+    public static System.Numerics.Vector3 GetMissionWaypointPosition(uint waypointId, uint zoneId = 0)
+    {
+        var waypoint = GetMissionWaypoint(waypointId);
+        if (waypoint == null)
+        {
+            return System.Numerics.Vector3.Zero;
+        }
+
+        var basePos = SDBUtils.Vector3FromFauFau(waypoint.Location);
+        if (waypoint.ChunkId == 0)
+        {
+            return basePos;
+        }
+
+        if (zoneId > 0 && _chunkOrigins.TryGetValue($"{zoneId}_{waypoint.ChunkId}", out var chunkOrigin))
+        {
+            return basePos + chunkOrigin;
+        }
+
+        if (_chunkOrigins.TryGetValue($"{waypoint.ChunkId}", out chunkOrigin))
+        {
+            return basePos + chunkOrigin;
+        }
+
+        return basePos;
+    }
     public static LootTable GetLootTable(uint id) => _lootTable?.GetValueOrDefault(id);
     public static List<LootTableItemDist> GetLootTableItemDist(ushort lootTableId) => _lootTableItemDist?.GetValueOrDefault(lootTableId) ?? [];
     public static List<LootTableSubTableDist> GetLootTableSubTableDist(ushort lootTableId) => _lootTableSubTableDist?.GetValueOrDefault(lootTableId) ?? [];
@@ -923,7 +1081,16 @@ public class SDBInterface
     public static IEnumerable<VendorTokenMachine> GetAllVendorTokenMachines() => _vendorTokenMachine.Values;
     public static VendorTokenKeyItems GetVendorTokenKeyItem(uint machineId, uint keyItemId) => _vendorTokenKeyItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId));
     public static List<VendorTokenLootTables> GetVendorTokenLootTables(uint machineId, uint keyItemId) => _vendorTokenLootTables?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
+    public static List<VendorTokenLootTables> GetVendorTokenLootTablesByMachine(uint machineId)
+    {
+        return _vendorTokenLootTables != null 
+            ? _vendorTokenLootTables.Where(kvp => kvp.Key.Key == machineId).SelectMany(kvp => kvp.Value).ToList() 
+            : [];
+    }
     public static List<VendorTokenDisplayItems> GetVendorTokenDisplayItems(uint machineId, uint keyItemId) => _vendorTokenDisplayItems?.GetValueOrDefault(new KeyValuePair<uint, uint>(machineId, keyItemId)) ?? [];
+    public static List<ItemModuleSlots> GetItemModuleSlots(uint itemId) => _itemModuleSlots?.GetValueOrDefault(itemId) ?? [];
+    public static ItemModule GetItemModule(uint id) => _itemModules?.GetValueOrDefault(id);
+    public static ItemModuleType GetItemModuleType(uint id) => _itemModuleTypes?.GetValueOrDefault(id);
 
     // dbfabrication
     public static Recipe GetRecipe(uint id) => _recipes.GetValueOrDefault(id);
@@ -947,6 +1114,8 @@ public class SDBInterface
     internal static void SetMissionGiversForTesting(Dictionary<uint, List<MissionGiver>> givers) => _missionGivers = givers;
     internal static void SetMissionWaypointsForTesting(Dictionary<uint, MissionWaypoint> waypoints) => _missionWaypoints = waypoints;
     internal static void SetMissionObjectivesForTesting(Dictionary<uint, List<MissionObjective>> objectives) => _missionObjectives = objectives;
+    internal static void SetMissionChainsForTesting(Dictionary<uint, List<MissionChains>> chains) => _missionChains = chains;
+    internal static void SetGoldenPathForTesting(Dictionary<uint, List<GoldenPath>> goldenPath) => _goldenPath = goldenPath;
     internal static void SetMonstersForTesting(Dictionary<uint, Monster> monsters) => _monster = monsters;
     internal static void SetRootItemsForTesting(Dictionary<uint, RootItem> rootItems) => _rootItem = rootItems;
     internal static void SetTinyObjectsForTesting(Dictionary<uint, TinyObject> tinyObjects) => _tinyObject = tinyObjects;
@@ -971,5 +1140,19 @@ public class SDBInterface
         _vendorTokenKeyItems = keyItems ?? [];
         _vendorTokenLootTables = lootTables ?? [];
         _vendorTokenDisplayItems = displayItems ?? [];
+    }
+
+    /// <summary>AUDIT pass 9: lets tests that replace the module tables put the real ones back (test isolation).</summary>
+    internal static (Dictionary<uint, List<ItemModuleSlots>> Slots, Dictionary<uint, ItemModule> Modules, Dictionary<uint, ItemModuleType> Types) GetItemModuleTablesForTesting()
+        => (_itemModuleSlots, _itemModules, _itemModuleTypes);
+
+    internal static void SetItemModulesForTesting(
+        Dictionary<uint, List<ItemModuleSlots>> slots = null,
+        Dictionary<uint, ItemModule> modules = null,
+        Dictionary<uint, ItemModuleType> types = null)
+    {
+        _itemModuleSlots = slots ?? [];
+        _itemModules = modules ?? [];
+        _itemModuleTypes = types ?? [];
     }
 }

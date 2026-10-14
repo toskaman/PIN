@@ -26,22 +26,23 @@ public static class DataUtils
             var zones = new ConcurrentDictionary<uint, Zone>();
 
             AddZone(zones, 12, "Nothing", 1461290341326u, new Vector3(-9.92f, 0.53f, 0.0f));
-            AddZone(zones, 162, "Diamond Head", 1461290341098u, new Vector3(-718.07f, 735.62f, 103.0f));
-            AddZone(zones, 448, "New Eden", 1461290346895u, new Vector3(176.65f, 250.13f, 491.94f), 17);
+            AddZone(zones, 162, "Diamond Head", 1461290341098u, new Vector3(-718.07f, 735.62f, 103.0f), 72);
+            AddZone(zones, 448, "New Eden", 1461290346895u, new Vector3(-380.0f, -428.0f, 428.5f), 23);
+            zones[448].POIs["copacabana"] = new Vector3(-380.0f, -428.0f, 428.5f);
             zones[448].POIs["watchtower"] = new Vector3(176.65f, 250.13f, 491.94f);
             zones[448].POIs["jacuzzi"] = new Vector3(-532.0f, -469.0f, 473.0f);
             AddZone(zones, 805, "Epicenter Melding Tornado Pocket", 1461290355101u, new Vector3(-112.39f, 60.02f, 536.0f));
             AddZone(zones, 844, "Omnidyne-M Prototype Stadium", 1461290362014u, new Vector3(-2.26f, -44.72f, 130.17f));
             AddZone(zones, 865, "Abyss - Melding Tornado Pocket", 1461290368902u, new Vector3(0.0f, 0.0f, 0.0f));
             AddZone(zones, 868, "Cinerarium", 1461290369176u, new Vector3(54.54f, -129.94f, 356.0f));
-            AddZone(zones, 1030, "Sertao", 1461290383710u, new Vector3(524.82f, -1110.16f, 773.0f));
+            AddZone(zones, 1030, "Sertao", 1461290383710u, new Vector3(524.82f, -1110.16f, 773.0f), 55);
             AddZone(zones, 1051, "Baneclaw Lair", 1461290384421u, new Vector3(-56.0f, -36.0f, 216.0f));
             AddZone(zones, 1069, "OP01_Operation_Miru", 1461290388635u, new Vector3(-253.31f, -238.03f, 60.5f));
             AddZone(zones, 1089, "OP03_Operation_The_ARES_Team", 1461290393342u, new Vector3(819.31f, 148.59f, 75.7f));
             AddZone(zones, 1093, "OP02_Operation_High_Tide", 1461290397267u, new Vector3(-811.53f, -749.51f, 45.4f));
             AddZone(zones, 1100, "M01_Mission_01_Everything_Is_Shadow", 1461290405259u, new Vector3(38.9f, 7.55f, 12.2f));
             AddZone(zones, 1104, "M02_Mission_02_Bathsheba", 1461290412668u, new Vector3(-222.88f, -25.55f, 401.4f));
-            AddZone(zones, 1003, "M03EMission_03_Crash_Down", 1423253380039u, new Vector3(2.49f, -139.21f, 93.4f));
+            AddZone(zones, 1003, "M03EMission_03_Crash_Down", 1461290373898u, new Vector3(2.49f, -139.21f, 93.4f));
             AddZone(zones, 1102, "M04_Mission_04_Razorwind", 1461290409497u, new Vector3(567.44f, -265.96f, 402.2f));
             AddZone(zones, 1117, "M05_Mission_05_No_Exit", 1461290428811u, new Vector3(-7.04f, 40.15f, 124.1f));
             AddZone(zones, 1113, "M06_Mission_06_Safe_House", 1461290423131u, new Vector3(-55.0f, 14.5f, 124.0f));
@@ -68,6 +69,19 @@ public static class DataUtils
 
             _zones = zones;
         }
+    }
+
+    /// <summary>QA 2026-10-14: zones a character may be sent to by content (TeleportInstance). Zone 12 "Nothing" is an
+    /// empty developer zone: the client loads it but never reports ready, so the character stayed "Loading" forever.
+    /// Unknown ids used to fall back silently to New Eden.</summary>
+    public static bool IsPlayableZone(uint id)
+    {
+        if (_zones == null)
+        {
+            Init();
+        }
+
+        return id != 12 && _zones.ContainsKey(id);
     }
 
     public static Zone GetZone(uint id)

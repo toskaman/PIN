@@ -17,4 +17,5 @@ public enum StatusCode : ushort
     Status11 = 11,
 
     PINError = 1000,
+    PINUnresolvedReward = 1001,
 }

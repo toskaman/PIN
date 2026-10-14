@@ -1,6 +1,7 @@
 using AeroMessages.GSS.Character.Event;
 using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.aptfs;
+using Shared.Udp;
 
 namespace GameServer.Systems.Aptitude.Commands.Movement;
 
@@ -20,7 +21,7 @@ public class OrientationLockCommand : Command, ICommand
 
         if (target is CharacterEntity)
         {
-            context.Actives.Add(this, null);
+            context.Actives[this] = null;
         }
 
         result.SetPass();

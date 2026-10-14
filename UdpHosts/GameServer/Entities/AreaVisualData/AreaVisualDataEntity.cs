@@ -34,6 +34,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
     {
         AeroEntityId = new EntityId() { Backing = EntityId, ControllerId = Controller.AreaVisualData };
         Position = position;
+        InitObserverView();
     }
 
     public ScopeBubbleInfoData ScopeBubble { get; set; } = new ScopeBubbleInfoData()
@@ -205,6 +206,37 @@ public sealed class AreaVisualDataEntity : BaseEntity
         return list;
     }
 
+    public MapMarkerData? GetMapMarker(uint index)
+    {
+        if (AreaVisualData_MapMarkerView == null || index >= MaxMarkersCount)
+        {
+            return null;
+        }
+
+        var prop = AreaVisualData_MapMarkerView.GetType().GetProperty($"MapMarkers_{index}Prop");
+        return prop?.GetValue(AreaVisualData_MapMarkerView) as MapMarkerData?;
+    }
+
+    public List<(uint Index, MapMarkerData Data)> GetAllMapMarkers()
+    {
+        var list = new List<(uint Index, MapMarkerData Data)>();
+        if (AreaVisualData_MapMarkerView == null)
+        {
+            return list;
+        }
+
+        for (uint i = 0; i < MaxMarkersCount; i++)
+        {
+            var data = GetMapMarker(i);
+            if (data != null)
+            {
+                list.Add((i, data.Value));
+            }
+        }
+
+        return list;
+    }
+
     public void AddMapMarker(MapMarkerData data)
     {
         uint index = GetFreeMarkerIndex();
@@ -316,7 +348,13 @@ public sealed class AreaVisualDataEntity : BaseEntity
         {
             bool hasFlags = IsArrayPropertyEmpty(AreaVisualData_ObserverView, "ContextFlags", MaxFlagCount);
             bool hasTeams = IsArrayPropertyEmpty(AreaVisualData_ObserverView, "ContextTeams", MaxTeamCount);
-            if (!hasFlags && !hasTeams)
+            bool hasOtherViews = AreaVisualData_ForceShieldView != null
+                || AreaVisualData_LootObjectView != null
+                || AreaVisualData_MapMarkerView != null
+                || AreaVisualData_ParticleEffectsView != null
+                || AreaVisualData_TinyObjectView != null;
+
+            if (!hasFlags && !hasTeams && !hasOtherViews)
             {
                 AreaVisualData_ObserverView = null;
             }
@@ -380,7 +418,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
         return haveObserver || haveShield || haveLoot || haveMarker || haveParticle || haveTiny;
     }
 
-    private void InitObserverView()
+    public void InitObserverView()
     {
         if (AreaVisualData_ObserverView != null)
         {
@@ -397,6 +435,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
             return;
         }
 
+        InitObserverView();
         AreaVisualData_ParticleEffectsView = new ParticleEffectsView();
     }
 
@@ -407,6 +446,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
             return;
         }
 
+        InitObserverView();
         AreaVisualData_MapMarkerView = new MapMarkerView() { PositionProp = Position };
     }
 
@@ -417,6 +457,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
             return;
         }
 
+        InitObserverView();
         AreaVisualData_TinyObjectView = new TinyObjectView();
     }
 
@@ -427,6 +468,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
             return;
         }
 
+        InitObserverView();
         AreaVisualData_LootObjectView = new LootObjectView();
     }
 
@@ -437,6 +479,7 @@ public sealed class AreaVisualDataEntity : BaseEntity
             return;
         }
 
+        InitObserverView();
         AreaVisualData_ForceShieldView = new ForceShieldView() { PositionProp = Position };
     }
 

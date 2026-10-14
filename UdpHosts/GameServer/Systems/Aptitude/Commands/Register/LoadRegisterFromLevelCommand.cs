@@ -26,7 +26,7 @@ public class LoadRegisterFromLevelCommand : Command, ICommand
 
             context.Register = AbilitySystem.RegistryOp(
                 context.Register,
-                initiator.Character_BaseController.LevelProp,
+                initiator.Character_BaseController?.LevelProp ?? (byte)initiator.CurrentLevel,
                 (Operand)Params.Regop);
 
             result.SetPass();
@@ -41,7 +41,8 @@ public class LoadRegisterFromLevelCommand : Command, ICommand
 
         context.Register = AbilitySystem.RegistryOp(
             context.Register,
-            character.Character_BaseController.LevelProp,
+            // AUDIT FIX: NPCs have no BaseController (NullReferenceException in runtime audit, ability 36047).
+            character.Character_BaseController?.LevelProp ?? (byte)character.CurrentLevel,
             (Operand)Params.Regop);
 
         result.SetPass();

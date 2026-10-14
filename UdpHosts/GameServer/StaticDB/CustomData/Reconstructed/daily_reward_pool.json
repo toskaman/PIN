@@ -1,0 +1,128 @@
+[
+  {
+    "item_id": 92893,
+    "ability_id": 37416,
+    "name": "\u002B20% XP for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93675,
+    "ability_id": 37419,
+    "name": "\u002B5% XP for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93676,
+    "ability_id": 37418,
+    "name": "\u002B10% XP for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93677,
+    "ability_id": 37417,
+    "name": "\u002B15% XP for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93678,
+    "ability_id": 37423,
+    "name": "\u002B5% XP for the next 30 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93679,
+    "ability_id": 37422,
+    "name": "\u002B10% XP for the next 30 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93680,
+    "ability_id": 37421,
+    "name": "\u002B15% XP for the next 30 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93681,
+    "ability_id": 37420,
+    "name": "\u002B20% XP for the next 30 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93682,
+    "ability_id": 37427,
+    "name": "\u002B5% XP for the next 15 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93683,
+    "ability_id": 37426,
+    "name": "\u002B10% XP for the next 15 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93684,
+    "ability_id": 37425,
+    "name": "\u002B15% XP for the next 15 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 93685,
+    "ability_id": 37424,
+    "name": "\u002B20% XP for the next 15 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96757,
+    "ability_id": 37614,
+    "name": "\u002B5% CY for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96758,
+    "ability_id": 37615,
+    "name": "\u002B10% CY for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96759,
+    "ability_id": 37616,
+    "name": "\u002B5% Reputation for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96760,
+    "ability_id": 37617,
+    "name": "\u002B10% Reputation for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96769,
+    "ability_id": 37619,
+    "name": "\u002B10% XP, CY, and Reputation for the next 60 minutes",
+    "retail_stage": 1
+  },
+  {
+    "item_id": 96770,
+    "ability_id": 37620,
+    "name": "\u002B10% XP, \u002B5% CY and Reputation for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96771,
+    "ability_id": 37621,
+    "name": "\u002B5% XP, CY, and Reputation for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 96772,
+    "ability_id": 37622,
+    "name": "\u002B5% XP and CY for the next 60 minutes",
+    "retail_stage": -1
+  },
+  {
+    "item_id": 124612,
+    "ability_id": 39754,
+    "name": "\u002B10% CY for the next 15 minutes",
+    "retail_stage": 0
+  }
+]

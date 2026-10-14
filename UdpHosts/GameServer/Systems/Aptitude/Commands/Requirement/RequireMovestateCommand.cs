@@ -72,10 +72,23 @@ public class RequireMovestateCommand : Command, ICommand
             {
                 cmdResult = true;
             }
+
+            // Launch grace period for glider states: while character is being launched upward or within 4s grace period,
+            // do not fail glider requirement so Effect 3418 remains active until client enters Glider movestate.
+            // Uses server-side GliderActivationTime (ulong) set by ForcePushCommand — avoids client/server clock drift.
+            if (!cmdResult && (Params.Gliding == 1 || Params.Thruster == 1 || Params.Stall == 1 || Params.Falling == 1))
+            {
+                if (context.Shard != null
+                    && character.GliderActivationTime > 0
+                    && context.Shard.CurrentTimeLong < character.GliderActivationTime + 4000)
+                {
+                    cmdResult = true;
+                }
+            }
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(RequireMovestateCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(RequireMovestateCommand), Params.Id);
             cmdResult = false;
         }
 

@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -76,13 +76,64 @@ public class VendorService
     {
         return _vendorCatalogs.GetOrAdd(terminalId, id =>
         {
-            var defaultProducts = CreateDefaultVendorProducts(id);
+            // 1. Tenter de charger depuis les VendorTokenLootTables (Voucher Vendors)
+            var tokenLootTables = SDBInterface.GetVendorTokenLootTablesByMachine(id);
+            if (tokenLootTables != null && tokenLootTables.Count > 0)
+            {
+                var products = new List<VendorProduct>();
+                uint index = 0;
+                foreach (var entry in tokenLootTables)
+                {
+                    var items = _shard.Loot.GetAllLootTableItems(entry.LootTableId);
+                    foreach (var item in items)
+                    {
+                        var productGuid = ((ulong)id << 32) | (index + 1);
+                        var priceGuid = productGuid ^ 0xFEED;
+                        
+                        uint scaledQty = Math.Max(1u, (uint)Math.Round(item.Quantity * (entry.LootTableScale > 0 ? entry.LootTableScale : 1f)));
+
+                        products.Add(new VendorProduct
+                        {
+                            GUID = productGuid,
+                            SdbId = item.SdbId,
+                            Quantity = scaledQty,
+                            Duration = 0,
+                            Priority = (byte)index,
+                            Restrictions = [],
+                            Prices = [
+                                new VendorProductPrice
+                                {
+                                    GUID = priceGuid,
+                                    CurrencyType = "item",
+                                    CurrencyRemoteId = entry.KeyItemId,
+                                    Amount = 1
+                                }
+                            ]
+                        });
+                        index++;
+                    }
+                }
+                
+                return new VendorProductsResponse
+                {
+                    VendorId = id,
+                    Id = id,
+                    RemoteId = id,
+                    Title = "Voucher Vendor",
+                    FactionId = 0,
+                    FactionDiscounts = [],
+                    Products = products.ToArray()
+                };
+            }
+
+            // 2. Fallback sur les catalogues rÃ©gionaux hardcodÃ©s
+            var (title, defaultProducts) = CreateRegionalVendorCatalog(id);
             return new VendorProductsResponse
             {
                 VendorId = id,
                 Id = id,
                 RemoteId = id,
-                Title = "Accord Supply Officer",
+                Title = title,
                 FactionId = 0,
                 FactionDiscounts = [],
                 Products = defaultProducts
@@ -187,7 +238,7 @@ public class VendorService
         var machineId = request.Unk3;
         var keyItemId = request.Unk4;
 
-        // Action 3 is COMMIT (finalize roll — client already has rewards, just ACK)
+        // Action 3 is COMMIT (finalize roll â€” client already has rewards, just ACK)
         if (action == TokenMachineAction.Commit)
         {
             return new VendorTokenMachineResponse
@@ -282,23 +333,74 @@ public class VendorService
         };
     }
 
-    private static VendorProduct[] CreateDefaultVendorProducts(uint terminalId)
+    private static (string Title, VendorProduct[] Products) CreateRegionalVendorCatalog(uint terminalId)
     {
-        // Standard Accord Supply Catalog: Thumper, Glider, Medikit, Ammo, Sonic Detonator, Crystite Resonator
-        (uint sdbId, uint quantity, uint crystiteCost)[] catalogItems =
-        [
-            (76331, 1, 100),  // Personal Thumper
-            (76132, 1, 150),  // Glider Pad Calldown
-            (76164, 5, 50),   // Accord Health Pack
-            (76228, 5, 50),   // Accord Ammo Pack
-            (75772, 10, 25),  // Sonic Detonators
-            (75257, 1, 200)   // Crystite Resonator
-        ];
+        // Outpost-specific thematic catalogs and regional currencies per Vendor.lua:44
+        string title;
+        (uint sdbId, uint quantity, string currencyType, uint currencyRemoteId, uint amount)[] items;
+
+        switch (terminalId)
+        {
+            case 2: // Thump Dump / Dredge Mining Outpost
+                title = "Thump Dump Mining Quartermaster";
+                items =
+                [
+                    (76331, 1, "crystite", 10, 100), // Personal Thumper
+                    (76332, 1, "crystite", 10, 300), // Medium Thumper
+                    (75257, 1, "crystite", 10, 150), // Crystite Resonator
+                    (75772, 10, "accord_merit_point", 80404, 5), // Sonic Detonators (AMP)
+                    (76228, 5, "crystite", 10, 50), // Accord Ammo Pack
+                    (76164, 5, "crystite", 10, 50), // Accord Health Pack
+                ];
+                break;
+
+            case 3: // Sunken Harbor Combat Depot
+                title = "Sunken Harbor Combat Supplier";
+                items =
+                [
+                    (76132, 1, "credits", 30101, 10), // Glider Pad Calldown (Credits)
+                    (76132, 1, "crystite", 10, 150), // Glider Pad Calldown (Crystite)
+                    (76164, 5, "crystite", 10, 50), // Accord Health Pack
+                    (76228, 5, "crystite", 10, 50), // Accord Ammo Pack
+                    (75772, 10, "credits", 30101, 5), // Sonic Detonators (Credits)
+                    (76331, 1, "crystite", 10, 100), // Personal Thumper
+                ];
+                break;
+
+            case 4: // Devil's Tusk Warfront Logistics
+                title = "Devil's Tusk Warfront Logistics";
+                items =
+                [
+                    (76332, 1, "accord_merit_point", 80404, 25), // Medium Thumper (AMP)
+                    (76132, 1, "accord_merit_point", 80404, 15), // Glider Pad (AMP)
+                    (76164, 10, "crystite", 10, 90), // Bulk Health Pack
+                    (76228, 10, "crystite", 10, 90), // Bulk Ammo Pack
+                    (75257, 2, "accord_merit_point", 80404, 10), // Resonators (AMP)
+                    (75772, 20, "crystite", 10, 45), // Bulk Sonic Detonators
+                ];
+                break;
+
+            case 1:
+            case 60: // Copacabana Accord Command / NPE Vendor
+            default:
+                title = "Accord Supply Officer";
+                items =
+                [
+                    (76331, 1, "crystite", 10, 100), // Personal Thumper
+                    (76132, 1, "crystite", 10, 150), // Glider Pad Calldown
+                    (76164, 5, "crystite", 10, 50), // Accord Health Pack
+                    (76228, 5, "crystite", 10, 50), // Accord Ammo Pack
+                    (75772, 10, "crystite", 10, 25), // Sonic Detonators
+                    (75257, 1, "crystite", 10, 200), // Crystite Resonator
+                    (76132, 1, "pilot_token", 78038, 1), // Glider Pad (Pilot Token)
+                ];
+                break;
+        }
 
         var products = new List<VendorProduct>();
-        for (uint i = 0; i < catalogItems.Length; i++)
+        for (uint i = 0; i < items.Length; i++)
         {
-            var item = catalogItems[i];
+            var item = items[i];
             var productGuid = ((ulong)terminalId << 32) | (i + 1);
             var priceGuid = productGuid ^ 0xFEED;
 
@@ -315,14 +417,25 @@ public class VendorService
                     new VendorProductPrice
                     {
                         GUID = priceGuid,
-                        CurrencyType = "crystite",
-                        CurrencyRemoteId = 10,
-                        Amount = item.crystiteCost
+                        CurrencyType = item.currencyType,
+                        CurrencyRemoteId = item.currencyRemoteId,
+                        Amount = item.amount
                     }
                 ]
             });
         }
 
-        return products.ToArray();
+        return (title, products.ToArray());
+    }
+
+    private static VendorProduct[] CreateDefaultVendorProducts(uint terminalId)
+    {
+        return CreateRegionalVendorCatalog(terminalId).Products;
+    }
+
+    public void Tick(double deltaTime, ulong currentTime, System.Threading.CancellationToken ct)
+    {
+        // Process time-gated components for this service
     }
 }
+

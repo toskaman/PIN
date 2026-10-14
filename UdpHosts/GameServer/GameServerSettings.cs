@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Aero.Protocol;
 using Serilog.Core;
 using Serilog.Events;
@@ -110,4 +110,92 @@ public class GameServerSettings
     ///    Batch multiple outgoing game messages into a single packet (up to the MTU budget).
     /// </summary>
     public bool BatchOutgoingPackets { get; set; } = true;
+
+    /// <summary>
+    ///    PIN RECONSTRUCTION AUDIT FIX (M-13): SQL Node Number used in snowflake-style server ID
+    ///    generation. Corresponds to the database node assigned to this server instance.
+    ///    Range: 0-1023 (10 bits). Default: 1 (single-server setup).
+    ///    Reference: https://gist.github.com/SilentCLD/881839a9f45578f1618db012fc789a71
+    /// </summary>
+    public ushort SqlNodeNumber { get; set; } = 1;
+
+    /// <summary>
+    ///    Release gate 2026-09-28: host one shard per zone (and one per party for instance zones) instead of
+    ///    switching the single shard's zone for everybody. Disable only to fall back to the legacy single-shard mode.
+    /// </summary>
+    public bool MultiShardZones { get; set; } = true;
+
+    /// <summary>
+    ///    Create the open-world shards (New Eden, Sertao, Devil's Tusk) at startup so zone changes need no load.
+    /// </summary>
+    public bool PreloadOpenWorldZones { get; set; } = true;
+
+    /// <summary>
+    ///    An instance shard (dungeon/raid) with no player for this long is stopped and released.
+    /// </summary>
+    public int InstanceIdleTimeoutSeconds { get; set; } = 120;
+
+    /// <summary>
+    ///    Round 6 (release security): character names allowed to run admin commands from the Admin chat channel
+    ///    (createitem, teleport, spawn...).
+    /// </summary>
+    public string[] AdminCharacterNames { get; set; } = [];
+
+    /// <summary>
+    ///    Release 2026-10-03: account UIDs (the "Uid" field of ServerData/accounts.json) allowed to run admin commands.
+    ///    In strict account mode this is the only accepted grant: character names can be chosen by any player.
+    /// </summary>
+    public string[] AdminAccountUids { get; set; } = [];
+
+    /// <summary>Release 2026-10-03: maximum simultaneous UDP sessions on this game server.</summary>
+    public int MaxClients { get; set; } = 1000;
+
+    /// <summary>Release 2026-10-03: maximum simultaneous UDP sessions from one IP address (players behind one NAT).</summary>
+    public int MaxSessionsPerAddress { get; set; } = 16;
+
+    /// <summary>Release 2026-10-03: maximum sessions that have not completed the Matrix Login yet.</summary>
+    public int MaxPendingSessions { get; set; } = 128;
+
+    /// <summary>Release 2026-10-03: a session without Login is evicted after this many seconds of silence.</summary>
+    public int PendingSessionTimeoutSeconds { get; set; } = 15;
+
+    /// <summary>
+    ///    Development convenience: every character may run admin chat commands. Must stay false on a public server.
+    /// </summary>
+    public bool AdminCommandsForEveryone { get; set; }
+
+    /// <summary>
+    ///    Enable the local admin_command.txt test bridge. Disabled by default for release servers.
+    /// </summary>
+    public bool EnableLocalAdminCommandBridge { get; set; }
+
+    /// <summary>
+    ///    TestDrive (2026-10-03): start the loopback hub that drives the real client in tandem with this server
+    ///    (see Docs/TESTDRIVE.md). Development/test only - keep false on a public server. Environment variable
+    ///    PIN_TESTDRIVE_ENABLE=1 overrides it for a test run without editing App.config.
+    /// </summary>
+    public bool EnableTestDrive { get; set; }
+
+    /// <summary>TestDrive hub TCP port (PIN_TESTDRIVE_PORT overrides).</summary>
+    public int TestDrivePort { get; set; } = 4499;
+
+    /// <summary>TestDrive shared secret; empty = random per run, written to %TEMP%\pin_testdrive_hub.json (PIN_TESTDRIVE_TOKEN overrides).</summary>
+    public string TestDriveToken { get; set; } = string.Empty;
+
+    /// <summary>TestDrive bind address; loopback by default (PIN_TESTDRIVE_BIND overrides).</summary>
+    public string TestDriveBindAddress { get; set; } = "127.0.0.1";
+
+    /// <summary>Record every client/server protocol message into the TestDrive timeline (PIN_TESTDRIVE_WIRETAP overrides).</summary>
+    public bool TestDriveWireTap { get; set; } = true;
+
+    /// <summary>Wire tap detail: 0 names only, 1 message fields, 2 view/controller deltas too.</summary>
+    public int TestDriveWireDetail { get; set; } = 1;
+
+    /// <summary>Copy of these settings for a shard that hosts <paramref name="zoneId"/>.</summary>
+    public GameServerSettings CloneForZone(uint zoneId)
+    {
+        var copy = (GameServerSettings)MemberwiseClone();
+        copy.ZoneId = zoneId;
+        return copy;
+    }
 }

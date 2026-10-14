@@ -42,6 +42,9 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
 
             if (ActiveEffects[i]?.Effect.Id == effect.Id)
             {
+                // AUDIT: any re-application refreshes a replenishable duration.
+                MarkReplenished(ActiveEffects[i]);
+
                 if (ActiveEffects[i].Stacks < effect.MaxStackCount)
                 {
                     ActiveEffects[i].Stacks += 1;
@@ -68,8 +71,10 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
             Context = context,
             Time = Shard.CurrentTime,
             Stacks = 1,
-            Index = firstFreeIndex
+            Index = firstFreeIndex,
+            LastReplenishTime = Shard.CurrentTime,
         };
+        context.EffectState = state;
 
         ActiveEffects[firstFreeIndex] = state;
 
@@ -88,12 +93,49 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
         return state;
     }
 
+    /// <summary>AUDIT: returns the active instance of an effect, or null.</summary>
+    public EffectState FindEffect(uint effectId)
+    {
+        for (byte i = 0; i < MaxEffectCount; i++)
+        {
+            if (ActiveEffects[i]?.Effect.Id == effectId)
+            {
+                return ActiveEffects[i];
+            }
+        }
+
+        return null;
+    }
+
+    public void MarkReplenished(EffectState state)
+    {
+        uint now = Shard.CurrentTime;
+        if (state.LastReplenishTime != 0 && now > state.LastReplenishTime)
+        {
+            state.ReplenishInterval = now - state.LastReplenishTime;
+        }
+
+        state.LastReplenishTime = now;
+    }
+
     public void ClearEffect(EffectState state)
     {
         ActiveEffects[state.Index] = null;
         var time = unchecked((ushort)state.Context.Shard.CurrentTime);
         ClearStatusEffect(state.Index, time, state.Effect.Id);
         Shard.EntityMan.FlushChanges(this); // Force flush so that we communicate every change
+    }
+
+    public void ClearAllActiveEffects()
+    {
+        for (byte i = 0; i < MaxEffectCount; i++)
+        {
+            var state = ActiveEffects[i];
+            if (state != null)
+            {
+                Shard.Abilities.DoRemoveEffect(state);
+            }
+        }
     }
 
     public abstract void SetStatusEffect(byte index, ushort time, StatusEffectData data);

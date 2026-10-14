@@ -1,4 +1,5 @@
-﻿using GameServer.Entities.Character;
+using GameServer.Entities.Character;
+using GameServer.Entities.Deployable;
 using GameServer.Enums;
 using GameServer.StaticDB.Records.apt;
 
@@ -16,16 +17,19 @@ public class LoadRegisterFromResourceCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // todo: meaning of Params.RegisterVal_0 - RegisterVal_10
-        if (context.Self is not CharacterEntity character)
+        var character = (context.Self as CharacterEntity)
+            ?? (context.Initiator as CharacterEntity)
+            ?? ((context.Self as DeployableEntity)?.Owner as CharacterEntity);
+
+        uint qty = 0;
+        if (character?.Player?.Inventory != null)
         {
-            result.SetFail();
-            return;
+            qty = character.Player.Inventory.GetResourceQuantity(Params.ResourceId);
         }
 
         context.Register = AbilitySystem.RegistryOp(
             context.Register,
-            character.Player.Inventory.GetResourceQuantity(Params.ResourceId),
+            qty,
             (Operand)Params.Regop);
 
         result.SetPass();

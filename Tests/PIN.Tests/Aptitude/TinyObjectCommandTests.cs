@@ -17,8 +17,13 @@ using Xunit;
 
 namespace PIN.Tests.Aptitude;
 
-public class TinyObjectCommandTests
+[Collection("StaticDB")]
+public class TinyObjectCommandTests : System.IDisposable
 {
+    private readonly PIN.Tests.TestHelpers.SdbTableGuard _sdbGuard = new();
+
+    public void Dispose() => _sdbGuard.Dispose(); // restore the real tables (pass 9)
+
     [Fact]
     public void TinyObjectCreateCommand_SpawnsTinyObjectAndAddsToContainer()
     {

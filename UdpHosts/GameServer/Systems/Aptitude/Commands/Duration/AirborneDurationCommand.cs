@@ -20,7 +20,21 @@ public class AirborneDurationCommand : Command, ICommand
         bool cmdResult = false;
         if (target is CharacterEntity character)
         {
-            cmdResult = character.IsAirborne;
+            var movestate = character.MovementStateContainer.Movestate;
+            bool isGliding = movestate is Movestate.Glider or Movestate.GliderThrusters or Movestate.GliderStalling;
+            bool isAirborne = character.IsAirborne || isGliding;
+
+            // Grace period right after a glider pad launch: ForcePushCommand stamps character.GliderActivationTime
+            // using the server ulong clock (CurrentTimeLong). We compare against the same clock here to avoid
+            // client-clock / server-clock drift that made the old InitTime-based guard unreliable.
+            if (!isAirborne && context.Shard != null
+                && character.GliderActivationTime > 0
+                && context.Shard.CurrentTimeLong < character.GliderActivationTime + 4000)
+            {
+                isAirborne = true;
+            }
+
+            cmdResult = isAirborne;
         }
 
         if (Params.Negate == 1)

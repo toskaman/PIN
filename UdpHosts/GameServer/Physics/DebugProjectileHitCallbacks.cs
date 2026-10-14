@@ -27,7 +27,7 @@ public struct DebugProjectileHitCallbacks
                 Direction = rayVector,
             }
         };
-        if (source.IsPlayerControlled && source.Player.Preferences.DebugWeapon > 0)
+        if (source != null && source.IsPlayerControlled && source.Player?.Preferences?.DebugWeapon > 0)
         {
             source.Player.NetChannels[ChannelType.ReliableGss].SendMessage(msg, source.EntityId);
         }
@@ -46,7 +46,7 @@ public struct DebugProjectileHitCallbacks
                 Direction = normal,
             }
         };
-        if (source.IsPlayerControlled && source.Player.Preferences.DebugWeapon > 0)
+        if (source != null && source.IsPlayerControlled && source.Player?.Preferences?.DebugWeapon > 0)
         {
             source.Player.NetChannels[ChannelType.ReliableGss].SendMessage(msg, source.EntityId);
         }
@@ -65,7 +65,7 @@ public struct DebugProjectileHitCallbacks
                 Direction = normal,
             }
         };
-        if (source.IsPlayerControlled && source.Player.Preferences.DebugWeapon > 0)
+        if (source != null && source.IsPlayerControlled && source.Player?.Preferences?.DebugWeapon > 0)
         {
             source.Player.NetChannels[ChannelType.ReliableGss].SendMessage(msg, source.EntityId);
         }
@@ -94,7 +94,7 @@ public struct DebugProjectileHitCallbacks
                 HaveRagdoll = 0,
             }
         };
-        if (source.IsPlayerControlled && source.Player.Preferences.DebugWeapon > 0)
+        if (source != null && source.IsPlayerControlled && source.Player?.Preferences?.DebugWeapon > 0)
         {
             source.Player.NetChannels[ChannelType.ReliableGss].SendMessage(msg, source.EntityId);
         }
@@ -113,7 +113,7 @@ public struct DebugProjectileHitCallbacks
                 Direction = direction,
             }
         };
-        if (source.IsPlayerControlled && source.Player.Preferences.DebugWeapon > 0)
+        if (source != null && source.IsPlayerControlled && source.Player?.Preferences?.DebugWeapon > 0)
         {
             source.Player.NetChannels[ChannelType.ReliableGss].SendMessage(msg, source.EntityId);
         }

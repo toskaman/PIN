@@ -71,9 +71,7 @@ public class TagfileDictionaryParser
     {
         ct.ThrowIfCancellationRequested();
 
-        using var stream = new MemoryStream(data);
-        using var reader = new BinaryReader(stream);
-        var binary = TagfileParser.ParseTagfile(reader);
+        var binary = TagfileParser.ParseTagfile(data);
 
         var processed = new List<TagfileDictObject>();
         var raw = new List<TagfileDictObject>();
@@ -241,7 +239,7 @@ public class TagfileDictionaryParser
 
     private static int ExtractIntValue(object? value)
     {
-        if (value is ValueTuple<uint, bool> vt)
+        if (value is ValueTuple<ulong, bool> vt)
         {
             return (int)ConvertIntValue(vt, null);
         }
@@ -271,7 +269,7 @@ public class TagfileDictionaryParser
             return null;
         }
 
-        if (value is ValueTuple<uint, bool> vb)
+        if (value is ValueTuple<ulong, bool> vb)
         {
             return ConvertIntValue(vb, typeInfo);
         }
@@ -301,6 +299,41 @@ public class TagfileDictionaryParser
             return ConvertArray(arr, typeInfo);
         }
 
+        if (value is long[] lArr)
+        {
+            return new List<long>(lArr);
+        }
+
+        if (value is System.Numerics.Vector4[] v4Arr)
+        {
+            var res = new List<List<double>>();
+            foreach (var v in v4Arr)
+            {
+                res.Add([v.X, v.Y, v.Z, v.W]);
+            }
+            return res;
+        }
+
+        if (value is float[] fArr)
+        {
+            var res = new List<long>();
+            foreach (var fItem in fArr)
+            {
+                res.Add((long)fItem);
+            }
+            return res;
+        }
+
+        if (value is byte[] bArr)
+        {
+            var res = new List<long>();
+            foreach (var bItem in bArr)
+            {
+                res.Add(bItem);
+            }
+            return res;
+        }
+
         if (value is byte b)
         {
             return b;
@@ -309,9 +342,9 @@ public class TagfileDictionaryParser
         return value;
     }
 
-    private static long ConvertIntValue((uint, bool) vb, TagfileMemberInfo? typeInfo)
+    private static long ConvertIntValue((ulong, bool) vb, TagfileMemberInfo? typeInfo)
     {
-        long val = vb.Item2 ? -vb.Item1 : vb.Item1;
+        long val = vb.Item2 ? -(long)vb.Item1 : (long)vb.Item1;
 
         if (typeInfo != null && typeInfo.Type.StartsWith("TYPE_U", StringComparison.InvariantCulture))
         {
@@ -344,7 +377,7 @@ public class TagfileDictionaryParser
         var result = new List<long>();
         foreach (var item in arr)
         {
-            if (item is ValueTuple<uint, bool> vb)
+            if (item is ValueTuple<ulong, bool> vb)
             {
                 result.Add(ConvertIntValue(vb, typeInfo));
             }

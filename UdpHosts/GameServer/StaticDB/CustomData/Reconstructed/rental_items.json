@@ -1,0 +1,65 @@
+[
+  {
+    "item": 142246,
+    "missing_ability": 41675,
+    "unlock": 139325,
+    "duration_seconds": 2592000,
+    "evidence": "item \u0027Activate Rental Ranger All-Terrian MGV 30 Days\u0027 \u2194 reusable item 139325 \u0027Rental Ranger All-Terrain MGV\u0027"
+  },
+  {
+    "item": 142255,
+    "missing_ability": 41666,
+    "unlock": 85426,
+    "duration_seconds": 86400,
+    "evidence": "item \u0027Activate Reusable Jump Pad 1 Day\u0027 \u2194 reusable item 85426 \u0027Reusable Jump Pad\u0027"
+  },
+  {
+    "item": 142256,
+    "missing_ability": 41665,
+    "unlock": 85426,
+    "duration_seconds": 259200,
+    "evidence": "item \u0027Activate Reusable Jump Pad 3 Day\u0027 \u2194 reusable item 85426 \u0027Reusable Jump Pad\u0027"
+  },
+  {
+    "item": 142257,
+    "missing_ability": 41663,
+    "unlock": 85426,
+    "duration_seconds": 604800,
+    "evidence": "item \u0027Activate Reusable Jump Pad 7 Day\u0027 \u2194 reusable item 85426 \u0027Reusable Jump Pad\u0027"
+  },
+  {
+    "item": 142259,
+    "missing_ability": 41664,
+    "unlock": 85426,
+    "duration_seconds": 2592000,
+    "evidence": "item \u0027Activate Reusable Jump Pad 30 Day\u0027 \u2194 reusable item 85426 \u0027Reusable Jump Pad\u0027"
+  },
+  {
+    "item": 142260,
+    "missing_ability": 41668,
+    "unlock": 85232,
+    "duration_seconds": 2592000,
+    "evidence": "item \u0027Activate Reusable Hoverpad 30 Day\u0027 \u2194 reusable item 85232 \u0027Reusable Hoverpad\u0027"
+  },
+  {
+    "item": 142261,
+    "missing_ability": 41667,
+    "unlock": 85232,
+    "duration_seconds": 604800,
+    "evidence": "item \u0027Activate Reusable Hoverpad 7 Day\u0027 \u2194 reusable item 85232 \u0027Reusable Hoverpad\u0027"
+  },
+  {
+    "item": 142262,
+    "missing_ability": 41669,
+    "unlock": 85232,
+    "duration_seconds": 259200,
+    "evidence": "item \u0027Activate Reusable Hoverpad 3 Day\u0027 \u2194 reusable item 85232 \u0027Reusable Hoverpad\u0027"
+  },
+  {
+    "item": 142264,
+    "missing_ability": 41671,
+    "unlock": 85232,
+    "duration_seconds": 86400,
+    "evidence": "item \u0027Activate Reusable Hoverpad 1 Day\u0027 \u2194 reusable item 85232 \u0027Reusable Hoverpad\u0027"
+  }
+]

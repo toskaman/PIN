@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace WebHost.ClientApi.Zones.Models;
 
@@ -30,8 +30,8 @@ public class ZoneSettings
     public bool IsPreviewZone { get; set; }
     public string DisplayedDesc { get; set; }
     public ZoneImages Images { get; set; }
-    public Array CertRequirements { get; set; }
-    public Array DifficultyLevels { get; set; }
+    public object[] CertRequirements { get; set; } = [];
+    public object[] DifficultyLevels { get; set; } = [];
 
     /*
      * public string name { get; set; }
@@ -42,20 +42,20 @@ public class ZoneSettings
 
 public class RewardWinner
 {
-    public Array Items { get; set; }
-    public Array Loots { get; set; }
+    public object[] Items { get; set; } = [];
+    public object[] Loots { get; set; } = [];
 }
 
 public class RewardLoser
 {
-    public Array Items { get; set; }
-    public Array Loots { get; set; }
+    public object[] Items { get; set; } = [];
+    public object[] Loots { get; set; } = [];
 }
 
 public class ZoneImages
 {
     public string Thumbnail { get; set; }
-    public Array Screenshot { get; set; }
+    public string[] Screenshot { get; set; } = [];
     public string Lfg { get; set; }
 }
 

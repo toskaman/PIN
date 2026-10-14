@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using WebHost.Store.Controllers;
@@ -13,7 +14,7 @@ public class StoreCatalogTests
 
     public StoreCatalogTests()
     {
-        _storeController = new StoreController(NullLogger<StoreController>.Instance);
+        _storeController = new StoreController(NullLogger<StoreController>.Instance, null!);
     }
 
     [Fact]
@@ -44,6 +45,38 @@ public class StoreCatalogTests
     public void Store_Index_ReturnsOk()
     {
         var result = _storeController.Index();
-        Assert.IsType<OkResult>(result);
+        Assert.NotNull(result);
+        Assert.Equal("text/html", result.ContentType);
+    }
+
+    [Theory]
+    [InlineData("frame_76133.png")]
+    [InlineData("frame_76337.png")]
+    [InlineData("inventory_expansion.png")]
+    [InlineData("redbean.png")]
+    public void Store_GetStoreIcon_ServesGameArt(string imageName)
+    {
+        var fileResult = Assert.IsType<FileContentResult>(_storeController.GetStoreIcon(imageName));
+        Assert.Equal("image/png", fileResult.ContentType);
+        byte[] expectedSig = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+        Assert.Equal(expectedSig, fileResult.FileContents.AsSpan(0, 8).ToArray());
+    }
+
+    [Fact]
+    public void Store_GetStoreIcon_RefusesUnknownOrTraversal()
+    {
+        Assert.IsType<NotFoundResult>(_storeController.GetStoreIcon("vip_30d.png"));
+        Assert.IsType<NotFoundResult>(_storeController.GetStoreIcon("..\\..\\appsettings.json"));
+    }
+
+    [Fact]
+    public void Store_Catalog_SellsOnlyRealProducts()
+    {
+        var products = (_storeController.GetProducts().Result as OkObjectResult)!.Value as List<StoreProduct>;
+        Assert.Equal(11, products!.Count);
+        foreach (var p in products)
+        {
+            Assert.True(p.SdbType == "inventory_expansion" || Shared.Common.Economy.StoreCatalog.IsFrameForSale((uint)p.SdbId), p.Name);
+        }
     }
 }

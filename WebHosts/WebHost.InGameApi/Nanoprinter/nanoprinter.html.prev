@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Nanoprinter</title>
+<style>
+/* Typeface: the client's own Eurostile LT Std, served from the installation's gui/fonts folder. */
+@font-face { font-family: 'FFUI'; src: url('/nanoprinter/assets/EurostileLTStd-Cn.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'FFUI'; src: url('/nanoprinter/assets/EurostileLTStd-BoldCn.otf') format('opentype'); font-weight: bold; }
+@font-face { font-family: 'FFUIDemi'; src: url('/nanoprinter/assets/EurostileLTStd-Demi.otf') format('opentype'); }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: transparent; overflow: hidden;
+  font-family: 'FFUI', "Arial Narrow", Arial, sans-serif;
+  color: #dfe8ef; font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  text-transform: uppercase;
+}
+
+#platform {
+  position: absolute; left: 50%; bottom: -40px; width: 600px; height: 200px; margin-left: -300px;
+  border-radius: 50%; border: 2px solid rgba(100, 200, 255, 0.4);
+  box-shadow: 0 0 50px rgba(70, 160, 255, 0.4), inset 0 0 80px rgba(50, 120, 200, 0.5);
+  background: radial-gradient(ellipse at 50% 50%, rgba(30, 80, 130, 0.6) 0%, rgba(10, 20, 30, 0.1) 70%);
+  transform: perspective(600px) rotateX(75deg);
+  transform-style: preserve-3d;
+}
+.platform-ring {
+  position: absolute; left: 10%; top: 10%; width: 80%; height: 80%;
+  border-radius: 50%; border: 1px dashed rgba(100, 200, 255, 0.5);
+  animation: spin 30s linear infinite;
+}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+.panel {
+  position: absolute;
+  background: linear-gradient(135deg, rgba(10, 18, 26, 0.85) 0%, rgba(4, 8, 12, 0.95) 100%);
+  border: 1px solid rgba(80, 140, 180, 0.4);
+  -webkit-clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px));
+  -webkit-filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
+  backdrop-filter: blur(4px);
+}
+.panelHead { font-family: 'FFUIDemi', 'FFUI', Arial, sans-serif;
+  background: linear-gradient(90deg, rgba(30, 60, 90, 0.8) 0%, rgba(10, 20, 30, 0) 100%);
+  border-bottom: 1px solid rgba(100, 180, 255, 0.5);
+  padding: 6px 12px; font-size: 15px; letter-spacing: 2px; color: #76c0ff;
+  text-shadow: 0 0 5px rgba(100, 180, 255, 0.5);
+}
+
+/* ---------- left: nanoprints ---------- */
+#nano { left: 30px; top: 30px; width: 320px; bottom: 160px; }
+#filterWrap { padding: 10px; }
+#filterWrap input {
+  width: 100%; box-sizing: border-box; background: rgba(5, 15, 25, 0.6);
+  border: 1px solid rgba(80, 120, 160, 0.4); color: #f2aa2e;
+  font-family: inherit; font-size: 14px; padding: 6px 10px; outline: 0;
+  transition: all 0.2s; text-transform: uppercase;
+}
+#filterWrap input:focus { border-color: #f2aa2e; box-shadow: 0 0 8px rgba(242, 170, 46, 0.4); }
+#tree { height: calc(100% - 85px); overflow-y: auto; padding: 4px 10px; line-height: 20px; }
+#tree::-webkit-scrollbar { width: 6px; }
+#tree::-webkit-scrollbar-thumb { background: rgba(80, 140, 180, 0.5); border-radius: 3px; }
+.cat { color: #8cb6d4; cursor: pointer; font-weight: bold; margin-top: 8px; text-shadow: 0 0 4px rgba(140,182,212,0.4); font-size: 15px; }
+.item { color: #5cf25c; cursor: pointer; padding-left: 16px; transition: all 0.1s; text-shadow: 0 0 3px rgba(92,242,92,0.3); }
+.item:hover { color: #a3fba3; text-shadow: 0 0 8px rgba(163,251,163,0.6); }
+.item.locked { color: #f2aa2e; text-shadow: 0 0 3px rgba(242,170,46,0.3); }
+.item.locked:hover { color: #ffd685; text-shadow: 0 0 8px rgba(255,214,133,0.6); }
+.item.sel { background: linear-gradient(90deg, rgba(80, 150, 200, 0.4) 0%, transparent 100%); color: #fff; text-shadow: 0 0 8px #fff; border-left: 3px solid #76c0ff; padding-left: 13px; }
+
+#queue { left: 30px; bottom: 30px; width: 320px; height: 110px; }
+.qRow { padding: 8px 12px; border-bottom: 1px solid rgba(40, 60, 80, 0.4); color: #a4bed1; font-size: 13px; }
+#wallet { position: absolute; left: 370px; bottom: 30px; font-size: 16px; color: #fff; text-shadow: 0 1px 3px #000; }
+.coin { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 14px 0 6px; vertical-align: -1px; }
+.coin.blue { background: #5cbeff; box-shadow: 0 0 8px #5cbeff; }
+.coin.red { background: #ff5747; box-shadow: 0 0 8px #ff5747; }
+
+/* ---------- right: description / constraints / stats ---------- */
+#desc { right: 30px; top: 30px; width: 280px; }
+#cons { right: 30px; top: 150px; width: 280px; }
+#stats { right: 30px; top: 290px; width: 280px; }
+#mfg { right: 30px; top: 480px; width: 280px; }
+.body { padding: 10px 12px; line-height: 20px; color: #d0e4f5; }
+.row { display: flex; justify-content: space-between; margin-bottom: 6px; border-bottom: 1px dotted rgba(80,120,160,0.3); padding-bottom: 2px; }
+.k { color: #8ab0cc; }
+.v { color: #fff; text-align: right; font-weight: bold; }
+.qc { color: #f2aa2e; text-shadow: 0 0 4px rgba(242,170,46,0.6); }
+
+#mfg select { width: 100%; box-sizing: border-box; background: rgba(5,15,25,0.8); color: #fff;
+  border: 1px solid rgba(80,140,180,0.5); font-family: inherit; font-size: 14px; padding: 6px; text-transform: uppercase; }
+
+/* ---------- centre ---------- */
+#itemName {
+  position: absolute; left: 370px; right: 330px; bottom: 230px; text-align: center;
+  font-size: 26px; color: #fff; letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(100, 200, 255, 0.8), 0 2px 4px #000;
+}
+#ingredients {
+  position: absolute; left: 370px; right: 330px; bottom: 130px;
+  display: flex; justify-content: center; gap: 12px;
+  perspective: 800px;
+}
+.ing {
+  width: 130px; background: rgba(10, 20, 30, 0.85);
+  border: 1px solid rgba(80, 150, 200, 0.5);
+  padding: 8px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transform: rotateX(15deg);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.ing:hover { transform: rotateX(0deg) scale(1.05); border-color: #76c0ff; box-shadow: 0 0 15px rgba(118,192,255,0.4); }
+.ingName { color: #a4bed1; min-height: 36px; line-height: 16px; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+.ingReq { color: #8ab0cc; }
+.ingAvail { color: #5cf25c; text-shadow: 0 0 3px rgba(92,242,92,0.4); }
+.ingAvail.missing { color: #ff5747; text-shadow: 0 0 3px rgba(255,87,71,0.4); }
+
+#buildBar { position: absolute; left: 370px; right: 330px; bottom: 65px; text-align: center; display: flex; justify-content: center; align-items: center; }
+#buildTime {
+  display: inline-block; background: #f2aa2e; color: #000; font-weight: bold; font-size: 18px;
+  padding: 6px 16px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 10px 100%);
+  box-shadow: 0 0 10px rgba(242,170,46,0.5); margin-right: 20px;
+}
+#manufacture {
+  display: inline-block; background: linear-gradient(180deg, #1ea81e 0%, #126b12 100%); color: #fff;
+  font-weight: bold; font-size: 18px; padding: 8px 24px; letter-spacing: 2px;
+  cursor: pointer; border: 1px solid #36d436;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  box-shadow: 0 0 15px rgba(30,168,30,0.5); transition: all 0.1s;
+}
+#manufacture:active { transform: scale(0.95); }
+#manufacture.disabled {
+  background: linear-gradient(180deg, #445 0%, #223 100%); border-color: #556; color: #889;
+  box-shadow: none; cursor: default;
+}
+
+#modeIcons { position: absolute; left: 370px; right: 330px; top: 18px; text-align: center; }
+.modeTab { display: inline-block; width: 92px; margin: 0 6px; cursor: pointer; text-align: center;
+  padding: 6px 0 4px 0; border-bottom: 2px solid rgba(80,140,180,0.25); opacity: 0.45;
+  transition: opacity 0.15s, border-color 0.15s; }
+.modeTab img { width: 34px; height: 34px; display: block; margin: 0 auto 3px auto; }
+.modeTab span { font-size: 12px; letter-spacing: 1px; color: #a4bed1; text-transform: uppercase; }
+.modeTab.on { opacity: 1; border-bottom-color: #76c0ff; }
+.modeTab.on span { color: #fff; text-shadow: 0 0 8px rgba(118,192,255,0.8); }
+.modeTab:hover { opacity: 0.85; }
+
+#erpBar { position: absolute; left: 370px; right: 330px; top: 104px; text-align: center; }
+.erp { display: inline-block; width: 128px; margin: 0 6px; text-align: left; }
+.erpLabel { font-size: 11px; letter-spacing: 1px; color: #8ab0cc; text-transform: uppercase; }
+.erpTrack { height: 6px; background: rgba(5,15,25,0.85); border: 1px solid rgba(80,140,180,0.45); margin: 2px 0 1px 0; }
+.erpFill { height: 100%; background: linear-gradient(90deg, #2f86c8, #76c0ff); box-shadow: 0 0 6px rgba(118,192,255,0.6); }
+.erpFill.over { background: linear-gradient(90deg, #a83020, #ff5747); box-shadow: 0 0 6px rgba(255,87,71,0.6); }
+.erpVal { font-size: 11px; color: #a4bed1; }
+#status { position: absolute; left: 370px; right: 330px; bottom: 35px; text-align: center; color: #f2aa2e; height: 18px; text-shadow: 0 0 4px rgba(242,170,46,0.6); font-size: 15px; }
+#version { position: absolute; right: 20px; bottom: 15px; font-size: 12px; color: rgba(100,150,200,0.4); }
+</style>
+</head>
+<body>
+<div id="platform"><div class="platform-ring"></div></div>
+
+<div class="panel" id="nano">
+  <div class="panelHead">NANOPRINTS</div>
+  <div id="filterWrap"><input id="search" type="text" placeholder="Enter Nanoprint Filter"></div>
+  <div id="tree"></div>
+</div>
+
+<div class="panel" id="queue">
+  <div class="panelHead">MANUFACTURING QUEUE</div>
+  <div class="qRow" id="job0">Empty</div>
+  <div class="qRow" id="job1">Empty</div>
+</div>
+<div id="wallet"><span id="crystite">0</span><span class="coin blue"></span><span id="redbeans">0</span><span class="coin red"></span></div>
+
+<div class="panel" id="desc">
+  <div class="panelHead">DESCRIPTION</div>
+  <div class="body" id="descBody">&nbsp;</div>
+</div>
+<div class="panel" id="cons">
+  <div class="panelHead">CONSTRAINTS</div>
+  <div class="body" id="consBody">&nbsp;</div>
+</div>
+<div class="panel" id="stats">
+  <div class="panelHead">STATS</div>
+  <div class="body" id="statsBody">&nbsp;</div>
+</div>
+<div class="panel" id="mfg">
+  <div class="panelHead">REQUIRES MANUFACTURING STATION</div>
+  <div class="body"><select id="station"><option>Basic</option></select></div>
+</div>
+
+<div id="itemName">&nbsp;</div>
+<div id="ingredients"></div>
+<div id="buildBar"><span id="buildTime">0H 0M 0S</span><span id="manufacture" class="disabled">MANUFACTURE</span></div>
+<div id="modeIcons">
+  <div class="modeTab" id="iconBuild"><img src="/nanoprinter/assets/icon_manufactor.png" alt=""><span>Manufactor</span></div>
+  <div class="modeTab" id="iconRefine"><img src="/nanoprinter/assets/icon_refine.png" alt=""><span>Refine</span></div>
+  <div class="modeTab" id="iconResearch"><img src="/nanoprinter/assets/icon_research.png" alt=""><span>Research</span></div>
+</div>
+<div id="erpBar"></div>
+<div id="status"></div>
+<div id="version">PIN &mdash; classic nanoprinter (0.8 layout high-fidelity)</div>
+
+<script type="text/javascript">
+var STATE = null, SELECTED = null, MODE = "Build";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function setStatus(m){ $("status").innerHTML = esc(m||""); }
+function fmtNumber(n){ var o="",s=String(n),c=0; for(var i=s.length-1;i>=0;i--){ o=s.charAt(i)+o; c++; if(c%3===0&&i>0){o=","+o;} } return o; }
+function fmtDur(sec){ var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.floor(sec%60); return h+"H "+m+"M "+s+"S"; }
+
+function getJson(url, cb){
+  var r=new XMLHttpRequest(); r.open("GET",url,true);
+  r.onreadystatechange=function(){ if(r.readyState===4){ if(r.status===200){ try{cb(JSON.parse(r.responseText));}catch(e){setStatus("Bad response.");} } else { setStatus("Server unreachable ("+r.status+")."); } } };
+  r.send(null);
+}
+function postJson(url, body, cb){
+  var r=new XMLHttpRequest(); r.open("POST",url,true); r.setRequestHeader("Content-Type","application/json");
+  r.onreadystatechange=function(){ if(r.readyState===4){ try{cb(JSON.parse(r.responseText));}catch(e){setStatus("Bad response.");} } };
+  r.send(JSON.stringify(body));
+}
+
+function allEntries(){
+  if(!STATE){ return []; }
+  var out=[], i;
+  var refine=STATE.refine||[], build=STATE.build||[], research=STATE.research||[];
+  for(i=0;i<refine.length;i++){ refine[i].__mode="Refine"; out.push(refine[i]); }
+  for(i=0;i<build.length;i++){ build[i].__mode="Build"; out.push(build[i]); }
+  for(i=0;i<research.length;i++){ research[i].__mode="Research"; out.push(research[i]); }
+  return out;
+}
+
+function modeEntries(){
+  var all=allEntries(), out=[];
+  for(var i=0;i<all.length;i++){ if(all[i].__mode===MODE){ out.push(all[i]); } }
+  return out;
+}
+
+function renderTree(){
+  var entries=modeEntries(), filter=$("search").value.toLowerCase();
+  var groups={}, order=[], i;
+  for(i=0;i<entries.length;i++){
+    var e=entries[i];
+    if(filter && e.name.toLowerCase().indexOf(filter)<0){ continue; }
+    var head = e.__mode==="Refine" ? (e.category || "Refining Process")
+             : (e.__mode==="Research" ? ("Research \u2014 Stage " + (e.stage || "I")) : e.category);
+    if(!groups[head]){ groups[head]=[]; order.push(head); }
+    groups[head].push(e);
+  }
+  var html="";
+  for(i=0;i<order.length;i++){
+    html += '<div class="cat">- '+esc(order[i])+"</div>";
+    var list=groups[order[i]];
+    for(var j=0;j<list.length;j++){
+      var it=list[j];
+      var cls="item"+(it.craftable?"":" locked")+(SELECTED && SELECTED.id===it.id && SELECTED.__mode===it.__mode ? " sel":"");
+      html += '<div class="'+cls+'" data-id="'+esc(it.id)+'" data-mode="'+it.__mode+'">'+esc(it.name)+"</div>";
+    }
+  }
+  if(html===""){ html='<div class="cat">No nanoprints.</div>'; }
+  $("tree").innerHTML=html;
+  var nodes=$("tree").getElementsByTagName("div");
+  for(i=0;i<nodes.length;i++){ if(nodes[i].className.indexOf("item")===0){ nodes[i].onclick=onPick; } }
+
+  if(!SELECTED){
+    for(i=0;i<entries.length;i++){ if(entries[i].craftable){ SELECTED=entries[i]; break; } }
+    if(!SELECTED && entries.length>0){ SELECTED=entries[0]; }
+  }
+}
+
+function onPick(ev){
+  var t=ev.target||ev.srcElement, id=t.getAttribute("data-id"), mode=t.getAttribute("data-mode");
+  var entries=allEntries();
+  for(var i=0;i<entries.length;i++){ if(String(entries[i].id)===String(id) && entries[i].__mode===mode){ SELECTED=entries[i]; MODE=mode; break; } }
+  renderTree(); renderSelection();
+}
+
+function renderSelection(){
+  var s=SELECTED;
+  if(!s){
+    $("itemName").innerHTML="&nbsp;"; $("ingredients").innerHTML="";
+    $("descBody").innerHTML="&nbsp;"; $("consBody").innerHTML="&nbsp;"; $("statsBody").innerHTML="&nbsp;";
+    $("manufacture").className="disabled"; return;
+  }
+  $("itemName").innerHTML=esc(s.name);
+  $("buildTime").innerHTML=fmtDur(s.duration_seconds||0);
+
+  var html="", ings=s.ingredients||[];
+  for(var i=0;i<ings.length;i++){
+    var g=ings[i], miss=g.have<g.need?" missing":"";
+    html += '<div class="ing"><div class="ingName">'+esc(g.name)+"</div>"+
+            '<div class="ingReq">Requires: '+fmtNumber(g.need)+"</div>"+
+            '<div class="ingAvail'+miss+'">Available: '+fmtNumber(g.have)+"</div></div>";
+  }
+  $("ingredients").innerHTML=html;
+
+  if(MODE==="Refine"){
+    $("descBody").innerHTML="Raw "+esc(s.category)+" resource. Refine before use in a nanoprint.";
+    $("consBody").innerHTML=
+      '<div class="row"><span class="k">MASS</span><span class="v">'+s.mass+"</span></div>"+
+      '<div class="row"><span class="k">POWER</span><span class="v">'+s.power+"</span></div>"+
+      '<div class="row"><span class="k">CORES</span><span class="v">'+s.cores+"</span></div>";
+    $("statsBody").innerHTML=
+      '<div class="row"><span class="k">QUALITY</span><span class="v">'+s.quality+' <span class="qc">Q^</span></span></div>'+
+      '<div class="row"><span class="k">PURITY</span><span class="v">'+s.purity+"</span></div>"+
+      '<div class="row"><span class="k">YIELD</span><span class="v">'+fmtNumber(s.refined_yield)+"</span></div>";
+  } else if(MODE==="Research"){
+    $("descBody").innerHTML="Stage "+s.stage+" nanoprint research.";
+    $("consBody").innerHTML='<div class="row"><span class="k">QUALITY CAP</span><span class="v">Q'+s.quality_cap+"</span></div>";
+    $("statsBody").innerHTML=
+      '<div class="row"><span class="k">CRYSTITE</span><span class="v">'+fmtNumber(s.crystite_cost)+"</span></div>"+
+      '<div class="row"><span class="k">RESEARCH</span><span class="v">'+fmtNumber(s.research_points)+"</span></div>";
+  } else {
+    $("descBody").innerHTML=esc(s.name)+" &mdash; stage "+s.stage+" nanoprint.";
+    $("consBody").innerHTML=
+      '<div class="row"><span class="k">MASS</span><span class="v">'+s.mass+"</span></div>"+
+      '<div class="row"><span class="k">POWER</span><span class="v">'+s.power+"</span></div>"+
+      '<div class="row"><span class="k">CORES</span><span class="v">'+s.cores+"</span></div>";
+    $("statsBody").innerHTML=
+      '<div class="row"><span class="k">QUALITY</span><span class="v">'+s.quality+' <span class="qc">Q^</span></span></div>'+
+      '<div class="row"><span class="k">CAP</span><span class="v">Q'+s.quality_cap+"</span></div>"+
+      '<div class="row"><span class="k">DURABILITY</span><span class="v">'+fmtNumber(s.durability)+"</span></div>"+
+      '<div class="row"><span class="k">REPAIR POOL</span><span class="v">'+fmtNumber(s.repair_pool)+"</span></div>";
+  }
+  $("manufacture").className = s.craftable ? "" : "disabled";
+  $("manufacture").innerHTML = MODE==="Refine" ? "REFINE" : (MODE==="Research" ? "RESEARCH" : "MANUFACTURE");
+}
+
+function renderCommon(){
+  if(!STATE){ return; }
+  $("crystite").innerHTML=fmtNumber(STATE.crystite||0);
+  $("redbeans").innerHTML=fmtNumber(STATE.redbeans||0);
+  var jobs=STATE.jobs||[];
+  $("job0").innerHTML = jobs[0] ? esc(jobs[0].name) : "Empty";
+  $("job1").innerHTML = jobs[1] ? esc(jobs[1].name) : "Empty";
+  renderBudgets();
+}
+
+function gauge(label, used, total){
+  used = used || 0; total = total || 0;
+  var pct = total > 0 ? (used / total) * 100 : 0;
+  var over = pct > 100;
+  if(pct > 100){ pct = 100; }
+  return '<div class="erp"><div class="erpLabel">' + label + "</div>" +
+         '<div class="erpTrack"><div class="erpFill' + (over ? " over" : "") + '" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+         '<div class="erpVal">' + fmtNumber(used) + " / " + fmtNumber(total) + "</div></div>";
+}
+
+function renderBudgets(){
+  var b = STATE && STATE.budgets;
+  if(!b){ $("erpBar").innerHTML = ""; return; }
+  $("erpBar").innerHTML =
+    gauge("Mass", b.mass_used, b.mass_total) +
+    gauge("Power", b.power_used, b.power_total) +
+    gauge("Cores", b.cores_used, b.cores_total) +
+    gauge("Equip. Resource Pool", b.erp_used, b.erp_total);
+}
+
+function refresh(){
+  getJson("/nanoprinter/state", function(d){
+    STATE=d;
+    if(SELECTED){
+      var entries=allEntries();
+      for(var i=0;i<entries.length;i++){ if(entries[i].id===SELECTED.id && entries[i].__mode===SELECTED.__mode){ SELECTED=entries[i]; break; } }
+    }
+    renderCommon(); renderTree(); renderSelection();
+  });
+}
+
+function onManufacture(){
+  if(!SELECTED || !SELECTED.craftable){ return; }
+  setStatus("Working...");
+  postJson("/nanoprinter/action", {tab: MODE, id: SELECTED.id}, function(res){ setStatus(res.message||""); refresh(); });
+}
+
+$("search").onkeyup=function(){ renderTree(); renderSelection(); };
+function syncModeIcons(){
+  if(!$("iconBuild")){ return; }
+  $("iconBuild").className = MODE==="Build" ? "modeTab on" : "modeTab";
+  $("iconRefine").className = MODE==="Refine" ? "modeTab on" : "modeTab";
+  $("iconResearch").className = MODE==="Research" ? "modeTab on" : "modeTab";
+}
+function pickMode(mode){ MODE=mode; SELECTED=null; renderTree(); renderSelection(); syncModeIcons(); }
+if($("iconBuild")){ $("iconBuild").onclick=function(){ pickMode("Build"); }; }
+if($("iconRefine")){ $("iconRefine").onclick=function(){ pickMode("Refine"); }; }
+if($("iconResearch")){ $("iconResearch").onclick=function(){ pickMode("Research"); }; }
+$("manufacture").onclick=onManufacture;
+syncModeIcons();
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

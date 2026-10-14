@@ -1,0 +1,444 @@
+# RELEASE_TODO — PIN (Firefall prod-1962)
+
+## Bilan du 13 octobre, 23h46 — identités de châssis et oracle MCP
+
+Ce point prévaut sur les suivis antérieurs. **Release NON CERTIFIÉE.** Interruption de disponibilité18h24→23h38, aucune activité continue revendiquée ; reprise sans jeu/serveur résiduel.
+
+- Correctif CharacterInventory : les châssis persistés éligibles sont chargés avant les defaults, GUID ulong/durabilité/modules conservés, un châssis par frame. Allocateur automatique évite les GUID enregistrés et réservés des équipements sauvegardés ; migration legacy protégée, GUID partagés/dupliqués/malformés traités sans écraser l’équipement. Pas de nouveaux droits ni extension du schéma de métadonnées.
+- TDD : RED initial9FAIL/1PASS, challenges18PASS/5FAIL conservés, final41 ciblés PASS dont23 nouveaux. Suite complète gelée **1527PASS/0FAIL/0SKIP** ; compilation Release incrémentale0erreur/0warning. Revue indépendante, empreintes des deux sources vérifiées.
+- MCP : discriminateur de méthode de comparaison ajouté sans masquer le repli textuel ; cas moteur/repli/erreur testés. **168PASS/1SKIP**,77.92s, lien symbolique Windows non privilégié ; source/install identiques. Natif vrai moteur `isequal` confirmé sur GUID texte exact supérieur à2^53 et GUID voisin négatif, sans approximation float.
+- Natif **8 contrôles PASS** : clients40520→38044, chargements448 terminés,323 objets GUID/SDB/durabilité/modules et six descriptors de châssis stables après remplacement ; sauvegarde complète identique après SaveNow/flush explicitementtrue. Ressources/progression et récompense506 sans répétition. Ce digest couvre les propriétés nommées, pas toutes les métadonnées ni l’utilisabilité d’équipement.
+- **Aucun nouveau PNG validé** : deux captures refusées car fenêtre non restaurée/au premier plan. Aucun résultat visuel, combat/skills/porte/collision déduit. Client cacheERROR initial1/remplacement0, autresERROR15/10 : défaut initial et erreurs UI/assets restent OPEN. Flushtrue/stopnormal/0killforcé ; contrôle root global0 jeu/serveur.
+- Prochain défaut préparé : paquet143125 consommé sans gain par ability41856/chain1564363. Description client équipement épique niveau40, tables8189/8190 candidates non reliées avec certitude. Refus borné sans consommation à préparer, sans inventer de gain ; autres223 chaînes d’écran récompense restent OPEN. `REWARD_CACHE_CONSUMPTION_SURVEY_20261013.md`, `UNRESOLVED_REWARD_CACHE_GUARD_PLAN_20261013.md`.
+- Preuves : `research/testing/runs/persistent-chassis-identity-20261013/`. Métadonnées non persistées, transactions/concurrence, cache,23mappings/188objectifs naturels,2862cas planifiés, portes/spawns/collisions/IA, six clients/trois zones/tirs/skills/lag/streaming/performance et tous systèmes restent à certifier. MCP `all_release_tests_executable=false`,773 exigences originales intactes.
+
+## Bilan du 13 octobre, 18h14 — protection des anciennes sessions
+
+Ce point prévaut sur les suivis précédents. **Release NON CERTIFIÉE.**
+
+- Suite complète du nouveau gel : **1504PASS/0FAIL/0SKIP**, dont les1482 anciens tests tous conservés et22 nouveaux ; neuf fichiers source/test vérifiés. Premier passage1503PASS/1FAIL conservé : fixture JobBoard corrigé par installation de son service, assertions intactes. Build v2 recompilé :0erreur/1000warnings existants ; build v3 incrémental :0erreur/0warning. Pas de promesse de dépôt sans warnings.
+- Correctif borné : Initialize obsolète rejeté avant restauration/écriture ; nettoyage pending/arrivée/disconnect limité au propriétaire exact ; MigrateOut réel rejette l’ancien joueur remplacé sous le même socket avant sauvegarde/retrait. Revue indépendante et22 tests ciblés réussis. Activation primaire/secondaire avant hydration, export/detach et concurrence globale restent OPEN.
+- Natif MCP réel : PID27044 remplacé par35952, chargements448 terminés. Rappels Initialize/disconnect du véritable ancien joueur rejetés sans modification du nouvel état après drains avant/après. Empreintes complètes :7 états de missions/5801octets, sauvegarde936octets/1 état,323 GUID/SDB inchangés dans la session remplacée. **7 contrôles PASS/1FAIL connu** : identité de l’inventaire entre connexions toujours différente ; aucune certification de l’inventaire complet.
+- Deux captures inspectées : monde/HUD, niveau11/XP6950 sur87000. SkillsNone, ammo et apparence différents : équipement/skills non certifiés. Logs complets : initial1ERROR cache, replacement0 ; défaut initial intermittent reproduit, autres erreurs UI/objets/assets ouvertes. Ce test utilise une preuve506 antérieure authentique et des callbacks administratifs ; aucun parcours naturel de donjon validé.
+- Clé temporaire supprimée, flushtrue, arrêt normal, aucun kill forcé ; contrôle global root :0jeu/serveur. Preuves : `research/testing/runs/stale-mission-initialize-20261013/`.
+- Erratum143125 : disparition expliquée par consommation observée via aptitude41856/chaîne1564363 ; écran récompense aux listes vides à vérifier séparément. Le défaut distinct des six GUID de châssis recréés à la reconnexion est la prochaine correction préparée. Métadonnées d’objets non persistées restent hors de ce correctif.
+- Les23 mappings/188objectifs naturels,2862 cas planifiés, portes, spawns/collisions/IA, six clients/trois zones, tirs/skills concurrents, lag et streaming/performance restent à exécuter/certifier. MCP encore incomplet ; `all_release_tests_executable=false`.773 exigences originales conservées intégralement.
+
+## Reprise du 13 octobre — résultats checkpoints/MCP, prochains défauts
+
+**Release NON CERTIFIÉE.** Ce bilan remplace le point intermédiaire de11h01. Les1482 tests correspondent au gel checkpoints/Ready avant le prochain correctif d’autorité, actuellement en cours ; aucune activité continue revendiquée pendant les interruptions de disponibilité.
+
+- [x] Checkpoints avant entrée d’instance : activation différée, progression complète/proof506/502 conservées, état importé récent/vide prioritaire.55 nouveaux tests ; `INSTANCE_PRE_RESTORE_CHECKPOINT_FIX_20261012.md`. Chemin natif avant toute initialisation non reproduit par la politique actuelle de connexion448.
+- [x] Gate Ready des retours vérifiés :26 nouveaux cas,232 ciblés inclus dans **1482PASS/0FAIL/0SKIP** ; build solution Release incrémental0erreur/0warning. Gel combiné15 fichiers et TRX intacts. Compte historique de cette vague, à revalider après toute nouvelle modification C#.
+- [x] MCP : comparaison native sur champs bruts avant export JSON, type moteur exact `{entity}`, refus champs invalides/fonctions, faux chassis/loadout détectés. Source et Lua installé identiques ; suite finale propre **168PASS/1SKIP** Windows symlink,77.70s. Échecs d’oracle et nettoyage pytest global conservés, relance isolée propre. `all_release_tests_executable=false` reste exact.
+- [x] Natif v3 du13 octobre via vraie preuve506 sauvegardée : initialPID10060 puis remplacement25680, deux chargements448 terminés, API Elite et chassis76331/loadout26331 comparés aux valeurs serveur, attentes erronées explicitement fausses.506 unique, progression11/6950 et144 ressources stables, une seule récompense journalisée. Deux captures monde/HUD inspectées, aucune validation de parcours naturel/portes/combat/équipement. Flushtrue, arrêt normal, aucun kill forcé ni processus résiduel.
+- [ ] (Round 22c : deux tests ajoutés — 3 reconnexions synthétiques et rechargement des deux personnages réels (257/258 objets, aucun GUID placeholder ni doublon) : GUID+SDB identiques ; reste à recomparer côté client natif) **Inventaire complet : échec de stabilité des identités.**323 objets, empreinteGUID/SDB différente après remplacement ; préfixe200 stable. Déduplication des chassis sauvegardés/defaults recréés identifiée ; perte d’un ancien143125 entre seed et fichier final également à isoler. Pas de certificat inventaire complet. Erratum des anciens bilans :201 lignes signifiaient200 objets+sentinelle de troncature, pas201 objets ni preuve de stabilité de l’inventaire entier.
+- [ ] Cache initial : natif v1 du13 octobre1ERROR avant restauration/récompense ; v2 initial0ERROR mais oracle interrompu ; v3 initial/remplacement0/0ERROR cache. Le défaut initial intermittent reste OPEN ; pas de réordre spéculatif. AutresERROR client22/10 dont objet/UI/assets restent à diagnostiquer. Images montrent aussi des différences skills/ammo ; RR14 non certifié.
+- [~] Prochaine correction : Initialize obsolète avant restauration/écriture, retrait de pending d’un nouvel owner, et MigrateOut ancien joueur/même socket. `MISSION_PREINIT_AUTHORITY_SURVEY_20261013.md` et `STALE_MISSION_INITIALIZE_FIX_PLAN_20261013.md`. Activation primaire/secondaire trop tôt, concurrence globale/transactions et export/detach restent séparément ouverts.
+- [ ]23 mappings/188objectifs naturels,2862 scénarios PLAN/NOT_RUN, portes, spawns toutes surfaces, collisions/nav/IA, six clients/trois zones, attaques/skills simultanés, lag, chargement/déchargement/performance, sécurité et tous systèmes du maître restent à certifier.
+- [x]773 exigences originales strictement conservées UTF8/hash44b51e9f… ; backup avant ces trois suivis `D:/DevBackups/PIN/PIN_2026-10-13_11-24-07.zip`, aucun ZIP expiré90jours. Les trois nouvelles sessions natives sont fermées ; échecs précédents restent immuables.
+
+## Reprise du12 octobre — retour vérifié et watchdog, bilan22h58
+
+**Release NON CERTIFIÉE.** Ce point prévaut sur les bilans antérieurs ; la suite1401 correspond au code gelé avant le prochain correctif.
+
+- [x] Ordre réel arrivée448→restauration corrigé pour les seuls retours506/502 à preuve durableversion1 :31 tests ciblés inclus dans **1401PASS/0FAIL/0SKIP**, build Release0erreur. Identité réelle joueur/service/shard/zone contrôlée ; rappels répétés sans progression/récompense supplémentaire. `VERIFIED_RETURN_ARRIVAL_REPLAY_FIX_20261012.md` et revue indépendante.
+- [x] Natif v3 via MCP : véritable preuve506 sauvegardée lors de la victoire administrative précédente, consommée à la connexion448 ; client remplacé13156→36984,506 complétée une fois, checkpoint retiré, mission suivante475. Niveau11/XP6950,201 objets et144 ressources inchangés après rappels puis remplacement. Captures du monde/HUD inspectées ; mailbox ouverte sur l'image initiale, aucune validation de messagerie. Ce n'est pas un parcours naturel de donjon.
+- [x] Watchdog : disparition/accès refusé d'un enfant ne ferme plus toute la stack ; identités PID/création/exécutable conservées. RED4FAIL/6PASS, GREEN13PASS. Natif v3 achevé19h52:55, flushtrue, arrêt normal, aucun kill forcé ni identité résiduelle. Ancien v2 interrompu reste conservé avec ses erreurs de cleanup ; aucun succès rétroactif de sa reconnexion.
+- [~] **Défaut distinct entrée1008/1007 avant restauration : checkpoint durable potentiellement écrasé.** Investigation dédiée en cours, non couvert par le correctif d'arrivée448. Politique reconnexion dans la même instance/LastZoneId et atomicité durable économie restent ouvertes.
+- [ ]23 mappings/188 objectifs naturels A–Z ;2862 cas de la matrice restent PLANIFIÉS/NOT_RUN. Portes, scripts, collisions, spawns, six clients/trois zones, tirs/skills concurrents, lag, IA, déchargement/performance et gates publiques restent non certifiés. Aucune sous-suite additionnée à1401.
+- [x] Sept boots natifs conservés dans les preuves, avec succès/échecs distincts. Vérification globale22h56 : aucun processus jeu/serveur ; aucune activité continue revendiquée pendant les interruptions de disponibilité.773 lignes originales inchangées.
+
+
+Fichier de suivi vivant. Mis à jour après chaque changement. Ordre = priorité.
+Légende : [ ] à faire · [~] en cours · [x] fait · [B] bloqué (donnée/action externe)
+
+## Reprise du12 octobre — nouvelles preuves et retour de mission en cours
+
+Ce point prévaut sur les bilans antérieurs du même jour ; **release toujours NON CERTIFIÉE**.
+
+- [x] Fixtures MCP natives positives862/803 : statut complété,1250→34750XP (+5500 encounter/+28000 mission), répétition sans nouveau gain.506/1008 : retour3/proofversion1,34750→39950XP encounter, répétition sans gain. Chargements803/1008 réellement terminés ; captures HUD inspectées sans certifier sol/collision/combats naturels. Voir `NATIVE_POSITIVE_DUNGEON_PROOFS_20261012.md`.
+- [x] Reconnexion forcée : arrivée448 Playing/Connected, preuve506true/version1 conservée. Same-instance1008 NON PROUVÉ ; retour506 reste actif. Flush et arrêt confirmés des deux nouvelles stacks, PID vérifiés. Ancien watchdog corrigé après fermeture (identités création/exe pinées) ; six tests simulés passent, sans nouveau boot.
+- [~] **Bug ordre login/restore** : arrivée448 traitée avant restauration506 ; aucun replay du retour vérifié. RED réel arrivée→restauration, correction étroite506/502 et revue indépendante en cours. Pas de changement de politique startup448/LastZoneId. `NATIVE_DUNGEON_RECONNECT_GATE_SURVEY_20261012.md`.
+- [x] Matrice exacte23mappings/188objectifs :2862 cas PLANIFIÉS/NOT_RUN (2632 objectifs+230 par mapping),156 oracles/scripts à résoudre,28 bindings composants,4 prérequis bypass CUSTOM. `DUNGEON_ACTION_COVERAGE_MATRIX_20261012.md`. Pas d'addition aux tests exécutés.
+- [x] Erreurs Broadphase :1114=44IDs×24,803=8IDs×24 ; décompilation revalidation de corps client existants. Bornes1114 sentinelles et803brutes discordantes à mesurer avec transform/runtime, aucune correction de coords supposée. `NATIVE_BROADPHASE_SURVEY_20261012.md`.
+- [x] Auditeur visuel v3 rejette loading0% et PrintWindow incertain ;9tests outils réussis. V2 booléens visuels supersédés, artefacts anciens conservés. Suite1386 est baseline AVANT correction replay en cours ; nouvelle suite complète obligatoire après gel.
+
+## Reprise du12 octobre 2026 — autorité donjons, bilan courant
+
+**Release complète NON PRÊTE / NON CERTIFIÉE.** Ce bilan prévaut sur les historiques. Rapport : `research/testing/NATIVE_DUNGEON_AUTHORITY_RESULTS_20261012.md` ; audit indépendant : `DUNGEON_RELEASE_EVIDENCE_AUDIT_FINAL_20261012.md`.
+
+- [x] Faux succès de donjons corrigés : encounter enregistré, boss réellement créé/vaincu, même instance/zone/roster et objectif exact. Une victoire ne saute plus les portes/consoles/étapes suivantes ; décès générique sans bonne cible refusé.836/838 refusent les identités contradictoires sans inventer leurs scripts.
+- [x] Paiement unique par objet encounter, même après reset de phase ; roster de mission/XP/rewards cohérent. Ce garde n'est pas une transaction durable ni une certification de contribution/escouade.
+- [x] S.O.S. : bug du second bouclier1000000 reproduit/corrigé. Preuve de victoire version1 pour retours506/502 ; anciennes preuves non vérifiées invalidées sélectivement en préservant les checkpoints. Composants migration/reconnect passent ; nouveaux retours durables natifs ouverts.
+- [x] Suite .NET complète **1386PASS/0FAIL/0SKIP**, dont405 ciblés (non additifs). Build solution Release0erreur/18avertissements. MCP/Lua45PASS/1SKIP Windows, sous-suite recoupée avec précédentes. Neuf fichiers production gelés vérifiés ; RED et erreurs de compilation/teardown conservés distinctement.
+- [x] MCP installé/rechargé dans client réel : inventaire runtime correct (consolefalse, supportscreenshottrue, fichier non garanti) et refus console explicite. Aucun screenshot moteur fichier/image événement complet certifié. `all_release_tests_executable=false`.
+- [x] Natif administratif838/1114 : victoires2159 laissent ordres3/15/20 inchangés ; répétition du même encounter n'ajoute pas d'XP. Il ne s'agit pas de portes/consoles/boss naturels ni de rewards exacts de quête.
+- [x] Chargement réel803 confirmé dans deux sessions ; la capture1114 est Loading0%, aucun monde1114 chargé prouvé. Quatre PNG inspectés (CopHUD/monde,1114loading) ; acquisitions échouées exclues. Deuxième command002 non dispatché exclu.
+- [ ] P0 donjons : scénarios23 mappings/188objectifs, interaction/escort/cores/rubble/escape et boss naturels A–Z. Conflits836 Executioner2332/Pterothan2104 et838 Ogrix2272/Rashnu2159 à résoudre.862/506 positifs/reconnect/redémarrage natifs non exécutés avec succès dans ce lot.
+- [ ] P0 physique : **192 erreurs client Broadphase pendant transition803** dans la deuxième session ; erreurs1114 également. Chargement803 ne certifie ni collision ni spawn sain. Cibler corps/positions/limites/assets, puis portes et trajets naturels bidirectionnels.
+- [ ] P0 spawns/géométrie/IA : surfaces combat de toutes les cartes, tables de spawn, navigation/tirs/collisions, patrols/respawn/factions. Catalogues hubs120/58/48 points ne certifient pas couverture totale ;803ambiance0points n'exclut pas son boss.
+- [ ] P0 multijoueur/lag/performance : six clients/trois zones, skills/tirs concurrents avec barrière mesurée, RTT/jitter/perte/réordonnancement/rewind, IA entre factions, cycles chargement/déchargement et profils ressources/soak.
+- [ ] MCP/paquet/UI : tracesIA/rewind/tickbarrier/GPU/teardown et payload4096tronqué ; préflight public strict/ownership/chemins/migration ; camera/paperdoll/usage équipement ; transaction durable rewards/checkpoints et tous systèmes du maître.
+- [x] **773 lignes d'exigences originales conservées intégralement.** Jeu et serveurs des deux stacks fermés, zéro processus vérifié ; flush seconde session confirmé, flush première échoué conservé. Seed seconde session tutoriel, pas restart durable des victoires de la première. Sauvegarde delta suivis : `D:/DevBackups/PIN/PIN_2026-10-12_12-32-40.zip` (RELEASE_TODO, MASTER_QA_TEST_PLAN uniquement).
+
+## Reprise du12 octobre 2026 — missions/MCP, bilan historique précédent
+
+**Release complète NON PRÊTE / NON CERTIFIÉE.** Ce bilan prévaut sur les statuts historiques ci-dessous. Rapport : `research/testing/MISSION_RELEASE_REPAIRS_20261011.md`.
+
+- [x] SIN répété/faux reçus ne remplacent plus le garage425 ; équipement exige un slot secondaire possédé et accepté. Route native TC4/MID196 traitée et reçus malformés rejetés. Rééquipement secondaire existant prouvé par request/response natifs ; achat/usage et UI complets restent ouverts.
+- [x] Checkpoints persistés ;425stage1/stage2 après reconnexion,636stage0 puis475 après redémarrage serveur complet. Rejet de checkpoint ne bloque plus l'activation normale ; écriture échouée reste visible au flush. Transaction récompenses/checkpoints encore ouverte.
+- [x] Défaut475 découvert en natif et corrigé : jumpjet ne remplace plus l'arrivée aux waypoints.13 régressions réussies ; reçu client natif négatif. Essai physique après correction sans mouvement observé : NON CERTIFIÉ ; parcours complet encore à tester.
+- [x] Suite finale .NET1298PASS/0FAIL/0SKIP ; build incrémental Release0erreur/0warning. Python final169PASS/1SKIP (privilège symlink Windows),77.28s, avec recorder inclus ; les24 cas ciblés se recoupent. Ancien abort242 et1283PASS/2FAIL conservés ; sous-suites non additives.
+- [x] MCP : logs de stack possédée/rotation client ; sous-zone native corrigée (`Copacabana`) ; pages limitées sans consommation de la fin, export JSONL borné/reprenable/hashé. Natif80 marqueurs48+32 ; export2+78 avec reprise. Redaction des artefacts JSON corrigée pour les prochaines sessions et testée ; fichiers historiques malformés conservés avec dérivation documentée.
+- [x] Chunk collision absent/vide/malformé retentable :8 régressions. Aucun déchargement ni géométrie complète certifié.
+- [ ] P0 donjons :23 mappings/188objectifs audités ; une victoire saute encore portes/consoles/escortes et des kills quelconques satisfont certains boss/débris. IDs Ogrix/Agrievan et scripts précis à établir avant bindings ; wrapper de victoire ne certifie pas le contenu. Voir `DUNGEON_PROGRESSION_REMEDIATION_SURVEY_20261011.md`.
+- [ ] P0 portes/monde : ciblage natif, ouverture visible, passage naturel dans les deux sens ; couverture des mobs sur toutes les régions/surfaces et tables de spawn ; collisions/nav sur tous les trajets. Caméra/aperçu personnage et deux dernières captures montrant le logo restent ouverts.
+- [ ] P0 multijoueur/réseau/performance : six clients simultanés/trois zones, skills et tirs concurrents, lag réel/RTT par tireur, IA entre factions, streaming/déchargement/compteurs de ressources et charge soutenue. Trois clients Playing historiques ne ferment pas ces gates.
+- [ ] MCP encore incomplet : barrière tick, traces IA/rewind, profiler GPU et teardown ; payloads du ring tronqués au-delà4096caractères, historique écrasé non récupérable. `all_release_tests_executable=false` reste exact.
+- [ ] Préflight public strict, ownership/migration, chemins d'assets E:, transaction rewards/checkpoints, gameplay A–Z et variantes de reprise/failure de chaque contenu.
+- [x]773 lignes d'exigences conservées. Plan externe restauré depuis le ZIP16:19:38 après disparition ; sauvegarde01:30:54 échouée explicitement exclue. Captures/logs/artefacts conservés ; toutes les cinq stacks de ce lot fermées, processus vérifiés.
+
+## Audit release du 11 octobre 2026 — client décompilé et serveur
+
+État courant : **release complète NON PRÊTE / NON CERTIFIÉE**. Rapport et backlog
+RR-01 à RR-14 : `research/testing/RELEASE_READINESS_CLIENT_SERVER_20261011.md`.
+Ce bilan courant prévaut sur les entrées historiques contradictoires ci-dessous.
+
+- [x] Inventaire reproductible : 563 missions (278 non-succès), 1715 objectifs dont650 pour ces278 missions, 39 zones/565 sous-zones ; CSV par mission et zone dans `research/testing/runs/release-readiness-20261011/`. Les anciens waypoints absents ne concernent aucune des278 missions non-succès.
+- [x] Tests frais : **294 .NET réussites, 0 ignoré** (missions/spawns/IA/portes/monde) ; **53 Python réussites, 1 ignoré** (MCP/QA/réseau simulé). Pas de nouvelle session native ni de certification gameplay complète.
+- [x] Scan NuGet frais : 26 projets, aucune vulnérabilité signalée. Les alertes dépendances du1 octobre sont historiques, pas le résultat courant.
+- [x] P0 missions : SIN répété avance425 **(Round 22, 2026-10-14 : vérifié en jeu : sin_uplink/interact/terminal_sin n'avancent plus 425 ; stage2 conservé après redémarrage client))** ; étape perdue après reconnexion ; validation de la bonne cible/slot/item/action serveur encore incomplète. Parcours469→425 et sauvegarde de tous les checkpoints à reprendre.
+- [ ] (Round 22c revue : le code actuel ne crédite que la ligne finale liée exactement (mission/titre/boss) et jamais les retours ; les étapes portes/consoles de 838 restent du contenu à reconstruire) P0 donjons : `OnInstanceEncounterWon` complète les étapes non classées retour. Mission838 prévoit porte, combats et quatre consoles GiGi : restituer chaque étape obligatoire et ne pas certifier le scénario par le seul décès du boss. Les bons IDs de plusieurs boss sont déjà corrigés ; leurs phases/contenus complets restent ouverts.
+- [ ] P0 portes **réintégrées à la demande utilisateur** : liste interactive native vide aux derniers essais ; caméra obstruée, ciblage/réplication/collision à isoler. Passage naturel dans les deux sens, multijoueur et interactions spécifiques de mission non validés.
+- [ ] P0 monde/spawns : seuls catalogues ambiants448/1030/162 =120/58/48 points. Types SDB valides ; couverture des surfaces/régions inconnue. Commandes ActivateSpawnTable/UpdateSpawnTable non câblées ; activation ignorée dans le dernier log. Des boss/patrols/encounters existent aussi dans les instances.
+- [ ] P0 géométrie : configuration source `LoadMapsCollision=false`, chunks locaux de hubs seulement ; garantir collisions serveur le long de tous les trajets et tirs. Navigation initiale23 nœuds en448 uniquement, destination directe sans chemin ; validation terrain/IA sur toutes les cartes ouverte.
+- [ ] P0 certification : six clients/trois zones, skills/tirs simultanés, lag réel/rewind par tireur, IA entre factions, chargements/déchargements et performances soutenues restent à exécuter. Trois clients Playing multizone déjà prouvés le10 octobre ne ferment pas ces gates.
+- [ ] MCP : compléter barrière par tick, profiler/teardown/trace IA/rewind ; corriger logs serveur anciens et gros exports. `all_release_tests_executable=false` reste exact.
+- [ ] P0 public : préflight frais BLOCK — comptes `open`, `ClaimUnownedCharacters=true`, trois chemins d'assets pointant vers une autre installation. Assets locaux présents surE:, configuration/paquet strict et migration à valider avec les vrais clients.
+- [ ] Aperçu personnage/caméra et équipement secondaire natif positif restent non résolus. Déchargement des chunks serveur et retentative après chunk manquant à vérifier ; contenu ARES encore approximatif faute de scripts originaux.
+- [x] Plan maître773 exigences distinctes conservées ; aucun PASS gameplay ajouté par cet audit statique et ces tests de composants. Distribution spatiale illustrée dans le rapport, sans faux pourcentage de couverture.
+
+## Archive du client — 11 octobre 2026
+
+- [x] Dernière reprise statique : 41 292 entrées LPF, 29 506 animations faciales distinctes décodées ; 381 ressources inspector avec leurs noms, dont 221 textes et 159 images. 69 blocs candidats BNV/SCZN supplémentaires.
+- [x] Textures : 2 464 mipmaps faibles décompressés, 2 462 aperçus PNG ; surplus bruts préservés, volume 3D correctement réduit. Les 2 418 corps DXT concordent exactement avec les DDS installés. Deux formats sans aperçu restent explicitement conservés. 33 niveaux OVLM structurés, bits des masques encore inconnus.
+- [x] Shaders : 9 753 bytecodes désassemblés ; 432 ensembles nommés, 188 312 variantes et aucune référence manquante. Sources HLSL originales et sens des flags non certifiés.
+- [x] Accès rapide : assets-v8.sqlite (84 364 ressources contenues), search-archives-v2.sqlite (45 103 documents), dialog-reference.sqlite (39 261 dialogues / 175 293 textes). Toutes les entrées LPF rejoignent un dialogue SDB. Preuves : resource-recovery-verification-v2.json et RESOURCE_ARCHIVE_RECOVERY_20261011.md.
+- [x] Géométrie virtuelle : 14 814 pages non vides, 397 076 442 octets et 16 271 881 enregistrements bruts ; tous les CRC natifs et populations d’usage concordent. Collisions/rendu/sens des enregistrements encore inconnus.
+- [x] Textures virtuelles : sept tables vérifiées avec un codec indépendant ; 15 660 tuiles installées récupérées (769 720 320 octets), zéro échec CRC. 63 tests d’outils et vérifications indépendantes réussis ; trois aperçus supplémentaires inspectés. Les tentatives échouées restent conservées.
+- [ ] Cinq JBA restent sans extraction complémentaire. Niveaux virtuels0–2 absents localement (964 900 références) ; 1 166 324 823 octets VT non référencés restent à analyser.
+- [x] Lecteur0129e560 réparé dans une session Ghidra en lecture seule : faux NoReturn/CALL_RETURN retirés en mémoire, 65 octets et boucle des sept niveaux retrouvés ; changements abandonnés en fin de session. Catalogue courant code-v4.sqlite (780 082 appels), recherche complémentaire search-native-controlflow-v1.sqlite.
+- [ ] Auditer les autres appels inférés sans retour/blocs oubliés : 20 891 fonctions candidates sur le moteur pré-patch, dont le lecteur réparé ; omissions encore à démontrer pour les autres. Audits séparés nécessaires pour les deux autres variantes. Réindexer aussi les nouveaux appels indirects du lecteur.
+- [ ] JBA : hypothèse de pointeurs/blocs bornés enregistrée pour les cinq chemins (quatre empreintes), sans lecteur natif ni décodage des payloads ; statut provisoire conservé.
+- [ ] Lacunes sémantiques : Les 578 noms de colonnes restent non résolus ; 150 occurrences disposent désormais de candidats à examiner. Les validations gameplay/client/serveur/réseau restent ouvertes.
+
+- [x] Base locale consultable : `research/client_knowledge/README.md`. Inventaire de 31 905 fichiers avec empreintes (sauvegardes incluses), 7 061 ressources texte, chaînes et métadonnées des exécutables.
+- [x] SDB réelle entièrement extraite : 575 tables, 1 523 277 lignes ; noms des tables vérifiés, schémas et valeurs brutes conservés. Colonnes sémantiques encore à vérifier.
+- [x] 3 091 noms de colonnes sur 3 669 rapprochés par hash des structures serveur ; 578 inconnus conservés. `query_table.py` permet les recherches par colonne : mission id469 retrouvée à la ligne116 avec 12 colonnes nommées. Sémantique de gameplay encore à valider.
+- [x] Six assemblages .NET décompilés, 203 fichiers C# indexés. Désassemblage du moteur pré-patch Steam enregistré (environ 317 Mo). Catalogue de 897 chaînes de documentation API.
+- [x] Index v2 : intégrité SQLite OK, provenance .NET conservée, scripts actifs prioritaires. Six tests des outils réussis ; finaliseur testé sur processus actif/terminé et timeout incomplet.
+- [x] Première passe native terminée : 790 566 fonctions exportées, 89 échecs C et un plugin Flash non importé. Index `search-final.sqlite` intègre cette passe, intégrité OK et aucune empreinte manquante.
+- [x] Reprise native : les 14 échecs des trois variantes du moteur sont récupérés, ainsi que deux fonctions de dépendances. Chacune des trois variantes possède maintenant un export C pour ses 188 668 fonctions découvertes. Les 73 échecs C restants disposent de p-code : 14 494 instructions, zéro erreur d'export. Pas de sources originales revendiquées.
+- [x] Code relié aux API : 895/897 chaînes d'usage avec références natives ; 260 029 liens d'appel, 41 989 chaînes définies. `code_index.py` permet l'accès direct à la routine et ses appels par adresse/empreinte.
+- [x] Assets : sommets/bornes de 8 891 modèles, 533 conteneurs worldMap et 38 en-têtes de zones ; 281 gtchunk, 25 571 blocs et 5,94 Go décompressés. Écarts de taille conservés ; collisions et sémantique des blocs non certifiées. 14 tests d'outils passent.
+- [x] Flash exporté : 55 714 fonctions ; désactivation des références constantes toujours signalée. Deux échecs supplémentaires récupérés. Les 54 empreintes natives attendues sont exportées : 846 280 fonctions découvertes, 98 échecs C restants avec 17 623 instructions de p-code, zéro erreur d'export bas niveau.
+- [x] Publication enrichie vérifiée : 2 430 194 documents. `code-v3.sqlite` intègre les 18 récupérations et les trois graphes moteur (780 081 appels). `assets-v4.sqlite` donne accès par identifiant numérique de fichier, nom ou empreinte ; `search-supplementary.sqlite` contient les derniers ajouts.
+- [x] Modèles : structure connue des 8 891 bMesh lue jusqu'à EOF, 24 180 888 faces et squelettes/points d'attache/matériaux conservés. Modèle217988 : 60 UV non finis, bits exacts préservés ; sens inconnu, pas de corruption ni de collision certifiée.
+- [x] Ressources : 4 164 fichiers binaires avec en-têtes/chaînes, 2 808 blocs candidats dans les 38 zones ; 10 317 en-têtes d'images, sans décodage des pixels. 383 textes supplémentaires, dont matériaux terrain, shaders, OBJ et deux Lua avec séparateurs de contrôle. Deuxième chemin SDB identique par empreinte.
+- [x] 28 tests d'outils réussis, compilation Python vérifiée. Bilans de provenance et limites dans `research/client_knowledge/README.md` ; fichiers de couverture par chemin disponibles.
+- [x] Métadonnées des 22 polices, six vidéos et onze curseurs ; index dédié `search-font-media.sqlite`, catalogue final `assets-v4.sqlite`. Couverture V3 : trente chemins sans extraction complémentaire, formats propriétaires explicitement listés. Les autres ressources n'ont pas toutes une sémantique entièrement décodée.
+- [ ] Assets binaires, erreurs natives, liens sémantiques et vérification dynamique restent nécessaires. Pas de récupération totale revendiquée ni de sources C++ originales garanties.
+- [x] Jeu et serveurs QA fermés ; les analyses statiques n'ouvrent pas le jeu.
+
+## Reprise du 11 octobre 2026 — missions, priorité actuelle
+
+- [x] Deux faux succès corrigés et reproduits en RED : ouverture d'inventaire validant l'équipement ; mauvais terminal validant les missions SIN469/636. Contrôles natifs négatifs/positifs avec captures et logs : `research/testing/NATIVE_MISSION_TRIGGERS_20261011.md`.
+- [x] Missions/récompenses194 réussites, suite .NET complète1206 réussites, zéro ignoré. Récompense469 unique (+250XP/+10Crystite), valeurs et mission active conservées après reconnexion.
+- [x] Interaction SIN répétée avance encore **(Round 22, 2026-10-14 : corrigé, voir ci-dessus)** les étapes garage425 ; progression d'objectif425 retombe de stage2 à1 après reconnexion. Deux défauts prouvés à corriger.
+- [ ] Équipement secondaire natif positif non validé ; aperçu du personnage défectueux ; vérification du slot/item réel et des assets nécessaire.
+- [ ] MCP : tail serveur ancien renvoyé pendant nouvelle stack ; corréler les logs de processus possédés. Gros snapshots refusés ; petite pagination timeline réussie.
+- [~] Portes mises de côté pendant cette reprise nocturne ; réintégrées dans l'audit release du11 octobre à la nouvelle demande utilisateur. Pas de certification des missions complètes/donjons/multijoueur/lag/IA.
+- [x] Toutes les sessions de jeu de cette reprise arrêtées. Nouvelle demande : décompilation et base locale consultable du client.
+
+## Reprise du 10 octobre 2026 — état prioritaire
+
+- [x] Corrections ciblées : ACK de sortie tardif, corps physique en réentrée, annulation des portes après départ/mort, permissions conservées. Régressions documentées dans `research/testing/QA_RESUMPTION_20261010.md` ; les sous-suites se recoupent.
+- [x] Captures du monde réel/HUD inspectées ; backend MCP desktop avec PID/HWND et contrôles de visibilité. L’ancien blocage « seulement logo » ci-dessous est historique.
+- [x] Séquences GSS conservées : PlayerReady natif et trois clients Playing dans trois shards distincts (448/1030/162), mouvement réel et captures inspectées. Première correction seule insuffisante : historique conservé.
+- [x] Arrivée par défaut : hubs55/72, 22 régressions ciblées ; transferts natifs sans avant-poste vers1030/162 en Playing. Retour448 et réentrée448 en Playing ; déplacement latéral/arrière observé. Géométrie complète non certifiée.
+- [x] Charge35366 activée par touches réelles : activation serveur et cooldown client corrélés. Batch Lua refusé (API user-initiated), donc aucune simultanéité certifiée.
+- [x] Suites finales après correctifs : .NET1196/1196, zéro ignoré ; TestDrive/scripts Python172 réussites/1 ignoré. Ancienne suite concurrente abandonnée767 reste invalide.
+- [ ] Portes : essais E natifs sans interaction confirmée ; terminaux présents/interactifs côté serveur mais liste native vide, caméra/géométrie/ciblage/réplication à investiguer. Aucun passage naturel ni reward validé. Deux sens/multijoueur/slots restent ouverts.
+- [x] Entrées MCP : numpad/bouton central, relâchement garanti, refus SendInput partiel explicite, clavier sans déplacement du curseur, focus déjà actif conservé. 15 régressions ciblées.
+- [ ] Diagnostics MCP : export timeline trop volumineux refusé au-delà200000 caractères ; prévoir export borné/fichier. Événements perdus/filtrés documentés. Sandbox natif sans loadstring ; ne pas compter les appels API refusés comme gameplay.
+- [ ] Missions/objectifs/donjons/rewards A à Z, six clients/trois zones, combat/skills simultanés, lag/rewind, IA, chargements/déchargements et performance restent non certifiés. Commands aptitude non implémentées signalées par les audits récents.
+
+Évidence et plan de reprise : `research/testing/QA_RESUMPTION_20261010.md` ; artefacts `research/testing/runs/repair-20261010/`. Dernier bilan natif : `research/testing/NATIVE_ARRIVAL_DOOR_PROBES_20261010.md`. Jeu et serveurs de test fermés, PIDs vérifiés. Release non certifiée.
+
+## Reprise des tests du 7 octobre 2026 — résultats historiques
+
+- [x] Build Release : 0 erreur, 18 avertissements. Suite serveur actuelle : **1168/1168**, zéro échec/ignoré (4 min 15 s). Le fichier `full-reviewed.log` du 4 octobre contient aussi une fin **1164/1164** : son ancien statut « en cours » est dépassé.
+- [x] Python TestDrive/scripts release/agent : **152 réussites, 0 échec, 1 ignoré**. Le test de confinement par lien symbolique est ignoré faute de permission Windows ; exception de nettoyage du répertoire temporaire partagé conservée dans le log. Ces réserves ne sont pas une réussite de couverture complète.
+- [x] Client et serveur réels via transport MCP stdio, sur copie isolée de ServerData : **9 scénarios réussis, 1 ignoré**. Identité, position au repos, santé, progression, cache Elite et trafic contrôlés. L'ignoré concerne les missions : les 51 infos natives portent des noms mais aucun identifiant comparable.
+- [x] **P0 multizone reproduit** (corrigé 2026-10-14 Round 21 : scope du personnage perdu quand le client demande son keyframe avant EnterZoneAck ; 448→1030→448 vérifié en jeu) : deux clients distincts connectés ; premier joueur en `Playing` sur 448, second transféré administrativement vers 1030 et resté `Loading` pendant 120 s. Son journal confirme `system/maps/1030.zone`. Aucun succès de jeu simultané dans les deux zones, de combat, de missions ou de déchargement n'est revendiqué. Investiguer la fin de chargement et le trajet `PlayerReady` ; cause non démontrée.
+- [ ] **Capture visuelle non valide pour gameplay** : `game_capture` fournit le logo Firefall, y compris avec une fenêtre ciblée par PID. Une image non noire ne prouve pas une vue de jeu actuelle. Distinguer écran de chargement réel et surface graphique ancienne ; obtenir une capture native du rendu avant les validations visuelles.
+- [ ] Journaux client : avertissements GUI/son/ordre des objectifs toujours présents. Les scénarios MCP réussis ne certifient pas un client sans erreurs. Les tails serveur/Matrix examinés sont sans WRN/ERR, mais restent une fenêtre limitée.
+- [x] Agent installé à jour (CheckOnly) ; SHA256 du `clientdb.sd2` conforme à l'inventaire du plan. Toutes les stacks de cette reprise arrêtées ; aucun commit/tag/push.
+
+Preuves et réserves : `research/testing/TEST_RESUMPTION_20261007.md`. Artefacts : `research/testing/runs/resume-20261007/`, `resume-20261007-multizone/`, `resume-20261007-multizone-retry/` ; rapport natif `Tools/testdrive/runs/mcp_20261007T181204/report.md`. Le master QA reste non certifié : ces vérifications ne couvrent pas tous les contenus et variantes.
+
+Backup delta du suivi et du pilote : `D:\DevBackups\PIN\PIN_2026-10-07_18-09-55.zip` ; pilote seul avant ajustement : `D:\DevBackups\PIN\PIN_2026-10-07_18-11-37.zip`.
+
+## Validation MCP du 4 octobre 2026 — état actuel
+
+### Suite : isolation des sauvegardes et reconnexion (4 octobre, 18 h 40)
+
+- [x] Cache des personnages limité à chaque dépôt/fichier ; reproduction RED du mélange entre deux fichiers, corrigée. Récupération des couleurs `null` limitée aux lectures de stockage, avec identité, propriétaire et progression conservés.
+- [x] Rechargement des écritures de même date mais de taille différente ; attribution de compte synchronise toute la liste ; disponibilité des noms et suppression voient les personnages créés par une autre instance. Régressions ciblées finales : 59/59.
+- [x] Suite complète après isolation/migration/fraîcheur : 1164/1164, zéro échec/ignoré. Répétition sur les deux derniers rechargements en cours ; cinq anciens échecs de persistance absents.
+- [x] Client et serveur lancés ensemble via MCP : sélection Elite, redémarrage du client et respec vérifiés sur fixture isolée ; points/amélioration conservés après reconnexion. 9/9 scénarios MCP, aucun ignoré ; stack arrêtée proprement.
+- [x] Reroll : commande227 **(Round 22, 2026-10-14 : handler implémenté, EliteLevels_RerollCompleted reçu par le vrai client avec 3 nouvelles cartes ; coût non débité, voir APPROXIMATION_REGISTER)** traitée mais aucune réponse après sa requête ; les deux anciennes réponses capturées appartiennent à la sélection/respec. Coût/respec et bonus appliqués au gameplay restent ouverts.
+- [x] **(Round 22 : RE client — data[0]=upgrade_level, `AdditionalInfo=[niveau]` ; à confirmer en jeu)** Nouvelle preuve native : cartes Elite123/124/120 rejetées car `AdditionalInfo` contient zéro entier ; valeur exacte à extraire d'une capture brute. Les 9 scénarios ne certifient pas l'absence d'erreurs client.
+
+Preuves : `research/testing/PERSISTENCE_ISOLATION_REROLL_20261004.md` ; vérification physique `Tools/testdrive/runs/mcp_20261004T183702/report.md`. Ces résultats remplacent les anciens constats de persistance et nuancent la validation des cartes Elite.
+
+### Suite : récupération MCP et radio (4 octobre, 17 h)
+
+- [x] `stack_start` renvoie désormais `isError:true` pour `LaunchError`/absence de session en monde ouvert au lieu de couper la réponse HTTP ; les processus démarrés par une tentative échouée sont arrêtés, les processus externes restent intacts. Régression serveur/client/session et reprise couvertes.
+- [x] Radio : liaison XML `ON_DEBUG_EVAL → OnDebug` orpheline retirée ; `OnDebug` n'existe pas dans le Lua prod-1962 extrait ni installé. Événements radio réels, portraits et sous-titres conservés. Source du patch, installation locale et deux archives ZIP synchronisées.
+- [x] Tests : RED 6 échecs/25 réussites ; GREEN 31/31 ; suite Python élargie 99/99 ; session physique finale MCP 8/8 sans ignoré. Réveil TestDrive répété sans aucune erreur radio.OnDebug ; tentative de second démarrage renvoie une erreur exploitable et la session existante survit. Stack de test arrêtée proprement à la fin.
+- [ ] (Round 22b : cache elitelevels → ordre d'envoi corrigé ; objectifs (index réseau 0-based, « Could not find objectives for Mission 472 ») corrigés ; CraftPin/MPU ne produisent plus que des logs de chargement ; à confirmer en jeu) Restent : cache elitelevels, doublons CraftPin/MPU, DNS/RPC HTTP, objectifs 301/303/305/306 absents, categories d'inventaire à confirmer par SDB. Aucun warning n'a été supprimé pour masquer ces défauts ; aucune classification d'inventaire devinée.
+
+Preuves : `research/testing/MCP_RECOVERY_RADIO_20261004.md`. Backups ciblés : `PIN_2026-10-04_17-05-36.zip` (MCP, tests MCP, Radio.xml installé), `PIN_2026-10-04_17-11-03.zip` (deux archives client, RELEASE_TODO.md, runner de validation). Archives plus anciennes que 90 jours purgées dans `D:\DevBackups\PIN`.
+
+Rapport : `research/testing/MCP_AUDIT_LOG_ROLLOVER_20261004.md`. Ce complément prévaut sur les anciens blocages de lancement ; les entrées datées plus anciennes restent historiques.
+
+- [x] Autorisation propriétaire : lancement de FirefallClient.exe et tests via MCP ; interdiction active retirée. Aucun commit/tag/push.
+- [x] Build Release réussi ; suite complète finale **1161/1161**, zéro échec/ignoré. Première passe : 1156 réussites/5 échecs de persistance ; reproduction isolée 5/5, nouvelle suite complète 1161/1161. Cause des échecs initiaux non démontrée, conserver cette réserve.
+- [x] Python : TestDrive **64/64**, scripts release/login/agent **28/28**. Paquet portable généré et smoke web/Matrix réussi (requête non signée refusée HTTP401).
+- [x] Session réelle MCP en monde ouvert : deux passes de 7 réussites/2 ignorés chacune ; retest final 7 réussites/0 ignoré. Identité, position, santé, progression, téléportation, chat, changement de frame et transport contrôlés sur les passes correspondantes.
+- [x] Journaux saturés : rotation à la limite de taille activée pour master, journaux par système et Matrix ; fichier `master_20261004_001.log` réellement créé, nouveaux événements relus par MCP.
+- [ ] Priorités restantes : comptes stricts avec client natif/proxy TLS ; charge multi-client ; persistance/reconnexion longue ; erreurs client radio.OnDebug, HTTP et objectifs SDB ; avertissements de catégories d'inventaire ; scripts retail et contenu authored manquants. Le mode de cette session de développement reste `open` ; aucun certificat de production générale n'est délivré.
+
+Backups delta : `D:\DevBackups\PIN\PIN_2026-10-04_16-47-31.zip` et `PIN_2026-10-04_17-00-52.zip` (RELEASE_TODO.md uniquement), `PIN_2026-10-04_16-50-43.zip` (GameServerModule.cs et MatrixServerModule.cs uniquement).
+
+Contraintes permanentes : **ne jamais commit** (aucun commit, tag ni push) · backup delta avant édition → `D:\DevBackups\PIN`. Lancement de FirefallClient.exe et tests via MCP autorisés explicitement par le propriétaire le 4 octobre 2026.
+
+## Audit indépendant du 3 octobre 2026 — revue de code, correctifs appliqués
+
+Revue statique complète des chemins réseau, comptes, économie et distribution. **Aucun build ni test n'a pu être
+exécuté pendant cette session** (pas de SDK .NET dans l'environnement disponible) : tout ce qui suit est écrit mais
+**non compilé**. Première action obligatoire : `dotnet build PIN.sln -c Release` puis la suite complète
+(`Tests/PIN.Tests`, nouvelle classe `Release/ReleaseHardening20261003Tests.cs`).
+
+Décisions propriétaire (3 octobre) : la licence n'est pas un frein (studio disparu, reconstruction libre) ; le
+`FirefallClient.exe` patché reste dans le paquet client ; aucun commit.
+
+### P0 corrigés (nouveaux, non couverts par les audits précédents)
+- [x] **SocketID Matrix limité à 256 valeurs** (`0xFF00FF00 | 0..255`, hérité d'upstream) → collisions entre joueurs simultanés et énumération triviale des sessions. Désormais 32 bits aléatoires cryptographiques, jamais 0. `UdpHosts/MatrixServer/MatrixServer.cs` (`GenerateSocketId`).
+- [x] **Détournement de session UDP** : le GameServer routait les datagrammes par SocketID seul. Une session est maintenant liée à l'adresse+port qui l'a ouverte ; tout datagramme d'un autre endpoint est rejeté (journal échantillonné). `UdpHosts/GameServer/GameServer.cs` (`RetrieveClient`, `SameEndpoint`). Conséquence : un client dont le NAT change de port doit se reconnecter.
+- [x] **Déni de service UDP** : chaque SocketID inconnu créait un joueur sans plafond, file d'entrée non bornée, Matrix journalisait chaque paquet en hexadécimal au niveau Information. Ajouts : `MaxClients` 1000, `MaxSessionsPerAddress` 16, `MaxPendingSessions` 128, éviction des sessions sans Login silencieuses depuis `PendingSessionTimeoutSeconds` 15 s (suivi des réceptions propre, `NetLastActive` bougeant aussi à l'envoi) ; file d'entrée bornée à 65 536 datagrammes avec abandon compté (`Lib/Shared.Udp/PacketServer.cs`) ; traces Matrix passées en Verbose/Debug. Paramètres dans `App.config` / `App.Default.config`.
+- [x] **Élévation admin par nom de personnage** : `validate_name` n'était qu'indicatif, `POST /api/v1/characters` acceptait n'importe quel nom (doublons compris) ; avec `AdminCharacterNames`, n'importe quel compte pouvait devenir admin. Corrigé à deux niveaux : (1) création : nom 3–20 caractères, lettre en tête, lettres/chiffres/`_`/`-`, unicité vérifiée sous verrou, `IsDev` client ignoré, frame de départ restreinte aux 7 frames de création, limite 40 personnages par compte (`CharactersController.cs`, `CharactersRepository.cs`) ; (2) admin : nouveau `AdminAccountUids` ; **en mode comptes strict, les noms ne donnent plus aucun droit** (`AdminService.IsAuthorized`).
+- [x] **Crystite infinie** : `SanitizeRecord` remettait tout solde 0 à 10 000 à chaque sauvegarde. Supprimé ; le chargement applique maintenant aussi un solde 0 (`LocalCharacterPersistence.cs`, `CharacterInventory.cs`). Les fiches anciennes sans champ gardent la valeur par défaut 10 000.
+- [x] **Relais de chat non authentifié** (`/chat/send` acceptait n'importe quel `SenderName`, `/chat/messages` exposait escouade/armée) : réservé aux appels loopback, message ≤ 1024 caractères, `limit` borné. Ne jamais exposer ces routes via le proxy.
+- [x] **Speed hack** : 150 m acceptés par mise à jour de pose sans limite de fréquence (≈ 3 km/s à 20 Hz). Budget désormais `120 m/s × temps réel écoulé + 10 m`, plafonné à 150 m (`CharacterEntity.SetPoseData`). À valider en jeu : planeurs, véhicules, propulseurs, téléportations serveur (drapeau `IsTeleporting` inchangé).
+
+### P1 corrigés
+- [x] **Modération** : champ `Banned` sur le compte (`ServerData/accounts.json`) → 403 `ERR_ACCOUNT_BANNED` sur toute requête signée, plus de ticket Oracle, et refus au Login UDP même avec un ticket non expiré (`LoginGrants.IsAccountBanned`). Commande admin `kick <nom>` (`KickServerCommand.cs`). `current/status` renvoie l'état réel.
+- [x] **Limitation de débit HTTP** (inexistante) : 600 requêtes/min par adresse, 5 créations de compte/h par adresse ; loopback et streaming d'assets exemptés ; configurable `Firefall:RateLimit` (`Lib/Shared.Web/BaseWebServer.cs`, `appsettings.json`).
+- [x] **Proxy TLS** : prise en charge de `X-Forwarded-For`/`Proto` (proxies loopback de confiance + `Firefall:TrustedProxies`). Indispensable : les tickets Oracle sont liés à l'IP vue par l'hôte web, sinon le Login UDP échoue derrière un proxy.
+- [x] Swagger désactivé hors Development (`Firefall:EnableSwagger`) ; le journal des 404 n'écrit plus les corps de requête (mots de passe possibles) hors Development (`Firefall:LogNotFoundBodies`) et jamais pour la création de compte.
+- [x] Anti-rejeu : les nonces des requêtes en lecture restent en mémoire du processus ; seule une mutation réécrit `account-nonces.json` (avant : réécriture complète du fichier sous verrou global à chaque GET). Un nonce de GET reste inutilisable pour une mutation.
+- [x] **Patch client** : l'auto-login de développement (compte « Ares », mot de passe sauvegardé, personnage « Hello ») était encore dans `system/bin/firefall.ini` distribué → vidé. `Install-ClientPatch.ps1 -ServerHost <adresse>` configure les deux `firefall.ini` (OperatorHost, assets, Matrix) et les lanceurs. README `.md` complété, `.txt` régénéré (il était corrompu en mojibake). Les deux `Firefall_Client_Patch_PIN.zip` régénérés (même liste de 39 fichiers ; SHA-256 `45ab1abe1f97e73d71462ea394bb97b685e8d369b8317de5b54986a359d19fad`).
+- [x] Seq (`docker/compose.yaml`) : authentification conservée (`SEQ_FIRSTRUN_ADMINPASSWORD` obligatoire), ports liés à 127.0.0.1.
+- [x] `Tools/release/RELEASE.md` : check-list de déploiement public (proxy, admins par UID, bannissement, limites, configuration client).
+
+### Reste à faire (ordre de priorité)
+- [ ] **Compiler et lancer la suite complète** sur la machine Windows ; corriger toute erreur de compilation introduite le 3 octobre. Puis smoke packagé (`Tools/package-release.ps1` → `Smoke-Release.ps1`).
+- [ ] Session client réelle (P0-1, lancement via MCP autorisé le 4 octobre 2026) incluant désormais : connexion à travers le proxy TLS (compatibilité du client legacy non vérifiée), Login UDP après proxy (IP du ticket), déplacement rapide (planeur, véhicule, propulseurs) sans retour en arrière, création de personnage (noms refusés affichés correctement par le client ?), `kick`/`Banned`.
+- [ ] Test de charge multi-clients (P1-4) : plafonds UDP, débit HTTP.
+- [ ] Architecture à remplacer avant une population importante : achats via la paire de fichiers `transaction_request/response.json` (un appel à la fois, sondage 300 ms, délai 3 s) ; tous les personnages dans un seul `characters.json` réécrit à chaque sauvegarde ; aucune sauvegarde automatique de `ServerData`.
+- [ ] Mot de passe de création de compte en HTTP clair tant que le proxy TLS n'est pas validé avec le client ; `accounts.json` contient des clés équivalentes au mot de passe (schéma imposé par le client) : protéger le fichier.
+- [x] **(Round 22c : migration .NET 10 — Directory.Build.props, AeroMessages, PIN.Tests, FirefallServerManager en net10.0 ; scripts/launcher/bats/CI/RELEASE.md mis à jour ; build Release 0 erreur, 356/356 tests ciblés sous net10.0 ; serveurs démarrés sous runtime 10.0.9 sans erreur)** .NET 9 hors support le 10 novembre 2026 → migrer vers .NET 10 (LTS) et retester.
+- [~] **(Round 22c : effacement `WebHostManager --erase-account` + `Remove-Account.ps1` (sauvegarde horodatée, JSON sans perte — testé sur copie : compte et personnage retirés, autre personnage identique) ; rétention des journaux 30 jours (GameServer/Matrix) ; modèle `PRIVACY.md` livré dans le paquet. Reste à l'exploitant : compléter/publier la politique et les CGU)** Données personnelles (e-mails, IP dans les journaux) : politique de confidentialité, conditions d'utilisation, suppression de compte, durée de conservation des journaux (RGPD, hébergement en France).
+- [ ] Arbre Git : ~2 400 changements non suivis/non commités et modifications locales des sous-modules (`Lib/AeroMessages` 18 fichiers réels, `Lib/BepuPhysics2` 3) : la version publiée doit être produite depuis cet arbre de travail (pas depuis un clone). Décision : aucun commit.
+- [ ] Items antérieurs toujours ouverts ci-dessous : 48 avertissements Havok à cache vierge, dette d'analyseurs, CI hébergée jamais exécutée, scripts retail manquants, décision 100 RB / 10 000 Crystite.
+
+Backups delta de cet audit (`D:\DevBackups\PIN`) : `PIN_2026-10-03_00-19-47.zip` (25 fichiers source/config/doc avant correctifs), `PIN_2026-10-03_00-24-55.zip` (`CharacterInventory.cs`), `PIN_2026-10-03_00-26-32.zip` (appsettings, scripts release, README), `PIN_2026-10-03_00-27-35.zip` (deux `firefall.ini` du patch), `PIN_2026-10-03_00-30-50.zip` (ancienne archive du patch client).
+
+Fichiers créés : `UdpHosts/GameServer/Systems/Admin/Commands/KickServerCommand.cs`, `Tests/PIN.Tests/Release/ReleaseHardening20261003Tests.cs` (socket IDs, liaison d'endpoint, plafonds/éviction, admin strict, noms, Crystite 0, budget de déplacement, loopback du chat, création de compte, bannissement ticket + filtre).
+
+## Audit final du 1 octobre 2026 — release publique complète NON prête
+
+### Correctifs et validation du 2 octobre 2026
+
+Rapport actuel : `research/testing/RELEASE_REMEDIATION_RESULTS_20261002.md`.
+Les observations de l'audit ci-dessous décrivent le baseline ; ce complément précise les corrections réalisées.
+
+- [x] Anti-rejeu des mutations, concurrence des comptes, attribution exclusive et conservation du propriétaire ; ticket Oracle lié au compte pour UDP strict ; dispatch de jeu refusé avant authentification. Retries/reconnexion conservés.
+- [x] Dépendances SQLite/cache corrigées ; rollback natif vérifié ; scan NuGet transitif : **0 entrée vulnérable signalée, 26 projets**.
+- [x] Suite complète **1091/1091**, 0 échec/ignoré ; ciblés finaux **33/33** ; Python **56/56**, quatre Lua + contrôle négatif et sept tables JSON validés.
+- [x] Paquet portable publié hors checkout ; initialisation et lanceur validés ; API/Matrix démarrent ; HTTP signé Oracle200, rejeu401 et retry GET200 vérifiés sur les binaires publiés.
+- [~] GameServer publié prêt et vivant, mais **48 avertissements de conversion collision Havok sur cache vierge** ; le gate sans avertissement échoue. Investigation géométrie requise, aucune suppression.
+- [~] CI corrigée (tests portables, WPF Windows séparé, smoke du paquet). Jobs hébergés non exécutés ; dette d'analyseurs encore présente.
+- [B] Session physique et doubles logs, interopérabilité des nouveaux tickets, scripts retail manquants, transport distant/runtime et décisions produit restent requis avant « finale et complète ». Installation de développement laissée en mode existant ; paquet neuf strict sans appropriation automatique.
+
+Sauvegardes delta et liste des fichiers : rapport ci-dessus, sous `D:\DevBackups\PIN` ; aucune sauvegarde globale.
+
+Rapport actuel : `research/testing/FINAL_RELEASE_READINESS_20261001.md` ; preuves dans
+`research/testing/runs/release-audit-20261001/`. Cet audit remplace les anciennes affirmations
+globales de certification ; les notes historiques ci-dessous restent conservées.
+
+- [x] Suite Release : **1071/1071**, 0 échec/ignoré (30 septembre), tests Python **56/56**, quatre harnesses Lua et contrôle négatif anti-fuite validés.
+- [x] Rebuild complet du 1 octobre, analyseurs actifs : **0 erreur, 1399 avertissements**. Un build incrémental ou `WarningLevel=0` ne prouve pas leur résolution.
+- [x] Smoke serveur Release isolé : prod-1962, GSS V74/Matrix V32, UDP 25001, zones 448/1030/162, spawners 120/58/48, 0 WRN/ERR/FTL ; aucun client lancé.
+- [x] Patch installé : SHA-256 identique pour **32 fichiers jeu + 4 addons**.
+- [x] Préflight : décompte Git corrigé (`??` traité comme préfixe littéral). Inventaire observé : **680 entrées non suivies, 674 changements suivis**, pas 1354 fichiers non suivis.
+- [x] **P0 sécurité** : (Round 22b, revue : écritures signées à usage unique (store persistant), lectures rejouables par route volontairement (client web frame) ; ticket UDP réutilisable 30 min volontairement (reconnexions) mais lié à l'IP, au compte propriétaire du personnage vérifié à chaque Login et au bannissement ; deux comptes derrière la même IP (127.0.0.1) validés en jeu chacun sur son personnage.) (Round 22 : `accounts.json` passé en `strict` + `ClaimUnownedCharacters=false`, deux vrais clients connectés/en jeu sans 401, requêtes non signées → 401 ; reste anti-rejeu/grant UDP/2 comptes même IP) comptes encore `open` ; migration des personnages sans propriétaire à sécuriser ; requête signée identique acceptée deux fois et grant UDP réutilisable confirmés par sonde isolée ; liaison de session authentifiée / test de deux comptes derrière une même IP / anti-rejeu compatible retries à réaliser. Activation strict seulement après validation du flux réel.
+- [x] **P0 dépendances** **(Round 22, 2026-10-14 : résolu : Caching.Memory 9.0.20 et SQLitePCLRaw 3.0.2 dans tous les project.assets.json)** : `Microsoft.Extensions.Caching.Memory 8.0.0` et `SQLitePCLRaw.lib.e_sqlite3 2.1.6` signalés High par le scan NuGet (six projets chacun). Corriger les chaînes, vérifier SQLite natif, retester persistance/économie et rescanner.
+- [x] **P0 distribution** **(Round 22, 2026-10-14 : `.bat` portables (paquet → Release → Debug, `PIN_ROOT` en paquet, `exit /b 0`), copiés par `package-release.ps1` ; bug `Initialize-Release.ps1` (affectation XmlNode) corrigé ; paquet `D:\DevBackups\pin_pkg_r22` : Initialize OK, Smoke PASS, `StartServers.bat` lance les 3 serveurs du paquet, 401 non signé, UDP 25000/25001)** : lanceur du paquet CI reproduit en échec (exit 1), trois `.bat` absents ; chemins Debug des scripts source incompatibles avec la publication plate. Préparer un paquet portable avec configuration/stockage initial puis tester hors checkout.
+- [~] **P0 client réel** : achats, réparation, économie, LGV, escouade, changement de zone, comptes, persistance/reconnexion et doubles logs actuels ; lancement de `FirefallClient.exe` via MCP autorisé le 4 octobre 2026.
+- [ ] **MCP (Round 22)** : un appel MCP concurrent pendant un `run_scenarios` long fige le runner sans erreur (progress figé : all_items 88099, all_machines 180). Lancer les exhaustifs sans autre appel, puis corriger la concurrence du serveur MCP.
+- [ ] **P1 qualité/CI** : intégrer les tests et gates au workflow, traiter les avertissements, vérifier jobs Linux/macOS avec gestionnaire WPF, transport protégé et runtime maintenu ; .NET 9 arrive en fin de support le 10 novembre 2026.
+- [B] **Complétude retail** : étapes authored M01–M22, terminal/virus S.O.S., scripts ARES et association complète tableaux/arcs, formule Nian et calendriers exacts. Source contemporaine février 2016 trouvée : fin Lunar New Year le 15 février, build exact inconnu ; fenêtre actuelle non confirmée, aucune valeur modifiée.
+- [ ] Décision produit : 100 RB / 10000 Crystite au démarrage ; acceptation explicite des approximations et ports volontaires avant l'étiquette « complète ».
+
+Backups delta : `D:\DevBackups\PIN\PIN_2026-09-30_17-51-03.zip` (préflight + suivi),
+`D:\DevBackups\PIN\PIN_2026-10-01_21-52-45.zip` (suivi avant cet audit). Purge >90 jours effectuée.
+
+Dernière suite complète : **1071/1071** (2026-09-30) après durcissement comptes, hôtes web, ponts, durabilité et correction du duo S.O.S. ; build Release réussi (0 erreur), smoke GameServer headless Release : UDP 25001, zones 448/1030/162, spawners 120/58/48, 0 WRN/ERR/FTL dans le log du 30 septembre. Vérification physique du client toujours interdite. Détails : `research/testing/RELEASE_HARDENING_20260930.md`, `research/testing/RELEASE_BUILD_SMOKE_20260930.md`, `research/testing/SOS_ALIYAN_TARANTUS_20260930.md`.
+Lancement de FirefallClient.exe et tests via MCP autorisés par le propriétaire le 4 octobre 2026. Backup avant édition → `D:\DevBackups\PIN`.
+
+## Round 8 (2026-09-29) — détails `research/testing/ROUND8_MISSIONS_DUNGEONS_20260929.md`
+- [x] Respecs de perks consommés (règles PerkSelection.lua, minuteur 24 h, solde réel côté web).
+- [x] Capacité d'inventaire 155 + 10/extension, ramassage refusé au-delà (récompenses toujours accordées).
+- [x] Succès LGV (381) + succès comptés (world events, tornades, crashed thumpers, kills par faction, niveaux, Élite, escouade).
+- [x] Missions : compteurs lus dans le texte, kill par description, paliers de niveau du Golden Path, progression auto sans bounties/dailies/tests, daily 435.
+- [x] Donjons : Dredge 1032→1173, Proving Ground 861→1155, Kanaloa 1022 désactivé, timestamp Crash Down corrigé.
+- [x] Bounties réels (round 9, `BountyBoard`) : clés JSON relevées dans FirefallClient.exe (bountyDefId, missionId, bountyType, bountyIsRare…), 60 bounties solo SDB + jumeaux [Rare] (10 %), 3 Quick/h, 5 Daily/jour, 3 Weekly/mardi, activation = mission secondaire, fin → BountyStatusChanged + point. Progression par encounters (LGV, crashed thumper, tornade, « zone events »). Exclus : bounties de groupe, saisonniers, « featured ARES job ».
+- [x] Daily challenges (round 9) : 5 missions fréquence 3 par jour UTC (rotation), suivies sans remplacer la mission de campagne, reset à minuit, `SetClientDailyInfo` envoyé (Unk1 = secondes avant reset — sémantique non confirmée en jeu).
+- [~] P1 Accord Missions instanciées (ta modif : cycle entrée/victoire/retour ; vérif 2026-09-29 : 4 zones inversées corrigées — 1101=810 Trespass, 1134=747 Catch, 1099=836 Taken, 1106=742 Off the Grid ; missions 1163/1164/1089 inexistantes dans le SDB pour Dredge/Jericho/ARES-Team ; boss génériques au lieu des vrais (Agrievan 2276, Serkan 1658, Septix 3133, Pyrexion 3145, Warden 2927)) : lien mission↔zone (entrée/victoire/retour) + contenu des 20 zones M01–M22 (positions réelles via chemins `.zone`).
+- [x] PNJ de mission placés (round 9, `MissionNpcs`) : 17 PNJ SDB (Draper, Harrelson, Cato, Prince, Finch, LeRoy, Song, Hammer, Platt, Fuller, Ratchet, Crank, Cortese, Oilspill, Bruce, Dunai, Rasheed) posés à l'avant-poste cité par le texte ; s'approcher à 8 m valide l'objectif. PNJ introuvables dans le SDB (ex. Sgt. Levvy) → étape auto.
+- [B] P2 ARES Jobs / Arcs (799) — transport natif et flux tableau→acceptation reconstruits au Round 10 ; l'arc Flight Recorder 1226 est maintenant rattaché à Sertao/FOB Sagan (zone 1030) d'après les notes officielles 1.6.1946. Les scripts retail et le lien complet tableau→arcs restent absents du SDB disponible ; les encounters ciblés actuels restent une approximation.
+
+- [x] Round 9 : vrais boss SDB (Necronus 22 Razor's Edge, Agrievan 2276, Septix 3133 Homecoming, Warden 2927 ARES-Team, Serkan 1658 Gatecrasher) + succès de fin d'instance (401/388×10, 509/450, 717, 842, 1012/1017, 1018, 1201).
+
+- [x] Dredge / Jericho / ARES-Team : liens vers des missions inexistantes (1163/1164/1089) retirés ; récompense = boss + succès (Dredge 1018, ARES-Team 1012/1017). Jericho : aucune mission ni succès dans le SDB → récompense du boss seulement.
+
+- [x] Round 9b : 14 encounters monde des bounties (Super Bugs, Wounded Tanken, Campfire, Aranha Infestation, Crossfire, Firefight, Bandit Cache, Brontodon Carcass, Bird Ambush, Loot Pinata, Ambush, Captive Civilian Rescue, Brontodon King, Drop Pod) — `AmbientEncounterCatalog`, monstres SDB, planifiés au hasard, fin → objectifs correspondants.
+- [x] Sgt. Levvy = SDB 2578 « Sergeant Levy » (Nutretic Processing).
+- [x] Holdout: Jericho (v2) : répulseur destructible (SDB 2349, « Melding Repulsor is under attack »), butin accumulé, dropship d'extraction (SDB 2937) 30 s après chaque vague (texte SDB 748517), extraction = paiement + retour monde ouvert, répulseur détruit = butin perdu.
+- [x] Bounties de groupe (1 carte : 1028/1026/1020, progression via opérations/missions à 2+). Encounters corrigés d'après les textes SDB (Giant Aranha 2346, Brontodon King 2077, Black Hills 1304, otages 2075 et Wounded Bandit 1180 à protéger).
+- [x] Bounties saisonniers (Nian 20 jan–28 fév : encounter Nian Beast SDB 3106 + adorateurs ; Heart Candy 1–21 fév : bonbons Spicy/Honey/Valentine sur un autre joueur) et « featured ARES job » (1046-1051, via le job board).
+- [x] ARES Jobs (round 10, `ArcJobService`) : protocole relevé dans FirefallClient.exe — EncounterToUIMessage « ENC_MENU_ARC_JOB_BOARD » {"<board>":[{arc,completed,pr,rep}]} (parseur 0xd27620), acceptation UIToEncounterMessage « StartArc » {arc,board} (0xd287c2), réponse « ENC_MENU_ARC_ACKNOWLEDGE » {status,info,arc}. 155 arcs PvE SDB (niveau = colonne « faction » = LevelBand), tableau = hub le plus proche (19 boards SDB), 8 jobs/jour. Contenu des arcs perdu → un job lance un encounter monde ciblé, fin = arc complété + bounties. Non vérifié en jeu. ENC_JOB_PROVIDERS fait (round 10b) : {"added":[{guid,jobBoardId,location{x,y,z}}],"removed":[]} (parseur 0xd27d80) envoyé à la connexion pour les terminaux job board du shard ; noms des clés de location supposés x/y/z.
+- [x] S.O.S. M17 : le duo de boss est maintenant autoritaire (Aliyan SDB 2286 + Tarantus SDB 2287), avec victoire seulement après les deux décès et prise en compte de `CharacterDiedEvent` avant retrait des entités. Preuves et limites : `research/testing/SOS_ALIYAN_TARANTUS_20260930.md`.
+- [B] Nian : les notes officielles demandent un scaling selon le nombre de participants, mais la formule retail n’est pas disponible ; aucune valeur arbitraire n’est livrée.
+- [B] S.O.S. terminal : l’objectif « Install the Virus » et le verrouillage sont localisés dans le SDB, mais le script authored retail complet manque encore.
+- [x] Web (6 oct.) : Steam — patch 1.6.1942 (11 févr. 2016) confirme l'événement Nian en février et sa mise à l'échelle selon le nombre de joueurs (implémenté : roster ×joueurs proches, max 5) ; Update 1.7 (26 avr. 2016) : Jericho niveau 45, récompenses par manche augmentant toutes les 5 manches (implémenté : +50 % par palier de 5). « Module Credits » absents du SDB prod-1962 → XP/Crystite conservés. Build/tests NON relancés (outil Windows déconnecté).
+- [B] Dates exactes des événements Nian / Saint-Valentin : recherche web sans résultat Firefall (quota WebFetch épuisé jusqu'au 5 oct.) → fenêtres par défaut conservées.
+- [x] Ancienne entrée remplacée par les travaux Round 9/10 ci-dessus : bounties de groupe, événements saisonniers et featured ARES job. Vérification en jeu toujours couverte par P0-1.
+- [x] ~~ARES Jobs bloqué~~ : piste exe — « Arc Job List unpack failed » référencé à 0xd28565, « Arc Job Providers unpack failed » à 0xd28e92 (lecture Aero native, appel virtuel [eax+0xac] id 0xe2). Aucune source web (wikis Fandom 402, repos Melding Wars sans ce format).
+
+## Bloqué par données externes
+- [x] ~~Prix retail~~ → fait sans la capture (round 6) : frames 100 RB / 10 Pilot Tokens (constante du client), extensions 5/10/15/25 RB, respec 1 RB, change 100 CY = 1 Credit, 1000/jour. Seul reste reconstruit : prix des objets SIN chat (10 Credits).
+  Preuve : `research/testing/RELEASE_GATE_TRANSACTION_AUDIT_20260928.md`, `GARAGE_TRANSACTIONS_20260928.md`.
+
+## Valeurs de reconstruction (à confirmer si une source apparaît)
+- [x] Réparation : formule exacte du client (`(1.8×CU×0.053+100)×dommage`, cvars SDB), round 6.
+- [x] LGV : script retail SDB (défense Data-Worm 4000 PV / courier Courier Cycle). Restent reconstruits : 180 s d'extraction, vagues 3→6, 50/50, limite courier, récompenses.
+- [x] Exchange RB sans frais : confirmé par le client (total = rb × ppu, bornes 100..500).
+- [x] World events : 150 s, 4 simultanés max, zones distinctes (décision propriétaire, round 7).
+
+## Serveur — corrigeable
+- [x] Multi-shard : `AdminCommandBridge` exécute sur `player.AssignedShard` (round 5).
+- [x] Multi-shard : départ d'un shard → deployables/tiny objects retirés avec le personnage (existant), **véhicules possédés retirés**, participation aux encounters retirée, thumper solo abandonné (échec) s'il ne reste aucun défenseur (round 5, `ShardDepartureCleanupTests`). Comportement retail : on ne garde pas ses calldowns en changeant de zone.
+- [x] Multi-shard : warfront (incursions indexées par avant-postes de la zone), loot (sans état), vendeurs (cache de catalogue statique) → par shard **par conception**, rien à partager.
+- [x] ARES Jobs : `StartArc` valide maintenant l'accès au terminal, la distance, le tableau, la zone, l'offre du jour et l'unicité de la mission active ; annuler/échouer/quitter le shard arrête l'encounter sans crédit de victoire ; payload numérique hors plage rejeté. Tests ciblés 8/8 ; voir `research/testing/ARES_JOB_AUTHORITY_20260930.md`. Parité client physique encore ouverte sous P0-1.
+- [x] BUG-0075 : déjà résolu par BUG-0077 (table open-beta autoritaire, décision utilisateur) ; statut corrigé dans `research/BUG_DATABASE.md`.
+
+## Client — corrigeable via patch
+- [x] Retries http://0/1/2 : cause documentée LOG-ISSUE-0005 (login_alerts). Le contrôleur renvoyait un `HttpResponseMessage` (sérialisé en JSON-objet par ASP.NET Core) → maintenant tableau JSON conforme à `AccountLogin.lua` (round 5). Pages InGame `login_alerts`/`panelmanager` → vrai HTML (`ContentResult`). Hypothèse VTRemotePath abandonnée.
+- [x] Widget `LoadoutToggle` : commenté dans le XML retail, Lua protégé par `if LOADOUT_TOGGLE` → warning d'origine, sans effet.
+- [x] Texture `PerkBucketNotLockedIn` : référencée par le XML retail (`bucket-notLockedIn.png`), widget `visible:false` → warning d'origine, sans effet.
+
+## Recherche prix (piste)
+- Steam 2014-07-20 (ère 1.0, niveau 40) : 10 Pilot Tokens par frame au max ; code ATI « 20 pilot tokens (2 frames avancées) » ; licences au marché joueurs 3k–6k Credits. **Pas applicable à prod-1962** (pilot_tokens_gain = 0 dans le SDB). Reste bloqué sur la capture SAZ 2015.
+
+## Fait (rounds 1–5, 2026-09-28)
+- [x] Validation cadence/chargeur armes · progression par frame · scheduler world events · re-run boss d'instance.
+- [x] Shard-per-zone + migration joueur + instances par squad.
+- [x] Slots Accord : unlock par niveau uniquement (certs 754–764 xp_value 0).
+- [x] Transactions perks / unlock_slot / repair via TransactionBridge · exchange Red Beans (escrow).
+- [x] LGV = défense · persistance inventaire (merge) · wallet Red Beans · mail persistant.
+- [x] CPU idle · verrou inter-process characters.json · HUD encounters · addons client.
+
+## Audit release (round 6) — voir `research/testing/RELEASE_AUDIT_20260928.md`
+- [ ] **P0-1** Session de test en jeu (double log) : acheter une frame (RB puis tokens), acheter une extension d'inventaire, un respec, convertir de la Crystite, réparer un objet (coût affiché = débité), faire un Crashed LGV des deux variantes, poster dans le Squad Builder, changer de zone.
+- [x] **P0-2** Patch installé : contrôle SHA-256 du 30 septembre, 32/32 fichiers jeu et 4/4 fichiers addons identiques aux sources `client_patch`. Seuls `CraftPin.lua` et `MPU.lua` étaient décalés (ligne `require "string"`) ; déployés avec backup delta. Le client n'a pas été lancé : comportement UI toujours à vérifier sous P0-1. Voir `research/testing/CLIENT_PATCH_PARITY_20260930.md`.
+- [~] **P0-3** Comptes : signature HMAC-SHA1 durcie (champs ver/nonce/host/path/body/cid obligatoires et liés à la requête), configuration absente/invalide en échec fermé, personnages non attribués refusés sans revendication atomique, filtres d'ownership enregistrés sur ClientApi/Store/Market/InGameApi. `ServerData/accounts.json` reste explicitement `open` tant que le flux client réel ne peut pas être observé.
+- [x] **P1-1** Commandes admin du chat et pont local protégés (`AdminCommandsForEveryone=false`, `EnableLocalAdminCommandBridge=false` par défaut). Renseigner les noms admin voulus et activer explicitement le pont seulement pour un environnement local.
+- [x] **P1-2** Sources RB/tokens (round 7, décision propriétaire) : RB thumper 1 %, tornade 10 %, boss 20 %, ennemi 0,001 %, +1 récompense quotidienne ; Pilot Tokens : 1 par frame niveau 45, boss 1 %, tornade 0,5 %, LGV/crashed thumper 0,25 % (+ mission 479, streak jour 7). `Systems/Economy/EconomyRewards.cs`.
+- [x] World events doublés (150 s, 2 par tick) et répartis dans plusieurs zones (max 4 à la fois, ≥ 300 m d'écart, ancrés sur joueurs et avant-postes).
+- [ ] **P1-3** Vérifier que le dialogue courier 11139 ne boucle pas.
+- [ ] **P1-4** Test de charge à plusieurs clients réels.
+- [~] P2 : compteurs LGV, consommation des respecs et capacité d'inventaire implémentés au Round 8 ; `RequireItemDurability` contrôle maintenant les trois chaînes médicales actives (slot 123, durabilité > 0). `ImpactMarkInteractives` reste volontairement non câblé : quatre définitions SDB sans chaîne active ni sémantique confirmée. Validation client reste sous P0-1.
+
+## Round 6
+- [x] Recherche : `research/testing/ROUND6_RESEARCH_20260928.md` (formule de réparation du client, script SDB du Crashed LGV, prix frames 100 RB / 10 Pilot Tokens, change 100 CY = 1 Credit limite 1000/jour, extensions d'inventaire 5/10/15/25 RB, respec 1 RB).
+- [x] Implémentation : réparation exacte, achats frames/trade, change Crystite, LGV défense+courier, Squad Builder, protection admin.
+
+## Round 7
+- [x] Red Beans / Pilot Tokens en jeu, world events doublés et répartis, comptes. Détails : `research/testing/ROUND7_ACCOUNTS_ECONOMY_20260928.md`.
+- [ ] Décider : les nouveaux personnages démarrent avec **100 Red Beans** et 10 000 Crystite (valeur existante de `CharactersRepository.CreateCharacter`) — 100 RB = une frame avancée gratuite.
+- [x] Ancienne liste P2 : consommation des respecs, capacité d'inventaire et compteurs LGV implémentés au Round 8. Validation en jeu reste sous P0-1.
+
+## Journal
+- 2026-10-03 : audit indépendant (revue de code) et correctifs P0/P1 — socket IDs, liaison d'endpoint et plafonds UDP, élévation admin par nom, Crystite infinie, relais de chat, speed hack, bannissement/kick, limitation de débit, proxy, Swagger/journaux, nonces, patch client (auto-login retiré, `-ServerHost`), Seq. Non compilé faute de SDK dans la session ; détails et reste à faire en tête de fichier. Aucun commit. Backups delta `D:\DevBackups\PIN\PIN_2026-10-03_*.zip`.
+- 2026-09-30 : audit release poursuivi : pont admin local désactivé par défaut ; authentification fail-closed et liaison d'ownership étendues aux hôtes Store/Market/InGameApi ; contrôle de durabilité ajouté aux trois chaînes médicales actives ; pont nanoprinter refuse désormais toute sélection arbitraire en multi-client ; arc Flight Recorder 1226 corrigé vers zone 1030/FOB Sagan d'après les notes 1.6.1946. Tests ciblés comptes 7/7, durabilité 1/1, résolution nanoprinter 1/1 ; suite complète **1070/1070** ; builds Store, Market et InGameApi 0 erreur ; smoke Release UDP 25001 avec 0 WRN/ERR/FTL. Backups delta : `D:\DevBackups\PIN\PIN_2026-09-30_13-30-59.zip` (configuration pont admin et tests), `D:\DevBackups\PIN\PIN_2026-09-30_13-31-17.zip` (durabilité), `D:\DevBackups\PIN\PIN_2026-09-30_13-34-17.zip` (pont nanoprinter et test), `D:\DevBackups\PIN\PIN_2026-09-30_13-48-21.zip` (comptes), `D:\DevBackups\PIN\PIN_2026-09-30_13-48-47.zip` (filtres Store/Market), `D:\DevBackups\PIN\PIN_2026-09-30_13-49-45.zip` (filtre InGameApi), `D:\DevBackups\PIN\PIN_2026-09-30_13-51-31.zip` (arc_jobs, suivi ARES, RELEASE_TODO.md), `D:\DevBackups\PIN\PIN_2026-09-30_14-02-11.zip` (sorties GameServer Release), `D:\DevBackups\PIN\PIN_2026-09-30_14-03-28.zip` (suivi release et hardening). Le client reste interdit de lancement ; le mode comptes reste `open` jusqu'à observation du flux réel.
+- 2026-09-30 : recherche publique approfondie et correction M17 : les notes officielles 1.6.1942 confirment le cas Aliyan/Tarantus et le besoin de scaling Nian ; les notes 1.6.1946 confirment les corrections Flight Recorder/Modern Medicine ; 1.7 confirme le terminal S.O.S. et les correctifs ARES. Le scénario serveur M17 utilise désormais 2286+2287 et attend les deux décès ; tests ciblés Titan/Story 41/41 ; suite complète **1071/1071** ; build Release 0 erreur/0 avertissement ; smoke headless UDP 25001, zones 448/1030/162, spawners 120/58/48, 0 WRN/ERR/FTL. Backups delta : `D:\DevBackups\PIN\PIN_2026-09-30_14-18-13.zip` (TitanBossEncounter.cs), `D:\DevBackups\PIN\PIN_2026-09-30_14-23-27.zip` (RELEASE_TODO.md), `D:\DevBackups\PIN\PIN_2026-09-30_14-31-54.zip` (RELEASE_HARDENING_20260930.md). Le client reste interdit de lancement.
+- 2026-09-29 : préflight release lecture seule ajouté (`Tools/release-preflight.ps1`) : contrôle mode comptes, accès admin, état Git et fraîcheur du dernier log serveur. Premier run : comptes `open`, admin pour tous, dernier log 27 sept. L'inventaire Git rencontre des chemins Windows trop longs dans `research/` ; le préflight signale cet inventaire incomplet au lieu d'afficher un faux décompte exhaustif. Ce contrôle ne remplace ni installation du patch, ni test client/double log. Backups delta : `D:\DevBackups\PIN\PIN_2026-09-29_23-24-36.zip` (`RELEASE_TODO.md`) et `D:\DevBackups\PIN\PIN_2026-09-29_23-25-12.zip` (`Tools/release-preflight.ps1`, `RELEASE_TODO.md`).
+- 2026-09-29 : audit des items ouverts et de la recherche publique : le blocage ARES « protocole absent » était périmé depuis Round 10, remplacé par les lacunes encore prouvées (scripts retail et association tableau→arcs). `RequireItemDurability` et `ImpactMarkInteractives` identifiés comme pistes distinctes ; aucun flux client déclaré validé. Voir `research/testing/OPEN_RELEASE_ITEMS_AUDIT_20260929.md`. Backup delta : `D:\DevBackups\PIN\PIN_2026-09-29_23-06-36.zip` (`RELEASE_TODO.md`).
+- 2026-09-29 : audit du suivi : entrées historiques Round 7/8 dédoublonnées sans déclarer les essais client terminés. Recherche web ciblée Nian/Saint-Valentin/courier : aucun calendrier Firefall ni preuve de comportement du dialogue 11139 trouvé ; fenêtres saisonnières et P1-3 restent non confirmés. Backup delta : `D:\DevBackups\PIN\PIN_2026-09-29_23-02-59.zip` (`RELEASE_TODO.md`). Purge des archives >90 jours bloquée par l'approbation automatique ; aucune archive supprimée.
+- 2026-09-28 : création du fichier (post round 4).
+- 2026-09-28 round 7 : économie RB/tokens, world events x2 multi-zones, comptes (signature client).
+- 2026-09-28 round 6 : recherche (formule réparation, script LGV, prix client), implémentation, audit release, correctif DI trouvé au smoke (routes d'échange en 500).
+- 2026-09-28 round 5 : admin bridge multi-shard, nettoyage au départ de shard, contrat login_alerts/pages InGame, BUG-0075 clos, warnings client triés. Tests ciblés 24/24, suite 974/974, smoke OK.
+# Validation complémentaire — 2026-10-04, installation addons
+
+- Correction de la réinstallation CraftPin/MPU : copie des fichiers par chemin relatif, sans dossiers imbriqués. Doublons locaux identiques supprimés après sauvegarde ; deux ZIP du patch synchronisés.
+- Test de réinstallation RED/GREEN ; session native MCP : 8 PASS, 0 SKIP. Logs client/serveur conservés.
+- Cache elitelevels encore défectueux : paramètres natifs à zéro et battleframe absent. Vérification de réception/layout prod-1962 requise ; aucune correction protocole spéculative.
+- Détails : `research/testing/ADDON_INSTALL_ELITE_CACHE_20261004.md`.
+# Validation complémentaire — 2026-10-04, cache Elite et reconnexion
+
+- Cache Elite restauré à la readiness native : paramètres, rang et XP lisibles et corrélés au serveur dans la même session.
+- MCP attend désormais le nouvel agent après redémarrage client. Validation native : 9 PASS avant reconnexion et 9 PASS après, 0 SKIP.
+- Suite C# complète : 1161 PASS, 0 FAIL, 0 SKIP ; progression : 31 PASS ; TestDrive : 69 PASS ; 5 tests dédiés de détection/readiness PASS.
+- Nonzero Elite, sélection des récompenses, respec et persistance par autre frame restent à vérifier. Voir `research/testing/ELITE_READY_CACHE_20261004.md`.
+# Validation complémentaire — 2026-10-04, cartes et sélection Elite
+
+- Cartes stat issues des vrais IDs/bonus/localisations SDB ; cache natif rafraîchi après sélection et respec.
+- Fixture isolée client/serveur : rang2, XP1234 ; sélection ID117, points2→1, bonus natif Ability Damage0,3 ; respec points1→2. Neuf scénarios MCP PASS.
+- Inspect MCP corrigé (chemin de propriété). Tests progression32 PASS ; TestDrive75 PASS.
+- Suite C# finale : 1157 PASS, 5 échecs de persistance/session ; les cinq passent ensemble en processus isolé. Anomalie de suite encore ouverte, résultat global non vert.
+- Reroll, coût du respec, application des bonus gameplay, migration des anciens IDs et pools rares restent ouverts. Notes historiques non vérifiées annotées.
+- Rapport : `research/testing/ELITE_STAT_CARDS_ROUNDTRIP_20261004.md`.
+
+## Round 11 (2026-10-06) — QA client réel
+- [x] Défis quotidiens : plus de paquets mission (erreur client « Could not find objectives »), plus d'auto-validation du minuteur defend (435).
+- [x] RequireJumpedCommand : vérifie l'état aérien (suite C# verte).
+- [x] PhysicsEngine : monstres SDB sans données chassis (89 PNJ) ne lèvent plus de NullReference.
+- [x] Tornade d'Amalgame jouable : entonnoir 552 + Fragments 553/559/560/561, cristaux → boss → succès.
+- [x] `worldevent end` nettoie réellement (OnFailure, ambushes, invocations).
+- [ ] AccessViolation GameServer vu une fois (run 05:52), non reproduit — surveiller.
+- [ ] Erreur Lua retail OnInventoryEntryChanged (PaperdollSlotting) en stress-test — bruit client.
+- [ ] Preflight : Account mode=open / ClaimUnownedCharacters laissés tels quels (choix utilisateur).
+
+## Round 12 (2026-10-06)
+- [x] Régénération de santé hors combat (attribut 7, 5 s après le dernier combat).
+- [x] Textures virtuelles servies par WebAsset (fin des requêtes http://0/1/2).
+- [x] Entrées réelles clavier/souris via MCP `game_input` + capture `game_capture`.
+- [x] New You : accessoires à 0 ignorés.
+- [ ] Multijoueur réel : second compte + sélection de personnage dans le harness.
+- [ ] Dégâts de chute : aucune donnée SDB pour les joueurs (non implémenté volontairement).

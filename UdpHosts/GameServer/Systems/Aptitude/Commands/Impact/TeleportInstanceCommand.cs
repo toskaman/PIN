@@ -23,6 +23,12 @@ public class TeleportInstanceCommand : Command, ICommand
             return;
         }
 
+        if (!DataUtils.IsPlayableZone(Params.ZoneId))
+        {
+            result.SetFail();
+            return;
+        }
+
         foreach (var target in context.Targets)
         {
             if (target is not CharacterEntity { Player: NetworkPlayer networkPlayer })
@@ -30,7 +36,7 @@ public class TeleportInstanceCommand : Command, ICommand
                 continue;
             }
 
-            networkPlayer.NetChannels[ChannelType.Matrix].SendMessage(new ExitZone());
+            NetworkPlayer.BeginExitZone(networkPlayer);
 
             networkPlayer.EnterZone(DataUtils.GetZone(Params.ZoneId));
         }

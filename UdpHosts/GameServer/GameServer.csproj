@@ -13,6 +13,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Scripting" Version="4.8.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.Console" Version="1.11.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.Prometheus.HttpListener" Version="1.19.1-beta.1" />
     <PackageReference Include="Serilog.Enrichers.Context" Version="4.6.5" />
     <PackageReference Include="Serilog.Settings.AppSettings" Version="3.0.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
@@ -37,6 +40,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <TargetPath>StaticDB\CustomData\%(RecursiveDir)\%(Filename)%(Extension)</TargetPath>
     </ContentWithTargetPath>
+    <EmbeddedResource Include="StaticDB\CustomData\spawners_zone*.json" LogicalName="GameServer.SpawnManifest.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Protobuf Include="GRPC\GameServerAPI.proto" GrpcServices="Client" />
@@ -44,11 +48,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="PIN.Tests" />
   </ItemGroup>
-  <Target
-    Name="Create_App-config_from_App-Default-config"
-    Condition="!Exists('App.config')"
-    BeforeTargets="Build"
-  >
+  <Target Name="Create_App-config_from_App-Default-config" Condition="!Exists('App.config')" BeforeTargets="Build">
     <Copy SourceFiles="App.Default.config" DestinationFiles="App.config" />
   </Target>
 </Project>

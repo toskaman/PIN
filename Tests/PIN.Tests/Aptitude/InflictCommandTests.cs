@@ -63,7 +63,9 @@ public class InflictCommandTests
         var character = new CharacterEntity(shard, 2001);
         shard.Entities[character.EntityId] = character;
 
-        var context = new Context(shard, character);
+        // AUDIT: MainSlot=1 (set on every SDB def) means "the ability this chain belongs to", not HUD slot 1.
+        // The cooldown is stored server-side for that ability (and mirrored to the HUD slot that holds it).
+        var context = new Context(shard, character) { AbilityId = 4242 };
         var cmdDef = new InflictCooldownCommandDef
         {
             LocalCooldown = 4000,
@@ -77,6 +79,7 @@ public class InflictCommandTests
         command.Execute(context, ref result);
 
         Assert.True(result.Success);
-        Assert.Equal(shard.CurrentTime + 4000u, character.Character_CombatView.AbilityCooldownEndMs_1Prop);
+        Assert.Equal(shard.CurrentTime + 4000u, character.AbilityCooldowns[4242]);
+        Assert.Equal(shard.CurrentTime, character.AbilityCooldownStarts[4242]);
     }
 }

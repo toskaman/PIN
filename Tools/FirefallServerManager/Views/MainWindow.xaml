@@ -1,0 +1,992 @@
+<Window x:Class="FirefallServerManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:models="clr-namespace:FirefallServerManager.Models"
+        mc:Ignorable="d"
+        Title="Firefall Server Control Center - [prod-1962 / PIN]"
+        Height="840" Width="1340"
+        MinHeight="700" MinWidth="1080"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgRoot}"
+        Foreground="{StaticResource TextPrimary}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- 0: Header & Master Controls -->
+            <RowDefinition Height="Auto" />  <!-- 1: Server Telemetry Cards -->
+            <RowDefinition Height="*" />     <!-- 2: Live Terminal Console -->
+            <RowDefinition Height="Auto" />  <!-- 3: Status Footer -->
+        </Grid.RowDefinitions>
+
+        <!-- ===================================================================== -->
+        <!-- ROW 0: TOP MASTER HEADER & TELEMETRY STRIP                            -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="True">
+                <!-- Right: Master Action Toolbar -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TechBtnGreen}" Command="{Binding StartAllCommand}" Margin="3,0" Padding="10,6" ToolTip="Start all servers sequentially: WebHost -> Matrix -> Game">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▶" Margin="0,0,5,0" FontSize="11" />
+                            <TextBlock Text="START ALL" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource TechBtn}" Command="{Binding RestartAllCommand}" Margin="3,0" Padding="10,6" ToolTip="Gracefully stop and restart all servers">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="↺" Margin="0,0,5,0" FontSize="12" />
+                            <TextBlock Text="RESTART ALL" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource TechBtnRed}" Command="{Binding StopAllCommand}" Margin="3,0" Padding="10,6" ToolTip="Gracefully stop all running servers">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="■" Margin="0,0,5,0" FontSize="11" />
+                            <TextBlock Text="STOP ALL" />
+                        </StackPanel>
+                    </Button>
+
+                    <Rectangle Width="1" Height="20" Fill="{StaticResource BorderStrong}" Margin="6,0" />
+
+                    <Button Style="{StaticResource TechBtnCyan}" Command="{Binding LaunchClientCommand}" Margin="3,0" Padding="10,6" ToolTip="Launch official FirefallClient.exe">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🎮" Margin="0,0,5,0" FontSize="11" />
+                            <TextBlock Text="PLAY CLIENT" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Left: Title & Stack Badge -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Border Background="#1E2433" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="7,4" Margin="0,0,10,0">
+                        <TextBlock Text="FIREFALL" FontWeight="Black" FontSize="12" Foreground="#38BDF8" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                        <TextBlock Text="SERVER MANAGER" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="PROD-1962 • CLIENTDB.SD2 • ZONE 448" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                    </StackPanel>
+
+                    <!-- Stack Status Pill -->
+                    <Border Background="#131722" BorderBrush="{Binding StackStatusBrush}" BorderThickness="1" 
+                            CornerRadius="12" Padding="8,3" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{Binding StackStatusBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StackStatusText}" FontWeight="Bold" FontSize="10" Foreground="{Binding StackStatusBrush}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Online Players Header Badge (Clickable to jump to Players view) -->
+                    <Button Style="{StaticResource TechBtn}" Command="{Binding SwitchToPlayersTabCommand}" 
+                            Background="#131722" BorderBrush="{Binding OnlinePlayerBrush}" BorderThickness="1"
+                            Padding="8,3" Margin="8,0,0,0" VerticalAlignment="Center" Cursor="Hand" ToolTip="Click to view online players &amp; character stats">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="{Binding OnlinePlayerBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding OnlinePlayerBadgeText}" FontWeight="Bold" FontSize="10" Foreground="{Binding OnlinePlayerBrush}" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Center: Aggregate Telemetry Strip (Responsive WrapPanel) -->
+                <WrapPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0">
+                    <!-- Stack Uptime -->
+                    <Border Background="#131722" BorderBrush="#222836" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="3,2">
+                        <StackPanel>
+                            <TextBlock Text="STACK UPTIME" FontSize="8" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" />
+                            <TextBlock Text="{Binding StackUptimeDisplay}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Total RAM -->
+                    <Border Background="#131722" BorderBrush="#222836" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="3,2">
+                        <StackPanel>
+                            <TextBlock Text="TOTAL STACK RAM" FontSize="8" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" />
+                            <TextBlock Text="{Binding TotalRamDisplay}" FontSize="12" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Total CPU -->
+                    <Border Background="#131722" BorderBrush="#222836" BorderThickness="1" CornerRadius="4" Padding="10,4" Margin="3,2">
+                        <StackPanel>
+                            <TextBlock Text="TOTAL STACK CPU" FontSize="8" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" />
+                            <TextBlock Text="{Binding TotalCpuDisplay}" FontSize="12" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" />
+                        </StackPanel>
+                    </Border>
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ===================================================================== -->
+        <!-- ROW 1: SERVER TELEMETRY CARDS (3 ADAPTIVE COLUMNS)                    -->
+        <!-- ===================================================================== -->
+        <Grid Grid.Row="1" Margin="14,10,14,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="320" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+            </Grid.ColumnDefinitions>
+
+            <!-- CARD 1: WebHostManager -->
+            <Border Grid.Column="0" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="4,0" Padding="0">
+                <Grid DataContext="{Binding WebHost}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Card Header -->
+                    <Border Grid.Row="0" Background="{StaticResource BgCardHeader}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" Padding="10,8">
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Right" Background="{Binding StatusBadgeBackground}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBrush}" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#0E7490" CornerRadius="3" Padding="5,2" Margin="0,0,8,0">
+                                    <TextBlock Text="WEB" FontSize="9" FontWeight="Bold" Foreground="#E0F2FE" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="WebHostManager" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding PidDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Card Body / Stats Grid -->
+                    <Grid Grid.Row="1" Margin="12,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- RAM -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,8">
+                            <TextBlock Text="ACTIVE MEMORY" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RamDisplay}" FontSize="13" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding RamPeakDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- CPU -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,8">
+                            <TextBlock Text="CPU USAGE" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding CpuPercentDisplay}" FontSize="13" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding ThreadCountDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Uptime -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,6">
+                            <TextBlock Text="ACTIVE UPTIME" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding UptimeDisplay}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding StartTimeDisplay, StringFormat='Started: {0}'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Ports -->
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,0,0,6">
+                            <TextBlock Text="PORTS / PROTOCOL" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ExpectedPorts}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="HTTP REST / JSON" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Health Info -->
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#0C0E14" BorderBrush="#1F2636" BorderThickness="1" CornerRadius="3" Padding="8,4" Margin="0,2,0,0">
+                            <TextBlock Text="{Binding HealthMessage}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" FontFamily="Consolas" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Card Actions -->
+                    <Border Grid.Row="2" Background="#11151D" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="8,6">
+                        <UniformGrid Columns="3">
+                            <Button Style="{StaticResource TechBtnGreen}" Content="Start" IsEnabled="{Binding CanStart}" 
+                                    Command="{Binding DataContext.StartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="WebHostManager" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtn}" Content="Restart" IsEnabled="{Binding CanRestart}" 
+                                    Command="{Binding DataContext.RestartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="WebHostManager" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtnRed}" Content="Stop" IsEnabled="{Binding CanStop}" 
+                                    Command="{Binding DataContext.StopServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="WebHostManager" Margin="2,0" Padding="4,5" />
+                        </UniformGrid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- CARD 2: MatrixServer -->
+            <Border Grid.Column="1" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="4,0" Padding="0">
+                <Grid DataContext="{Binding Matrix}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Card Header -->
+                    <Border Grid.Row="0" Background="{StaticResource BgCardHeader}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" Padding="10,8">
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Right" Background="{Binding StatusBadgeBackground}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBrush}" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#4338CA" CornerRadius="3" Padding="5,2" Margin="0,0,8,0">
+                                    <TextBlock Text="MTX" FontSize="9" FontWeight="Bold" Foreground="#EEF2FF" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="MatrixServer" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding PidDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Card Body / Stats Grid -->
+                    <Grid Grid.Row="1" Margin="12,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- RAM -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,8">
+                            <TextBlock Text="ACTIVE MEMORY" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RamDisplay}" FontSize="13" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding RamPeakDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- CPU -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,8">
+                            <TextBlock Text="CPU USAGE" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding CpuPercentDisplay}" FontSize="13" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding ThreadCountDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Uptime -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,6">
+                            <TextBlock Text="ACTIVE UPTIME" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding UptimeDisplay}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding StartTimeDisplay, StringFormat='Started: {0}'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Ports -->
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,0,0,6">
+                            <TextBlock Text="PORTS / PROTOCOL" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ExpectedPorts}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="Matrix UDP V32" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Health Info -->
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#0C0E14" BorderBrush="#1F2636" BorderThickness="1" CornerRadius="3" Padding="8,4" Margin="0,2,0,0">
+                            <TextBlock Text="{Binding HealthMessage}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" FontFamily="Consolas" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Card Actions -->
+                    <Border Grid.Row="2" Background="#11151D" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="8,6">
+                        <UniformGrid Columns="3">
+                            <Button Style="{StaticResource TechBtnGreen}" Content="Start" IsEnabled="{Binding CanStart}" 
+                                    Command="{Binding DataContext.StartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="MatrixServer" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtn}" Content="Restart" IsEnabled="{Binding CanRestart}" 
+                                    Command="{Binding DataContext.RestartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="MatrixServer" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtnRed}" Content="Stop" IsEnabled="{Binding CanStop}" 
+                                    Command="{Binding DataContext.StopServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="MatrixServer" Margin="2,0" Padding="4,5" />
+                        </UniformGrid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- CARD 3: GameServer -->
+            <Border Grid.Column="2" Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="4,0" Padding="0">
+                <Grid DataContext="{Binding Game}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Card Header -->
+                    <Border Grid.Row="0" Background="{StaticResource BgCardHeader}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" Padding="10,8">
+                        <DockPanel LastChildFill="True">
+                            <Border DockPanel.Dock="Right" Background="{Binding StatusBadgeBackground}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBrush}" />
+                            </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Background="#C2410C" CornerRadius="3" Padding="5,2" Margin="0,0,8,0">
+                                    <TextBlock Text="GME" FontSize="9" FontWeight="Bold" Foreground="#FFF7ED" />
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="GameServer" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding PidDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                </StackPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Card Body / Stats Grid -->
+                    <Grid Grid.Row="1" Margin="12,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- RAM -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,8">
+                            <TextBlock Text="ACTIVE MEMORY" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding RamDisplay}" FontSize="13" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding RamPeakDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- CPU -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="6,0,0,8">
+                            <TextBlock Text="CPU USAGE" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding CpuPercentDisplay}" FontSize="13" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding ThreadCountDisplay}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Uptime -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,6,6">
+                            <TextBlock Text="ACTIVE UPTIME" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding UptimeDisplay}" FontSize="12" FontWeight="Bold" Foreground="#38BDF8" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding StartTimeDisplay, StringFormat='Started: {0}'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Ports -->
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="6,0,0,6">
+                            <TextBlock Text="PORTS / PROTOCOL" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding ExpectedPorts}" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="GSS UDP V74" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                        </StackPanel>
+
+                        <!-- Health Info -->
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#0C0E14" BorderBrush="#1F2636" BorderThickness="1" CornerRadius="3" Padding="8,4" Margin="0,2,0,0">
+                            <DockPanel LastChildFill="True">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                    <TextBlock Text="PLAYERS: " FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" />
+                                    <TextBlock Text="{Binding DataContext.OnlinePlayerBadgeText, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="9" FontWeight="Bold" Foreground="{Binding DataContext.OnlinePlayerBrush, RelativeSource={RelativeSource AncestorType=Window}}" FontFamily="Consolas" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding HealthMessage}" FontSize="10" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" FontFamily="Consolas" />
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Card Actions -->
+                    <Border Grid.Row="2" Background="#11151D" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="8,6">
+                        <UniformGrid Columns="3">
+                            <Button Style="{StaticResource TechBtnGreen}" Content="Start" IsEnabled="{Binding CanStart}" 
+                                    Command="{Binding DataContext.StartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="GameServer" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtn}" Content="Restart" IsEnabled="{Binding CanRestart}" 
+                                    Command="{Binding DataContext.RestartServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="GameServer" Margin="2,0" Padding="4,5" />
+                            <Button Style="{StaticResource TechBtnRed}" Content="Stop" IsEnabled="{Binding CanStop}" 
+                                    Command="{Binding DataContext.StopServerCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="GameServer" Margin="2,0" Padding="4,5" />
+                        </UniformGrid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ===================================================================== -->
+        <!-- ROW 2: LIVE STREAMING CONSOLE & INSPECTOR                             -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="2" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="6" Margin="18,6,18,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" /> <!-- Navigation Tabs & Contextual Filter Strip -->
+                    <RowDefinition Height="*" />    <!-- Main Work Deck (Console OR Players) -->
+                </Grid.RowDefinitions>
+
+                <!-- ROW 2 - HEADER BAR: TABS & TOOLS -->
+                <Border Grid.Row="0" Background="#141822" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="6,6,0,0" Padding="12,7">
+                    <DockPanel LastChildFill="True">
+                        <!-- Right: Contextual Controls (Console vs Players) -->
+                        <Grid DockPanel.Dock="Right">
+                            <!-- Tools when in Console View -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <CheckBox Content="Info" IsChecked="{Binding ShowInfo}" Foreground="#94A3B8" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <CheckBox Content="Warn" IsChecked="{Binding ShowWarning}" Foreground="#FBBF24" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <CheckBox Content="Err" IsChecked="{Binding ShowError}" Foreground="#F87171" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <CheckBox Content="Dbg" IsChecked="{Binding ShowDebug}" Foreground="#64748B" FontSize="11" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                                <Rectangle Width="1" Height="16" Fill="{StaticResource BorderStrong}" Margin="0,0,10,0" />
+
+                                <CheckBox Content="Auto-scroll" IsChecked="{Binding AutoScroll}" Foreground="{StaticResource TextSecondary}" FontSize="11" Margin="0,0,10,0" VerticalAlignment="Center" />
+
+                                <Button Style="{StaticResource TechBtn}" Command="{Binding CopyLogsCommand}" Padding="8,4" Margin="0,0,6,0" ToolTip="Copy filtered logs to clipboard">
+                                    <TextBlock Text="📋 Copy" FontSize="11" />
+                                </Button>
+
+                                <Button Style="{StaticResource TechBtn}" Command="{Binding ClearLogsCommand}" Padding="8,4" ToolTip="Clear console display buffer">
+                                    <TextBlock Text="🗑 Clear" FontSize="11" />
+                                </Button>
+                            </StackPanel>
+
+                            <!-- Tools when in Players View -->
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <CheckBox Content="Online Only" IsChecked="{Binding FilterOnlineOnly}" Foreground="#34D399" FontSize="11" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                                <Rectangle Width="1" Height="16" Fill="{StaticResource BorderStrong}" Margin="0,0,10,0" />
+
+                                <Button Style="{StaticResource TechBtn}" Command="{Binding RefreshPlayersCommand}" Padding="8,4" Margin="0,0,8,0" ToolTip="Force refresh character telemetry from server">
+                                    <TextBlock Text="🔄 Refresh" FontSize="11" />
+                                </Button>
+
+                                <Button Style="{StaticResource TechBtn}" Command="{Binding CopyPlayerCoordsCommand}" CommandParameter="{Binding SelectedPlayer}" Padding="8,4" ToolTip="Copy coordinates / teleport command for selected player">
+                                    <TextBlock Text="📍 Copy Coords" FontSize="11" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Left: Navigation Tabs -->
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <!-- Players Tab -->
+                            <RadioButton x:Name="TabPlayers" Style="{x:Null}" Content="{Binding PlayersTabHeader}" GroupName="ConsoleTab" 
+                                         Click="OnTabClick" Tag="PLAYERS"
+                                         IsChecked="{Binding IsPlayersTabSelected, Mode=TwoWay}"
+                                         Foreground="#34D399" FontWeight="Bold" FontSize="11" Margin="0,0,10,0" Cursor="Hand" />
+
+                            <Rectangle Width="1" Height="14" Fill="{StaticResource BorderStrong}" Margin="0,0,10,0" />
+
+                            <!-- Console Tabs -->
+                            <RadioButton Style="{x:Null}" Content="ALL LOGS" GroupName="ConsoleTab" 
+                                         Click="OnTabClick" Tag="ALL"
+                                         IsChecked="{Binding IsAllTabSelected, Mode=TwoWay}"
+                                         Foreground="#F1F5F9" FontWeight="Bold" FontSize="11" Margin="0,0,10,0" Cursor="Hand" />
+                            <RadioButton Style="{x:Null}" Content="WebHost" GroupName="ConsoleTab" 
+                                         Click="OnTabClick" Tag="WebHostManager"
+                                         IsChecked="{Binding IsWebHostTabSelected, Mode=TwoWay}"
+                                         Foreground="#38BDF8" FontWeight="SemiBold" FontSize="11" Margin="0,0,10,0" Cursor="Hand" />
+                            <RadioButton Style="{x:Null}" Content="Matrix" GroupName="ConsoleTab" 
+                                         Click="OnTabClick" Tag="MatrixServer"
+                                         IsChecked="{Binding IsMatrixTabSelected, Mode=TwoWay}"
+                                         Foreground="#818CF8" FontWeight="SemiBold" FontSize="11" Margin="0,0,10,0" Cursor="Hand" />
+                            <RadioButton Style="{x:Null}" Content="GameServer" GroupName="ConsoleTab" 
+                                         Click="OnTabClick" Tag="GameServer"
+                                         IsChecked="{Binding IsGameTabSelected, Mode=TwoWay}"
+                                         Foreground="#FB923C" FontWeight="SemiBold" FontSize="11" Margin="0,0,10,0" Cursor="Hand" />
+                        </StackPanel>
+
+                        <!-- Center: Search Filter Box (Adaptive: Filter logs OR Search players) -->
+                        <Grid HorizontalAlignment="Left" Margin="6,0">
+                            <!-- Log Filter Box -->
+                            <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="8,3" MinWidth="110" MaxWidth="280">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <TextBox Text="{Binding LogFilterText, UpdateSourceTrigger=PropertyChanged}" 
+                                             Background="Transparent" BorderThickness="0" Foreground="#F8FAFC" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
+                                    <TextBlock Text="Filter logs..." FontSize="11" Foreground="#475569" IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding LogFilterText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+
+                            <!-- Player Search Box -->
+                            <Border Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="4" Padding="8,3" MinWidth="160" MaxWidth="320">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Grid>
+                                    <TextBox Text="{Binding PlayerSearchFilter, UpdateSourceTrigger=PropertyChanged}" 
+                                             Background="Transparent" BorderThickness="0" Foreground="#F8FAFC" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
+                                    <TextBlock Text="Search player, frame, landmark..." FontSize="11" Foreground="#475569" IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0,0,0">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PlayerSearchFilter}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- ROW 2 - MAIN WORK DECK -->
+                <Grid Grid.Row="1">
+                    <!-- CONSOLE DECK -->
+                    <Grid>
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />    <!-- Terminal Log List -->
+                            <RowDefinition Height="Auto" /> <!-- Command Input Line -->
+                        </Grid.RowDefinitions>
+
+                        <!-- High-Performance Virtualized Log Terminal -->
+                        <Border Grid.Row="0" Background="{StaticResource BgTerminal}">
+                            <ListBox x:Name="LogListBox" 
+                                     ItemsSource="{Binding DisplayedLogs}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                     ScrollViewer.VerticalScrollBarVisibility="Visible"
+                                     ScrollViewer.CanContentScroll="True"
+                                     VirtualizingStackPanel.IsVirtualizing="True"
+                                     VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                     SelectionMode="Extended">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="Padding" Value="6,2" />
+                                        <Setter Property="Margin" Value="0" />
+                                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ListBoxItem">
+                                                    <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsSelected" Value="True">
+                                                            <Setter Property="Background" Value="#1E293B" />
+                                                        </Trigger>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#111827" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:LogEntry}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding TimestampFormatted}" Foreground="#64748B" FontFamily="Consolas" FontSize="11" Margin="0,0,8,0" />
+                                            <Border Background="#161B26" BorderBrush="{Binding TagBrush}" BorderThickness="1" CornerRadius="2" Padding="4,1" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ServerTag}" Foreground="{Binding TagBrush}" FontFamily="Consolas" FontWeight="Bold" FontSize="10" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Message}" Foreground="{Binding MessageBrush}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+
+                        <!-- Command Input Bar -->
+                        <Border Grid.Row="1" Background="#11151F" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" CornerRadius="0,0,6,6" Padding="8,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="STDIN &gt;" FontFamily="Consolas" FontWeight="Bold" Foreground="#38BDF8" VerticalAlignment="Center" Margin="6,0,10,0" />
+                                <TextBox Grid.Column="1" Text="{Binding ConsoleInput, UpdateSourceTrigger=PropertyChanged}" 
+                                         KeyDown="OnConsoleInputKeyDown"
+                                         Background="{StaticResource BgInput}" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" 
+                                         Foreground="#F1F5F9" FontFamily="Consolas" FontSize="11" Padding="8,5" VerticalAlignment="Center" />
+                                <Button Grid.Column="2" Style="{StaticResource TechBtn}" Command="{Binding SendInputCommand}" Content="Send" Margin="8,0,4,0" Padding="14,5" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- PLAYERS DECK -->
+                    <Grid Margin="10">
+                        <Grid.Style>
+                            <Style TargetType="Grid">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlayersTabSelected}" Value="True">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Grid.Style>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MinWidth="480" />
+                            <ColumnDefinition Width="360" MinWidth="320" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT: High-Density Technical Player Table -->
+                        <Border Grid.Column="0" Background="#0C0F17" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="5" Margin="0,0,8,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" /> <!-- Table Column Headers -->
+                                    <RowDefinition Height="*" />    <!-- List of Players -->
+                                    <RowDefinition Height="Auto" /> <!-- Table Footer -->
+                                </Grid.RowDefinitions>
+
+                                <!-- Table Column Header -->
+                                <Border Grid.Row="0" Background="#141824" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" Padding="8,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="75" />  <!-- Status & Ping -->
+                                            <ColumnDefinition Width="135" /> <!-- Pseudo / Name -->
+                                            <ColumnDefinition Width="90" />  <!-- Level & XP -->
+                                            <ColumnDefinition Width="120" /> <!-- Battleframe -->
+                                            <ColumnDefinition Width="*" />   <!-- Location & Coords -->
+                                            <ColumnDefinition Width="115" /> <!-- Stats (HP/CY/RB) -->
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="STATUS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Grid.Column="1" Text="PLAYER / PSEUDO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Grid.Column="2" Text="LEVEL &amp; XP" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Grid.Column="3" Text="BATTLEFRAME" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Grid.Column="4" Text="LOCATION &amp; COORDS" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                        <TextBlock Grid.Column="5" Text="HEALTH &amp; CURRENCY" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                    </Grid>
+                                </Border>
+
+                                <!-- Player List -->
+                                <ListBox Grid.Row="1" ItemsSource="{Binding DisplayedPlayers}" SelectedItem="{Binding SelectedPlayer}"
+                                         Background="Transparent" BorderThickness="0"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                    <ListBox.ItemContainerStyle>
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="8,6" />
+                                            <Setter Property="Margin" Value="0,1" />
+                                            <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                            <Setter Property="BorderBrush" Value="#171D2B" />
+                                            <Setter Property="Cursor" Value="Hand" />
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ListBoxItem">
+                                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter />
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter Property="Background" Value="#1E283A" />
+                                                                <Setter Property="BorderBrush" Value="#38BDF8" />
+                                                            </Trigger>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter Property="Background" Value="#161E2D" />
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type models:PlayerModel}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="75" />  <!-- Status & Ping -->
+                                                    <ColumnDefinition Width="135" /> <!-- Pseudo / Name -->
+                                                    <ColumnDefinition Width="90" />  <!-- Level & XP -->
+                                                    <ColumnDefinition Width="120" /> <!-- Battleframe -->
+                                                    <ColumnDefinition Width="*" />   <!-- Location & Coords -->
+                                                    <ColumnDefinition Width="115" /> <!-- Stats (HP/CY/RB) -->
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Status & Ping -->
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                    <Border Background="{Binding StatusBackground}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="3" Padding="4,1" HorizontalAlignment="Left">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Ellipse Width="5" Height="5" Fill="{Binding StatusBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding StatusText}" FontSize="8" FontWeight="Bold" Foreground="{Binding StatusBrush}" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding PingDisplay}" FontSize="9" FontWeight="SemiBold" Foreground="{Binding PingBrush}" FontFamily="Consolas" Margin="2,2,0,0" />
+                                                </StackPanel>
+
+                                                <!-- Pseudo / Name -->
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="12" Foreground="#F1F5F9" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding UniqueNameTag}" FontSize="9" Foreground="#38BDF8" FontFamily="Consolas" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding GuidDisplay}" FontSize="8" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                                </StackPanel>
+
+                                                <!-- Level & XP -->
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding LevelDisplay}" FontWeight="Bold" FontSize="11" Foreground="#FBBF24" />
+                                                    <TextBlock Text="{Binding ExperienceDisplay}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" />
+                                                    <ProgressBar Value="{Binding XpProgressPercent, Mode=OneWay}" Maximum="100" Height="3" Background="#1E2433" Foreground="#FBBF24" BorderThickness="0" Margin="0,2,8,0" />
+                                                </StackPanel>
+
+                                                <!-- Battleframe -->
+                                                <StackPanel Grid.Column="3" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding FrameName}" FontWeight="SemiBold" FontSize="11" Foreground="#E2E8F0" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding FrameArchetype}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                                </StackPanel>
+
+                                                <!-- Location & Coords -->
+                                                <StackPanel Grid.Column="4" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding NearestLandmark}" FontWeight="SemiBold" FontSize="11" Foreground="#34D399" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" />
+                                                    <TextBlock Text="{Binding ZoneName}" FontSize="8" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                                </StackPanel>
+
+                                                <!-- Stats (HP/CY/RB) -->
+                                                <StackPanel Grid.Column="5" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding HealthDisplay}" FontSize="10" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding CrystiteDisplay}" FontSize="9" Foreground="#F59E0B" FontFamily="Consolas" Margin="0,0,6,0" />
+                                                        <TextBlock Text="{Binding RedBeansDisplay}" FontSize="9" Foreground="#EF4444" FontFamily="Consolas" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding TimePlayedDisplay, StringFormat='Played: {0}'}" FontSize="8" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+
+                                <!-- Table Footer -->
+                                <Border Grid.Row="2" Background="#111520" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="8,5">
+                                    <DockPanel LastChildFill="True">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding DisplayedPlayers.Count, StringFormat='Showing {0} player(s)'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                        <TextBlock Text="Click any player to inspect full character telemetry and dispatch live commands" FontSize="9" Foreground="{StaticResource TextMuted}" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- RIGHT: Selected Player Detailed Inspector Drawer -->
+                        <Border Grid.Column="1" Background="#0D111A" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="1" CornerRadius="5" Padding="0">
+                            <Grid>
+                                <!-- Empty state placeholder when no character is selected -->
+                                <Border Background="#0D111A" Padding="20">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding HasSelectedPlayer}" Value="False">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border Background="#161C28" BorderBrush="#252F42" BorderThickness="1" CornerRadius="24" Width="48" Height="48" HorizontalAlignment="Center" Margin="0,0,0,12">
+                                            <TextBlock Text="👤" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.5" />
+                                        </Border>
+                                        <TextBlock Text="NO CHARACTER SELECTED" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextSecondary}" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                        <TextBlock Text="Select a character from the roster table on the left to inspect real-time telemetry, 3D world coordinates, combat progression, currency, and inventory."
+                                                   TextWrapping="Wrap" FontSize="10" Foreground="{StaticResource TextMuted}" TextAlignment="Center" MaxWidth="280" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Populated Inspector -->
+                                <Grid DataContext="{Binding SelectedPlayer}">
+                                    <Grid.Style>
+                                        <Style TargetType="Grid">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DataContext.HasSelectedPlayer, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Grid.Style>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" /> <!-- Player Identity Header -->
+                                        <RowDefinition Height="*" />    <!-- Scrollable Detailed Metrics -->
+                                        <RowDefinition Height="Auto" /> <!-- Quick Admin Action Buttons -->
+                                    </Grid.RowDefinitions>
+
+                                <!-- Inspector Header -->
+                                <Border Grid.Row="0" Background="#141926" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,0,0,1" CornerRadius="5,5,0,0" Padding="12,10">
+                                    <DockPanel LastChildFill="True">
+                                        <Border DockPanel.Dock="Right" Background="{Binding StatusBackground}" BorderBrush="{Binding StatusBrush}" BorderThickness="1" CornerRadius="10" Padding="8,3" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="Bold" Foreground="{Binding StatusBrush}" />
+                                        </Border>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="0,0,8,0">
+                                                <TextBlock Text="{Binding LevelDisplay}" FontWeight="Bold" FontSize="11" Foreground="#FBBF24" FontFamily="Consolas" />
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="14" Foreground="#F8FAFC" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding UniqueNameTag}" FontSize="10" Foreground="#38BDF8" FontFamily="Consolas" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Scrollable Detail Sections -->
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="12,10">
+                                    <StackPanel>
+                                        <!-- Section 1: 3D Map Position & Navigation -->
+                                        <Border Background="#111622" BorderBrush="#1E2638" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <DockPanel LastChildFill="True" Margin="0,0,0,6">
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource TechBtn}" Command="{Binding DataContext.CopyPlayerCoordsCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Padding="6,2" ToolTip="Copy /teleport command with coordinates">
+                                                        <TextBlock Text="📋 Copy Coords" FontSize="9" />
+                                                    </Button>
+                                                    <TextBlock Text="MAP &amp; 3D NAVIGATION" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" />
+                                                </DockPanel>
+
+                                                <TextBlock Text="{Binding LocationSummary}" FontSize="12" FontWeight="Bold" Foreground="#34D399" Margin="0,0,0,3" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding CoordinatesDisplay}" FontSize="11" FontWeight="SemiBold" Foreground="#38BDF8" FontFamily="Consolas" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding ZoneName, StringFormat='Active World: {0} (Zone {1})'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Section 2: Battleframe & Progression -->
+                                        <Border Background="#111622" BorderBrush="#1E2638" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="BATTLEFRAME &amp; COMBAT" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6" />
+                                                <TextBlock Text="{Binding FrameDisplay}" FontSize="12" FontWeight="Bold" Foreground="#E2E8F0" Margin="0,0,0,3" />
+                                                
+                                                <!-- Health Bar -->
+                                                <DockPanel LastChildFill="True" Margin="0,4,0,2">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding HealthDisplay}" FontSize="10" FontWeight="Bold" Foreground="#34D399" FontFamily="Consolas" />
+                                                    <TextBlock Text="HEALTH POINTS" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                                                </DockPanel>
+                                                <ProgressBar Value="100" Maximum="100" Height="4" Background="#1E2433" Foreground="#10B981" BorderThickness="0" Margin="0,0,0,8" />
+
+                                                <!-- XP Bar -->
+                                                <DockPanel LastChildFill="True" Margin="0,2,0,2">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding ExperienceDisplay}" FontSize="10" FontWeight="Bold" Foreground="#FBBF24" FontFamily="Consolas" />
+                                                    <TextBlock Text="{Binding LevelDisplay, StringFormat='PROGRESSION ({0})'}" FontSize="8" Foreground="{StaticResource TextMuted}" FontWeight="SemiBold" />
+                                                </DockPanel>
+                                                <ProgressBar Value="{Binding XpProgressPercent, Mode=OneWay}" Maximum="100" Height="4" Background="#1E2433" Foreground="#F59E0B" BorderThickness="0" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding EliteDisplay}" FontSize="9" Foreground="#A78BFA" FontFamily="Consolas" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Section 3: Currency & Inventory -->
+                                        <Border Background="#111622" BorderBrush="#1E2638" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+                                            <StackPanel>
+                                                <TextBlock Text="ECONOMY &amp; INVENTORY" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6" />
+                                                <UniformGrid Columns="2" Margin="0,0,0,6">
+                                                    <StackPanel Margin="0,0,4,0">
+                                                        <TextBlock Text="CRYSTITE" FontSize="8" Foreground="{StaticResource TextMuted}" />
+                                                        <TextBlock Text="{Binding CrystiteDisplay}" FontSize="12" FontWeight="Bold" Foreground="#F59E0B" FontFamily="Consolas" />
+                                                    </StackPanel>
+                                                    <StackPanel Margin="4,0,0,0">
+                                                        <TextBlock Text="RED BEANS" FontSize="8" Foreground="{StaticResource TextMuted}" />
+                                                        <TextBlock Text="{Binding RedBeansDisplay}" FontSize="12" FontWeight="Bold" Foreground="#EF4444" FontFamily="Consolas" />
+                                                    </StackPanel>
+                                                </UniformGrid>
+                                                <TextBlock Text="{Binding BagItemsCount, StringFormat='Bag Items: {0} slots occupied'}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" />
+                                                <TextBlock Text="{Binding ResourcesCount, StringFormat='Raw Resources: {0} distinct veins'}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Section 4: Missions & Activity -->
+                                        <Border Background="#111622" BorderBrush="#1E2638" BorderThickness="1" CornerRadius="4" Padding="10">
+                                            <StackPanel>
+                                                <TextBlock Text="MISSIONS &amp; LIFECYCLE" FontSize="9" FontWeight="Bold" Foreground="{StaticResource TextMuted}" Margin="0,0,0,6" />
+                                                <TextBlock Text="{Binding ActiveMissionName, StringFormat='Active: {0}'}" FontSize="10" FontWeight="SemiBold" Foreground="#38BDF8" TextTrimming="CharacterEllipsis" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding MissionsDisplay, StringFormat='Campaign: {0}'}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding TimePlayedDisplay, StringFormat='Total Playtime: {0}'}" FontSize="9" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding LastSeenDisplay, StringFormat='Last Seen: {0}'}" FontSize="9" Foreground="{StaticResource TextMuted}" FontFamily="Consolas" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- Admin Actions Bar -->
+                                <Border Grid.Row="2" Background="#111520" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" CornerRadius="0,0,5,5" Padding="10,8">
+                                    <UniformGrid Columns="2">
+                                        <Button Style="{StaticResource TechBtnGreen}" Command="{Binding DataContext.HealPlayerCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="2,0" Padding="4,6" ToolTip="Heal character to full HP">
+                                            <TextBlock Text="💉 Heal Player" FontSize="10" />
+                                        </Button>
+                                        <Button Style="{StaticResource TechBtnRed}" Command="{Binding DataContext.RespawnPlayerCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="2,0" Padding="4,6" ToolTip="Force respawn character at nearest outpost">
+                                            <TextBlock Text="⚡ Respawn" FontSize="10" />
+                                        </Button>
+                                    </UniformGrid>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+
+        <!-- ===================================================================== -->
+        <!-- ROW 3: TECHNICAL STATUS FOOTER                                        -->
+        <!-- ===================================================================== -->
+        <Border Grid.Row="3" Background="#0A0C10" BorderBrush="{StaticResource BorderSubtle}" BorderThickness="0,1,0,0" Padding="14,6">
+            <DockPanel LastChildFill="True">
+                <!-- Right: Action Buttons & Branding -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TechBtn}" Command="{Binding OpenLogsFolderCommand}" Padding="8,2" Margin="0,0,8,0" ToolTip="Open logs directory in Explorer">
+                        <TextBlock Text="📋 Logs Folder" FontSize="10" />
+                    </Button>
+                    <Button Style="{StaticResource TechBtn}" Command="{Binding OpenPinFolderCommand}" Padding="8,2" Margin="0,0,10,0" ToolTip="Open PIN repository root">
+                        <TextBlock Text="📁 PIN Folder" FontSize="10" />
+                    </Button>
+                    <TextBlock Text="FIREFALL RECONSTRUCTION • 2026" FontSize="10" Foreground="{StaticResource TextMuted}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Rectangle Width="1" Height="14" Fill="{StaticResource BorderStrong}" Margin="0,0,10,0" />
+                    <TextBlock Text="By MSDOS10/therealcopper" FontSize="10" Foreground="#38BDF8" FontFamily="Consolas" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Left: Path & State Telemetry -->
+                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="PIN ROOT:" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,0,4,0" />
+                    <TextBlock Text="C:\Users\user\Desktop\PIN" FontSize="10" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" Margin="0,0,16,0" />
+
+                    <TextBlock Text="BUILD CONFIG:" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,0,4,0" />
+                    <TextBlock Text="{Binding BuildConfig}" FontSize="10" Foreground="#38BDF8" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,16,0" />
+
+                    <TextBlock Text="ACTIVE ZONE:" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,0,4,0" />
+                    <TextBlock Text="448 - Copacabana Beta" FontSize="10" Foreground="#34D399" FontFamily="Consolas" />
+                </WrapPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

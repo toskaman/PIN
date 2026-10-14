@@ -1,0 +1,1922 @@
+[
+  {
+    "MonsterTypeId": 528,
+    "CampName": "North Beach Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 528.2,
+      "Y": 638.2,
+      "Z": 401.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "North Beach Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 543.2,
+      "Y": 653.2,
+      "Z": 401.42
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "North Beach Aranhas",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": 513.2,
+      "Y": 628.2,
+      "Z": 408.72
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "North Beach Aranhas",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": 558.2,
+      "Y": 668.2,
+      "Z": 405.09
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "North Beach Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 528.84,
+      "Y": 638.57,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "North Beach Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 543.84,
+      "Y": 653.57,
+      "Z": 401.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "North Beach Nautiluses",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 614.8,
+      "Y": 535.8,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 689,
+    "CampName": "North Beach Nautiluses",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 629.8,
+      "Y": 550.8,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "East Dunes Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 616.7,
+      "Y": -47.54,
+      "Z": 444.43
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "East Dunes Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 611.7,
+      "Y": -37.54,
+      "Z": 443.25
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "East Dunes Swarm",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 606.7,
+      "Y": -67.54,
+      "Z": 441.72
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "East Dunes Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 579.5,
+      "Y": -81.75,
+      "Z": 440.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "East Dunes Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 589.5,
+      "Y": -91.75,
+      "Z": 439.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Copacabana Plains Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 219.07,
+      "Y": -278.64,
+      "Z": 430.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Copacabana Plains Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 234.07,
+      "Y": -293.64,
+      "Z": 428.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Copacabana Plains Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 209.07,
+      "Y": -263.64,
+      "Z": 432.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "South Ridge Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 250.0,
+      "Y": -280.52,
+      "Z": 426.25
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "South Ridge Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 265.0,
+      "Y": -295.52,
+      "Z": 430.62
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "South Ridge Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 235.0,
+      "Y": -270.52,
+      "Z": 411.91
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "West Cliffs Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 599.62,
+      "Y": 580.0,
+      "Z": 401.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "West Cliffs Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 584.62,
+      "Y": 595.0,
+      "Z": 401.03
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "West Cliffs Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 609.62,
+      "Y": 610.0,
+      "Z": 401.35
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "West Cliffs Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 569.62,
+      "Y": 615.0,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Spawning Pools Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 247.5,
+      "Y": -289.36,
+      "Z": 404.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Spawning Pools Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 255.5,
+      "Y": -283.36,
+      "Z": 405.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Spawning Pools Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 242.5,
+      "Y": -296.36,
+      "Z": 404.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Thresher Ridge Pack",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 218.26,
+      "Y": -373.26,
+      "Z": 418.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Thresher Ridge Pack",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 206.26,
+      "Y": -379.26,
+      "Z": 417.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Thresher Ridge Pack",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 229.26,
+      "Y": -364.26,
+      "Z": 420.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Sunken Harbor Shallows",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1257.5,
+      "Y": -508.64,
+      "Z": 428.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Sunken Harbor Shallows",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -1267.5,
+      "Y": -518.64,
+      "Z": 428.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Sunken Harbor Shallows",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -1247.5,
+      "Y": -498.64,
+      "Z": 427.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Sunken Harbor Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1333.55,
+      "Y": -1303.55,
+      "Z": 426.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Sunken Harbor Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1318.55,
+      "Y": -1313.55,
+      "Z": 425.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Sunken Harbor Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1345.52,
+      "Y": -1275.52,
+      "Z": 427.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Sunken Harbor Tanken",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1287.5,
+      "Y": -535.24,
+      "Z": 435.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Sunken Harbor Tanken",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1277.5,
+      "Y": -545.24,
+      "Z": 435.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Sunken Harbor Tanken",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1302.5,
+      "Y": -525.24,
+      "Z": 436.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Trans-Hub Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 522.22,
+      "Y": -1917.06,
+      "Z": 542.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Trans-Hub Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 512.22,
+      "Y": -1927.06,
+      "Z": 540.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Trans-Hub Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 532.22,
+      "Y": -1907.06,
+      "Z": 543.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Trans-Hub Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -180.52,
+      "Y": -2080.52,
+      "Z": 538.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Trans-Hub Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -195.52,
+      "Y": -2095.52,
+      "Z": 537.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Trans-Hub Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 534.76,
+      "Y": -1937.5,
+      "Z": 545.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Thump Dump Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1557.87,
+      "Y": 1875.32,
+      "Z": 638.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Thump Dump Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1547.87,
+      "Y": 1865.32,
+      "Z": 638.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Thump Dump Aranhas",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1567.87,
+      "Y": 1885.32,
+      "Z": 638.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Thump Dump Aranha Queen",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": -1485.35,
+      "Y": 1846.38,
+      "Z": 639.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 390,
+    "CampName": "Thump Dump Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1694.8,
+      "Y": 1895.85,
+      "Z": 637.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Thump Dump Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1709.8,
+      "Y": 1910.85,
+      "Z": 636.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Thump Dump Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1488.78,
+      "Y": 1845.32,
+      "Z": 640.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Thump Dump Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1498.78,
+      "Y": 1855.32,
+      "Z": 639.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Thump Dump Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1231.94,
+      "Y": 1632.5,
+      "Z": 642.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Thump Dump Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1241.94,
+      "Y": 1622.5,
+      "Z": 642.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Thump Dump Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1221.94,
+      "Y": 1642.5,
+      "Z": 642.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Fortaleza Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1342.92,
+      "Y": -445.0,
+      "Z": 463.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Fortaleza Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1352.92,
+      "Y": -435.0,
+      "Z": 463.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Fortaleza Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1209.09,
+      "Y": -489.03,
+      "Z": 461.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Fortaleza Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1219.09,
+      "Y": -479.03,
+      "Z": 461.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Fortaleza Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1199.09,
+      "Y": -499.03,
+      "Z": 460.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Hydro Basin Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -485.17,
+      "Y": -1414.83,
+      "Z": 544.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Hydro Basin Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -475.17,
+      "Y": -1424.83,
+      "Z": 544.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Hydro Basin Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -505.25,
+      "Y": -1931.37,
+      "Z": 546.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Hydro Basin Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -515.25,
+      "Y": -1941.37,
+      "Z": 546.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Hydro Basin Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -314.12,
+      "Y": -2053.93,
+      "Z": 545.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Laguna Beach Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -561.8,
+      "Y": -1878.2,
+      "Z": 472.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 689,
+    "CampName": "Laguna Beach Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -551.8,
+      "Y": -1868.2,
+      "Z": 471.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Laguna Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1211.46,
+      "Y": -1905.33,
+      "Z": 475.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Laguna Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1221.46,
+      "Y": -1915.33,
+      "Z": 475.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Northern Shores Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 210.0,
+      "Y": -390.0,
+      "Z": 418.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Northern Shores Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 220.0,
+      "Y": -400.0,
+      "Z": 418.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Northern Shores Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 191.26,
+      "Y": -582.35,
+      "Z": 417.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Northern Shores Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 181.26,
+      "Y": -592.35,
+      "Z": 417.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Shanty Town Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 196.41,
+      "Y": -720.0,
+      "Z": 463.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Shanty Town Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 206.41,
+      "Y": -730.0,
+      "Z": 463.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Shanty Town Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 211.36,
+      "Y": -732.5,
+      "Z": 461.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Shanty Town Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 201.36,
+      "Y": -742.5,
+      "Z": 461.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Broken Peninsula Chosen Patrol",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 528.23,
+      "Y": -1887.33,
+      "Z": 507.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Broken Peninsula Chosen Patrol",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 538.23,
+      "Y": -1877.33,
+      "Z": 507.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Broken Peninsula Chosen Patrol",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 518.23,
+      "Y": -1897.33,
+      "Z": 506.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Broken Peninsula Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 532.5,
+      "Y": -1914.86,
+      "Z": 505.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Broken Peninsula Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 522.5,
+      "Y": -1924.86,
+      "Z": 505.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Cerrado Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -465.3,
+      "Y": -1391.48,
+      "Z": 561.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Cerrado Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -455.3,
+      "Y": -1401.48,
+      "Z": 561.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 347,
+    "CampName": "Cerrado Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -462.5,
+      "Y": -1399.86,
+      "Z": 559.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Cerrado Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -472.5,
+      "Y": -1409.86,
+      "Z": 559.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "OCT Chosen Incursion",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 188.81,
+      "Y": -692.06,
+      "Z": 422.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "OCT Chosen Incursion",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 198.81,
+      "Y": -702.06,
+      "Z": 422.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "OCT Chosen Incursion",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 178.81,
+      "Y": -682.06,
+      "Z": 421.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "OCT Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 211.26,
+      "Y": -722.65,
+      "Z": 420.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "OCT Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 201.26,
+      "Y": -732.65,
+      "Z": 420.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Broken Ridge Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 683.13,
+      "Y": -825.35,
+      "Z": 443.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Broken Ridge Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 693.13,
+      "Y": -835.35,
+      "Z": 443.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Broken Ridge Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 673.13,
+      "Y": -815.35,
+      "Z": 442.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Moisture Farm Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": 201.47,
+      "Y": -735.33,
+      "Z": 470.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Moisture Farm Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": 211.47,
+      "Y": -745.33,
+      "Z": 470.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Moisture Farm Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 178.82,
+      "Y": -664.59,
+      "Z": 468.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dredge Passage Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1108.07,
+      "Y": -1254.2,
+      "Z": 417.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dredge Passage Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1118.07,
+      "Y": -1264.2,
+      "Z": 417.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Dredge Passage Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1195.0,
+      "Y": -1510.0,
+      "Z": 415.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Coral Forest Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -310.0,
+      "Y": 1290.0,
+      "Z": 430.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 689,
+    "CampName": "Coral Forest Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -300.0,
+      "Y": 1300.0,
+      "Z": 430.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Coral Forest Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -748.91,
+      "Y": 1103.91,
+      "Z": 428.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Coral Forest Culex",
+    "RespawnDelaySeconds": 25,
+    "Position": {
+      "X": -758.91,
+      "Y": 1113.91,
+      "Z": 428.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Northern Dunes Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1580.0,
+      "Y": -60.0,
+      "Z": 513.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Northern Dunes Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1570.0,
+      "Y": -70.0,
+      "Z": 513.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Northern Dunes Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1555.0,
+      "Y": -110.0,
+      "Z": 511.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Southern Coast Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 215.0,
+      "Y": -733.78,
+      "Z": 485.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 689,
+    "CampName": "Southern Coast Nautiluses",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 225.0,
+      "Y": -743.78,
+      "Z": 485.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Southern Coast Hissers",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -410.0,
+      "Y": -1390.0,
+      "Z": 483.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Northern Ridge Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 596.13,
+      "Y": 1492.03,
+      "Z": 410.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Northern Ridge Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 606.13,
+      "Y": 1502.03,
+      "Z": 410.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Western Watch Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -2030.0,
+      "Y": 485.0,
+      "Z": 536.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Western Watch Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -2020.0,
+      "Y": 495.0,
+      "Z": 536.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Western Watch Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1889.78,
+      "Y": 157.86,
+      "Z": 534.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Western Watch Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1899.78,
+      "Y": 167.86,
+      "Z": 534.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Western Watch Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1879.78,
+      "Y": 147.86,
+      "Z": 533.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "North-Western Approach Chosen Squad",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": -2340.41,
+      "Y": 1213.82,
+      "Z": 573.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "North-Western Approach Chosen Squad",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -2330.41,
+      "Y": 1223.82,
+      "Z": 573.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "North-Western Approach Chosen Squad",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -2350.41,
+      "Y": 1203.82,
+      "Z": 572.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  }
+]

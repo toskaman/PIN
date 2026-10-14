@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using WebHost.ClientApi.Armies.Models;
+using WebHost.ClientApi.Characters;
 
 namespace WebHost.ClientApi.Armies;
 
@@ -9,10 +10,12 @@ namespace WebHost.ClientApi.Armies;
 public class ArmiesController : ControllerBase
 {
     private readonly IArmyRepository _repo;
+    private readonly ICharactersRepository? _chars;
 
-    public ArmiesController(IArmyRepository repo)
+    public ArmiesController(IArmyRepository repo, ICharactersRepository? chars = null)
     {
         _repo = repo;
+        _chars = chars;
     }
 
     [Route("api/v3/armies")]
@@ -34,6 +37,15 @@ public class ArmiesController : ControllerBase
         var army = _repo.GetArmy(guid);
         if (army == null)
         {
+            if (guid == 1)
+            {
+                var defaultArmy = _repo.GetArmy(59331);
+                if (defaultArmy != null)
+                {
+                    return defaultArmy;
+                }
+            }
+
             return NotFound(new { error = "Army not found" });
         }
 
@@ -42,10 +54,23 @@ public class ArmiesController : ControllerBase
 
     [Route("api/v3/armies")]
     [HttpPost]
-    public object CreateArmy([FromBody] CreateArmyReq req)
+    public object CreateArmy([FromQuery(Name = "character_id")] string? characterId, [FromBody] CreateArmyReq req)
     {
         ulong commanderGuid = 9168405683928077054;
+        if (!string.IsNullOrEmpty(characterId) && ulong.TryParse(characterId, out var parsedGuid))
+        {
+            commanderGuid = parsedGuid;
+        }
+
         string commanderName = "Commander";
+        if (_chars != null && commanderGuid != 9168405683928077054)
+        {
+            var charData = _chars.GetCharacter(commanderGuid);
+            if (charData?.Name != null)
+            {
+                commanderName = charData.Name;
+            }
+        }
 
         var army = _repo.CreateArmy(commanderGuid, commanderName, req);
         return army;
@@ -115,6 +140,35 @@ public class ArmiesController : ControllerBase
         return _repo.GetApplications(guid);
     }
 
+    [Route("api/v3/characters/{characterId}/army_applications")]
+    [Route("characters/{characterId}/army_applications")]
+    [HttpGet]
+    [Produces("application/json")]
+    public object GetCharacterArmyApplications(string characterId)
+    {
+        if (string.IsNullOrEmpty(characterId) || characterId.Equals("nil", System.StringComparison.OrdinalIgnoreCase) || !ulong.TryParse(characterId, out var guid))
+        {
+            return System.Array.Empty<ArmyApplication>();
+        }
+
+        return _repo.GetCharacterApplications(guid);
+    }
+
+    [Route("api/v3/characters/{characterId}/army_invites")]
+    [Route("characters/{characterId}/army_invites")]
+    [HttpGet]
+    [Produces("application/json")]
+    public object GetCharacterArmyInvites(string characterId)
+    {
+        if (string.IsNullOrEmpty(characterId) || characterId.Equals("nil", System.StringComparison.OrdinalIgnoreCase) || !ulong.TryParse(characterId, out var guid))
+        {
+            return System.Array.Empty<ArmyApplication>();
+        }
+
+        return _repo.GetCharacterInvites(guid);
+    }
+
+    [Route("api/v3/armies/{armyId}/ranks")]
     [Route("api/v3/armies/{armyId}/members/ranks")]
     [HttpGet]
     public object GetArmyRanks(string armyId)
@@ -127,7 +181,7 @@ public class ArmiesController : ControllerBase
         return _repo.GetRanks(guid);
     }
 
-    [Route("api/v3/armies/{armyId}/members/{rankId}/rank")]
+    [Route("api/v3/armies/{armyId}/ranks/{rankId}")]
     [HttpGet]
     public object GetArmyRankAccess(string armyId, string rankId)
     {
@@ -277,7 +331,7 @@ public class ArmiesController : ControllerBase
 
     [Route("api/v3/armies/{armyId}/step_down")]
     [HttpPost]
-    public object StepDown(string armyId, [FromBody] StepDownReq req)
+    public object StepDown(string armyId, [FromQuery(Name = "character_id")] string? characterId, [FromBody] StepDownReq req)
     {
         if (!ulong.TryParse(armyId, out var guid))
         {
@@ -285,7 +339,19 @@ public class ArmiesController : ControllerBase
         }
 
         ulong commanderGuid = 9168405683928077054;
+        if (!string.IsNullOrEmpty(characterId) && ulong.TryParse(characterId, out var parsedGuid))
+        {
+            commanderGuid = parsedGuid;
+        }
+
         var success = _repo.StepDown(guid, commanderGuid, req.NewCommanderName);
         return success ? new { success = true } : BadRequest(new { error = "Failed to step down" });
+    }
+
+    [Route("api/v3/armies/{armyId}/members/{characterId}/rank")]
+    [HttpGet]
+    public object GetMemberRank(string armyId, string characterId)
+    {
+        return new { rank = 0 };
     }
 }

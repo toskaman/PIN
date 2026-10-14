@@ -2,7 +2,6 @@ using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Update;
 
-// TODO: UpdateWaitAndFireOnceCommand
 public class UpdateWaitAndFireOnceCommand : Command, ICommand
 {
     private UpdateWaitAndFireOnceCommandDef Params;
@@ -16,12 +15,17 @@ public class UpdateWaitAndFireOnceCommand : Command, ICommand
     public override void Execute(Context context, ref CommandResult result)
     {
         var chain = context.Abilities.Factory.LoadChain(Params.Chain);
-        result.SetPass();
-        return;
+        if (chain != null)
+        {
+            chain.Execute(context, ref result);
+        }
+        else
+        {
+            result.SetPass();
+        }
     }
 
     public override void Reset(Context context)
     {
-        return;
     }
 }

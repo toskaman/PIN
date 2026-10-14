@@ -16,15 +16,17 @@ public class InteractionTypeCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        if (context.Self is not CharacterEntity character || character.InteractionTarget == null)
+        var character = context.Self as CharacterEntity;
+        var interactionTarget = character?.InteractionTarget ?? character?.LastInteractionTarget;
+        if (character == null || interactionTarget == null)
         {
-            Logger.Warning("{Command} {CommandId} Called with bad state. Self {Self}, InteractionTarget {InteractionTarget}",  nameof(EndInteractionCommand), Id, context.Self, ((CharacterEntity)context.Self).InteractionTarget);
+            Logger.Warning("{Command} {CommandId} Called with bad state. Self {Self}, InteractionTarget null", nameof(InteractionTypeCommand), Id, context.Self);
             result.SetFail(StatusCode.PINError);
             return;
         }
 
-        var source = context.Self as CharacterEntity;
-        var target = (BaseEntity)source.InteractionTarget;
+        var source = character;
+        var target = (BaseEntity)interactionTarget;
         var targetType = (InteractionType)target.GetInteractionType();
         var paramsType = (InteractionType)Params.Type;
 

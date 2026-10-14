@@ -1,5 +1,7 @@
 using System;
+using System.Threading.Tasks;
 using AeroMessages.GSS.Character;
+using GameServer.Data;
 using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.customdata;
 
@@ -17,27 +19,30 @@ public class AwardRedBeansCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // todo aptitude: make it permanent
         var target = context.Self;
 
-        if (target is CharacterEntity { IsPlayerControlled: true } character)
+        if (target is CharacterEntity character && (character.IsPlayerControlled || character.Character_BaseController != null))
         {
-            character.Character_BaseController.WalletProp =
-                new WalletData()
+            if (character.Character_BaseController != null)
+            {
+                uint newBeans = character.RedBeans + Params.Amount;
+                character.SetRedBeans(newBeans);
+
+                // saved through the autosave so the external-change merge does not apply the award twice
+                if (character.Player is INetworkPlayer netPlayer)
                 {
-                    Beans = character.Character_BaseController.WalletProp.Beans + Params.Amount,
-                    Epoch = (uint)DateTimeOffset.UtcNow.ToUnixTimeSeconds()
-                };
+                    Task.Run(() => Systems.Persistence.InventoryAutosave.SaveNow(netPlayer));
+                }
+            }
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} fails because self is not a character (why is it running on something other than a character?)", nameof(AwardRedBeansCommand), Params.Id);
+            Logger.Warning("{Command} {CommandId} fails because self is not a character.", nameof(AwardRedBeansCommand), Params.Id);
             result.SetFail();
             return;
         }
 
         result.SetPass();
-        return;
     }
 
     public override void Reset(Context context)

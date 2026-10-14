@@ -21,12 +21,16 @@ public class CooldownCommandTests
             Character_CombatView = new CombatView()
         };
 
-        var context = new Context(shard, character);
+        // AUDIT: cooldowns are now stored per ability (and category/global) instead of only in a HUD prop.
+        var context = new Context(shard, character) { AbilityId = 777 };
         var cmdDef = new InflictCooldownCommandDef
         {
             Id = 1,
-            MainSlot = 0,
+            MainSlot = 1,
             LocalCooldown = 5000,
+            Category = 12,
+            CategoryCooldown = 2000,
+            GlobalCooldown = 300,
             DurationRegop = 0
         };
 
@@ -35,7 +39,9 @@ public class CooldownCommandTests
         cmd.Execute(context, ref result);
 
         Assert.True(result.Success);
-        Assert.True(character.Character_CombatView.AbilityCooldownEndMs_0Prop >= shard.CurrentTime + 5000);
+        Assert.True(character.AbilityCooldowns[777] >= shard.CurrentTime + 5000);
+        Assert.Equal(shard.CurrentTime + 2000u, character.CategoryCooldowns[12]);
+        Assert.Equal(shard.CurrentTime + 300u, character.GlobalCooldownEnd);
     }
 
     [Fact]

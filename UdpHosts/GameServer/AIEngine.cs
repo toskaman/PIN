@@ -12,6 +12,7 @@ using GameServer.Entities.Character;
 using GameServer.Entities.Thumper;
 using GameServer.StaticDB;
 using GameServer.StaticDB.Records.dbcharacter;
+using GameServer.Systems.Combat;
 using Serilog;
 
 namespace GameServer;
@@ -83,7 +84,6 @@ public partial class AIEngine
     // ---- Target selection and leash (values in meters) ---------------------
     private const float DefaultAggroRange = 45f;      // player detection radius, used when the monster row has no value
     private const ulong TargetMemoryMs = 5000;        // an NPC follows a target it cannot see for this many milliseconds
-    private const float LeashRange = 80f;             // an NPC farther than this from home stops its attack and returns
     private const float HomeArriveRange = 3f;         // an NPC nearer to home than this has arrived
     private const float OrderArriveRange = 2.5f;      // a MoveToOrder nearer to its goal than this is complete
     private const float ThumperAggroRange = 60f;      // hostile NPCs in this radius attack an active thumper
@@ -131,14 +131,69 @@ public partial class AIEngine
     private readonly ConcurrentDictionary<ulong, AiOrder> _orders = new();
     private readonly ConcurrentDictionary<uint, AiProfile> _profiles = new();
     private readonly ConcurrentDictionary<ulong, bool> _passiveOverrides = new();
-    private Dictionary<(uint A, uint B), sbyte> _factionStance;
-    private Dictionary<uint, sbyte> _factionDefaultStance;
+    private static readonly FactionHostility _factionHostility = new();
     private ulong _nextThinkAt;
+
+    // Spatial hash grid for O(1) creature separation
+    private const float SpatialGridCellSize = 16f;
+    private readonly Dictionary<(int X, int Y), List<CharacterEntity>> _separationGrid = new();
+    private readonly List<List<CharacterEntity>> _separationGridPool = new();
 
     public AIEngine(IShard shard)
     {
         _shard = shard;
         _logger = shard.Logger.ForContext<AIEngine>();
+    }
+
+    /// <summary>AUDIT: makes an NPC forget a combat target (aptitude ModifyHostility: decoys, stealth, turret mode).</summary>
+    public void DropTarget(ulong npcEntityId, ulong targetEntityId)
+    {
+        if (_brains.TryGetValue(npcEntityId, out var brain) && brain.TargetEntityId == targetEntityId)
+        {
+            brain.TargetEntityId = 0;
+        }
+    }
+
+    /// <summary>AUDIT: Taunt - the NPC switches its combat target to the taunter.</summary>
+    public void ForceTarget(ulong npcEntityId, ulong targetEntityId)
+    {
+        if (_brains.TryGetValue(npcEntityId, out var brain))
+        {
+            brain.TargetEntityId = targetEntityId;
+            brain.TargetLastSeenAt = _shard.CurrentTimeLong;
+        }
+    }
+
+    /// <summary>
+    /// AUDIT: CalculateTrajectory - an NPC leap ability starts the AI's parabolic leap towards the destination
+    /// (only for NPCs that have a brain; a leap already in progress is not restarted).
+    /// </summary>
+    public bool StartAbilityLeap(Entities.Character.CharacterEntity npc, Vector3 destination)
+    {
+        if (npc == null || !_brains.TryGetValue(npc.EntityId, out var brain))
+        {
+            return false;
+        }
+
+        var now = _shard.CurrentTimeLong;
+        if (brain.LeapEndsAt > now)
+        {
+            return false;
+        }
+
+        StartLeap(npc, brain, destination, 0, now);
+        return true;
+    }
+
+    /// <summary>AUDIT: TargetAiTarget - the NPC's current combat target, or 0.</summary>
+    public ulong GetTarget(ulong npcEntityId)
+    {
+        return _brains.TryGetValue(npcEntityId, out var brain) ? brain.TargetEntityId : 0;
+    }
+
+    public bool HasActiveCombatTarget(ulong entityId)
+    {
+        return _brains.TryGetValue(entityId, out var brain) && brain.TargetEntityId != 0;
     }
 
     /// <summary>Idle = ambient behavior at home; Return = walking back after a leash or lost target.</summary>
@@ -274,8 +329,66 @@ public partial class AIEngine
         _nextThinkAt = currentTime + ThinkIntervalMs;
         var deltaSeconds = Math.Max((float)deltaTime / 1000f, ThinkIntervalMs / 1000f);
 
+        // Reset and recycle spatial grid lists for creature separation
+        foreach (var list in _separationGrid.Values)
+        {
+            list.Clear();
+            _separationGridPool.Add(list);
+        }
+        _separationGrid.Clear();
+
+        // Collect player positions for AI sleep / hibernation calculation (within 400m)
+        var playerPositions = new List<Vector3>();
+        if (_shard.Clients.Count > 0)
+        {
+            foreach (var client in _shard.Clients.Values)
+            {
+                if ((client.Status == IPlayer.PlayerStatus.Playing || client.Status == IPlayer.PlayerStatus.Loading)
+                    && client.CharacterEntity is { IsAlive: true } pc)
+                {
+                    playerPositions.Add(pc.Position);
+                }
+            }
+        }
+
+        var characters = _shard.Entities.Values.OfType<CharacterEntity>().ToArray();
+
+        // Populate spatial grid for ground separation among living NPCs
+        foreach (var character in characters)
+        {
+            if (character.IsPlayerControlled || !IsLiving(character))
+            {
+                continue;
+            }
+
+            if (_brains.TryGetValue(character.EntityId, out var b) && (b.Profile.Flying || b.Profile.Stationary))
+            {
+                continue;
+            }
+
+            int gx = (int)MathF.Floor(character.Position.X / SpatialGridCellSize);
+            int gy = (int)MathF.Floor(character.Position.Y / SpatialGridCellSize);
+            var key = (gx, gy);
+            if (!_separationGrid.TryGetValue(key, out var cellList))
+            {
+                if (_separationGridPool.Count > 0)
+                {
+                    cellList = _separationGridPool[^1];
+                    _separationGridPool.RemoveAt(_separationGridPool.Count - 1);
+                }
+                else
+                {
+                    cellList = new List<CharacterEntity>(4);
+                }
+
+                _separationGrid[key] = cellList;
+            }
+
+            cellList.Add(character);
+        }
+
         var seen = new HashSet<ulong>();
-        foreach (var character in _shard.Entities.Values.OfType<CharacterEntity>().ToArray())
+        foreach (var character in characters)
         {
             if (ct.IsCancellationRequested)
             {
@@ -290,6 +403,43 @@ public partial class AIEngine
             }
 
             seen.Add(character.EntityId);
+
+            var brain = GetOrCreateBrain(character);
+
+            // AI Sleep / Hibernation:
+            // If there are players online and the mob is beyond 400m with no target/order/return,
+            // hibernate the brain to save CPU while keeping it ready to wake instantly.
+            bool isSleeping = false;
+            if (playerPositions.Count > 0)
+            {
+                bool hasTarget = brain.TargetEntityId != 0;
+                bool hasOrder = _orders.ContainsKey(character.EntityId);
+                bool isReturning = brain.Mode == BrainMode.Return;
+
+                if (!hasTarget && !hasOrder && !isReturning)
+                {
+                    bool playerNear = false;
+                    for (int i = 0; i < playerPositions.Count; i++)
+                    {
+                        if (Vector3.DistanceSquared(playerPositions[i], character.Position) <= 400f * 400f)
+                        {
+                            playerNear = true;
+                            break;
+                        }
+                    }
+
+                    if (!playerNear)
+                    {
+                        isSleeping = true;
+                    }
+                }
+            }
+
+            if (isSleeping)
+            {
+                continue;
+            }
+
             TickNpc(character, deltaSeconds, currentTime);
             ApplySeparation(character, currentTime);
         }
@@ -306,6 +456,18 @@ public partial class AIEngine
         {
             _orders.TryRemove(staleId, out _);
         }
+
+        TickTurrets(deltaSeconds, currentTime, ct);
+    }
+
+    private BrainState GetOrCreateBrain(CharacterEntity npc)
+    {
+        return _brains.GetOrAdd(npc.EntityId, _ => new BrainState
+        {
+            Home = npc.Position,
+            Profile = GetProfile(npc),
+            BodyRadius = ComputeBodyRadius(npc),
+        });
     }
 
     /// <summary>
@@ -359,12 +521,7 @@ public partial class AIEngine
     /// </summary>
     private void TickNpc(CharacterEntity npc, float deltaSeconds, ulong currentTime)
     {
-        var brain = _brains.GetOrAdd(npc.EntityId, _ => new BrainState
-        {
-            Home = npc.Position,
-            Profile = GetProfile(npc),
-            BodyRadius = ComputeBodyRadius(npc),
-        });
+        var brain = GetOrCreateBrain(npc);
 
         if (!brain.WeaponAligned)
         {
@@ -397,11 +554,33 @@ public partial class AIEngine
             return;
         }
 
-        if (!brain.Profile.Aggressive || IsPassive(npc.EntityId))
+        if (IsPassive(npc.EntityId))
         {
-            // This NPC is not hostile, or a passive override is set.
-            // The NPC stands still. Wander behavior is a future feature.
+            // Passive override is set. The NPC stands still.
             return;
+        }
+
+        if (!brain.Profile.Aggressive && brain.TargetEntityId == 0)
+        {
+            // Non-aggressive NPC (e.g. Accord guards): defend against nearby hostile intruders
+            var intruder = FindNearestHostileNpc(npc, brain.Profile.AggroRange);
+            if (intruder != null)
+            {
+                brain.TargetEntityId = intruder.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+            }
+            else
+            {
+                // Idle scanning / guarding behavior: return home if drifted, or wander around home post
+                if (Vector3.Distance(npc.Position, brain.Home) > HomeArriveRange * 2)
+                {
+                    brain.Mode = BrainMode.Return;
+                    return;
+                }
+
+                TickIdleWander(npc, brain, deltaSeconds, currentTime);
+                return;
+            }
         }
 
         // Debug aim-point mode: fire at the fixed point and ignore targets
@@ -435,7 +614,8 @@ public partial class AIEngine
                 return;
             }
 
-            SetMovement(npc, Vector3.Zero, StandingMovementState);
+            TickIdleWander(npc, brain, deltaSeconds, currentTime);
+
             if (hadTarget)
             {
                 _shard.Movement.BroadcastCharacterPose(npc);
@@ -445,7 +625,7 @@ public partial class AIEngine
         }
 
         // Leash: the NPC is too far from home. It stops the attack and returns.
-        if (Vector3.Distance(npc.Position, brain.Home) > LeashRange)
+        if (Vector3.Distance(npc.Position, brain.Home) > brain.Profile.LeashRange)
         {
             _logger.Debug("NPC {NpcId} leashing, returning home", npc.EntityId);
             brain.TargetEntityId = 0;
@@ -501,7 +681,13 @@ public partial class AIEngine
                 return true;
 
             case DefendPointOrder defend:
-                var intruder = FindNearestPlayer(npc, defend.Radius, defend.Position);
+                CharacterEntity intruder = null;
+                uint npcDefendFaction = GetNpcFactionId(npc);
+                if (IsHostileTowardPlayers(npcDefendFaction))
+                {
+                    intruder = FindNearestPlayer(npc, defend.Radius, defend.Position);
+                }
+                intruder ??= FindNearestHostileNpc(npc, defend.Radius, defend.Position);
                 if (intruder != null)
                 {
                     brain.TargetEntityId = intruder.EntityId;
@@ -615,12 +801,86 @@ public partial class AIEngine
         }
         else
         {
-            var horizontal = new Vector3(toGoal.X, toGoal.Y, 0f);
+            var actualToGoal = toGoal;
+            if (distance > 5.0f && _shard.NavMesh != null)
+            {
+                var path = _shard.NavMesh.FindPath(_shard.ZoneId, npc.Position, goal);
+                if (path != null && path.Count > 1)
+                {
+                    actualToGoal = path[1] - npc.Position;
+                }
+            }
+
+            var horizontal = new Vector3(actualToGoal.X, actualToGoal.Y, 0f);
             var horizontalDistance = horizontal.Length();
             var step = Math.Min(brain.Profile.FastSpeed * deltaSeconds, Math.Max(horizontalDistance, 0.01f));
-            next = npc.Position + (SafeNormalize(horizontal) * step);
+            var moveDir = SafeNormalize(horizontal);
+            next = npc.Position + (moveDir * step);
+
+            // PIN RECONSTRUCTION (bug fix, 21/09): horizontal movement was never checked against
+            // world/static geometry here - GetGroundHeight below is a vertical probe only and says
+            // nothing about a wall, crate or other solid object directly ahead on the step. Reported
+            // live as enemies walking into/through textures and props. A short raycast along the
+            // step (the same PhysicsEngine.SegmentRayCast used for hitscan) catches a blocking
+            // obstacle. Hits whose normal points mostly upward are ramps/stairs, not walls, and are
+            // left to the ground-height logic below. A genuine wall hit clips the step to just short
+            // of it and slides along the surface when the approach isn't face-on, instead of either
+            // walking through it (the original bug) or freezing outright on every minor mismatch
+            // between the coarse waypoint path and the actual geometry.
+            if (_shard.Physics != null)
+            {
+                var probeHeight = Math.Clamp(npc.GetNpcMuzzleHeight() * 0.6f, 0.5f, 1.6f);
+                var probeFrom = npc.Position + new Vector3(0f, 0f, probeHeight);
+                var probeTo = next + new Vector3(0f, 0f, probeHeight);
+                var blockHit = _shard.Physics.SegmentRayCast(probeFrom, probeTo, npc.EntityId);
+                if (blockHit.Hit && Math.Abs(blockHit.Normal.Z) < 0.5f)
+                {
+                    const float wallBuffer = 0.25f;
+                    // probeFrom->probeTo spans exactly the same horizontal distance as this
+                    // step (both are lifted by the same probeHeight), so blockHit.T is already
+                    // in the same units as step - no rescaling needed.
+                    var clearDistance = Math.Max(blockHit.T - wallBuffer, 0f);
+                    var slideDir = moveDir - (Vector3.Dot(moveDir, blockHit.Normal) * blockHit.Normal);
+                    slideDir = new Vector3(slideDir.X, slideDir.Y, 0f);
+                    if (slideDir.LengthSquared() > 0.0001f && clearDistance > 0.05f)
+                    {
+                        next = npc.Position + (SafeNormalize(slideDir) * Math.Min(step, clearDistance));
+                    }
+                    else
+                    {
+                        // Face-on wall or no room to slide: hold position this tick, same as the
+                        // cliff/void safety branches below.
+                        SetMovement(npc, SafeNormalize(toGoal), StandingMovementState);
+                        BroadcastPoseIfDue(npc, brain, currentTime);
+                        return false;
+                    }
+                }
+            }
+
             var fallbackZ = npc.Position.Z + Math.Clamp(goal.Z - npc.Position.Z, -step, step);
-            next.Z = _shard.Physics?.GetGroundHeight(next) ?? fallbackZ;
+            var groundZ = _shard.Physics?.GetGroundHeight(next, 0, 3f, 20f);
+            if (groundZ.HasValue)
+            {
+                if (Math.Abs(groundZ.Value - npc.Position.Z) > 3.5f)
+                {
+                    // Cliff / void safety: reject step over edge
+                    SetMovement(npc, SafeNormalize(toGoal), StandingMovementState);
+                    BroadcastPoseIfDue(npc, brain, currentTime);
+                    return false;
+                }
+                next.Z = groundZ.Value;
+            }
+            else if (_shard.Physics != null)
+            {
+                // Edge of world/water void safety: no ground under step, hold ground at edge
+                SetMovement(npc, SafeNormalize(toGoal), StandingMovementState);
+                BroadcastPoseIfDue(npc, brain, currentTime);
+                return false;
+            }
+            else
+            {
+                next.Z = fallbackZ;
+            }
         }
 
         SetMovement(npc, SafeNormalize(toGoal), RunningMovementState, next);
@@ -758,11 +1018,54 @@ public partial class AIEngine
             // move back would decrease the height that the weapon can reach.
             var step = brain.Profile.NormalSpeed * deltaSeconds;
             var next = npc.Position - (moveDirection * step);
-            next.Z = _shard.Physics?.GetGroundHeight(next) ?? npc.Position.Z;
-            SetMovement(npc, aimDirection, RunningMovementState, next);
+            var backGroundZ = _shard.Physics?.GetGroundHeight(next);
+            if (backGroundZ.HasValue)
+            {
+                if (Math.Abs(backGroundZ.Value - npc.Position.Z) <= 3.5f)
+                {
+                    next.Z = backGroundZ.Value;
+                    SetMovement(npc, aimDirection, RunningMovementState, next);
+                }
+                else
+                {
+                    SetMovement(npc, aimDirection, StandingMovementState);
+                }
+            }
+            else if (_shard.Physics != null)
+            {
+                SetMovement(npc, aimDirection, StandingMovementState);
+            }
+            else
+            {
+                next.Z = npc.Position.Z;
+                SetMovement(npc, aimDirection, RunningMovementState, next);
+            }
         }
         else if (distance <= contactRange || moveDirection == Vector3.Zero)
         {
+            // If armed ranged NPC, apply tactical combat strafe / lateral movement
+            if (brain.Profile.HasWeapon && brain.Profile.PreferredRange > MeleeRange && moveDirection != Vector3.Zero)
+            {
+                var strafeDir = ComputeCombatStrafeDirection(npc, brain, moveDirection, currentTime);
+                if (strafeDir != Vector3.Zero)
+                {
+                    var step = brain.Profile.NormalSpeed * 0.7f * deltaSeconds;
+                    var next = npc.Position + (strafeDir * step);
+                    var groundZ = _shard.Physics?.GetGroundHeight(next);
+                    if (groundZ.HasValue && Math.Abs(groundZ.Value - npc.Position.Z) <= 2.5f)
+                    {
+                        next.Z = groundZ.Value;
+                        SetMovement(npc, aimDirection, RunningMovementState, next);
+                        if (playerTarget != null)
+                        {
+                            TryFire(npc, brain, playerTarget, distance, currentTime);
+                        }
+                        BroadcastPoseIfDue(npc, brain, currentTime);
+                        return;
+                    }
+                }
+            }
+
             // The target is in reach, or the NPC is directly below a target
             // in the air. The NPC stands and aims.
             SetMovement(npc, aimDirection, StandingMovementState);
@@ -793,7 +1096,46 @@ public partial class AIEngine
             var fallbackZ = targetGrounded
                 ? npc.Position.Z + Math.Clamp(targetPosition.Z - npc.Position.Z, -step, step)
                 : npc.Position.Z;
-            next.Z = _shard.Physics?.GetGroundHeight(next, walkableId) ?? fallbackZ;
+
+            var groundZ = _shard.Physics?.GetGroundHeight(next, walkableId);
+            if (groundZ.HasValue)
+            {
+                if (Math.Abs(groundZ.Value - npc.Position.Z) > 3.5f)
+                {
+                    // Too steep cliff drop or wall: hold ground at edge
+                    SetMovement(npc, aimDirection, StandingMovementState);
+                    if (thumperTarget != null)
+                    {
+                        TryHitThumper(npc, brain, thumperTarget, horizontalDistance, contactRange, currentTime);
+                    }
+                    else
+                    {
+                        TryFire(npc, brain, playerTarget, distance, currentTime);
+                    }
+                    BroadcastPoseIfDue(npc, brain, currentTime);
+                    return;
+                }
+                next.Z = groundZ.Value;
+            }
+            else if (_shard.Physics != null)
+            {
+                // Edge of world/water void safety: hold ground at edge
+                SetMovement(npc, aimDirection, StandingMovementState);
+                if (thumperTarget != null)
+                {
+                    TryHitThumper(npc, brain, thumperTarget, horizontalDistance, contactRange, currentTime);
+                }
+                else
+                {
+                    TryFire(npc, brain, playerTarget, distance, currentTime);
+                }
+                BroadcastPoseIfDue(npc, brain, currentTime);
+                return;
+            }
+            else
+            {
+                next.Z = fallbackZ;
+            }
 
             SetMovement(npc, aimDirection, RunningMovementState, next);
         }
@@ -826,6 +1168,7 @@ public partial class AIEngine
     {
         if (!_brains.TryGetValue(npc.EntityId, out var brain)
             || brain.Profile.Stationary
+            || brain.Profile.Flying
             || brain.LeapEndsAt > currentTime
             || brain.HasPerch)
         {
@@ -834,37 +1177,61 @@ public partial class AIEngine
 
         var myRadius = brain.BodyRadius;
         var push = Vector3.Zero;
-        foreach (var entity in _shard.Entities.Values)
-        {
-            if (entity is not CharacterEntity other
-                || other.EntityId == npc.EntityId
-                || other.IsPlayerControlled
-                || !IsLiving(other))
-            {
-                continue;
-            }
+        int centerGx = (int)MathF.Floor(npc.Position.X / SpatialGridCellSize);
+        int centerGy = (int)MathF.Floor(npc.Position.Y / SpatialGridCellSize);
 
-            var otherRadius = _brains.TryGetValue(other.EntityId, out var otherBrain) ? otherBrain.BodyRadius : 0.5f;
-            var minDistance = myRadius + otherRadius;
-            var dx = npc.Position.X - other.Position.X;
-            var dy = npc.Position.Y - other.Position.Y;
-            var distanceSq = (dx * dx) + (dy * dy);
-            if (distanceSq >= minDistance * minDistance || distanceSq < 0.000001f)
+        for (int cellDx = -1; cellDx <= 1; cellDx++)
+        {
+            for (int cellDy = -1; cellDy <= 1; cellDy++)
             {
-                if (distanceSq < 0.000001f)
+                if (!_separationGrid.TryGetValue((centerGx + cellDx, centerGy + cellDy), out var cellList))
                 {
-                    // The two creatures are at the same point. Push this
-                    // creature in a direction set by its entity id.
-                    var angle = (npc.EntityId % 360) * (MathF.PI / 180f);
-                    push += new Vector3(MathF.Cos(angle), MathF.Sin(angle), 0f) * minDistance;
+                    continue;
                 }
 
-                continue;
-            }
+                for (int i = 0; i < cellList.Count; i++)
+                {
+                    var other = cellList[i];
+                    if (other.EntityId == npc.EntityId
+                        || other.IsPlayerControlled
+                        || !IsLiving(other))
+                    {
+                        continue;
+                    }
 
-            var distance = MathF.Sqrt(distanceSq);
-            var overlap = minDistance - distance;
-            push += new Vector3(dx / distance, dy / distance, 0f) * overlap;
+                    if (Math.Abs(npc.Position.Z - other.Position.Z) > 3.0f)
+                    {
+                        continue;
+                    }
+
+                    if (_brains.TryGetValue(other.EntityId, out var otherBrain) && otherBrain.Profile.Flying)
+                    {
+                        continue;
+                    }
+
+                    var otherRadius = otherBrain != null ? otherBrain.BodyRadius : 0.5f;
+                    var minDistance = myRadius + otherRadius;
+                    var dx = npc.Position.X - other.Position.X;
+                    var dy = npc.Position.Y - other.Position.Y;
+                    var distanceSq = (dx * dx) + (dy * dy);
+                    if (distanceSq >= minDistance * minDistance || distanceSq < 0.000001f)
+                    {
+                        if (distanceSq < 0.000001f)
+                        {
+                            // The two creatures are at the same point. Push this
+                            // creature in a direction set by its entity id.
+                            var angle = (npc.EntityId % 360) * (MathF.PI / 180f);
+                            push += new Vector3(MathF.Cos(angle), MathF.Sin(angle), 0f) * minDistance;
+                        }
+
+                        continue;
+                    }
+
+                    var distance = MathF.Sqrt(distanceSq);
+                    var overlap = minDistance - distance;
+                    push += new Vector3(dx / distance, dy / distance, 0f) * overlap;
+                }
+            }
         }
 
         if (push == Vector3.Zero)
@@ -908,45 +1275,83 @@ public partial class AIEngine
 
         var direction = SafeNormalize(toHome);
         var step = Math.Min(brain.Profile.FastSpeed * deltaSeconds, distance);
-        SetMovement(npc, direction, RunningMovementState, npc.Position + (direction * step));
+        var next = npc.Position + (direction * step);
+        if (!brain.Profile.Flying)
+        {
+            var groundZ = _shard.Physics?.GetGroundHeight(next, 0, 3f, 20f);
+            if (groundZ.HasValue && Math.Abs(groundZ.Value - npc.Position.Z) <= 3.5f)
+            {
+                next.Z = groundZ.Value;
+            }
+        }
+
+        SetMovement(npc, direction, RunningMovementState, next);
         BroadcastPoseIfDue(npc, brain, currentTime);
+    }
+
+    /// <summary>Computes a lateral strafe direction for ranged NPCs holding combat distance.</summary>
+    private static Vector3 ComputeCombatStrafeDirection(CharacterEntity npc, BrainState brain, Vector3 moveDirection, ulong currentTime)
+    {
+        if ((currentTime / 800) % 4 == 0)
+        {
+            return Vector3.Zero;
+        }
+
+        var perp = new Vector3(-moveDirection.Y, moveDirection.X, 0f);
+        if (perp.LengthSquared() < 0.001f)
+        {
+            return Vector3.Zero;
+        }
+
+        perp = Vector3.Normalize(perp);
+        bool goLeft = (((currentTime + (npc.EntityId * 350)) / 2400) % 2) == 0;
+        return goLeft ? perp : -perp;
     }
 
     /// <summary>
     ///     Default target selection. The brain keeps its current target
-    ///     while the target is valid. A lost player target stays in memory
-    ///     for TargetMemoryMs. If there is no target, the brain selects the
-    ///     nearest player in the detection range. If there is no player,
-    ///     the brain selects an attackable thumper in ThumperAggroRange.
+    ///     while the target is valid. A lost target stays in memory
+    ///     for TargetMemoryMs. Hostility towards players and factions
+    ///     governs target selection. Friendly NPCs defend against hostile
+    ///     intruders and never attack players.
     /// </summary>
     private (CharacterEntity Player, ThumperEntity Thumper) ResolveTarget(CharacterEntity npc, BrainState brain, ulong currentTime)
     {
+        uint myFaction = GetNpcFactionId(npc);
+        var myGroup = FactionHostility.GetFactionGroup(myFaction);
+        bool hostileToPlayers = IsHostileTowardPlayers(myFaction);
+
         // Keep the current target while the target is valid
         if (brain.TargetEntityId != 0)
         {
-            if (_shard.Entities.TryGetValue(brain.TargetEntityId, out var existing) && existing is ThumperEntity currentThumper)
+            if (_shard.Entities.TryGetValue(brain.TargetEntityId, out var existing))
             {
-                if (currentThumper.IsAttackable)
+                if (existing is ThumperEntity currentThumper)
                 {
-                    return (null, currentThumper);
-                }
-            }
-            else
-            {
-                // A player target stays in memory for a short time after it
-                // leaves the detection range
-                var current = FindPlayerById(brain.TargetEntityId);
-                if (current != null)
-                {
-                    var distance = Vector3.Distance(npc.Position, current.Position);
-                    if (distance <= brain.Profile.AggroRange)
+                    if (currentThumper.IsAttackable && IsHostileTowardFaction(myFaction, currentThumper.HostilityInfo.FactionId))
                     {
-                        brain.TargetLastSeenAt = currentTime;
+                        return (null, currentThumper);
                     }
+                }
+                else if (existing is CharacterEntity currentTarget && IsLiving(currentTarget) && currentTarget.CurrentHealth > 0)
+                {
+                    bool isHostile = currentTarget.IsPlayerControlled
+                        ? hostileToPlayers
+                        : IsHostileTowardFaction(myFaction, GetNpcFactionId(currentTarget))
+                          || currentTarget.IsHostilityHacked || npc.IsHostilityHacked; // AUDIT: SIN Scrambler
 
-                    if (currentTime - brain.TargetLastSeenAt <= TargetMemoryMs)
+                    if (isHostile)
                     {
-                        return (current, null);
+                        var distance = Vector3.Distance(npc.Position, currentTarget.Position);
+                        if (distance <= brain.Profile.AggroRange)
+                        {
+                            brain.TargetLastSeenAt = currentTime;
+                        }
+
+                        if (currentTime - brain.TargetLastSeenAt <= TargetMemoryMs)
+                        {
+                            return (currentTarget, null);
+                        }
                     }
                 }
             }
@@ -954,27 +1359,300 @@ public partial class AIEngine
             brain.TargetEntityId = 0;
         }
 
-        var thumper = FindNearestAttackableThumper(npc, ThumperAggroRange);
-        var player = FindNearestPlayer(npc, brain.Profile.AggroRange);
-
-        // The default behavior prefers a player target. An attack on an
-        // objective, for example a thumper, usually comes from an order
-        // that the encounter gives.
-        if (thumper != null && player == null)
+        // 0. Immediate threat reaction: if NPC took damage from a living character, acquire attacker if within leash
+        if (npc.LastAttacker is CharacterEntity attacker && IsLiving(attacker) && attacker.CurrentHealth > 0)
         {
-            brain.TargetEntityId = thumper.EntityId;
-            _logger.Debug("NPC {NpcId} acquired thumper {TargetId}", npc.EntityId, thumper.EntityId);
-            return (null, thumper);
+            if (Vector3.Distance(npc.Position, attacker.Position) <= brain.Profile.LeashRange)
+            {
+                brain.TargetEntityId = attacker.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                return (attacker, null);
+            }
         }
 
-        if (player != null)
+        // AUDIT: HostilityHack (SIN Scrambler) - a hacked ally in range appears as an enemy and is attacked first.
+        if (!npc.IsHostilityHacked)
         {
-            brain.TargetEntityId = player.EntityId;
-            brain.TargetLastSeenAt = currentTime;
-            _logger.Debug("NPC {NpcId} acquired target {TargetId}", npc.EntityId, player.EntityId);
+            var hacked = FindNearestHostilityHackedAlly(npc, myFaction, brain.Profile.AggroRange);
+            if (hacked != null)
+            {
+                brain.TargetEntityId = hacked.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                return (hacked, null);
+            }
         }
 
-        return (player, null);
+        if (myGroup == FactionHostility.FactionGroup.Wildlife)
+        {
+            // Wildlife (Aranhas, Threshers, Culex, etc.):
+            // 1. Thumpers (seismic vibrations attract wildlife above all else)
+            var thumper = FindNearestAttackableThumper(npc, ThumperAggroRange);
+            if (thumper != null)
+            {
+                brain.TargetEntityId = thumper.EntityId;
+                _logger.Debug("Wildlife {NpcId} acquired thumper {TargetId}", npc.EntityId, thumper.EntityId);
+                return (null, thumper);
+            }
+
+            // 2. Nearest Player
+            var player = FindNearestPlayer(npc, brain.Profile.AggroRange);
+            if (player != null)
+            {
+                brain.TargetEntityId = player.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Wildlife {NpcId} acquired player {TargetId}", npc.EntityId, player.EntityId);
+                return (player, null);
+            }
+
+            // 3. Defending Accord Guards (never other wildlife, bandits, or chosen)
+            var guard = FindNearestHostileNpc(npc, brain.Profile.AggroRange, requireAccord: true);
+            if (guard != null)
+            {
+                brain.TargetEntityId = guard.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Wildlife {NpcId} acquired defending guard {TargetId}", npc.EntityId, guard.EntityId);
+                return (guard, null);
+            }
+        }
+        else if (myGroup == FactionHostility.FactionGroup.Bandit)
+        {
+            // Bandits / Tanken:
+            // 1. Players
+            var player = FindNearestPlayer(npc, brain.Profile.AggroRange);
+            if (player != null)
+            {
+                brain.TargetEntityId = player.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Bandit {NpcId} acquired player {TargetId}", npc.EntityId, player.EntityId);
+                return (player, null);
+            }
+
+            // 2. Accord Guards
+            var guard = FindNearestHostileNpc(npc, brain.Profile.AggroRange, requireAccord: true);
+            if (guard != null)
+            {
+                brain.TargetEntityId = guard.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Bandit {NpcId} acquired guard {TargetId}", npc.EntityId, guard.EntityId);
+                return (guard, null);
+            }
+        }
+        else if (myGroup == FactionHostility.FactionGroup.Chosen)
+        {
+            // Chosen:
+            // 1. Players or defending Accord guards
+            var player = FindNearestPlayer(npc, brain.Profile.AggroRange);
+            var guard = FindNearestHostileNpc(npc, brain.Profile.AggroRange, requireAccord: true);
+            CharacterEntity bestTarget = player;
+            if (guard != null && (bestTarget == null || Vector3.DistanceSquared(npc.Position, guard.Position) < Vector3.DistanceSquared(npc.Position, bestTarget.Position)))
+            {
+                bestTarget = guard;
+            }
+
+            if (bestTarget != null)
+            {
+                brain.TargetEntityId = bestTarget.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Chosen {NpcId} acquired target {TargetId}", npc.EntityId, bestTarget.EntityId);
+                return (bestTarget, null);
+            }
+
+            // 2. Thumpers
+            var thumper = FindNearestAttackableThumper(npc, ThumperAggroRange);
+            if (thumper != null)
+            {
+                brain.TargetEntityId = thumper.EntityId;
+                _logger.Debug("Chosen {NpcId} acquired thumper {TargetId}", npc.EntityId, thumper.EntityId);
+                return (null, thumper);
+            }
+        }
+        else if (hostileToPlayers)
+        {
+            // Other hostile mobs fallback
+            var player = FindNearestPlayer(npc, brain.Profile.AggroRange);
+            var hostileNpc = FindNearestHostileNpc(npc, brain.Profile.AggroRange, requireAccord: true);
+            CharacterEntity bestTarget = player;
+            if (hostileNpc != null && (bestTarget == null || Vector3.DistanceSquared(npc.Position, hostileNpc.Position) < Vector3.DistanceSquared(npc.Position, bestTarget.Position)))
+            {
+                bestTarget = hostileNpc;
+            }
+
+            if (bestTarget != null)
+            {
+                brain.TargetEntityId = bestTarget.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                return (bestTarget, null);
+            }
+
+            var thumper = FindNearestAttackableThumper(npc, ThumperAggroRange);
+            if (thumper != null)
+            {
+                brain.TargetEntityId = thumper.EntityId;
+                return (null, thumper);
+            }
+        }
+        else
+        {
+            // Friendly or neutral NPC (e.g. Accord guards):
+            // NEVER attack players! Prioritize hostile intruders.
+            var hostileNpc = FindNearestHostileNpc(npc, brain.Profile.AggroRange, requireAccord: false);
+            if (hostileNpc != null)
+            {
+                brain.TargetEntityId = hostileNpc.EntityId;
+                brain.TargetLastSeenAt = currentTime;
+                _logger.Debug("Accord Guard {NpcId} acquired hostile intruder {TargetId}", npc.EntityId, hostileNpc.EntityId);
+                return (hostileNpc, null);
+            }
+
+            var thumper = FindNearestAttackableThumper(npc, ThumperAggroRange);
+            if (thumper != null)
+            {
+                brain.TargetEntityId = thumper.EntityId;
+                _logger.Debug("NPC {NpcId} acquired thumper {TargetId}", npc.EntityId, thumper.EntityId);
+                return (null, thumper);
+            }
+        }
+
+        return (null, null);
+    }
+
+    /// <summary>AUDIT: nearest NPC of the same faction flagged by HostilityHack (SIN Scrambler), or null.</summary>
+    private CharacterEntity FindNearestHostilityHackedAlly(CharacterEntity npc, uint myFaction, float range)
+    {
+        CharacterEntity nearest = null;
+        var nearestDistanceSq = range * range;
+        foreach (var entity in _shard.Entities.Values)
+        {
+            if (entity is not CharacterEntity { IsHostilityHacked: true } candidate || candidate == npc || candidate.IsPlayerControlled)
+            {
+                continue;
+            }
+
+            if (!IsLiving(candidate) || candidate.CurrentHealth <= 0 || GetNpcFactionId(candidate) != myFaction)
+            {
+                continue;
+            }
+
+            var distanceSq = Vector3.DistanceSquared(npc.Position, candidate.Position);
+            if (distanceSq < nearestDistanceSq)
+            {
+                nearest = candidate;
+                nearestDistanceSq = distanceSq;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Returns the nearest hostile NPC character in the given range, or null.</summary>
+    private CharacterEntity FindNearestHostileNpc(CharacterEntity npc, float range, Vector3? center = null, bool requireAccord = false)
+    {
+        CharacterEntity nearest = null;
+        var nearestDistanceSq = range * range;
+        var origin = center ?? npc.Position;
+        uint myFaction = GetNpcFactionId(npc);
+
+        foreach (var entity in _shard.Entities.Values)
+        {
+            if (entity is not CharacterEntity candidate || candidate == npc || candidate.IsPlayerControlled)
+            {
+                continue;
+            }
+
+            if (!IsLiving(candidate) || candidate.CurrentHealth <= 0)
+            {
+                continue;
+            }
+
+            if (IsAircraftOrVehicleOrProp(candidate))
+            {
+                continue;
+            }
+
+            uint candidateFaction = GetNpcFactionId(candidate);
+            if (requireAccord && FactionHostility.GetFactionGroup(candidateFaction) != FactionHostility.FactionGroup.Accord)
+            {
+                continue;
+            }
+
+            bool isHostile = IsHostileTowardFaction(myFaction, candidateFaction);
+
+            if (!isHostile)
+            {
+                continue;
+            }
+
+            var distanceSq = Vector3.DistanceSquared(origin, candidate.Position);
+            if (distanceSq < nearestDistanceSq)
+            {
+                nearest = candidate;
+                nearestDistanceSq = distanceSq;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// <summary>Gently roams within a small radius around home position when no targets exist.</summary>
+    private void TickIdleWander(CharacterEntity npc, BrainState brain, float deltaSeconds, ulong currentTime)
+    {
+        if (brain.Profile.Stationary || brain.Profile.Flying)
+        {
+            SetMovement(npc, Vector3.Zero, StandingMovementState);
+            return;
+        }
+
+        if (currentTime < brain.NextWanderAt)
+        {
+            if (brain.IsWandering)
+            {
+                var diff = brain.WanderDestination - npc.Position;
+                diff.Z = 0;
+                if (diff.Length() <= 0.8f)
+                {
+                    brain.IsWandering = false;
+                    SetMovement(npc, Vector3.Zero, StandingMovementState);
+                    _shard.Movement.BroadcastCharacterPose(npc);
+                }
+                else
+                {
+                    var dir = Vector3.Normalize(diff);
+                    var speed = Math.Min(brain.Profile.NormalSpeed, 2.5f);
+                    var step = dir * speed * deltaSeconds;
+                    var nextPos = npc.Position + step;
+                    var groundZ = _shard.Physics?.GetGroundHeight(nextPos, 0, 3f, 20f);
+                    if (groundZ.HasValue)
+                    {
+                        nextPos.Z = groundZ.Value;
+                    }
+
+                    SetMovement(npc, dir, RunningMovementState, nextPos);
+                    BroadcastPoseIfDue(npc, brain, currentTime);
+                }
+            }
+
+            return;
+        }
+
+        brain.NextWanderAt = currentTime + (ulong)Random.Shared.Next(6000, 12000);
+        if (Random.Shared.Next(0, 2) == 0)
+        {
+            brain.IsWandering = false;
+            SetMovement(npc, Vector3.Zero, StandingMovementState);
+            return;
+        }
+
+        float angle = (float)(Random.Shared.NextDouble() * Math.PI * 2);
+        float dist = (float)(Random.Shared.NextDouble() * 5.0);
+        var dest = brain.Home + new Vector3(MathF.Cos(angle) * dist, MathF.Sin(angle) * dist, 0);
+        var gZ = _shard.Physics?.GetGroundHeight(dest, 0, 3f, 20f);
+        if (gZ.HasValue)
+        {
+            dest.Z = gZ.Value;
+        }
+
+        brain.WanderDestination = dest;
+        brain.IsWandering = true;
     }
 
     /// <summary>Returns the nearest attackable thumper in the given range, or null.</summary>
@@ -1065,11 +1743,18 @@ public partial class AIEngine
         // projectile is not reliable at bite range. Its ray can start
         // inside the hitbox of the target and then hits nothing. Ranged
         // weapons use the simulated projectile.
-        // PLACEHOLDER: the damage value is fixed. Refer to
-        // codex/damage-design.md phase D1 for real weapon damage.
+        // AUDIT FIX: the damage used to be a fixed 1337 placeholder. It now comes from the NPC's melee weapon
+        // (SDB WeaponTemplate damage per round / WeaponDamage attribute), exactly like the projectile path.
         if (brain.Profile.PreferredRange <= 4f)
         {
-            _shard.Damage.ApplyDamage(target, 1337, npc);
+            int meleeDamage = (int)MathF.Round(Systems.WeaponSim.WeaponSim.ResolveHitDamage(npc));
+            if (meleeDamage > 0)
+            {
+                _shard.Damage.ApplyDamage(target, meleeDamage, npc, Systems.Aptitude.DamageKind.Weapon, false);
+
+                // AUDIT: the victim gets the same TookHit feedback as for projectile hits (retail TookHit events from melee NPCs).
+                new HitFeedback(_shard).TookDebugHit(target, npc, meleeDamage, false, false);
+            }
         }
         else
         {
@@ -1082,9 +1767,10 @@ public partial class AIEngine
     /// <summary>
     ///     Computes the aim direction from the muzzle of the NPC to the
     ///     torso of the target. For ammunition with gravity, the method
-    ///     computes a ballistic launch angle. It uses the low arc. When the
-    ///     target is out of ballistic range, it uses 45 degrees. For
-    ///     ammunition without gravity, it returns the direct line.
+    ///     computes a ballistic launch angle. Direct-fire weapons always
+    ///     use the low ballistic arc. When the target is out of ballistic
+    ///     reach, the method returns Vector3.Zero to hold fire until in reach.
+    ///     For ammunition without gravity, it returns the direct line.
     ///     A return value of zero means: do not fire.
     /// </summary>
     private Vector3 ComputeAttackAim(CharacterEntity npc, Vector3 targetPosition)
@@ -1129,58 +1815,31 @@ public partial class AIEngine
             return flat;
         }
 
-        // A test value from live reviews. It adds an up angle to ballistic aims.
-        const float AimPitchUpDeg = 0f;
-
-        Vector3 aim;
         var g = ammo.Gravity;
         var v2 = ammo.ProjectileSpeed * ammo.ProjectileSpeed;
         var discriminant = (v2 * v2) - (g * ((g * horizontal * horizontal) + (2f * delta.Z * v2)));
         if (discriminant <= 0f)
         {
-            if (delta.Z > 2f)
-            {
-                // The target is higher than the ballistic reach. A maximum
-                // shot would only hit the cliff face. Do not fire. The
-                // movement code moves the NPC nearer. A shorter horizontal
-                // distance increases the height that the weapon can reach.
-                return Vector3.Zero;
-            }
-
-            // The target is out of ballistic range. An angle of 45 degrees
-            // gives the maximum reach.
-            aim = SafeNormalize(new Vector3(delta.X, delta.Y, horizontal));
-        }
-        else
-        {
-            // Artillery ammunition (a large splash radius) uses the high
-            // arc. The shot goes up and comes down near the target. The
-            // high arc is also correct when the target is far above the
-            // NPC. The low arc would touch the cliff edge or hit the cliff
-            // face. All other ammunition uses the low arc at level targets.
-            var isArtillery = ammo.ImpactRadius >= 3f || delta.Z > 4f;
-            var tanTheta = isArtillery
-                ? (v2 + MathF.Sqrt(discriminant)) / (g * horizontal)
-                : (v2 - MathF.Sqrt(discriminant)) / (g * horizontal);
-            aim = SafeNormalize(new Vector3(delta.X / horizontal, delta.Y / horizontal, tanTheta));
-
-            // An NPC behind a terrain edge fires the low arc into the
-            // ground at its feet. Examine the first meters of the shot
-            // line. If the line is blocked, use the high arc.
-            if (!isArtillery && IsMuzzleBlocked(npc, origin, aim))
-            {
-                var highTan = (v2 + MathF.Sqrt(discriminant)) / (g * horizontal);
-                aim = SafeNormalize(new Vector3(delta.X / horizontal, delta.Y / horizontal, highTan));
-            }
+            // Target is beyond maximum ballistic reach at this velocity and gravity.
+            // Do not fire into the sky at 45 degrees; return Zero so movement closes the gap.
+            return Vector3.Zero;
         }
 
-        // Turn the aim up by AimPitchUpDeg. Limit the result to 85 degrees.
-        var horizLen = MathF.Sqrt((aim.X * aim.X) + (aim.Y * aim.Y));
-        if (horizLen > 0.001f)
+        // Direct-fire weapons ALWAYS use the low ballistic arc:
+        // tan(theta) = (v^2 - sqrt(discriminant)) / (g * horizontal)
+        // High arc is strictly reserved for designated artillery archetypes.
+        bool isArtillery = false;
+        var tanTheta = isArtillery
+            ? (v2 + MathF.Sqrt(discriminant)) / (g * horizontal)
+            : (v2 - MathF.Sqrt(discriminant)) / (g * horizontal);
+
+        // Direct fire launch direction with exact ballistic drop compensation
+        var aim = SafeNormalize(new Vector3(delta.X / horizontal, delta.Y / horizontal, tanTheta));
+
+        // If a terrain obstacle is directly touching the muzzle within 1.5 meters, hold fire
+        if (IsMuzzleBlocked(npc, origin, aim))
         {
-            var pitch = MathF.Atan2(aim.Z, horizLen) + (AimPitchUpDeg * MathF.PI / 180f);
-            pitch = MathF.Min(pitch, 85f * MathF.PI / 180f);
-            aim = SafeNormalize(new Vector3(aim.X / horizLen * MathF.Cos(pitch), aim.Y / horizLen * MathF.Cos(pitch), MathF.Sin(pitch)));
+            return Vector3.Zero;
         }
 
         return aim;
@@ -1189,7 +1848,7 @@ public partial class AIEngine
     /// <summary>Casts a short ray along the aim line. Returns true when terrain or an obstacle blocks the muzzle.</summary>
     private bool IsMuzzleBlocked(CharacterEntity npc, Vector3 origin, Vector3 aim)
     {
-        var hit = _shard.Physics?.SegmentRayCast(origin, origin + (aim * 6f), npc.EntityId);
+        var hit = _shard.Physics?.SegmentRayCast(origin, origin + (aim * 1.5f), npc.EntityId);
         return hit?.Hit ?? false;
     }
 
@@ -1248,6 +1907,7 @@ public partial class AIEngine
             UnkFlag = 0,
         };
         _shard.EntityMan.SendToScoped(npc, fired);
+        _shard.EntityMan.FlushChanges(npc);
     }
 
     /// <summary>
@@ -1291,8 +1951,10 @@ public partial class AIEngine
             // "Mosquito", "Drone", "Flying Roach", "Hovering", "UAV".
             // Turret rigs and tower rigs never move.
             var rigName = (monster.CharinfoId != 0 ? SDBInterface.GetCharInfo(monster.CharinfoId)?.Name : null) ?? string.Empty;
-            profile.Flying = ContainsAny(rigName, "drone", "mosquito", "flying", "hovering", "uav");
-            profile.Stationary = ContainsAny(rigName, "turret", "tower", "thumper", "spawner", "tentacle", "inhibitor");
+            profile.Flying = ContainsAny(rigName, "drone", "mosquito", "flying", "hovering", "uav", "ship", "flyer", "wasp")
+                || (!string.IsNullOrEmpty(monster.Behavior) && (monster.Behavior.Contains("fly", StringComparison.OrdinalIgnoreCase) || monster.Behavior.Contains("drone", StringComparison.OrdinalIgnoreCase)));
+            profile.Stationary = ContainsAny(rigName, "turret", "tower", "thumper", "spawner", "tentacle", "inhibitor")
+                && !ContainsAny(rigName, "ship", "dropship", "flyer", "drone");
             profile.CanClimb = ContainsAny(rigName, "climber", "aranha", "spider")
                 && !rigName.Contains("Non Climbing", StringComparison.OrdinalIgnoreCase);
 
@@ -1354,8 +2016,17 @@ public partial class AIEngine
                     profile.FireRange = weaponRange;
                 }
             }
+            if (ContainsAny(rigName, "brontodon") || ContainsAny(archetypes, "brontodon"))
+            {
+                profile.LeashRange = 25f;
+            }
+            else if (ContainsAny(rigName, "culex", "mosquito") || ContainsAny(archetypes, "culex", "mosquito"))
+            {
+                profile.LeashRange = 120f;
+            }
 
             ApplyBehaviorTunables(profile, monster);
+
             return profile;
         });
     }
@@ -1392,6 +2063,10 @@ public partial class AIEngine
                     case "fireRestDuration":
                         fireRest = (uint)Math.Clamp(value, 0f, 10000f);
                         break;
+                    case "leashDist":
+                    case "leashDistance":
+                        profile.LeashRange = Math.Clamp(value, 10f, 300f);
+                        break;
                 }
             }
         }
@@ -1399,22 +2074,15 @@ public partial class AIEngine
         profile.FireCooldownMs = triggerPull + fireRest;
     }
 
-    /// <summary>Reads the faction stance from the SDB faction matrix. A negative stance means hostile. The matrix loads on first use.</summary>
+    /// <summary>Reads the faction stance from the canonical FactionHostility matrix. True means hostile.</summary>
     private bool IsHostileTowardFaction(uint factionA, uint factionB)
     {
-        if (factionA == 0 || factionA == factionB)
+        if (factionA == 0 || factionB == 0 || factionA == factionB)
         {
             return false;
         }
 
-        EnsureFactionData();
-
-        if (_factionStance != null && _factionStance.TryGetValue((factionA, factionB), out var stance))
-        {
-            return stance < 0;
-        }
-
-        return _factionDefaultStance != null && _factionDefaultStance.GetValueOrDefault(factionA, (sbyte)0) < 0;
+        return _factionHostility.IsHostileFaction(factionA, factionB);
     }
 
     private uint GetNpcFactionId(CharacterEntity npc)
@@ -1422,27 +2090,6 @@ public partial class AIEngine
         return npc.HostilityInfo.Flags.HasFlag(AeroMessages.GSS.HostilityInfoData.HostilityFlags.Faction)
             ? npc.HostilityInfo.FactionId
             : 0u;
-    }
-
-    private void EnsureFactionData()
-    {
-        if (_factionStance != null)
-        {
-            return;
-        }
-
-        var stance = new Dictionary<(uint, uint), sbyte>();
-        foreach (var relation in SDBInterface.GetFactionRelations() ?? [])
-        {
-            stance[(relation.FactionA, relation.FactionB)] = relation.HostilityStance;
-            if (relation.HostilityBidirectional != 0)
-            {
-                stance[(relation.FactionB, relation.FactionA)] = relation.HostilityStance;
-            }
-        }
-
-        _factionDefaultStance = SDBInterface.GetFactions()?.ToDictionary(f => f.Id, f => f.DefaultStance) ?? new Dictionary<uint, sbyte>();
-        _factionStance = stance;
     }
 
     /// <summary>Sends the pose to the clients, at most one time for each think interval. Network broadcasts are costly.</summary>
@@ -1558,6 +2205,9 @@ public partial class AIEngine
         public bool WeaponAligned { get; set; }                 // True after the one-time weapon-slot change on the first think.
         public float BodyRadius { get; set; } = 0.5f;           // The radius of the separation disc. ApplySeparation uses it.
         public int WaypointIndex { get; set; }                  // Current index in patrol or follow path order.
+        public ulong NextWanderAt { get; set; }
+        public bool IsWandering { get; set; }
+        public Vector3 WanderDestination { get; set; }
 
         // An active leap (a pounce at a player, or a leap onto a hull)
         public Vector3 LeapStart { get; set; }
@@ -1581,6 +2231,7 @@ public partial class AIEngine
     /// </summary>
     private class AiProfile
     {
+        public float LeashRange { get; set; } = 60f;
         public bool Aggressive { get; set; }                    // True when the type is hostile to players.
         public float AggroRange { get; set; }
         public float NormalSpeed { get; set; }                  // The walk speed in m/s.

@@ -28,7 +28,9 @@ using GameServer.Protocol;
 using GameServer.StaticDB;
 using GameServer.StaticDB.Records.aptfs;
 using GameServer.StaticDB.Records.customdata;
+using GameServer.StaticDB.Records.customdata.Encounters;
 using GameServer.Systems.Aptitude;
+using GameServer.Systems.EntityManager.Spatial;
 using Serilog;
 using Timer = System.Threading.Timer;
 
@@ -43,6 +45,19 @@ public class EntityManager
     private readonly ulong _scopeInIntervalMs = 20;
     private readonly ulong _scopeCheckIntervalMs = 5000;
     private readonly ulong _lifetimeCheckIntervalMs = 1000;
+
+    // Fast-movers (vehicles) can cross the default 400m scope range in well under the
+    // 5000ms full scope pass (e.g. a ground vehicle at 100 km/h covers ~140m in that
+    // window), so approaching players/vehicles can pop in very late. Rather than
+    // shortening the full O(entities x players) pass for everyone - which would be an
+    // expensive, unproven change to a hot path - vehicles are re-checked on their own,
+    // much shorter interval against a small spatial index of player positions, which is
+    // cheap because vehicle count and player count are both small relative to total
+    // entity count. The regular 5000ms pass remains the correctness safety net (scope-out
+    // for vehicles, and everything else) and is untouched.
+    private readonly ulong _fastScopeCheckIntervalMs = 250;
+    private readonly SpatialGrid<INetworkPlayer> _playerGrid = new(cellSize: 100f);
+
     private readonly ConcurrentDictionary<ulong, HashSet<INetworkPlayer>> _scopedPlayersByEntity = new();
     private readonly ConcurrentQueue<ScopeInRequest> _queuedScopeIn = new();
     private readonly ConcurrentDictionary<ulong, Lifetime> _lifetimeByEntity = new();
@@ -50,8 +65,17 @@ public class EntityManager
     private ulong _lastUpdateFlush;
     private ulong _lastScopeIn;
     private ulong _lastScopeCheck;
+    private ulong _lastFastScopeCheck;
     private ulong _lastLifetimeCheck;
     private bool _hasSpawnedZoneEntities;
+
+    // PIN RECONSTRUCTION FIX (BUG-0072): tracks which zone ids have already had their
+    // zone entities (deployables/meldings/outposts/temp test entities) spawned on this
+    // shard, so ActivateZoneEntities can be called repeatedly (e.g. once from Tick()'s
+    // startup path and again from Shard.ActivateZone on a zone switch) without double-
+    // spawning a zone that was already populated.
+    private readonly System.Collections.Generic.HashSet<uint> _activatedZoneIds = new();
+    private readonly ConcurrentQueue<uint> _pendingAmbientZones = new();
 
     public EntityManager(IShard shard)
     {
@@ -61,20 +85,47 @@ public class EntityManager
 
     public int GetNumberOfScopedEntities(IPlayer player)
     {
-        return _scopedPlayersByEntity.Values.Count(set => set.Contains(player));
+        return _scopedPlayersByEntity.Values.Count(set =>
+        {
+            lock (set)
+            {
+                return set.Contains(player);
+            }
+        });
     }
 
     public bool HasScopedInEntity(ulong entityId, INetworkPlayer player)
     {
-        return _scopedPlayersByEntity.TryGetValue(entityId, out var players) && players.Contains(player);
+        if (_scopedPlayersByEntity.TryGetValue(entityId, out var players))
+        {
+            lock (players)
+            {
+                return players.Contains(player);
+            }
+        }
+
+        return false;
     }
 
-    public CharacterEntity SpawnCharacter(uint typeId, Vector3 position, CharacterEntity owner = null, bool canBleedout = false)
+    public CharacterEntity SpawnCharacter(uint typeId, Vector3 position, CharacterEntity owner = null, bool canBleedout = false, byte level = 0)
     {
         var characterEntity = new CharacterEntity(_shard, _shard.GetNextGuid(), owner);
+        byte mobLevel = level > 0 ? level : GetInferredLevelForPosition(position);
+        characterEntity.SetLevel(mobLevel);
         characterEntity.LoadMonster(typeId);
         characterEntity.CanBleedout = canBleedout;
         characterEntity.SetCharacterState(CharacterStateData.CharacterStatus.Living, _shard.CurrentTime);
+
+        // Ground height snapping for non-flying entities
+        if (_shard.Physics != null && !IsFlyingMonster(typeId))
+        {
+            var groundZ = _shard.Physics.GetGroundHeight(position, probeUp: 5f, probeDown: 50f);
+            if (groundZ.HasValue)
+            {
+                position.Z = groundZ.Value;
+            }
+        }
+
         characterEntity.SetPosition(position);
         characterEntity.SetSpawnPose();
         _shard.Physics?.CreateKineticEntity(characterEntity);
@@ -84,9 +135,102 @@ public class EntityManager
         return characterEntity;
     }
 
+    public CharacterEntity SpawnCharacter(uint typeId, Vector3 position, Quaternion orientation, CharacterEntity owner = null, bool canBleedout = false, byte level = 0)
+    {
+        var entity = SpawnCharacter(typeId, position, owner, canBleedout, level);
+        entity.SetOrientation(orientation);
+        var forward = Vector3.Transform(Vector3.UnitY, orientation);
+        entity.SetAimDirection(forward);
+        entity.SetSpawnPose();
+        return entity;
+    }
+
+    public byte GetInferredLevelForPosition(Vector3 position)
+    {
+        if (_shard != null && _shard.Outposts != null && _shard.Settings != null &&
+            _shard.Outposts.TryGetValue(_shard.Settings.ZoneId, out var zoneOutposts) && zoneOutposts.Count > 0)
+        {
+            var nearest = zoneOutposts.Values.MinBy(op => Vector3.DistanceSquared(position, op.Position));
+            if (nearest != null)
+            {
+                var band = SDBInterface.GetLevelBand((uint)nearest.Outpost.LevelBandId);
+                if (band != null && band.Min > 0)
+                {
+                    return (byte)Math.Clamp((band.Min + band.Max) / 2, 1, 50);
+                }
+            }
+        }
+
+        uint zoneId = _shard?.Settings?.ZoneId ?? 448;
+        return zoneId switch
+        {
+            1030 => 20,
+            162 => 35,
+            _ => 3
+        };
+    }
+
+    public bool IsFlyingMonster(uint typeId)
+    {
+        if (typeId == 0)
+        {
+            return false;
+        }
+
+        var monster = SDBInterface.GetMonster(typeId);
+        if (monster != null)
+        {
+            if (!string.IsNullOrEmpty(monster.Behavior) &&
+                (monster.Behavior.Contains("fly", StringComparison.OrdinalIgnoreCase) ||
+                 monster.Behavior.Contains("drone", StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+
+            if (monster.CharinfoId != 0)
+            {
+                var charInfo = SDBInterface.GetCharInfo(monster.CharinfoId);
+                if (charInfo?.Name != null)
+                {
+                    var name = charInfo.Name;
+                    if (name.Contains("flyer", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("wasp", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("drone", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("ship", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("mosquito", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("hovering", StringComparison.OrdinalIgnoreCase)
+                        || name.Contains("uav", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
     public VehicleEntity SpawnVehicle(ushort typeId, Vector3 position, Quaternion orientation, CharacterEntity owner, bool autoMount = false)
     {
-        var vehicleInfo = SDBUtils.GetDetailedVehicleInfo(typeId);
+        // AUDIT FIX: a calldown request carrying an unknown vehicle id (stale hotbar, bad client data) threw a
+        // NullReferenceException inside GetDetailedVehicleInfo and aborted the whole ability chain.
+        if (SDBInterface.GetVehicleInfo(typeId) == null)
+        {
+            _shard.Logger?.Warning("SpawnVehicle: unknown vehicle type {TypeId}", typeId);
+            return null;
+        }
+
+        VehicleInfoResult vehicleInfo;
+        try
+        {
+            vehicleInfo = SDBUtils.GetDetailedVehicleInfo(typeId);
+        }
+        catch (Exception ex)
+        {
+            _shard.Logger?.Warning(ex, "SpawnVehicle: incomplete SDB data for vehicle type {TypeId}", typeId);
+            return null;
+        }
+
         var vehicleEntity = new VehicleEntity(_shard, _shard.GetNextGuid(), owner);
         vehicleEntity.Position = position;
         vehicleEntity.Orientation = orientation;
@@ -113,8 +257,8 @@ public class EntityManager
             vehicleEntity.SetOwningPlayer(owner.Player);
         }
 
-        _shard.Physics.CreateKineticEntity(vehicleEntity);
-        _shard.Physics.UpdateEntity(vehicleEntity);
+        _shard.Physics?.CreateKineticEntity(vehicleEntity);
+        _shard.Physics?.UpdateEntity(vehicleEntity);
 
         Add(vehicleEntity.EntityId, vehicleEntity);
 
@@ -131,10 +275,22 @@ public class EntityManager
         return vehicleEntity;
     }
 
+    [ThreadStatic]
+    private static int _spawnDeployableDepth;
+
     public DeployableEntity SpawnDeployable(uint typeId, Vector3 position, Quaternion orientation, CharacterEntity owner = null, bool useOwnerFaction = false, byte overrideFactionId = 0)
     {
-        var deployableInfo = SDBInterface.GetDeployable(typeId);
-        var deployableEntity = new DeployableEntity(_shard, _shard.GetNextGuid(), typeId, 0, owner);
+        if (_spawnDeployableDepth >= 5)
+        {
+            _logger.Warning("Prevented recursive SpawnDeployable loop for typeId {TypeId}", typeId);
+            return null;
+        }
+
+        _spawnDeployableDepth++;
+        try
+        {
+            var deployableInfo = SDBInterface.GetDeployable(typeId);
+            var deployableEntity = new DeployableEntity(_shard, _shard.GetNextGuid(), typeId, 0, owner);
         var aimDirection = deployableInfo != null
             ? new Vector3(deployableInfo.AimDirection.x, deployableInfo.AimDirection.y, deployableInfo.AimDirection.z)
             : Vector3.UnitZ;
@@ -171,7 +327,7 @@ public class EntityManager
         }
         else
         {
-            _logger.Warning("Default faction of deployable is 0, what do?");
+            _logger.Debug("Default faction of deployable {typeId} is 0 (neutral)", typeId);
         }
 
         // Set faction
@@ -196,6 +352,19 @@ public class EntityManager
                 Type = (InteractionType)deployableInfo.InteractionType
             };
         }
+        else if (typeId == 372 || typeId == 1369 || typeId == 2122 || typeId == 3646 || deployableInfo?.SpawnAbilityid == 34017)
+        {
+            // Glider Pad interaction fallback for pads with InteractionType = 0 in SDB
+            deployableEntity.Interaction = new InteractionComponent()
+            {
+                Radius = 4.0f,
+                Height = 3.0f,
+                CompletedAbilityId = 34017,
+                StartedAbilityId = 0,
+                DurationMs = 0,
+                Type = InteractionType.Generic
+            };
+        }
 
         if (deployableInfo?.ScopeRange > 0)
         {
@@ -206,7 +375,7 @@ public class EntityManager
         {
             if (deployableInfo.CollisionId == 0)
             {
-                _logger.Warning("Deployable {typeId} info has no collision id, what do?", typeId);
+                _logger.Debug("Deployable {typeId} info has no collision id (non-collidable / trigger)", typeId);
             }
 
             deployableEntity.Collision = new CollisionComponent() { HitboxCollisionId = deployableInfo.CollisionId, Scale = deployableInfo.Scale };
@@ -222,24 +391,27 @@ public class EntityManager
 
         if (deployableInfo?.SpawnAbilityid is > 0 && _shard.Abilities != null)
         {
-            _shard.Abilities.HandleActivateAbility(_shard, deployableEntity, deployableInfo.SpawnAbilityid);
+            _shard.Abilities.ExecuteDeployableAbility(_shard, deployableEntity, deployableInfo.SpawnAbilityid);
         }
 
         if (deployableInfo?.ConstructedAbilityid is > 0 && _shard.Abilities != null)
         {
+            // AUDIT pass 9: run on the shard tick (was a thread-pool Timer racing the game loop)
             var buildTime = deployableInfo?.BuildTimeMs ?? 0;
-            var timer = new Timer(state =>
-                 {
-                     _shard.Abilities.HandleActivateAbility(_shard, deployableEntity, deployableInfo.ConstructedAbilityid);
-
-                     ((Timer)state)?.Dispose();
-                 });
-            timer.Change(buildTime, Timeout.Infinite);
+            var constructedAbility = deployableInfo.ConstructedAbilityid;
+            _shard.Abilities.ScheduleOnTick(_shard.CurrentTimeLong + buildTime, () =>
+            {
+                if (_shard.Entities.ContainsKey(deployableEntity.EntityId))
+                {
+                    _shard.Abilities.ExecuteDeployableAbility(_shard, deployableEntity, constructedAbility);
+                }
+            });
         }
 
         if (deployableInfo?.TurretType is > 0)
         {
             deployableEntity.Turret = SpawnTurret(deployableInfo.TurretType, deployableEntity);
+            deployableEntity.AddHardpoint(deployableInfo.HardpointType, deployableEntity.Turret.EntityId, AeroMessages.Common.Controller.Turret);
         }
 
         if (deployableInfo?.PoweredOnAbility is > 0)
@@ -257,14 +429,14 @@ public class EntityManager
             }
 
             var buildTime = deployableInfo?.BuildTimeMs ?? 0;
-            var timer = new Timer(state =>
-                 {
-                     _logger.ForContext<AbilitySystem>().Information("Deployable: Executing powered on ability {PoweredOnAbility}", poweredOnAbility);
-                     _shard.Abilities?.HandleActivateAbility(_shard, deployableEntity, poweredOnAbility);
-
-                     ((Timer)state)?.Dispose();
-                 });
-            timer.Change(buildTime, Timeout.Infinite);
+            _shard.Abilities?.ScheduleOnTick(_shard.CurrentTimeLong + buildTime, () =>
+            {
+                if (_shard.Entities.ContainsKey(deployableEntity.EntityId))
+                {
+                    _logger.ForContext<AbilitySystem>().Information("Deployable: Executing powered on ability {PoweredOnAbility}", poweredOnAbility);
+                    _shard.Abilities.ExecuteDeployableAbility(_shard, deployableEntity, poweredOnAbility);
+                }
+            });
         }
 
         if (deployableInfo?.PoweredOffAbility is > 0)
@@ -272,7 +444,77 @@ public class EntityManager
             deployableEntity.PoweredOffAbility = deployableInfo.PoweredOffAbility;
         }
 
+        var gliderDef = CustomDBInterface.GetGliderChallengeByRegistrar(typeId);
+        if (gliderDef != null)
+        {
+            deployableEntity.Interaction = new InteractionComponent
+            {
+                Type = InteractionType.GenericHold,
+                DurationMs = 500,
+                Radius = 6.0f,
+                Height = 3.0f
+            };
+            deployableEntity.Encounter = new EncounterComponent
+            {
+                SpawnDef = gliderDef,
+                Events = EncounterComponent.Event.Interaction
+            };
+        }
+
+        if (typeId == 820 && deployableEntity.Encounter == null)
+        {
+            var zoneRaces = CustomDBInterface.GetZoneLgvRaces(_shard.ZoneId).Values;
+            LgvRaceDef closestRace = null;
+            float closestDistSq = float.MaxValue;
+            foreach (var race in zoneRaces)
+            {
+                var diff = race.Terminal.Position - position;
+                var distSq = diff.LengthSquared();
+                if (distSq < closestDistSq)
+                {
+                    closestDistSq = distSq;
+                    closestRace = race;
+                }
+            }
+
+            if (closestRace != null)
+            {
+                deployableEntity.Interaction = new InteractionComponent
+                {
+                    Type = InteractionType.GenericHold,
+                    DurationMs = 500,
+                    Radius = 6.0f,
+                    Height = 3.0f
+                };
+                deployableEntity.Encounter = new EncounterComponent
+                {
+                    SpawnDef = closestRace,
+                    Events = EncounterComponent.Event.Interaction
+                };
+            }
+        }
+
+        if (typeId == 3046 || typeId == 2243 || typeId == 2245 || typeId == 2137 || (typeId >= 2758 && typeId <= 2776))
+        {
+            deployableEntity.Interaction ??= new InteractionComponent();
+            deployableEntity.Interaction.Type = InteractionType.Generic;
+            deployableEntity.Interaction.DurationMs = 0;
+            deployableEntity.Interaction.Radius = 5.0f;
+            deployableEntity.Interaction.Height = 3.0f;
+        }
+
+        // AUDIT: "deployable spawned" ability triggers of the owner (Engineer Repairing Nanites).
+        if (owner != null)
+        {
+            _shard.Abilities?.RaiseTrigger(owner, global::GameServer.Systems.Aptitude.AbilityTriggerEvent.DeployableSpawned, deployableEntity);
+        }
+
         return deployableEntity;
+        }
+        finally
+        {
+            _spawnDeployableDepth--;
+        }
     }
 
     public TurretEntity SpawnTurret(uint typeId, BaseEntity parent, byte parentChildIndex = 0, byte posture = 0, uint gunnerPoseId = 0)
@@ -284,7 +526,11 @@ public class EntityManager
     {
         if (posture == 0)
         {
-            posture = SDBInterface.GetTurret(typeId).Posture;
+            var turretDef = SDBInterface.GetTurret(typeId);
+            if (turretDef != null)
+            {
+                posture = turretDef.Posture;
+            }
         }
 
         var turretEntity = new TurretEntity(_shard, _shard.GetNextGuid(), typeId, parent, parentChildIndex, posture, gunnerPoseId, gunnerPoseOffset);
@@ -309,6 +555,78 @@ public class EntityManager
             Scoping = scoping,
             Position = position,
         };
+        Add(areaVisualData.EntityId, areaVisualData);
+        return areaVisualData;
+    }
+
+    public AreaVisualDataEntity SpawnJobBoardMarker(Vector3 position, IEntity parentEntity = null)
+    {
+        // PIN RECONSTRUCTION FIX (BUG-0082, 2026-09-22): This used to call the shared
+        // SpawnAreaVisualData(...) helper, which Add()s the entity to the world immediately.
+        // Add() synchronously scopes in every already-connected, already-Playing/Loading client
+        // via OnAddedEntity -> ScopeIn (unconditionally for a Global-scoped entity like this
+        // one - see ShouldBeScoped/entity.IsGlobalScope()). ScopeIn only sends a view keyframe
+        // for whichever AreaVisualData_* views are non-null AT THAT INSTANT; a still-null view
+        // is silently skipped there and is never retroactively resent as a full keyframe -
+        // FlushViewChangesToScoped only ever sends later property *deltas*, and a delta for a
+        // view a client never received an initial keyframe for cannot be applied client-side.
+        // AddMapMarker(...) below is what actually creates AreaVisualData_MapMarkerView, so
+        // calling Add() before it (as the shared helper does) meant any client already scoped
+        // in at that exact instant would never receive the Job Board's map/radar icon at all -
+        // it would silently and permanently stay off their map. Every other Spawn* method in
+        // this class (SpawnDeployable, SpawnMelding, SpawnOutpost, SpawnThumper,
+        // SpawnTinyObject, SpawnCarryable, ...) fully configures the entity first and calls
+        // Add() last, specifically to avoid this; SpawnJobBoardMarker was the one path that
+        // didn't follow that convention. The entity is now constructed and its map marker fully
+        // populated first, with Add() called last, matching the rest of the codebase.
+        var areaVisualData = new AreaVisualDataEntity(_shard, _shard.GetNextGuid(), position)
+        {
+            Scoping = new ScopingComponent { Global = true },
+            Position = position,
+        };
+        areaVisualData.SetPosition(position);
+
+        // PIN RECONSTRUCTION FIX (2026-09-19, revised): The client's
+        // EncounterManager.lua calls Encounter.GetEncounter(marker_data.
+        // encounter_id) whenever EncounterId is non-zero, and throws
+        // "Parameter 1 is not a valid encounter ID" for any id that isn't a
+        // live dynamic GSS Encounter - confirmed live in the client's
+        // console.log for this exact marker. The Job Board is a static POI,
+        // not an Encounter, so EncounterId must stay zero (same fix already
+        // applied to the personal Job Board marker in
+        // MissionService.InitializePlayerMissions, BUG-060).
+        //
+        // EncounterMarkerId is a *different* field: MapMarker_Handler.lua
+        // uses it purely as this marker's own lookup/dedup key
+        // (GetMarkerFromEncMarkerId) and never feeds it into
+        // Encounter.GetEncounter(), so it does not carry the same crash risk.
+        // Zeroing it too (as an earlier revision of this fix did) collapsed
+        // every job board (Copacabana/FOB/Sunken Harbor/Thump Dump) onto the
+        // same id=0 key, which made the icon disappear from the World Map
+        // entirely instead of just fixing the crash. Keeping it unique per
+        // marker (the parent deployable's id when known, otherwise this
+        // AreaVisualData's own id) avoids that collision while still keeping
+        // EncounterId at zero.
+        var encounterMarkerId = parentEntity?.AeroEntityId ?? areaVisualData.AeroEntityId;
+        if (encounterMarkerId.Backing == 0)
+        {
+            encounterMarkerId = areaVisualData.AeroEntityId;
+        }
+
+        areaVisualData.AddMapMarker(new MapMarkerData
+        {
+            MarkerType = 292, // ARES Job Board (LocnameId 229229, IconId 448115)
+            TitleId = 229229, // "Job Requests"
+            DescriptionId = 229229,
+            Position = position,
+            EncounterId = new AeroMessages.Common.EntityId { Backing = 0 },
+            EncounterMarkerId = encounterMarkerId,
+            HasDuration = 0
+        });
+
+        // Add() last (see fix comment above): every view/property the client needs is already
+        // in place, so any client already connected and scope-eligible right now gets a
+        // complete keyframe (ObserverView + MapMarkerView) in the same ScopeIn pass.
         Add(areaVisualData.EntityId, areaVisualData);
         return areaVisualData;
     }
@@ -344,7 +662,7 @@ public class EntityManager
 
     public OutpostEntity SpawnOutpost(Outpost outpost)
     {
-        var outpostEntity = new OutpostEntity(_shard, _shard.GetNextGuid(), outpost);
+        var outpostEntity = new OutpostEntity(_shard, _shard.GetNextGuid((byte)AeroMessages.Common.Controller.Outpost), outpost);
         Add(outpostEntity.EntityId, outpostEntity);
 
         if (!_shard.Outposts.TryGetValue(outpost.ZoneId, out var zoneOutposts))
@@ -365,7 +683,7 @@ public class EntityManager
     {
         var beacon = SDBInterface.GetResourceNodeBeacon(commandDef.ResourceNodeBeaconId);
         var thumperEntity = new ThumperEntity(_shard, _shard.GetNextGuid(), nodeType, position, owner, commandDef);
-        thumperEntity.Scale = beacon.Scale;
+        thumperEntity.Scale = beacon?.Scale ?? 1.0f;
         Add(thumperEntity.EntityId, thumperEntity);
         return thumperEntity;
     }
@@ -381,10 +699,23 @@ public class EntityManager
     public TinyObjectEntity SpawnTinyObject(uint type, Vector3 position, CharacterEntity container)
     {
         var containerIndex = container.GetFreeTinyIndex();
+        if (containerIndex == CharacterEntity.InvalidIndex && container.OwnedTinyObjects.Count > 0)
+        {
+            // AUDIT: all 32 TinyObjectView slots are used (e.g. several Fuel Ball impacts of 15 tiny objects each):
+            // the oldest tiny object makes room instead of writing to an invalid slot.
+            Remove(container.OwnedTinyObjects[0]);
+            containerIndex = container.GetFreeTinyIndex();
+        }
+
+        if (containerIndex == CharacterEntity.InvalidIndex)
+        {
+            return null;
+        }
+
         var tinyObjectInfo = SDBInterface.GetTinyObject(type);
         var hostility = container.HostilityInfo;
         var tinyObjectEntity = new TinyObjectEntity(_shard, _shard.GetNextGuid(), tinyObjectInfo, position, hostility, container, containerIndex);
-        if (tinyObjectEntity.Collision != null)
+        if (tinyObjectEntity.Collision != null && _shard.Physics != null)
         {
             _shard.Physics.CreateKineticEntity(tinyObjectEntity);
             _shard.Physics.UpdateEntity(tinyObjectEntity);
@@ -396,33 +727,44 @@ public class EntityManager
 
         if (tinyObjectEntity.SpawnEffectId != 0)
         {
-            _shard.Abilities.DoApplyEffect(tinyObjectEntity.SpawnEffectId, tinyObjectEntity, new Context(_shard, tinyObjectEntity)
+            // AUDIT FIX: the tiny object's effects read the creator's item stats (LoadRegisterFromItemStat FromInitiator=1,
+            // e.g. Smoke Screen, Trailblaze) and compare hostility from the initiator, so the initiator is the container
+            // character and the tiny object is the effect's self.
+            _shard.Abilities.DoApplyEffect(tinyObjectEntity.SpawnEffectId, tinyObjectEntity, new Context(_shard, container)
             {
+                Self = tinyObjectEntity,
                 InitTime = _shard.CurrentTime,
+                InitPosition = position,
             });
         }
 
         return tinyObjectEntity;
     }
 
-    // TODO: Remove these in favor of using the files
     public void TempSpawnTestEntities()
     {
-        // New Eden Coral Forest
+        return;
         if (_shard.ZoneId == 448)
         {
-            // Aero (NPC 356)
-            var aero = SpawnCharacter(356, new Vector3(167.84642f, 262.20822f, 491.86758f));
+            // Copacabana Plaza Hub (Outpost 23) - Main Player Starting Hub
+            SpawnCharacter(356, new Vector3(-432.0f, -380.0f, 439.15f), Quaternion.Identity); // Aero (NPC 356)
+            var jobBoardCopa = SpawnDeployable(3046, new Vector3(-377.0f, -455.0f, 434.0f), Quaternion.Identity); // Job Board / Mission Terminal
+            SpawnJobBoardMarker(new Vector3(-377.0f, -455.0f, 434.0f), jobBoardCopa);
+            SpawnDeployable(395, new Vector3(-426.0f, -378.0f, 439.15f), Quaternion.Identity); // Battleframe Garage Station
+            SpawnDeployable(156, new Vector3(-422.0f, -380.0f, 439.15f), Quaternion.Identity); // Molecular Printer
+            SpawnDeployable(2739, new Vector3(-424.0f, -385.0f, 439.15f), Quaternion.Identity); // Resupply Depot / Ammo Terminal
+            SpawnCharacter(290, new Vector3(-438.0f, -385.0f, 439.15f), Quaternion.Identity); // Accord Plaza Guard
+            SpawnCharacter(290, new Vector3(-420.0f, -375.0f, 439.15f), Quaternion.Identity); // Accord Gate Guard
+            SpawnCharacter(290, new Vector3(-430.0f, -390.0f, 439.15f), Quaternion.Identity); // Accord Command Guard
 
-            // Copacabana Accord Command Staff & Medical
-            SpawnCharacter(290, new Vector3(171.5f, 260.5f, 491.8f)); // Accord Commander
-            SpawnCharacter(290, new Vector3(173.0f, 264.0f, 491.8f)); // Accord Medical Officer
-
-            // Copacabana Accord City Perimeter & Gate Guards
-            SpawnCharacter(290, new Vector3(176.0f, 278.0f, 492.0f)); // North Gate Guard
-            SpawnCharacter(290, new Vector3(156.0f, 215.0f, 493.0f)); // South Approach Guard
-            SpawnCharacter(290, new Vector3(164.0f, 258.0f, 491.8f)); // Command Deck Guard
-            SpawnCharacter(290, new Vector3(168.0f, 238.0f, 491.7f)); // Garage Security Guard
+            // Forward Operating Base (Outpost 17)
+            SpawnCharacter(356, new Vector3(167.84642f, 262.20822f, 491.88f)); // Aero at FOB
+            SpawnCharacter(290, new Vector3(171.5f, 260.5f, 491.88f), new Quaternion(0f, 0f, 0.7071f, 0.7071f)); // Accord Commander facing West
+            SpawnCharacter(290, new Vector3(173.0f, 264.0f, 491.88f), new Quaternion(0f, 0f, 0.7071f, 0.7071f)); // Accord Medical Officer facing West
+            SpawnCharacter(290, new Vector3(172.0f, 268.0f, 492.32f), Quaternion.Identity); // North Gate Guard (facing North ramp)
+            SpawnCharacter(290, new Vector3(165.0f, 236.0f, 495.83f), new Quaternion(0f, 0f, 1f, 0f)); // South Approach Guard (facing South walkway)
+            SpawnCharacter(290, new Vector3(164.0f, 258.0f, 491.88f), new Quaternion(0f, 0f, 0.7071f, 0.7071f)); // Command Deck Guard (facing West)
+            SpawnCharacter(290, new Vector3(168.0f, 238.0f, 495.83f), new Quaternion(0f, 0f, -0.9238f, 0.3826f)); // Garage Security Guard (facing South-East)
 
             // Battleframe Garage Station (Deployable 395)
             SpawnDeployable(395, new Vector3(170.84642f, 243.20822f, 491.71597f), new Quaternion(0f, 0f, 0.92874485f, 0.37071964f));
@@ -430,20 +772,121 @@ public class EntityManager
             // Molecular Printer / Crafting Terminal (Deployable 156)
             SpawnDeployable(156, new Vector3(177.09631f, 245.79558f, 491.7f), new Quaternion(0f, 0f, 0.9955702f, -0.09402133f));
 
-            // Job Board / Mission Terminal (Deployable 820)
-            SpawnDeployable(820, new Vector3(164.5f, 252.0f, 491.8f), Quaternion.Identity);
+            // Job Board / Mission Terminal (Deployable 3046)
+            var jobBoardFob = SpawnDeployable(3046, new Vector3(164.5f, 252.0f, 491.8f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(164.5f, 252.0f, 491.8f), jobBoardFob);
 
             // Resupply Depot / Ammo Terminal (Deployable 2739)
             SpawnDeployable(2739, new Vector3(173.5f, 246.0f, 491.7f), Quaternion.Identity);
 
-            // Thumper
-            _shard.EncounterMan.CreateThumper(20, new Vector3(158.3f, 249.3f, 491.93f), aero, SDBInterface.GetResourceNodeBeaconCalldownCommandDef(766269));
+            // Copa Cruisin' Glider Challenge (Mission 673)
+            SpawnDeployable(2525, new Vector3(185.0f, 275.0f, 493.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(188.0f, 278.0f, 493.5f), Quaternion.Identity);
 
-            // Datapad
-            SpawnCarryable(26, new Vector3(160.3f, 250.3f, 491.93f));
+            // Sunken Harbor Hub (Outpost 18)
+            SpawnCharacter(290, new Vector3(-1056.0f, -884.0f, 432.23f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-1048.0f, -892.0f, 432.23f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-1060.0f, -890.0f, 432.23f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(-1058.0f, -895.0f, 432.23f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(-1046.0f, -885.0f, 432.23f), Quaternion.Identity);
+            var jobBoardSh = SpawnDeployable(3046, new Vector3(-1050.0f, -882.0f, 432.23f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(-1050.0f, -882.0f, 432.23f), jobBoardSh);
+            SpawnDeployable(2739, new Vector3(-1054.0f, -890.0f, 432.23f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(-1042.0f, -875.0f, 435.0f), Quaternion.Identity);
+
+            // Thump Dump Hub (Outpost 30)
+            SpawnCharacter(290, new Vector3(-1632.0f, 1455.0f, 640.95f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-1645.0f, 1445.0f, 640.95f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-1630.0f, 1440.0f, 640.95f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(-1642.0f, 1458.0f, 640.95f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(-1634.0f, 1460.0f, 640.95f), Quaternion.Identity);
+            var jobBoardTd = SpawnDeployable(3046, new Vector3(-1638.0f, 1448.0f, 640.95f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(-1638.0f, 1448.0f, 640.95f), jobBoardTd);
+            SpawnDeployable(2739, new Vector3(-1635.0f, 1452.0f, 640.95f), Quaternion.Identity);
+            // Pinpoint Glider Challenge (Mission 675)
+            SpawnDeployable(2527, new Vector3(-1648.0f, 1465.0f, 642.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(-1645.0f, 1468.0f, 642.5f), Quaternion.Identity);
+
+            // Shanty Town - Shanty Streamline Glider Challenge (Mission 674)
+            SpawnDeployable(2526, new Vector3(-1455.0f, 355.0f, 542.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(-1452.0f, 358.0f, 542.5f), Quaternion.Identity);
+
+            // Trans-Hub Command (Outpost 21)
+            SpawnCharacter(290, new Vector3(142.0f, -1872.0f, 539.24f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(132.0f, -1882.0f, 539.24f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(145.0f, -1880.0f, 539.24f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(140.0f, -1868.0f, 539.24f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(134.0f, -1870.0f, 539.24f), Quaternion.Identity);
+            var jobBoardTh = SpawnDeployable(3046, new Vector3(136.0f, -1874.0f, 539.24f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(136.0f, -1874.0f, 539.24f), jobBoardTh);
+            SpawnDeployable(2739, new Vector3(138.0f, -1880.0f, 539.24f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(148.0f, -1865.0f, 541.0f), Quaternion.Identity);
 
             // Ambient Hostile Mob Camps with Respawn System
             _shard.Spawners?.InitializeZoneSpawns(448);
+        }
+
+        // Sertao Continent
+        if (_shard.ZoneId == 1030)
+        {
+            // Dredge Hub (Outpost 55)
+            SpawnCharacter(290, new Vector3(-460.0f, -235.0f, 736.7f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-470.0f, -240.0f, 736.7f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(-455.0f, -230.0f, 736.7f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(-462.0f, -242.0f, 736.7f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(-465.0f, -228.0f, 736.7f), Quaternion.Identity);
+            var jobBoardDr = SpawnDeployable(3046, new Vector3(-458.0f, -232.0f, 736.7f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(-458.0f, -232.0f, 736.7f), jobBoardDr);
+            SpawnDeployable(2739, new Vector3(-466.0f, -238.0f, 736.7f), Quaternion.Identity);
+            // Dredge Drift Glider Challenge (Mission 676)
+            SpawnDeployable(2528, new Vector3(-450.0f, -225.0f, 738.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(-448.0f, -222.0f, 738.5f), Quaternion.Identity);
+
+            // FOB Sagan Hub (Outpost 56)
+            SpawnCharacter(290, new Vector3(675.0f, 455.0f, 724.0f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(668.0f, 448.0f, 724.0f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(680.0f, 458.0f, 724.0f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(670.0f, 460.0f, 724.0f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(678.0f, 446.0f, 724.0f), Quaternion.Identity);
+            var jobBoardSagan = SpawnDeployable(3046, new Vector3(672.0f, 450.0f, 724.0f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(672.0f, 450.0f, 724.0f), jobBoardSagan);
+            SpawnDeployable(2739, new Vector3(676.0f, 452.0f, 724.0f), Quaternion.Identity);
+            // Spire Spiral Glider Challenge (Mission 677)
+            SpawnDeployable(2529, new Vector3(685.0f, 465.0f, 726.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(688.0f, 468.0f, 726.5f), Quaternion.Identity);
+
+            // Dust Eater Glider Challenge (Mission 678)
+            SpawnDeployable(2530, new Vector3(493.0f, -1014.0f, 762.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(496.0f, -1011.0f, 762.5f), Quaternion.Identity);
+
+            _shard.Spawners?.InitializeZoneSpawns(1030);
+        }
+
+        // Diamond Head / Devil's Tusk
+        if (_shard.ZoneId == 162)
+        {
+            // FOB Zephyr Hub (Outpost 72)
+            SpawnCharacter(290, new Vector3(815.0f, -230.0f, 85.0f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(810.0f, -235.0f, 85.0f), Quaternion.Identity);
+            SpawnCharacter(290, new Vector3(820.0f, -225.0f, 85.0f), Quaternion.Identity);
+            SpawnDeployable(395, new Vector3(812.0f, -240.0f, 85.0f), Quaternion.Identity);
+            SpawnDeployable(156, new Vector3(818.0f, -222.0f, 85.0f), Quaternion.Identity);
+            var jobBoardZephyr = SpawnDeployable(3046, new Vector3(814.0f, -228.0f, 85.0f), Quaternion.Identity);
+            SpawnJobBoardMarker(new Vector3(814.0f, -228.0f, 85.0f), jobBoardZephyr);
+            SpawnDeployable(2739, new Vector3(816.0f, -232.0f, 85.0f), Quaternion.Identity);
+            // Lava Lounge Glider Challenge (Mission 679)
+            SpawnDeployable(2531, new Vector3(825.0f, -220.0f, 87.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(828.0f, -217.0f, 87.5f), Quaternion.Identity);
+
+            // Fire Whiplash Glider Challenge (Mission 680)
+            SpawnDeployable(2532, new Vector3(1222.0f, 475.0f, 72.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(1225.0f, 478.0f, 72.5f), Quaternion.Identity);
+
+            // Upheaval Glider Challenge (Mission 681)
+            SpawnDeployable(2533, new Vector3(516.0f, 657.0f, 137.0f), Quaternion.Identity);
+            SpawnDeployable(372, new Vector3(519.0f, 660.0f, 137.5f), Quaternion.Identity);
+
+            _shard.Spawners?.InitializeZoneSpawns(162);
         }
 
         // Checkerboard, Harvester/Crash Down
@@ -473,20 +916,49 @@ public class EntityManager
         }
     }
 
+    /// <summary>
+    /// PIN RECONSTRUCTION FIX (BUG-0072): idempotent wrapper around <see cref="SpawnZoneEntities"/>.
+    /// Safe to call multiple times for the same <paramref name="zoneId"/> (a no-op after the first
+    /// call) so both the normal Tick() startup path and Shard.ActivateZone (invoked when a player
+    /// transitions into a zone this shard has not hosted yet) can call it without spawning
+    /// duplicate deployables/meldings/outposts/NPCs for a zone that is already populated.
+    /// </summary>
+    public void ActivateZoneEntities(uint zoneId)
+    {
+        if (_shard.Settings.LoadZoneEntities)
+        {
+            // Zone transitions may arrive on a network thread. The next entity tick loads
+            // the latest ambient catalog before processing the slower static-entity queue.
+            _pendingAmbientZones.Enqueue(zoneId);
+        }
+
+        if (!_activatedZoneIds.Add(zoneId))
+        {
+            return;
+        }
+
+        if (_shard.Settings.LoadZoneEntities)
+        {
+            SpawnZoneEntities(zoneId);
+        }
+    }
+
+    private readonly System.Collections.Generic.Queue<Action> _zoneEntitySpawnQueue = new();
+
     public void SpawnZoneEntities(uint zoneId)
     {
         // Deployable
         foreach (var entry in CustomDBInterface.GetZoneDeployables(zoneId))
         {
             var deployable = entry.Value;
-            SpawnDeployable(deployable.Type, deployable.Position, deployable.Orientation);
+            _zoneEntitySpawnQueue.Enqueue(() => SpawnDeployable(deployable.Type, deployable.Position, deployable.Orientation));
         }
 
         // Melding
         foreach (var entry in CustomDBInterface.GetZoneMeldings(zoneId))
         {
             var melding = entry.Value;
-            SpawnMelding(melding.PerimiterSetName, new ActiveDataStruct()
+            _zoneEntitySpawnQueue.Enqueue(() => SpawnMelding(melding.PerimiterSetName, new ActiveDataStruct()
             {
                 TimestampMicro = melding.Unk1,
                 Unk2 = melding.Unk2,
@@ -495,18 +967,18 @@ public class EntityManager
                 FromTangents = melding.Offsets,
                 ToPoints = melding.ControlPoints,
                 ToTangets = melding.Offsets,
-            });
+            }));
         }
 
         // Outpost
         foreach (var entry in CustomDBInterface.GetZoneOutposts(zoneId))
         {
             var outpost = entry.Value;
-            SpawnOutpost(outpost);
+            _zoneEntitySpawnQueue.Enqueue(() => SpawnOutpost(outpost));
         }
 
         // Testing
-        TempSpawnTestEntities();
+        _zoneEntitySpawnQueue.Enqueue(() => TempSpawnTestEntities());
     }
 
     public void SetRemainingLifetime(IEntity entity, uint timeMs)
@@ -524,9 +996,34 @@ public class EntityManager
         {
             _hasSpawnedZoneEntities = true;
 
-            if (_shard.Settings.LoadZoneEntities)
+            // PIN RECONSTRUCTION FIX (BUG-0072): routed through ActivateZoneEntities (instead of
+            // calling SpawnZoneEntities directly) so the _activatedZoneIds bookkeeping stays
+            // consistent, preventing a double-spawn if Shard.ActivateZone is ever later called
+            // with this same starting zone id again.
+            ActivateZoneEntities(_shard.ZoneId);
+        }
+
+        uint ambientZoneId = 0;
+        while (_pendingAmbientZones.TryDequeue(out var queuedZoneId))
+        {
+            ambientZoneId = queuedZoneId;
+        }
+
+        if (ambientZoneId != 0)
+        {
+            _shard.Spawners?.InitializeZoneSpawns(ambientZoneId);
+        }
+
+        // Process queued spawns over multiple ticks to prevent main thread blocking (infinite loading)
+        // while also preventing background thread physics corruption
+        if (_zoneEntitySpawnQueue.Count > 0)
+        {
+            int spawnedThisTick = 0;
+            // Spawn up to 200 entities per tick to keep tick times low (60 ticks/sec target = 16ms budget)
+            while (spawnedThisTick < 200 && _zoneEntitySpawnQueue.TryDequeue(out var spawnAction))
             {
-                SpawnZoneEntities(_shard.ZoneId);
+                spawnAction();
+                spawnedThisTick++;
             }
         }
 
@@ -535,9 +1032,10 @@ public class EntityManager
         {
             var processed = 0;
 
-            while (processed < 5 && _queuedScopeIn.TryDequeue(out ScopeInRequest request))
+            while (processed < 10 && _queuedScopeIn.TryDequeue(out ScopeInRequest request))
             {
                 ScopeIn(request.Player, request.Entity);
+                processed++;
             }
 
             _lastScopeIn = currentTime;
@@ -547,9 +1045,19 @@ public class EntityManager
         if (currentTime > _lastUpdateFlush + _updateFlushIntervalMs)
         {
             _lastUpdateFlush = currentTime;
-            foreach (var entity in _shard.Entities.Values)
+            if (_shard.Clients.Count > 0)
             {
-                FlushChanges(entity);
+                foreach (var entity in _shard.Entities.Values)
+                {
+                    if (entity is CharacterEntity { IsPlayerControlled: true })
+                    {
+                        FlushChanges(entity);
+                    }
+                    else if (_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scoped) && scoped.Count > 0)
+                    {
+                        FlushChanges(entity);
+                    }
+                }
             }
         }
 
@@ -566,31 +1074,102 @@ public class EntityManager
             }
         }
 
+        // Fast-mover scope check: catches vehicles crossing scope range between the
+        // much less frequent full passes below. See the comment on _fastScopeCheckIntervalMs.
+        if (currentTime > _lastFastScopeCheck + _fastScopeCheckIntervalMs)
+        {
+            _lastFastScopeCheck = currentTime;
+            FastMoverScopeCheck();
+        }
+
         // Check if we should scope in/out entities for each player
         if (currentTime > _lastScopeCheck + _scopeCheckIntervalMs)
         {
             _lastScopeCheck = currentTime;
-            var players = _shard.Clients.Values.Where((client) => client.CanReceiveGSS);
-            var entities = _shard.Entities.Values;
-
-            foreach (var entity in entities)
+            var clients = _shard.Clients.Values;
+            if (clients.Count > 0)
             {
-                var currentlyScoped = _scopedPlayersByEntity[entity.EntityId];
-                foreach (var player in players)
+                var entities = _shard.Entities.Values;
+                foreach (var entity in entities)
                 {
-                    bool isScoped = currentlyScoped.Contains(player);
-                    bool shouldBeScoped = ShouldBeScoped(player, entity);
-                    if (isScoped != shouldBeScoped)
+                    if (!_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var currentlyScoped))
                     {
-                        if (shouldBeScoped)
+                        continue;
+                    }
+
+                    foreach (var player in clients)
+                    {
+                        if (!player.CanReceiveGSS)
                         {
-                            _queuedScopeIn.Enqueue(new ScopeInRequest { Player = player, Entity = entity });
+                            continue;
                         }
-                        else
+
+                        bool isScoped = currentlyScoped.Contains(player);
+                        bool shouldBeScoped = ShouldBeScoped(player, entity);
+                        if (isScoped != shouldBeScoped)
                         {
-                            ScopeOut(player, entity);
+                            if (shouldBeScoped)
+                            {
+                                _queuedScopeIn.Enqueue(new ScopeInRequest { Player = player, Entity = entity });
+                            }
+                            else
+                            {
+                                ScopeOut(player, entity);
+                            }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    ///    Re-checks scope-in for vehicle entities against a fresh spatial index of player
+    ///    positions. Runs on <see cref="_fastScopeCheckIntervalMs"/>, much shorter than the
+    ///    full <see cref="_scopeCheckIntervalMs"/> pass, so approaching high-speed vehicles
+    ///    are detected quickly. Only queues scope-*in*: scope-out (and every other entity
+    ///    type) is still handled correctly by the full pass, so this is purely additive and
+    ///    cannot cause an entity to be missed.
+    /// </summary>
+    private void FastMoverScopeCheck()
+    {
+        var clients = _shard.Clients.Values;
+        if (clients.Count == 0)
+        {
+            return;
+        }
+
+        _playerGrid.Clear();
+        foreach (var player in clients)
+        {
+            if (player.CanReceiveGSS && player.CharacterEntity != null)
+            {
+                _playerGrid.Insert(player, player.CharacterEntity.Position);
+            }
+        }
+
+        foreach (var entity in _shard.Entities.Values)
+        {
+            if (entity is not VehicleEntity vehicle)
+            {
+                continue;
+            }
+
+            if (!_scopedPlayersByEntity.TryGetValue(vehicle.EntityId, out var currentlyScoped))
+            {
+                continue;
+            }
+
+            foreach (var player in _playerGrid.QueryRadius(vehicle.Position, vehicle.GetScopeRange()))
+            {
+                if (currentlyScoped.Contains(player))
+                {
+                    continue;
+                }
+
+                if (ShouldBeScoped(player, vehicle))
+                {
+                    _queuedScopeIn.Enqueue(new ScopeInRequest { Player = player, Entity = vehicle });
                 }
             }
         }
@@ -626,6 +1205,11 @@ public class EntityManager
         _shard.Entities.TryGetValue(guid, out IEntity entity);
         if (entity != null)
         {
+            if (entity is BaseAptitudeEntity aptitudeEntity)
+            {
+                aptitudeEntity.ClearAllActiveEffects();
+            }
+
             if (entity is CharacterEntity characterEntity)
             {
                 if (characterEntity.OwnedDeployables.Count > 0)
@@ -651,9 +1235,41 @@ public class EntityManager
                     _shard.CharacterLifecycle.OnCharacterRemoved(characterEntity);
                 }
             }
-            else if (entity is DeployableEntity deployable && deployable.Owner is CharacterEntity owner)
+            else if (entity is DeployableEntity deployable)
             {
-                owner.OwnedDeployables.Remove(deployable);
+                if (deployable.Turret != null)
+                {
+                    var turret = deployable.Turret;
+                    deployable.Turret = null;
+                    Remove(turret.EntityId);
+                }
+
+                if (deployable.Owner is CharacterEntity owner)
+                {
+                    owner.OwnedDeployables.Remove(deployable);
+                }
+            }
+            else if (entity is VehicleEntity vehicle)
+            {
+                vehicle.EjectAllOccupants();
+
+                if (vehicle.Turrets.Count > 0)
+                {
+                    var turrets = vehicle.Turrets.ToList();
+                    vehicle.Turrets.Clear();
+                    foreach (var vTurret in turrets)
+                    {
+                        Remove(vTurret.EntityId);
+                    }
+                }
+            }
+            else if (entity is TurretEntity turret)
+            {
+                if (turret.Turret_ObserverView != null && turret.Turret_ObserverView.WeaponBurstFiredProp > turret.Turret_ObserverView.WeaponBurstEndedProp)
+                {
+                    turret.SetFireEnd(Math.Max(_shard.CurrentTime, turret.Turret_ObserverView.WeaponBurstFiredProp));
+                    FlushChanges(turret);
+                }
             }
             else if (entity is TinyObjectEntity tinyObject)
             {
@@ -685,12 +1301,32 @@ public class EntityManager
         WireIds.ResolveGssRoute(client.AssignedShard.Settings.GssProtocolVersion, typecode, out var ns, out var ordinal);
 
         _shard.Entities.TryGetValue(entityId, out IEntity entity);
+        if (entity == null && player?.CharacterEntity != null && player.CharacterEntity.EntityId == entityId)
+        {
+            entity = player.CharacterEntity;
+            // Zone transfer: the client can request its own keyframe before EnterZoneAck; register the scope set too,
+            // otherwise RegisterZoneCharacter skips Add and the self scope-in after EnterZoneAck is dropped.
+            _ = _scopedPlayersByEntity.TryAdd(entityId, []);
+            _shard.Entities[entityId] = entity;
+        }
+
         if (entity == null)
         {
-           _logger.Warning("KeyframeRequest failed to find {Entity} (tc-{TypeCode})", entityId, typecode);
+           // Expected under normal entity churn: the client's view can lag a tick behind the
+           // server (e.g. many short-lived tiny objects from combat), so it can ask for an entity
+           // that was already removed. The scope-out/controller-remove below self-heals the
+           // client's view, so this is routine rather than an error.
+           _logger.Debug("KeyframeRequest failed to find {Entity} (tc-{TypeCode}, ns={Ns}, ord={Ord})", entityId, typecode, ns, ordinal);
 
            // Directly send view scope out using the received wire typecode. This fails for controllers.
-           client.NetChannels[ChannelType.ReliableGss].SendScopeOut(entityId, typecode);
+           if (player?.CharacterEntity == null || player.CharacterEntity.EntityId != entityId)
+           {
+               client.NetChannels[ChannelType.ReliableGss].SendScopeOut(entityId, typecode);
+               if (player != null)
+               {
+                   client.NetChannels[ChannelType.ReliableGss].SendControllerRemoveByTypecode(entityId, typecode, player.PlayerId);
+               }
+           }
            return;
         }
 
@@ -1132,7 +1768,21 @@ public class EntityManager
 
                 switch ((GssDeployableView)ordinal)
                 {
-                    // TODO: GssDeployableView.HardpointView
+                    case GssDeployableView.HardpointView:
+                        if (deployable.Deployable_HardpointView != null)
+                        {
+                            uint ourChecksum = deployable.Deployable_HardpointView.SerializeToChecksum();
+                            if (clientChecksum == ourChecksum)
+                            {
+                                client.NetChannels[ChannelType.ReliableGss].SendChecksum(entity.EntityId, typecode, clientChecksum);
+                            }
+                            else
+                            {
+                                client.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(deployable.Deployable_HardpointView, entity.EntityId);
+                            }
+                        }
+
+                        break;
                     case GssDeployableView.ObserverView:
                         if (deployable.Deployable_ObserverView != null)
                         {
@@ -1301,6 +1951,62 @@ public class EntityManager
         }
     }
 
+    public void SendEliteLevelsInitialization(INetworkPlayer player, CharacterEntity character)
+    {
+        player.NetChannels[ChannelType.ReliableGss].SendMessage(new EliteLevels_Initialized_Info
+        {
+            LevelsPerRare = 10,
+            AwardFrameMinLevel = 40,
+            RevertCost = 50,
+            RerollCost = 10
+        }, character.EntityId);
+
+        uint currentFrameId = character.CurrentLoadout?.ChassisID ?? 76331;
+        uint[] standardFrames = [75772, 76164, 75774, 75775, 75773];
+        var allFrameIds = standardFrames.Contains(currentFrameId)
+            ? standardFrames
+            : standardFrames.Append(currentFrameId).ToArray();
+
+        var eliteFrames = new List<EliteFrameInfoAll>();
+        foreach (var fid in allFrameIds)
+        {
+            if (fid == currentFrameId)
+            {
+                eliteFrames.Add(new EliteFrameInfoAll
+                {
+                    ChassisId_1 = fid,
+                    ChassisId_2 = fid,
+                    EliteRank = character.EliteRank,
+                    EliteXP = character.EliteXp,
+                    ElitePoints = character.ElitePoints,
+                    AvailableUpgrades = character.GetEliteAvailableUpgrades(),
+                    PreviousUpgrades = character.GetElitePreviousUpgrades()
+                });
+            }
+            else
+            {
+                eliteFrames.Add(new EliteFrameInfoAll
+                {
+                    ChassisId_1 = fid,
+                    ChassisId_2 = fid,
+                    EliteRank = 0,
+                    EliteXP = 0,
+                    ElitePoints = 0,
+                    AvailableUpgrades = [],
+                    PreviousUpgrades = []
+                });
+            }
+        }
+
+        player.NetChannels[ChannelType.ReliableGss].SendMessage(new EliteLevels_InitAllFrames()
+        {
+            CurrentFrame_Id = currentFrameId,
+            Frames = [.. eliteFrames]
+        },
+        character.EntityId);
+
+    }
+
     public void ScopeIn(INetworkPlayer player, IEntity entity)
     {
         // Avoid sending messages if player is not in the appropriate state
@@ -1312,12 +2018,24 @@ public class EntityManager
         // The entity can die or despawn while its scope-in request waits in
         // the queue. NPCs that die in combat make this frequent. A direct
         // index then stops the server with a KeyNotFoundException.
-        if (!_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scopedPlayers))
+        if (!_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scopedPlayers)
+            && _shard.Entities.TryGetValue(entity.EntityId, out var liveEntity) && ReferenceEquals(liveEntity, entity))
+        {
+            scopedPlayers = _scopedPlayersByEntity.GetOrAdd(entity.EntityId, _ => []);
+        }
+
+        if (scopedPlayers == null)
         {
             return;
         }
 
-        scopedPlayers.Add(player);
+        lock (scopedPlayers)
+        {
+            if (!scopedPlayers.Add(player))
+            {
+                return;
+            }
+        }
 
         if (entity is CharacterEntity character)
         {
@@ -1337,41 +2055,30 @@ public class EntityManager
 
                 if (haveBaseController && haveCombatController && haveMissionController && haveEffectsController)
                 {
+                    // Client OnExperienceChanged (fired by the BaseController keyframe) reads the elitelevels cache: fill it first.
+                    SendEliteLevelsInitialization(player, character);
                     player.NetChannels[ChannelType.ReliableGss].SendControllerKeyframe(baseController, entity.EntityId, player.PlayerId);
                     player.NetChannels[ChannelType.ReliableGss].SendControllerKeyframe(combatController, entity.EntityId, player.PlayerId);
                     player.NetChannels[ChannelType.ReliableGss].SendControllerKeyframe(effectsController, entity.EntityId, player.PlayerId);
                     player.NetChannels[ChannelType.ReliableGss].SendControllerKeyframe(missionController, entity.EntityId, player.PlayerId);
-                    player.NetChannels[ChannelType.ReliableGss].SendMessage(new EliteLevels_InitAllFrames()
-                    {
-                        CurrentFrame_Id = character.CurrentLoadout.ChassisID,
-                        Frames = [
-                            new ()
-                            {
-                                ChassisId_1 = character.CurrentLoadout.ChassisID,
-                                ChassisId_2 = character.CurrentLoadout.ChassisID,
-                                EliteRank = 0,
-                                EliteXP = 0,
-                                ElitePoints = 0,
-                                AvailableUpgrades = [],
-                                PreviousUpgrades = []
-                            },
-                        ]
-                    },
-                    entity.EntityId);
+                    uint currentFrameId = character.CurrentLoadout?.ChassisID ?? 76331;
+                    SendEliteLevelsInitialization(player, character); // again once controllers exist, in case the early copy was dropped
+
                     player.NetChannels[ChannelType.ReliableGss].SendMessage(new CharacterLoaded(), entity.EntityId);
                     player.NetChannels[ChannelType.ReliableGss].SendMessage(new ProgressionXPRefresh()
                     {
                         Frames = [
                             new ()
                             {
-                                ChassisID = character.CurrentLoadout.ChassisID,
-                                XpValue1 = 0,
-                                XpValue2 = 0,
-                                CurrentLevel = HardcodedCharacterData.Level,
+                                ChassisID = currentFrameId,
+                                XpValue1 = character.ProgressionXp,
+                                XpValue2 = character.ProgressionXp,
+                                CurrentLevel = (byte)character.CurrentLevel,
                                 Unk = 0,
                             },
                         ]
-                    });
+                    },
+                    entity.EntityId);
                 }
             }
 
@@ -1457,6 +2164,13 @@ public class EntityManager
             if (haveObserver)
             {
                 player.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(observer, entity.EntityId);
+            }
+
+            var hardpoint = deployable.Deployable_HardpointView;
+            bool haveHardpoint = hardpoint != null;
+            if (haveHardpoint)
+            {
+                player.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(hardpoint, entity.EntityId);
             }
         }
         else if (entity is TurretEntity turret)
@@ -1547,22 +2261,39 @@ public class EntityManager
                 player.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(forceShield, entity.EntityId);
             }
         }
+
+        if (player.CharacterEntity != null && entity.IsInteractable() && entity.CanBeInteractedBy(player.CharacterEntity))
+        {
+            var interactiveMsg = new AeroMessages.GSS.Character.Event.AddOrUpdateInteractives
+            {
+                Entities = [entity.AeroEntityId.Backing],
+                InteractionTypes = [entity.GetInteractionType()],
+                InteractionDurationsMs = [entity.GetInteractionDuration()]
+            };
+            player.NetChannels[ChannelType.ReliableGss].SendMessage(interactiveMsg, player.CharacterEntity.EntityId);
+        }
     }
 
     public void ScopeOut(INetworkPlayer player, IEntity entity)
     {
-        _scopedPlayersByEntity[entity.EntityId].Remove(player);
+        // The entity can already be removed. Refer to the same guard in ScopeIn.
+        if (!_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scopedPlayers))
+        {
+            return;
+        }
+
+        lock (scopedPlayers)
+        {
+            if (!scopedPlayers.Remove(player))
+            {
+                return;
+            }
+        }
 
         // Avoid sending messages if player is not in the appropriate state
         if (!player.CanReceiveGSS)
         {
             return;
-        }
-
-        // The entity can already be removed. Refer to the same guard in ScopeIn.
-        if (_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scopedPlayers))
-        {
-            scopedPlayers.Remove(player);
         }
 
         if (entity is CharacterEntity character)
@@ -1712,7 +2443,14 @@ public class EntityManager
             bool haveObserver = observer != null;
             if (haveObserver)
             {
-                player.NetChannels[ChannelType.UnreliableGss].SendViewScopeOut(observer, entity.EntityId);
+                player.NetChannels[ChannelType.ReliableGss].SendViewScopeOut(observer, entity.EntityId);
+            }
+
+            var hardpoint = deployable.Deployable_HardpointView;
+            bool haveHardpoint = hardpoint != null;
+            if (haveHardpoint)
+            {
+                player.NetChannels[ChannelType.ReliableGss].SendViewScopeOut(hardpoint, entity.EntityId);
             }
         }
         else if (entity is TurretEntity turret)
@@ -1802,6 +2540,15 @@ public class EntityManager
             {
                 player.NetChannels[ChannelType.ReliableGss].SendViewScopeOut(forceShield, entity.EntityId);
             }
+        }
+
+        if (player.CharacterEntity != null && entity.IsInteractable())
+        {
+            var removeMsg = new AeroMessages.GSS.Character.Event.RemoveInteractives
+            {
+                Entities = [entity.AeroEntityId]
+            };
+            player.NetChannels[ChannelType.ReliableGss].SendMessage(removeMsg, player.CharacterEntity.EntityId);
         }
     }
 
@@ -1956,7 +2703,13 @@ public class EntityManager
                 view.SerializeChangesToMemory(out var update);
                 if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
                 {
-                    foreach (var client in scopedPlayers)
+                    INetworkPlayer[] targets;
+                    lock (scopedPlayers)
+                    {
+                        targets = scopedPlayers.ToArray();
+                    }
+
+                    foreach (var client in targets)
                     {
                         bool shouldSend = client.Status.Equals(IPlayer.PlayerStatus.Playing) || client.Status.Equals(IPlayer.PlayerStatus.Loading);
                         if (shouldSend)
@@ -1979,7 +2732,13 @@ public class EntityManager
         var entityId = entity.EntityId;
         if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
         {
-            foreach (var client in scopedPlayers)
+            INetworkPlayer[] targets;
+            lock (scopedPlayers)
+            {
+                targets = scopedPlayers.ToArray();
+            }
+
+            foreach (var client in targets)
             {
                 if (client.CanReceiveGSS)
                 {
@@ -1995,7 +2754,13 @@ public class EntityManager
         var entityId = entity.EntityId;
         if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
         {
-            foreach (var client in scopedPlayers)
+            INetworkPlayer[] targets;
+            lock (scopedPlayers)
+            {
+                targets = scopedPlayers.ToArray();
+            }
+
+            foreach (var client in targets)
             {
                 if (client.CanReceiveGSS)
                 {
@@ -2005,12 +2770,58 @@ public class EntityManager
         }
     }
 
+    public void BroadcastVisualKeyframes(CharacterEntity character)
+    {
+        if (character == null)
+        {
+            return;
+        }
+
+        var entityId = character.EntityId;
+        if (_scopedPlayersByEntity.TryGetValue(entityId, out var scopedPlayers))
+        {
+            INetworkPlayer[] targets;
+            lock (scopedPlayers)
+            {
+                targets = scopedPlayers.ToArray();
+            }
+
+            foreach (var client in targets)
+            {
+                if (client != null && client != character.Player && client.CanReceiveGSS)
+                {
+                    if (character.Character_ObserverView != null)
+                    {
+                        client.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(character.Character_ObserverView, entityId);
+                    }
+
+                    if (character.Character_EquipmentView != null)
+                    {
+                        client.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(character.Character_EquipmentView, entityId);
+                    }
+                }
+            }
+        }
+    }
+
     public void OnPlayerJoin(INetworkPlayer player)
     {
+        // Immediately scope in the player's own CharacterEntity synchronously
+        // This ensures base/combat/effects controllers, loadout, and equipment views are received first
+        if (player.CharacterEntity != null && player.CanReceiveGSS)
+        {
+            ScopeIn(player, player.CharacterEntity);
+        }
+
         var entities = _shard.Entities.Values;
 
         foreach (var entity in entities)
         {
+            if (entity == player.CharacterEntity)
+            {
+                continue;
+            }
+
             bool shouldBeScoped = ShouldBeScoped(player, entity);
             if (shouldBeScoped)
             {
@@ -2019,11 +2830,35 @@ public class EntityManager
         }
     }
 
+    /// <summary>
+    /// Release gate 2026-09-28 (multi-shard): removes vehicles owned by <paramref name="player"/> from this shard.
+    /// Deployables and tiny objects already go with the character entity (see <see cref="Remove(ulong)"/>); a
+    /// called-down vehicle would otherwise stay behind, ownerless, in the zone the player left.
+    /// </summary>
+    public int RemoveVehiclesOwnedBy(INetworkPlayer player)
+    {
+        if (player == null)
+        {
+            return 0;
+        }
+
+        var owned = _shard.Entities.Values.OfType<VehicleEntity>().Where(v => v.OwningPlayer == player).ToList();
+        foreach (var vehicle in owned)
+        {
+            Remove(vehicle.EntityId);
+        }
+
+        return owned.Count;
+    }
+
     public void OnPlayerLeft(INetworkPlayer player)
     {
         foreach (var scopedPlayers in _scopedPlayersByEntity.Values)
         {
-            scopedPlayers.Remove(player);
+            lock (scopedPlayers)
+            {
+                scopedPlayers.Remove(player);
+            }
         }
     }
 
@@ -2055,8 +2890,8 @@ public class EntityManager
         else
         {
             var playerPosition = player.CharacterEntity.Position;
-            float distance = Vector3.Distance(entityPosition, playerPosition);
-            return distance <= distanceThreshold;
+            float distSq = Vector3.DistanceSquared(entityPosition, playerPosition);
+            return distSq <= (distanceThreshold * distanceThreshold);
         }
     }
 
@@ -2075,7 +2910,13 @@ public class EntityManager
     {
         if (_scopedPlayersByEntity.TryGetValue(entity.EntityId, out var scopedPlayers))
         {
-            foreach (var client in scopedPlayers)
+            INetworkPlayer[] targets;
+            lock (scopedPlayers)
+            {
+                targets = scopedPlayers.ToArray();
+            }
+
+            foreach (var client in targets)
             {
                 ScopeOut(client, entity);
             }

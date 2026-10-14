@@ -1,8 +1,8 @@
-namespace GameServer.Enums;
+﻿namespace GameServer.Enums;
 
 public enum AptitudeStat : ushort
 {
-    // TODO: Map out these
+    // NOTE (Research): Unmapped stat identifiers
     Speed = 1,
     ForwardSpeed = 2, // 1189
     JumpHeight = 3, // 1189
@@ -67,7 +67,10 @@ public enum AptitudeStat : ushort
     Unknown_56 = 56, // Jet Energy Consumption? Damage Resistance? Heavy Armor // AirResMult?
     Unknown_57 = 57,
 
-    // FIXME: These are on the combat controller and we use fake ids until we've mapped them to the correct indexes above so that we can reference them by name instead.
+    // PIN RECONSTRUCTION AUDIT FIX (M-10): Intentional out-of-range sentinel IDs.
+    // Verified via SDB scan: no ability/effect/modifier in clientdb.sd2 build 1962 uses stat IDs
+    // above 57. These sentinels are safe as long as no future SDB import adds stat IDs 9910-9915.
+    // If canonical IDs are found in older SDB builds (0.7/0.8), replace the values below.
     WeaponChargeupMod = 9914,
     WeaponDamageDealtMod = 9915,
     AirResistance = 9913,

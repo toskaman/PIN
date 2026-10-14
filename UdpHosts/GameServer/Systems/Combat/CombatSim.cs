@@ -84,9 +84,9 @@ public class CombatSim
             return;
         }
 
-        _damage.ApplyDamage(target, dmg, source);
+        _damage.ApplyDamage(target, dmg, source, global::GameServer.Systems.Aptitude.DamageKind.Weapon, evt.HeadShot);
         _feedback.TookDebugHit(target, source, dmg, evt.HeadShot, evt.Crit);
-        if (source is CharacterEntity sourceChar && sourceChar.IsPlayerControlled && sourceChar.Player.Preferences.DebugWeapon != 0)
+        if (source is CharacterEntity sourceChar && sourceChar.IsPlayerControlled && sourceChar.Player?.Preferences?.DebugWeapon != 0)
         {
             _eventBus.Enqueue(new DebugChatDirectMessageEvent($"You hit {evt.ShapeName} of {target}", sourceChar.Player));
         }

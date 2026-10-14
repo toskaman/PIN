@@ -26,6 +26,8 @@ public class TestNetworkClient : INetworkClient
     public DateTime NetLastActive { get; set; } = DateTime.UtcNow;
     public ImmutableDictionary<ChannelType, Channel> NetChannels { get; set; }
     public IShard AssignedShard { get; set; }
+
+    public void ReassignShard(IShard shard) => AssignedShard = shard;
     public ConcurrentQueue<Memory<byte>> SequencedMessages { get; } = new();
     public List<Memory<byte>> SentPackets { get; } = new();
 
@@ -57,5 +59,19 @@ public class TestNetworkClient : INetworkClient
 
     public void SendDebugLog(string log)
     {
+    }
+
+    public List<string> SentChatMessages { get; } = new();
+
+    public void SendChat(string message, GameServer.Enums.ChatChannel channel = GameServer.Enums.ChatChannel.Say)
+    {
+        SentChatMessages.Add(message);
+    }
+
+    public List<string> SentConsoleCommands { get; } = new();
+
+    public void SendConsoleCommand(string command)
+    {
+        SentConsoleCommands.Add(command);
     }
 }

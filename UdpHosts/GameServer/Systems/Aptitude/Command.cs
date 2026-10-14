@@ -7,7 +7,7 @@ public abstract class Command : ICommand
 {
     protected Command(ICommandDef par)
     {
-        Id = par.Id;
+        Id = par?.Id ?? 0;
         Logger = Log.ForContext(GetType());
     }
 
@@ -41,9 +41,8 @@ public abstract class Command : ICommand
         return;
     }
 
-    /// <summary>
-    /// TODO: Add data, std::any Data seems related to cooldown info
-    /// </summary>
+    public object Data { get; set; }
+
     /// <param name="context">apt::Context</param>
     public virtual void Cooldown(Context context)
     {

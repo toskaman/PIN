@@ -18,7 +18,7 @@ public class CalldownVehicleCommand : Command, ICommand
     {
         if (Params.VehicleId != 0)
         {
-            context.Shard.EntityMan.SpawnVehicle(Params.VehicleId, context.InitPosition, Quaternion.Identity, context.Self as CharacterEntity);
+            context.SpawnedVehicle = context.Shard.EntityMan.SpawnVehicle(Params.VehicleId, context.InitPosition, Quaternion.Identity, context.Self as CharacterEntity);
         }
 
         result.SetPass();

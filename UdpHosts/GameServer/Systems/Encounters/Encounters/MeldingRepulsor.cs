@@ -56,19 +56,22 @@ public class MeldingRepulsor : BaseEncounter, IInteractionHandler, IDonationHand
                 Float = _maxMeldedCrystite,
             };
 
-        _melding = (MeldingEntity)Shard.Entities.Values.First(e => e is MeldingEntity meldingEntity
+        _melding = (MeldingEntity)Shard.Entities.Values.FirstOrDefault(e => e is MeldingEntity meldingEntity
             && meldingEntity.PerimiterSetName == repulsorDef.PerimiterSetName);
 
-        var adp = _melding.Melding_ObserverView.ActiveDataProp;
+        if (_melding != null)
+        {
+            var adp = _melding.Melding_ObserverView.ActiveDataProp;
 
-        _controlPointIndex = repulsorDef.MeldingPosition.ControlPointIndex;
+            _controlPointIndex = repulsorDef.MeldingPosition.ControlPointIndex;
 
-        _startPosition = repulsorDef.MeldingPosition.Position;
-        _endPosition = adp.FromPoints[_controlPointIndex];
+            _startPosition = repulsorDef.MeldingPosition.Position;
+            _endPosition = adp.FromPoints[_controlPointIndex];
 
-        adp.FromPoints[_controlPointIndex] = _startPosition;
-        adp.ToPoints[_controlPointIndex] = _startPosition;
-        _melding.SetActiveData(adp);
+            adp.FromPoints[_controlPointIndex] = _startPosition;
+            adp.ToPoints[_controlPointIndex] = _startPosition;
+            _melding.SetActiveData(adp);
+        }
     }
 
     public void OnInteraction(BaseEntity actingEntity, BaseEntity target)
@@ -174,12 +177,15 @@ public class MeldingRepulsor : BaseEncounter, IInteractionHandler, IDonationHand
         float progress = (float)(-(Math.Cos(Math.PI * (elapsedTime / 22_000)) - 1) / 2);
         Vector3 newPosition = Vector3.Lerp(_startPosition, _endPosition, progress);
 
-        var activeData = _melding.Melding_ObserverView.ActiveDataProp;
+        if (_melding != null)
+        {
+            var activeData = _melding.Melding_ObserverView.ActiveDataProp;
 
-        activeData.FromPoints[_controlPointIndex] = newPosition;
-        activeData.ToPoints[_controlPointIndex] = newPosition;
+            activeData.FromPoints[_controlPointIndex] = newPosition;
+            activeData.ToPoints[_controlPointIndex] = newPosition;
 
-        _melding.SetActiveData(activeData);
+            _melding.SetActiveData(activeData);
+        }
 
         if (newPosition != _endPosition)
         {

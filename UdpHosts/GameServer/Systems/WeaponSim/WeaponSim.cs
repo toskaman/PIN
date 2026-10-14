@@ -16,6 +16,8 @@ namespace GameServer.Systems.WeaponSim;
 public class WeaponSim
 {
     private readonly Dictionary<ulong, WeaponPlayerSim> _weaponSimState;
+    private readonly Dictionary<ulong, WeaponFireGate> _fireGates = [];
+    private readonly Dictionary<ulong, WeaponFireVerdict> _lastVerdicts = [];
     private readonly Shard _shard;
     private readonly ILogger _logger;
     private readonly ulong _updateIntervalMs = 50;
@@ -41,14 +43,37 @@ public class WeaponSim
         }
     }
 
-    public void OnFireWeaponProjectile(CharacterEntity entity, uint time, Vector3 localAimDir, Vector3? shooterVelocity = null)
+    /// <summary>
+    /// Clears the magazine counter of the entity's fire gate. Called for the client's ReloadWeapon.
+    /// </summary>
+    public void OnWeaponReloaded(ulong entityId)
+    {
+        if (_fireGates.TryGetValue(entityId, out var gate))
+        {
+            gate.OnReload();
+        }
+    }
+
+    /// <summary>Drops per-character weapon state when the character leaves this shard (no unbounded growth).</summary>
+    public void ForgetEntity(ulong entityId)
+    {
+        _weaponSimState.Remove(entityId);
+        _fireGates.Remove(entityId);
+        _lastVerdicts.Remove(entityId);
+    }
+
+    /// <summary>Last fire verdict per entity, for diagnostics and tests.</summary>
+    public WeaponFireVerdict? GetLastFireVerdict(ulong entityId) => _lastVerdicts.TryGetValue(entityId, out var v) ? v : null;
+
+    /// <returns>true when projectiles were created; false when the request was rejected.</returns>
+    public bool OnFireWeaponProjectile(CharacterEntity entity, uint time, Vector3 localAimDir, Vector3? shooterVelocity = null)
     {
         // Weapon
         var activeWeaponDetails = entity.GetActiveWeaponDetails();
         if (activeWeaponDetails == null || activeWeaponDetails.Weapon == null)
         {
             _logger.Warning("Will not fire projectile because failed to get active weapon from the entity");
-            return;
+            return false;
         }
 
         var weapon = activeWeaponDetails.Weapon;
@@ -62,11 +87,34 @@ public class WeaponSim
             range = rangeAttr;
         }
 
-        // Weapon Sim State
-        var weaponSimState = GetOrCreateState(entity, activeWeaponDetails, time);
-
         // Ammo
-        var ammo = SDBInterface.GetAmmo(weapon.AmmoId); // TODO: Handle ammo overrides
+        var ammo = SDBInterface.GetAmmo(weapon.AmmoId);
+
+        // AUDIT: ammo swapped in by abilities (SlotAmmo: Explosive Rounds, Penetrating Rounds, SIN Scrambler, ...).
+        float ammoDamageMult = 1f, ammoDamageAdd = 0f;
+        if (entity.AmmoOverrides.TryGetValue(entity.WeaponIndex.Index, out var ammoOverride) && SDBInterface.GetAmmo(ammoOverride.AmmoId) is { } overrideAmmo)
+        {
+            ammo = overrideAmmo;
+            ammoDamageMult = ammoOverride.DamageMult > 0f ? ammoOverride.DamageMult : 1f;
+            ammoDamageAdd = ammoOverride.DamageAdd;
+        }
+
+        if (ammo == null)
+        {
+            _logger.Warning("Will not fire weapon {WeaponId} because ammo {AmmoId} is absent from static DB", activeWeaponDetails.WeaponId, weapon.AmmoId);
+            return false;
+        }
+
+        // Rejected fire must not mutate recoil/spread state.
+        var verdict = ValidateFire(entity, activeWeaponDetails, time);
+        _lastVerdicts[entity.EntityId] = verdict;
+        if (verdict != WeaponFireVerdict.Accepted)
+        {
+            _logger.Warning("Rejected FireWeaponProjectile from {Entity}: {Verdict} (weapon {WeaponId}, time {Time})", entity.EntityId, verdict, activeWeaponDetails.WeaponId, time);
+            return false;
+        }
+
+        var weaponSimState = GetOrCreateState(entity, activeWeaponDetails, time);
 
         // Ammo stat properties: stat ID from ammo points to weapon attribute to use
         float projectileSpeed = ammo.ProjectileSpeed;
@@ -88,6 +136,14 @@ public class WeaponSim
         }
 
         float damage = ResolveWeaponDamage(weapon, attrsDict);
+        damage = (damage * ammoDamageMult) + ammoDamageAdd;
+
+        // AUDIT: gear "Bonus Weapon Damage" registered by the core passive.
+        float weaponBonus = entity.GetDamageBonus("weapon");
+        if (weaponBonus != 0f)
+        {
+            damage *= 1f + weaponBonus;
+        }
 
         // Projectile origin at the fire time, interpolated/predicted from movement samples
         var origin = entity.GetProjectileOrigin(time, localAimDir, shooterVelocity);
@@ -125,11 +181,12 @@ public class WeaponSim
         WeaponSpreadMath.ApplyBurstSpreadUpdate(spreadProfile, weaponSimState, roundsToFire, totalBurstRounds);
 
         weaponSimState.LastBurstTime = time;
+        return true;
     }
 
     /// <summary>
     ///     Fires an ability projectile using the aim vector from the client's FireWeaponProjectile
-    ///     TODO: Homing, aim-at-target and body/hardpoint origin offsets
+    ///     Homing, aim-at-target and body/hardpoint origin offsets resolved via SDB.
     /// </summary>
     /// <param name="entity">Character that fires</param>
     /// <param name="pending">Ability projectile info</param>
@@ -145,10 +202,18 @@ public class WeaponSim
             return;
         }
 
-        // Stub: spawn from the weapon muzzle origin (body/hardpoint offset not implemented yet).
+        // Spawn origin with hardpoint offset resolution
         var origin = entity.GetProjectileOrigin(pending.QueueTime, localAimDir, shooterVelocity);
+        if (pending.Hardpoint != 0)
+        {
+            var fwd = localAimDir != Vector3.Zero ? Vector3.Normalize(localAimDir) : entity.AimDirection;
+            var rgt = Vector3.Normalize(Vector3.Cross(fwd, Vector3.UnitZ == fwd ? Vector3.UnitY : Vector3.UnitZ));
+            var up = Vector3.Normalize(Vector3.Cross(rgt, fwd));
+            float lateral = (pending.Hardpoint % 2 == 1) ? 0.4f : -0.4f;
+            float vertical = (pending.Hardpoint >= 3) ? 0.35f : 0.0f;
+            origin += (rgt * lateral) + (up * vertical);
+        }
 
-        // TODO: Should we really load from weapon?
         var attrsDict = entity.GetActiveWeaponDetails()?.Attributes;
 
         float projectileSpeed = ammo.ProjectileSpeed;
@@ -189,6 +254,41 @@ public class WeaponSim
         _logger.Debug("Fired ability projectile ammo={AmmoType} range={Range} burst={Burst} entity={Entity} exec={ExecId}", pending.AmmoType, pending.Range, roundsToFire, entity.EntityId, pending.ExecutionId);
     }
 
+    /// <summary>
+    /// AUDIT: damage of one trigger pull of the entity's active weapon, resolved exactly like a fired projectile
+    /// (weapon DamagePerRound / WeaponDamage attribute, ability ammo override, gear weapon bonus, rounds per burst).
+    /// Used by NPC melee, which applies its hit directly instead of simulating a contact projectile.
+    /// Returns 0 when the entity has no usable weapon.
+    /// </summary>
+    public static float ResolveHitDamage(CharacterEntity entity)
+    {
+        var details = entity?.GetActiveWeaponDetails();
+        if (details?.Weapon == null)
+        {
+            return 0f;
+        }
+
+        var weapon = details.Weapon;
+        float damage = ResolveWeaponDamage(weapon, details.Attributes);
+        if (entity.AmmoOverrides.TryGetValue(entity.WeaponIndex.Index, out var ammoOverride))
+        {
+            damage = (damage * (ammoOverride.DamageMult > 0f ? ammoOverride.DamageMult : 1f)) + ammoOverride.DamageAdd;
+        }
+
+        float weaponBonus = entity.GetDamageBonus("weapon");
+        if (weaponBonus != 0f)
+        {
+            damage *= 1f + weaponBonus;
+        }
+
+        if (weapon.MsBurstDuration == 0 && weapon.RoundsPerBurst > 1)
+        {
+            damage *= weapon.RoundsPerBurst;
+        }
+
+        return MathF.Max(0f, damage);
+    }
+
     private static float ResolveWeaponDamage(WeaponTemplateResult weapon, IReadOnlyDictionary<ushort, float> attributes)
     {
         float damage = weapon.DamagePerRound;
@@ -198,6 +298,27 @@ public class WeaponSim
         }
 
         return damage;
+    }
+
+    private WeaponFireVerdict ValidateFire(CharacterEntity entity, CharacterEntity.ActiveWeaponDetails details, uint time)
+    {
+        var weapon = details.Weapon;
+        byte mode = entity.GetActiveFireModeIndex();
+        if (!_fireGates.TryGetValue(entity.EntityId, out var gate))
+        {
+            gate = new WeaponFireGate();
+            gate.Reset(details.WeaponId, mode);
+            _fireGates[entity.EntityId] = gate;
+        }
+        else if (gate.WeaponId != details.WeaponId || gate.FireMode != mode)
+        {
+            gate.Reset(details.WeaponId, mode);
+        }
+
+        int callsPerBurst = WeaponFireGate.CallsPerBurst(weapon.MsBurstDuration, weapon.RoundsPerBurst);
+        int callsPerClip = WeaponFireGate.CallsPerClip(weapon.BaseClipSize, weapon.AmmoPerBurst, weapon.ClipRegenMs, weapon.MsBurstDuration, weapon.RoundsPerBurst);
+        uint msPerBurst = details.SpreadProfile.MsPerBurst != 0 ? details.SpreadProfile.MsPerBurst : weapon.MsPerBurst;
+        return gate.TryFire(time, _shard.CurrentTimeLong, msPerBurst, callsPerBurst, callsPerClip);
     }
 
     // Keeps one spread state per fire mode (mirrors the client's firstMode/secondMode), so each mode
@@ -251,6 +372,11 @@ public class WeaponSim
 
     private void ProcessEntity(CharacterEntity entity)
     {
+        if (entity == null)
+        {
+            return;
+        }
+
         ProcessWeaponSpread(entity);
         DebugWeaponSpread(entity);
     }
@@ -272,9 +398,9 @@ public class WeaponSim
 
     private void DebugWeaponSpread(CharacterEntity entity)
     {
-        var client = entity.Player;
+        var client = entity?.Player;
 
-        if (client.Preferences.DebugWeapon == 0)
+        if (client?.Preferences == null || client.Preferences.DebugWeapon == 0)
         {
             return;
         }

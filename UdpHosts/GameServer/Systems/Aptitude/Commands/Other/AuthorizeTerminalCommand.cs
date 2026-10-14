@@ -45,6 +45,32 @@ public class AuthorizeTerminalCommand : Command, ICommand
                 TerminalEntityId = terminal.AeroEntityId.Backing
             });
 
+            if (character.Player is INetworkPlayer netPlayer)
+            {
+                context.Shard.Missions?.HandleClientUIEvent(netPlayer, "terminal_interact");
+                context.Shard.Missions?.HandleClientUIEvent(netPlayer, $"terminal_{Params.TerminalType}");
+
+                if (Params.TerminalType == 4)
+                {
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "terminal_garage");
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "garage");
+                }
+                else if (Params.TerminalType == 8)
+                {
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "terminal_battleframe_station");
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "battleframe_station");
+                }
+                else if (Params.TerminalType == 15)
+                {
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "terminal_ARC_JOB_BOARD");
+                    context.Shard.Missions?.HandleClientUIEvent(netPlayer, "job_board");
+                    if (terminal is global::GameServer.Entities.IEntity terminalEntity)
+                    {
+                        Systems.Missions.ArcJobService.SendBoard(netPlayer, context.Shard, terminalEntity.AeroEntityId.Backing, terminalEntity.Position);
+                    }
+                }
+            }
+
             result.SetPass();
             return;
         }

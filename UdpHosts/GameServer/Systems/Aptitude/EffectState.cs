@@ -9,4 +9,11 @@ public class EffectState
     public ulong LastUpdateTime;
     public byte Stacks = 1;
     public bool MaxStacksExceeded;
+
+    // AUDIT: replenishable-duration bookkeeping (ReplenishEffectDuration / ReplenishableDuration).
+    public uint LastReplenishTime;
+    public uint ReplenishInterval;
+
+    // AUDIT: absolute expiry (shard time, ms) for effects without a DURATION chain, set by RegisterTimedTrigger. 0 = none.
+    public ulong ExpireAt;
 }

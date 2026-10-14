@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Autofac;
 using CommandLine;
@@ -10,6 +10,13 @@ internal static class Program
 {
     public static void Main(string[] arguments)
     {
+        AppDomain.CurrentDomain.UnhandledException += (sender, args) =>
+        {
+            var ex = args.ExceptionObject as Exception;
+            Serilog.Log.Fatal(ex, "FATAL UNHANDLED EXCEPTION: {Message}", ex?.Message);
+            Serilog.Log.CloseAndFlush();
+        };
+
         using var container = CreateContainer();
 
         var settings = container.Resolve<GameServerSettings>();

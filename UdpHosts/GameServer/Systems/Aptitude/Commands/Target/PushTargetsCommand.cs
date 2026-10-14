@@ -1,4 +1,4 @@
-﻿using GameServer.StaticDB.Records.apt;
+using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Target;
 
@@ -12,7 +12,7 @@ public class PushTargetsCommand : Command, ICommand
         Params = par;
     }
 
-    // TODO: Should this reset the context targets lists after push?
+
     // NOTE: Target stack overflow does not affect result code
     public override void Execute(Context context, ref CommandResult result)
     {

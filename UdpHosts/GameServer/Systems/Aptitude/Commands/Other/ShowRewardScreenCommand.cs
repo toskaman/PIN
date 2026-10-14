@@ -16,7 +16,15 @@ public class ShowRewardScreenCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        var message = new DisplayRewards() { };
+        // AUDIT FIX: the reward screen message was sent with null arrays, which threw NullReferenceException in
+        // IAeroExtensions.SerializeToMemory for every locker/reward-box/cache consumable (223 abilities in the runtime audit).
+        var message = new DisplayRewards()
+        {
+            Stats = [],
+            Rewards1 = [],
+            Rewards2 = [],
+            Reputations = [],
+        };
 
         foreach (var target in context.Targets)
         {

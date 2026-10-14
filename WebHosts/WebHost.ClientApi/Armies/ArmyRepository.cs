@@ -421,6 +421,28 @@ public class ArmyRepository : IArmyRepository
         return state.Applications;
     }
 
+    public List<ArmyApplication> GetCharacterApplications(ulong characterGuid)
+    {
+        var list = new List<ArmyApplication>();
+        foreach (var armyState in _armies.Values)
+        {
+            list.AddRange(armyState.Applications.Where(a => a.CharacterGuid == characterGuid && a.Direction == "apply"));
+        }
+
+        return list;
+    }
+
+    public List<ArmyApplication> GetCharacterInvites(ulong characterGuid)
+    {
+        var list = new List<ArmyApplication>();
+        foreach (var armyState in _armies.Values)
+        {
+            list.AddRange(armyState.Applications.Where(a => a.CharacterGuid == characterGuid && a.Direction == "invite"));
+        }
+
+        return list;
+    }
+
     public bool ApplyToArmy(ulong armyGuid, ulong characterGuid, string characterName, string message)
     {
         if (!_armies.TryGetValue(armyGuid, out var state))

@@ -1,4 +1,4 @@
-namespace GameServer.StaticDB;
+﻿namespace GameServer.StaticDB;
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ public class SDBUtils
 
     public static Vector3 Vector3FromFauFau(FauFau.Util.CommmonDataTypes.Vector3 input)
     {
-        return new Vector3(input.x, input.y, input.z);
+        return input != null ? new Vector3(input.x, input.y, input.z) : Vector3.Zero;
     }
 
     public static Dictionary<byte, CharCreateLoadoutSlots> GetDefaultLoadoutSlots(uint loadoutId)
@@ -99,7 +99,7 @@ public class SDBUtils
 
     public static ChassisWarpaintResult GetChassisWarpaint(uint chassisId, uint customFullbody, uint customArmor, uint customBodysuit, uint customGlow)
     {
-        var chassisInfo = chassisId != 0 ? SDBInterface.GetBattleframe(chassisId) : new Battleframe();
+        var chassisInfo = (chassisId != 0 ? SDBInterface.GetBattleframe(chassisId) : null) ?? new Battleframe();
 
         uint defaultFullbody = chassisInfo.DefaultFullbodyPaletteId;
         uint defaultArmor = chassisInfo.DefaultArmorPaletteId;
@@ -217,7 +217,7 @@ public class SDBUtils
             SpawnHeight = 1,
             SpawnAbility = 0,
             DespawnAbility = 0,
-            HasDriverSeat = false,
+            HasDriverSeat = true,
             DriverPosture = 0,
             MaxPassengers = 0,
             PassengerPosture = 0,
@@ -298,7 +298,7 @@ public class SDBUtils
                     break;
 
                 case ComponentType.SpawnPoint:
-                    // TODO: Probably for allowing spawning into the vehicle
+                    // NOTE (Research): Probably for allowing spawning into the vehicle
                     // var spawnPointComponent = SDBInterface.GetSpawnPointComponentDef(componentId);
                     break;
 
@@ -423,10 +423,7 @@ public class SDBUtils
             TargetingRange = WeaponTemplateModifier(template.TargetingRange, modifiers?.TargetingRange, modifiers?.TargetingRangeMult),
 
             // Burst
-            // TODO: Investigate attribute scaling for MsPerBurst / ms_per_burst_OverridenByRateOfFireAttribute.
             MsPerBurst = WeaponTemplateModifier(template.MsPerBurst, modifiers?.MsPerBurst, modifiers?.MsPerBurstMult),
-
-            // TODO: Investigate attribute scaling for MsBurstDuration.
             MsBurstDuration = WeaponTemplateModifier(template.MsBurstDuration, modifiers?.MsBurstDuration),
 
             // Chargeup
@@ -748,9 +745,9 @@ public class VehicleInfoResult
 
 public class ChassisWarpaintResult
 {
-    public uint[] Gradients;
-    public uint[] Colors;
-    public VisualsPaletteBlock[] Palettes;
+    public uint[] Gradients = [];
+    public uint[] Colors = [];
+    public VisualsPaletteBlock[] Palettes = [];
 }
 
 // Yoink it from RIN

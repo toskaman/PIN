@@ -4,6 +4,9 @@
 
 ### Added
 
+- TestDrive (development/test only): loopback hub in the GameServer, in-client Lua agent, Python orchestrator
+  (`python -m Tools.testdrive`) with tandem client/server scenarios, run reports and source-derived coverage,
+  agent installer, and release preflight guards. See `Docs/TESTDRIVE.md`.
 - Add support for StyleCop & .NET Analyzers
 - Use RIN via gRPC for the player management
 - Add many items to the game

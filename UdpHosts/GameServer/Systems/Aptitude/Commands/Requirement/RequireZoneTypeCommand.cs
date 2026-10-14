@@ -16,13 +16,14 @@ public class RequireZoneTypeCommand : Command, ICommand
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        // todo aptitude: verify
+        // NOTE (Research): Verify aptitude requirement
         bool cmdResult = false;
 
         var target = context.Self;
         if (target is CharacterEntity character)
         {
-            var currentZoneId = character.Player.CurrentZone.ID;
+            // AUDIT FIX: NPC characters have no Player (and a player may not have a zone yet); fall back to the shard zone.
+            var currentZoneId = character.Player?.CurrentZone?.ID ?? context.Shard.ZoneId;
 
             cmdResult = (Params.SpecificZoneId != 0 && Params.SpecificZoneId == currentZoneId)
                      || (Params.Holmgang == 1 && Zone.HolmgangZones.Contains(currentZoneId))
@@ -32,7 +33,7 @@ public class RequireZoneTypeCommand : Command, ICommand
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(RequireZoneTypeCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(RequireZoneTypeCommand), Params.Id);
         }
 
         if (Params.Negate == 1)

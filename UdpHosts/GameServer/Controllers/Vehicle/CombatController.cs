@@ -14,9 +14,11 @@ namespace GameServer.Controllers.Vehicle;
 [Typecode(GssVehicleView.CombatController)]
 public class CombatController : Base
 {
+    private ILogger _logger;
+
     public override void Init(INetworkClient client, IPlayer player, IShard shard, ILogger logger)
     {
-        // TODO: Implement
+        _logger = logger.ForContext<VehicleEntity>();
     }
 
     [MessageID(GssVehicleCommand.ActivateAbility)]
@@ -24,11 +26,32 @@ public class CombatController : Base
     {
         var activateAbility = packet.Unpack<ActivateAbility>();
 
-        var vehicle = client.AssignedShard.Entities[entityId & 0xffffffffffffff00] as VehicleEntity;
-
-        var abilityId = vehicle.Abilities[(byte)activateAbility.AbilitySlotIndex];
+        if (!client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out var entity) || entity is not VehicleEntity vehicle)
+        {
+            return;
+        }
 
         var character = player.CharacterEntity;
+        if (character == null || !character.CanDriveVehicle)
+        {
+            return;
+        }
+
+        if (vehicle.ControllingPlayer != player && !vehicle.IsEntitySeated(character))
+        {
+            return;
+        }
+
+        if (!vehicle.Alive)
+        {
+            return;
+        }
+
+        if (!vehicle.Abilities.TryGetValue((byte)activateAbility.AbilitySlotIndex, out var abilityId) || abilityId == 0)
+        {
+            return;
+        }
+
         var shard = character.Shard;
 
         if (character.IsPlayerControlled)
@@ -47,6 +70,12 @@ public class CombatController : Base
         var deactivateAbility = packet.Unpack<DeactivateAbility>();
         client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out IEntity entity);
         if (entity is not VehicleEntity vehicle)
+        {
+            return;
+        }
+
+        var character = player.CharacterEntity;
+        if (character == null || !character.CanDriveVehicle)
         {
             return;
         }

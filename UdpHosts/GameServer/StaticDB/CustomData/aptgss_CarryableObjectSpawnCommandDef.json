@@ -7,14 +7,20 @@
   },
   {
     "id": 914069,
-    "comment": ""
+    "comment": "",
+    "carryable_type_id": 40,
+    "lifetime": 0
   },
   {
     "id": 1068947,
-    "comment": "Triggered by Ability 39561, could be same as Ability 39560 -> PvP CTF-Ball Throw"
+    "comment": "Triggered by Ability 39561, could be same as Ability 39560 -> PvP CTF-Ball Throw",
+    "carryable_type_id": 40,
+    "lifetime": 0
   },
   {
     "id": 1119309,
-    "comment": "Triggered by Ability 39793. Pickup Proximity Mine"
+    "comment": "Triggered by Ability 39793. Pickup Proximity Mine",
+    "carryable_type_id": 40,
+    "lifetime": 0
   }
 ]

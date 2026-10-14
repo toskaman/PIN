@@ -373,3 +373,49 @@ FodyWeavers.xsd
 
 # VSCode Shared Configuration Files
 .vscode/
+
+# TestDrive run artifacts (python -m Tools.testdrive run)
+Tools/testdrive/runs/
+
+# Release commit 2026-10-14: local data, research dumps and scratch never belong in the repository
+ServerData/
+research/
+_scratch/
+scratch/
+.agents/
+chunks/
+UdpHosts/GameServer/chunks/
+Tools/physical_e2e/runs/
+__pycache__/
+/GameServer/
+/MatrixServer/
+/WebHostManager/
+/FirefallServerManager.exe
+/Firefall_Client_Patch_PIN.zip
+/clientdb.sd2
+/_scratch_ps.ps1
+/_temp_bench.txt
+/_tmp_start_servers.ps1
+/_tmp_stop_servers.ps1
+/apply.ps1
+/check.ps1
+/check_factory.ps1
+/crash.txt
+/payload.json
+/req.json
+/screenshot.png
+/state_dump.json
+/tables.txt
+/test.cs
+/test_results.txt
+/why_closed.txt
+/TestJson.cs
+/query.py
+/fix_schemas.py
+/build.log
+/stdout.log
+/stderr.log
+/server_manager_debug.log
+/logs/
+*.sd2
+client_patch/*.zip

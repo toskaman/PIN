@@ -1,4 +1,4 @@
-﻿using GameServer.StaticDB.Records.apt;
+using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Impact;
 
@@ -16,6 +16,8 @@ public class ImpactToggleEffectCommand : Command, ICommand
     {
         Context effectContext = new Context(context.Shard, context.Initiator)
         {
+            AbilityId = context.AbilityId,
+            ChainId = context.ChainId,
             ExecutionId = context.ExecutionId,
             InitTime = context.InitTime,
         };

@@ -27,7 +27,7 @@ public class RequireInVehicleCommand : Command, ICommand
         }
         else if (target is not CharacterEntity)
         {
-            Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(RequireInVehicleCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(RequireInVehicleCommand), Params.Id);
         }
 
         if (Params.Negate == 1)

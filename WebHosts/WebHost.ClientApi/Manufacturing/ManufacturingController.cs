@@ -12,6 +12,12 @@ public class ManufacturingController : ControllerBase
 {
     private static readonly ConcurrentDictionary<ulong, List<WorkbenchSlot>> Workbenches = new();
     private static readonly ConcurrentDictionary<ulong, HashSet<uint>> Certs = new();
+    private readonly Characters.ICharactersRepository _charactersRepository;
+
+    public ManufacturingController(Characters.ICharactersRepository? charactersRepository = null)
+    {
+        _charactersRepository = charactersRepository ?? new Characters.CharactersRepository();
+    }
 
     [Route("api/v3/characters/{characterId}/manufacturing/workbenches")]
     [Route("characters/{characterId}/manufacturing/workbenches")]
@@ -224,6 +230,91 @@ public class ManufacturingController : ControllerBase
             message = "Crafting job cancelled"
         };
     }
+
+    [Route("api/v3/characters/{characterId}/crafting/salvage")]
+    [Route("api/v3/characters/{characterId}/manufacturing/salvage")]
+    [Route("characters/{characterId}/crafting/salvage")]
+    [Route("characters/{characterId}/manufacturing/salvage")]
+    [HttpPost]
+    [Produces("application/json")]
+    public object SalvageItem(string characterId, [FromBody] SalvageRequest? req)
+    {
+        // QA 2026-10-09: this route paid 150 Crystite per "item" even when nothing was consumed (any id, any quantity),
+        // fell back to character 1001 and wrote characters.json under a live game server. The game client salvages
+        // through the game server (GSS SalvageRequest); this offline tool route now only pays for items it removed.
+        if (!ulong.TryParse(characterId, out var charGuid) || charGuid == 0 || req == null || req.ItemSdbId == 0)
+        {
+            return BadRequest(new { code = "ERR_INVALID_REQUEST", message = "Invalid salvage request." });
+        }
+
+        if (Services.TransactionBridgeClient.OnlineCharacters().Contains(charGuid & ~0xFFUL))
+        {
+            return Conflict(new { code = "ERR_SALVAGE_IN_GAME", message = "Salvage from the in-game inventory while you are online." });
+        }
+
+        var character = _charactersRepository.GetCharacter(charGuid);
+        uint count = req.Quantity > 0 ? Math.Min(req.Quantity, 1000u) : 1;
+        if (character == null || !_charactersRepository.ConsumeBagItem(charGuid, req.ItemSdbId, count))
+        {
+            return BadRequest(new { code = "ERR_NOT_ENOUGH_ITEMS", message = "Not enough items to salvage." });
+        }
+
+        uint totalCrystite = 150 * count;
+        uint totalJunk = 3 * count;
+        uint totalCircuit = 1 * count;
+
+        {
+            _charactersRepository.UpdateCurrencies(charGuid, character.Crystite + totalCrystite, character.RedBeans);
+
+            // Add Junk Salvage (86704)
+            var junk = character.Resources.FirstOrDefault(r => r.ItemSdbId == 86704);
+            if (junk != null)
+            {
+                junk.Quantity += totalJunk;
+            }
+            else
+            {
+                character.Resources.Add(new WebHost.ClientApi.Characters.Models.Resources { ItemSdbId = 86704, Quantity = totalJunk });
+            }
+
+            // Add Circuit Salvage (86708)
+            var circuit = character.Resources.FirstOrDefault(r => r.ItemSdbId == 86708);
+            if (circuit != null)
+            {
+                circuit.Quantity += totalCircuit;
+            }
+            else
+            {
+                character.Resources.Add(new WebHost.ClientApi.Characters.Models.Resources { ItemSdbId = 86708, Quantity = totalCircuit });
+            }
+        }
+
+        return new
+        {
+            success = true,
+            crystite_awarded = totalCrystite,
+            rewards = new object[]
+            {
+                new { item_sdb_id = 86704, quantity = totalJunk },
+                new { item_sdb_id = 86708, quantity = totalCircuit }
+            }
+        };
+    }
+}
+
+public class SalvageRequest
+{
+    [System.Text.Json.Serialization.JsonPropertyName("item_guid")]
+    public ulong ItemGuid { get; set; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("items")]
+    public List<ulong>? Items { get; set; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("item_sdb_id")]
+    public uint ItemSdbId { get; set; }
+
+    [System.Text.Json.Serialization.JsonPropertyName("quantity")]
+    public uint Quantity { get; set; } = 1;
 }
 
 public class WorkbenchSlot

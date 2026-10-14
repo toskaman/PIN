@@ -137,7 +137,7 @@ public class FriendService
 
     private ulong ResolveGuid(string name)
     {
-        foreach (var player in _shard.Clients.Values)
+        foreach (var player in _shard.GlobalClients)
         {
             if (player.CharacterEntity != null &&
                 string.Equals(player.CharacterEntity.StaticInfo.DisplayName, name, StringComparison.OrdinalIgnoreCase))
@@ -159,7 +159,7 @@ public class FriendService
 
     private void NotifyFriendsOfPresenceChange(ulong characterGuid, bool online)
     {
-        foreach (var player in _shard.Clients.Values)
+        foreach (var player in _shard.GlobalClients)
         {
             if (player.CharacterEntity == null)
             {
@@ -190,7 +190,7 @@ public class FriendService
 
             try
             {
-                player.NetChannels[ChannelType.ReliableGss].SendMessage(evt, _shard.InstanceId);
+                player.NetChannels[ChannelType.ReliableGss].SendMessage(evt, player.AssignedShard?.InstanceId ?? _shard.InstanceId);
             }
             catch (Exception ex)
             {
@@ -201,7 +201,7 @@ public class FriendService
 
     private void NotifyPlayerOfListChange(ulong forCharacter, ulong aboutGuid, bool added)
     {
-        var player = _shard.Clients.Values.FirstOrDefault(p =>
+        var player = _shard.GlobalClients.FirstOrDefault(p =>
             p.CharacterEntity?.EntityId == forCharacter);
 
         if (player == null)
@@ -222,7 +222,7 @@ public class FriendService
 
         try
         {
-            player.NetChannels[ChannelType.ReliableGss].SendMessage(evt, _shard.InstanceId);
+            player.NetChannels[ChannelType.ReliableGss].SendMessage(evt, player.AssignedShard?.InstanceId ?? _shard.InstanceId);
         }
         catch (Exception ex)
         {

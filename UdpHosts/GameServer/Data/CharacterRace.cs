@@ -1,4 +1,4 @@
-﻿namespace GameServer.Data;
+namespace GameServer.Data;
 
 public enum CharacterRace : byte
 {
@@ -33,17 +33,17 @@ public enum CharacterRace : byte
     Celestial = 5,
 
     /// <summary>
-    /// TODO
+    /// Aggressive to players
     /// </summary>
     Monster = 6,
 
     /// <summary>
-    /// TODO
+    /// Allied to players
     /// </summary>
     Friendly = 7,
 
     /// <summary>
-    /// TODO
+    /// Melding faction, aggressive
     /// </summary>
     Melding = 8,
 

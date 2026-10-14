@@ -29,6 +29,7 @@ public class TeleportServerCommand : ServerCommand
         {
             Vector3 destination = new Vector3(x, y, z);
 
+            character.BeginServerTeleport(destination);
             character.SetPosition(destination);
             var forcedMove = new ForcedMovement
             {
@@ -42,6 +43,7 @@ public class TeleportServerCommand : ServerCommand
                 ShortTime = character.Shard.CurrentShortTime
             };
             context.SourcePlayer.NetChannels[ChannelType.ReliableGss].SendMessage(forcedMove, character.EntityId);
+            context.Shard.Missions?.CheckWaypointProximity(context.SourcePlayer, destination);
         }
         else
         {
@@ -51,6 +53,6 @@ public class TeleportServerCommand : ServerCommand
 
     private bool TryParseFloat(string input, out float result)
     {
-        return float.TryParse(input, out result);
+        return float.TryParse(input, System.Globalization.CultureInfo.InvariantCulture, out result) || float.TryParse(input, out result);
     }
 }

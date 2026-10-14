@@ -55,5 +55,6 @@ Aptitude est le moteur central régissant toutes les compétences actives, passi
   - Atterrissage du Thumper, forage et accumulation de ressources.
   - Vagues d'assaut progressives d'aranhas et créatures locales (`Thumper.cs`).
   - Intégrité structurelle du Thumper : destruction en cas d'attaque prolongée, extraction réussie si défendu jusqu'à 100%.
-- **Courses de LGV** :
-  - Marqueurs de points de passage (checkpoints), chronométrage en millisecondes et validation d'arrivée.
+- **Courses de LGV & Défis en Planneur (Glider Challenges)** :
+  - Courses de LGV : terminaux de course (déployable 820), Terromoto Cobra, détection de ligne d'arrivée par proximité, temps bonus, médailles et soumission de scores.
+  - Défis en Planneur (Glider Challenges, Missions 673–681) : bornes d'enregistrement (déployables 2525–2533), anneaux de passage et balise d'arrivée `AreaVisualData`, chronomètre HUD (`HudTimerView`), médailles Or/Argent/Bronze, récompenses en Crystite et Doublons Mustang.

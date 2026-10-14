@@ -1,4 +1,4 @@
-﻿using Autofac;
+using Autofac;
 using Serilog;
 using Shared.Common;
 
@@ -25,7 +25,15 @@ public class MatrixServerModule : Module
                          {
                              var loggerConfig = new LoggerConfiguration()
                                                 .ReadFrom.AppSettings()
-                                                .WriteTo.Console(theme: SerilogTheme.Custom);
+                                                .MinimumLevel.Verbose()
+                                                .WriteTo.Console(theme: SerilogTheme.Custom)
+                                                .WriteTo.File(
+                                                    "logs/matrix_.log",
+                                                    outputTemplate: "[{Timestamp:HH:mm:ss.fff}] [{Level:u3}] {Message:lj}{NewLine}{Exception}",
+                                                    rollingInterval: RollingInterval.Day,
+                                                    rollOnFileSizeLimit: true,
+ retainedFileCountLimit: null,
+ retainedFileTimeLimit: System.TimeSpan.FromDays(30) /* RGPD: logs hold IP addresses; keep 30 days */);
 
                              var settings = ctx.Resolve<MatrixServerSettings>();
 

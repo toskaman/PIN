@@ -1,0 +1,1087 @@
+[
+ {
+  "Id": 355,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Indexing the Shipments"
+ },
+ {
+  "Id": 381,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "We Got Skivers"
+ },
+ {
+  "Id": 842,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 14,
+  "Name": "SINless"
+ },
+ {
+  "Id": 843,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 14,
+  "Name": "Radic"
+ },
+ {
+  "Id": 844,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Vengeance"
+ },
+ {
+  "Id": 846,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 14,
+  "Name": "Implanted"
+ },
+ {
+  "Id": 847,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 14,
+  "Name": "Revenge Killing"
+ },
+ {
+  "Id": 848,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Rats"
+ },
+ {
+  "Id": 849,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Reactor"
+ },
+ {
+  "Id": 850,
+  "Zone": 448,
+  "MinLevel": 37,
+  "MaxLevel": 38,
+  "Name": "Poachers on the Plains"
+ },
+ {
+  "Id": 851,
+  "Zone": 448,
+  "MinLevel": 37,
+  "MaxLevel": 38,
+  "Name": "Carlo's Gambit"
+ },
+ {
+  "Id": 852,
+  "Zone": 448,
+  "MinLevel": 37,
+  "MaxLevel": 38,
+  "Name": "My Brother's Keeper"
+ },
+ {
+  "Id": 853,
+  "Zone": 448,
+  "MinLevel": 37,
+  "MaxLevel": 38,
+  "Name": "Poacher of Men"
+ },
+ {
+  "Id": 854,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "A Mole"
+ },
+ {
+  "Id": 855,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 14,
+  "Name": "I am ARES"
+ },
+ {
+  "Id": 859,
+  "Zone": 448,
+  "MinLevel": 44,
+  "MaxLevel": 45,
+  "Name": "Tech Sergeant Aero"
+ },
+ {
+  "Id": 1133,
+  "Zone": 448,
+  "MinLevel": 39,
+  "MaxLevel": 40,
+  "Name": "Tides of Change"
+ },
+ {
+  "Id": 1134,
+  "Zone": 448,
+  "MinLevel": 39,
+  "MaxLevel": 40,
+  "Name": "Hiss Hiss Bang Bang"
+ },
+ {
+  "Id": 1135,
+  "Zone": 448,
+  "MinLevel": 37,
+  "MaxLevel": 38,
+  "Name": "Birds, Bugs, and Brontodons"
+ },
+ {
+  "Id": 1136,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "A Dangerous Plan"
+ },
+ {
+  "Id": 1137,
+  "Zone": 448,
+  "MinLevel": 44,
+  "MaxLevel": 45,
+  "Name": "AWOL: The Missing Patient  "
+ },
+ {
+  "Id": 1138,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 41,
+  "Name": "An Arm and a Bootleg"
+ },
+ {
+  "Id": 1139,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 41,
+  "Name": "Chain Reaction"
+ },
+ {
+  "Id": 1140,
+  "Zone": 448,
+  "MinLevel": 44,
+  "MaxLevel": 45,
+  "Name": "Not Your Food"
+ },
+ {
+  "Id": 1141,
+  "Zone": 448,
+  "MinLevel": 44,
+  "MaxLevel": 45,
+  "Name": "Buzz Off"
+ },
+ {
+  "Id": 1142,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "A Bunch of Blood Suckers"
+ },
+ {
+  "Id": 1143,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "Blood Sucker Bait"
+ },
+ {
+  "Id": 1144,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "Mother Blood Sucker"
+ },
+ {
+  "Id": 1146,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "A Growing Menace"
+ },
+ {
+  "Id": 1147,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "A Mother in Need"
+ },
+ {
+  "Id": 1148,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 255,
+  "Name": "What Plants Crave"
+ },
+ {
+  "Id": 1149,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 255,
+  "Name": "Scarlet Fever"
+ },
+ {
+  "Id": 1150,
+  "Zone": 448,
+  "MinLevel": 42,
+  "MaxLevel": 43,
+  "Name": "The Negotiator"
+ },
+ {
+  "Id": 1151,
+  "Zone": 448,
+  "MinLevel": 10,
+  "MaxLevel": 255,
+  "Name": "Some Servo Grease"
+ },
+ {
+  "Id": 1152,
+  "Zone": 448,
+  "MinLevel": 10,
+  "MaxLevel": 255,
+  "Name": "We Got Skivers"
+ },
+ {
+  "Id": 1153,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Indexing the Shipments"
+ },
+ {
+  "Id": 1155,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Murder on the Harbor"
+ },
+ {
+  "Id": 1156,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Justice on the Harbor"
+ },
+ {
+  "Id": 1157,
+  "Zone": 448,
+  "MinLevel": 42,
+  "MaxLevel": 43,
+  "Name": "AWOL: SIN Hackers"
+ },
+ {
+  "Id": 1158,
+  "Zone": 448,
+  "MinLevel": 42,
+  "MaxLevel": 43,
+  "Name": "Cyber Wars"
+ },
+ {
+  "Id": 1159,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "Missing Persons"
+ },
+ {
+  "Id": 1160,
+  "Zone": 448,
+  "MinLevel": 42,
+  "MaxLevel": 43,
+  "Name": "Rebel Virus"
+ },
+ {
+  "Id": 1161,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 20,
+  "Name": "Unnatural Selection"
+ },
+ {
+  "Id": 1162,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Anarchist Plot I"
+ },
+ {
+  "Id": 1163,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 255,
+  "Name": "Tempus Fugit"
+ },
+ {
+  "Id": 1164,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Anarchist Plot II"
+ },
+ {
+  "Id": 1165,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Flush Out the Fox"
+ },
+ {
+  "Id": 1166,
+  "Zone": 448,
+  "MinLevel": 42,
+  "MaxLevel": 43,
+  "Name": "Xenoware"
+ },
+ {
+  "Id": 1167,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "AWOL: The Cult"
+ },
+ {
+  "Id": 1168,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Securing the Contract"
+ },
+ {
+  "Id": 1169,
+  "Zone": 448,
+  "MinLevel": 6,
+  "MaxLevel": 255,
+  "Name": "Securing the Contract II"
+ },
+ {
+  "Id": 1170,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "A Tale of Two Mechanics - Artis"
+ },
+ {
+  "Id": 1171,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "A Tale of Two Mechanics - Arturs"
+ },
+ {
+  "Id": 1172,
+  "Zone": 448,
+  "MinLevel": 21,
+  "MaxLevel": 30,
+  "Name": "AWOL: The Ferryman"
+ },
+ {
+  "Id": 1174,
+  "Zone": 448,
+  "MinLevel": 21,
+  "MaxLevel": 30,
+  "Name": "Rebel Patrol"
+ },
+ {
+  "Id": 1175,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "Parasite For Sore Eyes"
+ },
+ {
+  "Id": 1176,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "Gun of a Son"
+ },
+ {
+  "Id": 1177,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "Don't Sow the Reaper"
+ },
+ {
+  "Id": 1178,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 16,
+  "Name": "Melded Mastermind"
+ },
+ {
+  "Id": 1179,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 20,
+  "Name": "The Olive Branch (Legacy 35, IV)"
+ },
+ {
+  "Id": 1180,
+  "Zone": 448,
+  "MinLevel": 30,
+  "MaxLevel": 255,
+  "Name": "Bite For the Hand That Feeds You"
+ },
+ {
+  "Id": 1181,
+  "Zone": 448,
+  "MinLevel": 30,
+  "MaxLevel": 255,
+  "Name": "Food Run"
+ },
+ {
+  "Id": 1185,
+  "Zone": 1030,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "Buzzards on our Backs"
+ },
+ {
+  "Id": 1186,
+  "Zone": 448,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "The Indigo Racer"
+ },
+ {
+  "Id": 1187,
+  "Zone": 1030,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "Enemy Mine"
+ },
+ {
+  "Id": 1188,
+  "Zone": 1030,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "Combing the Desert"
+ },
+ {
+  "Id": 1189,
+  "Zone": 1030,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "The Big Boys are Crushing Us"
+ },
+ {
+  "Id": 1190,
+  "Zone": 1030,
+  "MinLevel": 45,
+  "MaxLevel": 45,
+  "Name": "War Relics"
+ },
+ {
+  "Id": 1191,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 255,
+  "Name": "Enter Sand Man"
+ },
+ {
+  "Id": 1192,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 255,
+  "Name": "The Dust Knight"
+ },
+ {
+  "Id": 1193,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 255,
+  "Name": "The Quicksand Protocol"
+ },
+ {
+  "Id": 1194,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 26,
+  "Name": "A Father in Need"
+ },
+ {
+  "Id": 1195,
+  "Zone": 1030,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Supply Line"
+ },
+ {
+  "Id": 1197,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 26,
+  "Name": "Lost Souls"
+ },
+ {
+  "Id": 1198,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 26,
+  "Name": "AWOL: Charon"
+ },
+ {
+  "Id": 1199,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Modern Medicine"
+ },
+ {
+  "Id": 1200,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Thermal Buildup"
+ },
+ {
+  "Id": 1201,
+  "Zone": 1030,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "Welcome to Sertao"
+ },
+ {
+  "Id": 1202,
+  "Zone": 1030,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Setting Son"
+ },
+ {
+  "Id": 1205,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Fifth Son"
+ },
+ {
+  "Id": 1206,
+  "Zone": 448,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "Getting Over The Thump"
+ },
+ {
+  "Id": 1207,
+  "Zone": 448,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "As A Matter Of Extract"
+ },
+ {
+  "Id": 1208,
+  "Zone": 448,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "It's Cognac's Crystite"
+ },
+ {
+  "Id": 1209,
+  "Zone": 1030,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "King of the Drill"
+ },
+ {
+  "Id": 1210,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 28,
+  "Name": "A Leak at the Plant"
+ },
+ {
+  "Id": 1211,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 50,
+  "Name": "Blue Gold I"
+ },
+ {
+  "Id": 1212,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 50,
+  "Name": "Blue Gold II"
+ },
+ {
+  "Id": 1213,
+  "Zone": 1030,
+  "MinLevel": 24,
+  "MaxLevel": 255,
+  "Name": "Hometown Hero"
+ },
+ {
+  "Id": 1214,
+  "Zone": 1030,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Project IMP"
+ },
+ {
+  "Id": 1215,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Our Own Serum"
+ },
+ {
+  "Id": 1216,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Melding Dive"
+ },
+ {
+  "Id": 1217,
+  "Zone": 1030,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Forbidden Knowledge"
+ },
+ {
+  "Id": 1218,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Dragonslayer"
+ },
+ {
+  "Id": 1219,
+  "Zone": 1030,
+  "MinLevel": 31,
+  "MaxLevel": 40,
+  "Name": "Enemies at the Gates"
+ },
+ {
+  "Id": 1220,
+  "Zone": 1030,
+  "MinLevel": 25,
+  "MaxLevel": 255,
+  "Name": "Powerbomb"
+ },
+ {
+  "Id": 1221,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 255,
+  "Name": "The Reset Button"
+ },
+ {
+  "Id": 1222,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 255,
+  "Name": "The Legacy of 35"
+ },
+ {
+  "Id": 1223,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 255,
+  "Name": "Own the Road"
+ },
+ {
+  "Id": 1224,
+  "Zone": 448,
+  "MinLevel": 35,
+  "MaxLevel": 38,
+  "Name": "With a Little Help from my Friends"
+ },
+ {
+  "Id": 1225,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 18,
+  "Name": "The Hellhounds"
+ },
+ {
+  "Id": 1226,
+  "Zone": 1030,
+  "MinLevel": 1,
+  "MaxLevel": 19,
+  "Name": "The Flight Recorder"
+ },
+ {
+  "Id": 1227,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 19,
+  "Name": "Strange Chemistry"
+ },
+ {
+  "Id": 1228,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 18,
+  "Name": "A Lost Daughter"
+ },
+ {
+  "Id": 1229,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 18,
+  "Name": "Lost Signals"
+ },
+ {
+  "Id": 1230,
+  "Zone": 448,
+  "MinLevel": 35,
+  "MaxLevel": 38,
+  "Name": "Hasty Retreat"
+ },
+ {
+  "Id": 1231,
+  "Zone": 448,
+  "MinLevel": 15,
+  "MaxLevel": 18,
+  "Name": "Lost Hope"
+ },
+ {
+  "Id": 1232,
+  "Zone": 448,
+  "MinLevel": 35,
+  "MaxLevel": 38,
+  "Name": "Chosen Tech"
+ },
+ {
+  "Id": 1233,
+  "Zone": 1030,
+  "MinLevel": 35,
+  "MaxLevel": 38,
+  "Name": "Earthbound Interference"
+ },
+ {
+  "Id": 1234,
+  "Zone": 448,
+  "MinLevel": 11,
+  "MaxLevel": 255,
+  "Name": "The Desert's Vengeance"
+ },
+ {
+  "Id": 1235,
+  "Zone": 448,
+  "MinLevel": 25,
+  "MaxLevel": 255,
+  "Name": "Friends Again"
+ },
+ {
+  "Id": 1236,
+  "Zone": 1030,
+  "MinLevel": 1,
+  "MaxLevel": 50,
+  "Name": "Blue Gold III"
+ },
+ {
+  "Id": 1237,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Carcass Armaium"
+ },
+ {
+  "Id": 1238,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Nemesis"
+ },
+ {
+  "Id": 1239,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Sabotage"
+ },
+ {
+  "Id": 1241,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 255,
+  "Name": "Salient"
+ },
+ {
+  "Id": 1242,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Stormhammer"
+ },
+ {
+  "Id": 1243,
+  "Zone": 448,
+  "MinLevel": 38,
+  "MaxLevel": 255,
+  "Name": "The Snake"
+ },
+ {
+  "Id": 1244,
+  "Zone": 448,
+  "MinLevel": 38,
+  "MaxLevel": 255,
+  "Name": "The Lion"
+ },
+ {
+  "Id": 1245,
+  "Zone": 448,
+  "MinLevel": 38,
+  "MaxLevel": 255,
+  "Name": "The Goat"
+ },
+ {
+  "Id": 1247,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "Repo"
+ },
+ {
+  "Id": 1248,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "Quarantine Leak"
+ },
+ {
+  "Id": 1249,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "The Science of SIN"
+ },
+ {
+  "Id": 1250,
+  "Zone": 448,
+  "MinLevel": 40,
+  "MaxLevel": 255,
+  "Name": "Cerebral Centipede"
+ },
+ {
+  "Id": 1251,
+  "Zone": 448,
+  "MinLevel": 38,
+  "MaxLevel": 255,
+  "Name": "Black Hills Rising"
+ },
+ {
+  "Id": 1252,
+  "Zone": 448,
+  "MinLevel": 38,
+  "MaxLevel": 255,
+  "Name": "Black Hills Descent"
+ },
+ {
+  "Id": 1253,
+  "Zone": 448,
+  "MinLevel": 17,
+  "MaxLevel": 18,
+  "Name": "Ash Dragon Dust-Up"
+ },
+ {
+  "Id": 1254,
+  "Zone": 448,
+  "MinLevel": 17,
+  "MaxLevel": 18,
+  "Name": "Crash Landing"
+ },
+ {
+  "Id": 1255,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Metal Skin"
+ },
+ {
+  "Id": 1256,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Royal Star I"
+ },
+ {
+  "Id": 1257,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Royal Star II"
+ },
+ {
+  "Id": 1258,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Call Waiting"
+ },
+ {
+  "Id": 1259,
+  "Zone": 162,
+  "MinLevel": 17,
+  "MaxLevel": 18,
+  "Name": "ODIN's Chariot"
+ },
+ {
+  "Id": 1260,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "Save Our Soldiers"
+ },
+ {
+  "Id": 1261,
+  "Zone": 162,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Where There's Smoke"
+ },
+ {
+  "Id": 1262,
+  "Zone": 162,
+  "MinLevel": 20,
+  "MaxLevel": 22,
+  "Name": "Fire in the Sky"
+ },
+ {
+  "Id": 1263,
+  "Zone": 448,
+  "MinLevel": 1,
+  "MaxLevel": 255,
+  "Name": "The Burning Wheel"
+ },
+ {
+  "Id": 1264,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "Smoke Out the Hive"
+ },
+ {
+  "Id": 1265,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "Fallen Star"
+ },
+ {
+  "Id": 1266,
+  "Zone": 162,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "Clean Up Crew"
+ },
+ {
+  "Id": 1267,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "Assimilation Research"
+ },
+ {
+  "Id": 1268,
+  "Zone": 162,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "The Many Eyes"
+ },
+ {
+  "Id": 1269,
+  "Zone": 448,
+  "MinLevel": 31,
+  "MaxLevel": 39,
+  "Name": "Siege Perilous"
+ },
+ {
+  "Id": 1270,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Dropship Down"
+ },
+ {
+  "Id": 1271,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Warbringer"
+ },
+ {
+  "Id": 1272,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Fog of War"
+ },
+ {
+  "Id": 1273,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Spelunker"
+ },
+ {
+  "Id": 1274,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Peacebringer"
+ },
+ {
+  "Id": 1275,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 32,
+  "Name": "Scorched Queen"
+ },
+ {
+  "Id": 1276,
+  "Zone": 448,
+  "MinLevel": 20,
+  "MaxLevel": 22,
+  "Name": "Haikili"
+ },
+ {
+  "Id": 1277,
+  "Zone": 162,
+  "MinLevel": 20,
+  "MaxLevel": 22,
+  "Name": "I Am Become Death"
+ },
+ {
+  "Id": 1278,
+  "Zone": 162,
+  "MinLevel": 20,
+  "MaxLevel": 22,
+  "Name": "Mount Kanaloa"
+ },
+ {
+  "Id": 1279,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 30,
+  "Name": "Contract Job - Thump Dump"
+ },
+ {
+  "Id": 1280,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 30,
+  "Name": "Contract Job - Elimination"
+ },
+ {
+  "Id": 1281,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 30,
+  "Name": "Contract Job - Retrieval"
+ },
+ {
+  "Id": 1282,
+  "Zone": 448,
+  "MinLevel": 29,
+  "MaxLevel": 30,
+  "Name": "Contract Job - Delivery"
+ }
+]

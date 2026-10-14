@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Threading;
@@ -114,5 +114,20 @@ public class NavMeshAndPathfindingTests
         var diag = ai.SnapshotBrains();
         var brainDiag = Assert.Single(diag, d => d.EntityId == npcId);
         Assert.Contains("FollowPathOrder", brainDiag.Order);
+    }
+
+    [Fact]
+    public void NavMeshService_Copacabana_FindsPathFromGarageToSinTower()
+    {
+        var navMesh = new NavMeshService();
+
+        var garage = new Vector3(-421.7f, -395.3f, 449.4f);
+        var sinTower = new Vector3(-312.55f, -416.05f, 417.76f);
+
+        var path = navMesh.FindPath(448, garage, sinTower);
+
+        Assert.NotNull(path);
+        Assert.True(path.Count >= 4, $"Expected path through Copacabana ramp waypoints, got {path.Count}");
+        Assert.Equal(sinTower, path[^1]);
     }
 }

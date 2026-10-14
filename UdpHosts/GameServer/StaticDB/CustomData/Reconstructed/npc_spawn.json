@@ -1,0 +1,602 @@
+[
+  {
+    "id": 90444,
+    "monster_id": 143,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 90444: after the spawn its chain applies effect 359, which only the spawn of monster 143 \u0027Battlebot\u0027 (cmd 89361) applies among the anchored spawns (359: 4 spawn commands)"
+  },
+  {
+    "id": 114297,
+    "monster_id": 143,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 114297: after the spawn its chain applies effect 359, which only the spawn of monster 143 \u0027Battlebot\u0027 (cmd 89361) applies among the anchored spawns (359: 4 spawn commands)"
+  },
+  {
+    "id": 115826,
+    "monster_id": 143,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 115826: after the spawn its chain applies effect 359, which only the spawn of monster 143 \u0027Battlebot\u0027 (cmd 89361) applies among the anchored spawns (359: 4 spawn commands)"
+  },
+  {
+    "id": 171357,
+    "monster_id": 569,
+    "rule": "chassis-description",
+    "evidence": "cmd 171357: community comment \u0027Call Down Tiki\u0027 \u2194 chassis 76977 \u0027Tiki Guy Pet Battleframe 1\u0027 whose description \u0022Boon Boon tiki guy pet with tiki mask.\u0022 names monster 569 \u0027Boon Boon\u0027 (faction 4)"
+  },
+  {
+    "id": 277467,
+    "monster_id": 567,
+    "rule": "name",
+    "evidence": "cmd 277467: ability 34845 \u0027The Merch Leash\u0027 / item of ability 34845 \u0027The Merch Leash\u0027 \u2194 monster 567 \u0027Merch\u0027 (faction 4)"
+  },
+  {
+    "id": 414870,
+    "monster_id": 892,
+    "rule": "name",
+    "evidence": "cmd 414870: ability 35796 \u0027Consumable T.E.X. Leash\u0027 / item of ability 35796 \u00271-Use T.E.X. Leash\u0027 \u2194 monster 892 \u0027T.E.X.\u0027 (faction 4)"
+  },
+  {
+    "id": 461903,
+    "monster_id": 543,
+    "rule": "name",
+    "evidence": "cmd 461903: ability 35511 \u0027Chosen Drone Deploy\u0027 / item of ability 35511 \u0027Chosen Drone Deploy\u0027 \u2194 monster 543 \u0027Chosen Drone\u0027 (faction 2)"
+  },
+  {
+    "id": 724112,
+    "monster_id": 2169,
+    "rule": "name\u002Bdeployable-faction",
+    "evidence": "cmd 724112: ability 37600 \u0027Call Down Turret\u0027 \u2194 monster 2169 \u0027Turret\u0027 (faction 1, the default faction of the deployable that runs the spawn; other candidates: 3138 f2)"
+  },
+  {
+    "id": 803710,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 803710: deployable 1587 \u0027Heavy Turret\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 860820,
+    "monster_id": 393,
+    "rule": "weapon-name\u002Bnamed",
+    "evidence": "cmd 860820: ability 41350 \u0027Melding Nano Missile Launcher Constructed Ability\u0027 / deployable 606 \u0027Multi Turret\u0027 / deployable 4140 \u0027Melding Nano Missile Turret\u0027 \u2194 monster 393 \u0027Engineer Turret Gunner\u0027 whose weapon 75622 is \u0027Multi Turret Rifle\u0027"
+  },
+  {
+    "id": 860845,
+    "monster_id": 1063,
+    "rule": "name",
+    "evidence": "cmd 860845: ability 36404 \u0027Outpost Heavy Turret Constructed Ability\u0027 / deployable 1370 \u0027Outpost Heavy Turret\u0027 \u2194 monster 1063 \u0027Outpost Heavy Turret Gunner\u0027 (faction 8)"
+  },
+  {
+    "id": 863427,
+    "monster_id": 892,
+    "rule": "name",
+    "evidence": "cmd 863427: ability 35776 \u0027T.E.X. Leash\u0027 / item of ability 35776 \u0027T.E.X. Leash\u0027 \u2194 monster 892 \u0027T.E.X.\u0027 (faction 4)"
+  },
+  {
+    "id": 863438,
+    "monster_id": 1010,
+    "rule": "name",
+    "evidence": "cmd 863438: ability 36113 \u0027T.O.P. Leash\u0027 / item of ability 36113 \u0027T.O.P. Leash\u0027 \u2194 monster 1010 \u0027T.O.P.\u0027 (faction 4)"
+  },
+  {
+    "id": 863449,
+    "monster_id": 1908,
+    "rule": "name",
+    "evidence": "cmd 863449: item of ability 37790 \u0027Glitch\u0027 \u2194 monster 1908 \u0027Glitch\u0027 (faction 4)"
+  },
+  {
+    "id": 863484,
+    "monster_id": 618,
+    "rule": "name",
+    "evidence": "cmd 863484: ability 36275 \u0027Straw Hat Thresher Leash\u0027 \u2194 monster 618 \u0027Straw Hat Thresher\u0027 (faction 4)"
+  },
+  {
+    "id": 863495,
+    "monster_id": 1480,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 863495: item of ability 37564 \u0027Little Claw\u0027 \u2194 monster 1480 \u0027Little Claw\u0027 (faction 4)"
+  },
+  {
+    "id": 863506,
+    "monster_id": 1651,
+    "rule": "name",
+    "evidence": "cmd 863506: item of ability 37580 \u0027Baby Red Panda\u0027 \u2194 monster 1651 \u0027Baby Red Panda\u0027 (faction 4)"
+  },
+  {
+    "id": 863517,
+    "monster_id": 1654,
+    "rule": "name",
+    "evidence": "cmd 863517: item of ability 37584 \u0027Horned Fox\u0027 \u2194 monster 1654 \u0027Horned Fox\u0027 (faction 4)"
+  },
+  {
+    "id": 863528,
+    "monster_id": 2052,
+    "rule": "name",
+    "evidence": "cmd 863528: item of ability 38012 \u0027Tame Toxic Aranha\u0027 \u2194 monster 2052 \u0027Tame Toxic Aranha\u0027 (faction 4)"
+  },
+  {
+    "id": 863546,
+    "monster_id": 196,
+    "rule": "name",
+    "evidence": "cmd 863546: ability 34905 \u0027Miniature Brontodon Leash\u0027 \u2194 monster 196 \u0027Miniature Brontodon\u0027 (faction 4)"
+  },
+  {
+    "id": 874223,
+    "monster_id": 2796,
+    "rule": "name",
+    "evidence": "cmd 874223: deployable 2867 \u0027Leroy\u0027 \u2194 monster 2796 \u0027LeRoy\u0027 (faction 1)"
+  },
+  {
+    "id": 900595,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 900595: deployable 947 \u0027Heavy Turret - Rank II\u0027 / deployable 3195 \u0027Heavy Turret - Rank II\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1034921,
+    "monster_id": 2405,
+    "rule": "name",
+    "evidence": "cmd 1034921: ability 39335 \u0027Crystite Aranha Turret Spawn Effects\u0027 \u2194 monster 2405 \u0027Crystite Aranha Turret Gunner\u0027 (faction 7)"
+  },
+  {
+    "id": 1064939,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 1064939: ability 39528 \u0027Heavy Turret Constructed Ability\u0027 / deployable 3367 \u0027Heavy Turret\u0027 / deployable 3368 \u0027Heavy Turret\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1108523,
+    "monster_id": 2302,
+    "rule": "item-description",
+    "evidence": "cmd 1108523: item 122528 \u0027Scarlet\u0027s Comm-Code\u0027 drops Crimson Storm reinforcements that help you fight; the armed Scarlet sharing the Crusaders\u0027 weapon \u2192 monster 2302 \u0027Scarlet\u0027"
+  },
+  {
+    "id": 1109439,
+    "monster_id": 2280,
+    "rule": "name",
+    "evidence": "cmd 1109439: ability 38929 \u0027Mr. Green Pet Leash\u0027 / item of ability 38929 \u0027Mr. Green Pet\u0027 \u2194 monster 2280 \u0027Mr. Green\u0027 (faction 4)"
+  },
+  {
+    "id": 1110383,
+    "monster_id": 2275,
+    "rule": "item-description",
+    "evidence": "cmd 1110383: item 121294 \u0027Call the Crusaders\u0027 names Amanda Bloom as a reinforcement that helps you fight; the only armed, friendly \u0027Amanda Bloom\u0027 \u2192 monster 2275 \u0027Lt. Amanda Bloom\u0027"
+  },
+  {
+    "id": 1110385,
+    "monster_id": 2282,
+    "rule": "item-description",
+    "evidence": "cmd 1110385: item 121294 \u0027Call the Crusaders\u0027 names Warrant Officer Liu as a reinforcement that helps you fight; the only armed, friendly \u0027Warrant Officer Liu\u0027 \u2192 monster 2282 \u0027Warrant Officer Liu\u0027"
+  },
+  {
+    "id": 1110387,
+    "monster_id": 2281,
+    "rule": "item-description",
+    "evidence": "cmd 1110387: item 121294 \u0027Call the Crusaders\u0027 names Corporal Belle as a reinforcement that helps you fight; the only armed, friendly \u0027Corporal Belle\u0027 \u2192 monster 2281 \u0027Corporal Belle\u0027"
+  },
+  {
+    "id": 1110439,
+    "monster_id": 2303,
+    "rule": "name",
+    "evidence": "cmd 1110439: deployable 2900 \u0027Melding Core\u0027 \u2194 monster 2303 \u0027Melding Core\u0027 (faction 6)"
+  },
+  {
+    "id": 1110451,
+    "monster_id": 2273,
+    "rule": "name",
+    "evidence": "cmd 1110451: ability 38875 \u0027Spirit of Flight, Pet Hologram\u0027 / item of ability 38875 \u0027Spirit of Flight, Pet Hologram\u0027 \u2194 monster 2273 \u0027Spirit of Flight, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110914,
+    "monster_id": 2240,
+    "rule": "name",
+    "evidence": "cmd 1110914: item of ability 38692 \u0027Battlelab Aero, Pet Hologram\u0027 \u2194 monster 2240 \u0027Battlelab Aero, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110954,
+    "monster_id": 2236,
+    "rule": "name",
+    "evidence": "cmd 1110954: ability 38665 \u0027Chibi Captain Fuller, Pet Hologram\u0027 / item of ability 38665 \u0027Chibi Captain Fuller, Pet Hologram\u0027 \u2194 monster 2236 \u0027Chibi Captain Fuller, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110962,
+    "monster_id": 2235,
+    "rule": "name",
+    "evidence": "cmd 1110962: ability 38664 \u0027Captain Fuller, Pet Hologram\u0027 / item of ability 38664 \u0027Captain Fuller, Pet Hologram\u0027 \u2194 monster 2235 \u0027Captain Fuller, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110970,
+    "monster_id": 2234,
+    "rule": "name",
+    "evidence": "cmd 1110970: ability 38663 \u0027Chibi Aero, Pet Hologram\u0027 / item of ability 38663 \u0027Chibi Aero, Pet Hologram\u0027 \u2194 monster 2234 \u0027Chibi Aero, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110978,
+    "monster_id": 2233,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1110978: ability 38662 \u0027Aero, Pet Hologram\u0027 / item of ability 38662 \u0027Aero, Pet Hologram\u0027 \u2194 monster 2233 \u0027Aero, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110986,
+    "monster_id": 2232,
+    "rule": "name",
+    "evidence": "cmd 1110986: ability 38661 \u0027Chibi Oilspill, Pet Hologram\u0027 / item of ability 38661 \u0027Chibi Oilspill, Pet Hologram\u0027 \u2194 monster 2232 \u0027Chibi Oilspill, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1110994,
+    "monster_id": 2231,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1110994: ability 38660 \u0027Oilspill, Pet Hologram\u0027 / item of ability 38660 \u0027Oilspill, Pet Hologram\u0027 \u2194 monster 2231 \u0027Oilspill, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111002,
+    "monster_id": 2230,
+    "rule": "name",
+    "evidence": "cmd 1111002: ability 38659 \u0027Chibi Mourningstar, Pet Hologram\u0027 / item of ability 38659 \u0027Chibi Mourningstar, Pet Hologram\u0027 \u2194 monster 2230 \u0027Chibi Mourningstar, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111017,
+    "monster_id": 2229,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111017: ability 38658 \u0027Mourningstar, Pet Hologram\u0027 / item of ability 38658 \u0027Mourningstar, Pet Hologram\u0027 \u2194 monster 2229 \u0027Mourningstar, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111025,
+    "monster_id": 2228,
+    "rule": "pet-typo",
+    "evidence": "cmd 1111025: ability 38657 \u0027Chibi Typhon, Pet Hologram\u0027 / item of ability 38657 \u0027Chibi Typhon, Pet Hologram\u0027 \u2194 pet-faction monster 2228 \u0027Chibi Typhoon, Pet Hologram\u0027 (one letter apart)"
+  },
+  {
+    "id": 1111033,
+    "monster_id": 2227,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111033: item of ability 38656 \u0027Tiny Typhon, Pet Hologram\u0027 \u2194 monster 2227 \u0027Tiny Typhon, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111041,
+    "monster_id": 2226,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111041: ability 38655 \u0027Vile Carcass, Pet Hologram\u0027 / item of ability 38655 \u0027Vile Carcass, Pet Hologram\u0027 \u2194 monster 2226 \u0027Vile Carcass, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111049,
+    "monster_id": 2225,
+    "rule": "name",
+    "evidence": "cmd 1111049: ability 38654 \u0027Melded Trapjaw, Pet Hologram\u0027 / item of ability 38654 \u0027Melded Trapjaw, Pet Hologram\u0027 \u2194 monster 2225 \u0027Melded Trapjaw, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111057,
+    "monster_id": 2224,
+    "rule": "name",
+    "evidence": "cmd 1111057: ability 38653 \u0027Chosen Chibi Archon, Pet Hologram\u0027 / item of ability 38653 \u0027Chosen Chibi Archon, Pet Hologram\u0027 \u2194 monster 2224 \u0027Chosen Chibi Archon, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111065,
+    "monster_id": 2223,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111065: ability 38652 \u0027Chosen Archon, Pet Hologram\u0027 / item of ability 38652 \u0027Chosen Archon, Pet Hologram\u0027 \u2194 monster 2223 \u0027Chosen Archon, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111073,
+    "monster_id": 2222,
+    "rule": "name",
+    "evidence": "cmd 1111073: ability 38651 \u0027Chosen Chibi Executioner, Pet Hologram\u0027 / item of ability 38651 \u0027Chosen Chibi Executioner, Pet Hologram\u0027 \u2194 monster 2222 \u0027Chosen Chibi Executioner, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111081,
+    "monster_id": 2221,
+    "rule": "name",
+    "evidence": "cmd 1111081: ability 38650 \u0027Chosen Executioner, Pet Hologram\u0027 / item of ability 38650 \u0027Chosen Executioner, Pet Hologram\u0027 \u2194 monster 2221 \u0027Chosen Executioner, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111089,
+    "monster_id": 2220,
+    "rule": "name",
+    "evidence": "cmd 1111089: ability 38649 \u0027Chosen Chibi Engineer, Pet Hologram\u0027 / item of ability 38649 \u0027Chosen Chibi Engineer, Pet Hologram\u0027 \u2194 monster 2220 \u0027Chosen Chibi Engineer, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111097,
+    "monster_id": 2219,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111097: ability 38648 \u0027Chosen Engineer, Pet Hologram\u0027 / item of ability 38648 \u0027Chosen Engineer, Pet Hologram\u0027 \u2194 monster 2219 \u0027Chosen Engineer, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111105,
+    "monster_id": 2218,
+    "rule": "name",
+    "evidence": "cmd 1111105: ability 38647 \u0027Chosen Chibi Assault, Pet Hologram\u0027 / item of ability 38647 \u0027Chosen Chibi Assault, Pet Hologram\u0027 \u2194 monster 2218 \u0027Chosen Chibi Assault, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111113,
+    "monster_id": 2217,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1111113: ability 38646 \u0027Chosen Assault, Pet Hologram\u0027 / item of ability 38646 \u0027Chosen Assault, Pet Hologram\u0027 \u2194 monster 2217 \u0027Chosen Assault, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1111131,
+    "monster_id": 2213,
+    "rule": "name",
+    "evidence": "cmd 1111131: ability 38642 \u0027Chosen Chibi Earthbreaker, Pet Hologram\u0027 / item of ability 38642 \u0027Chosen Chibi Earthbreaker, Pet Hologram\u0027 \u2194 monster 2213 \u0027Chosen Chibi Earthbreaker, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1112649,
+    "monster_id": 2133,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1112649: ability 38307 \u0027Headless Horseman Leash\u0027 \u2194 monster 2133 \u0027Headless Horseman\u0027 (faction 1)"
+  },
+  {
+    "id": 1112656,
+    "monster_id": 2135,
+    "rule": "item-description",
+    "evidence": "cmd 1112656: item 118735 \u0027The Royal Brontodon Court\u0027 (a different member may come each call); the only pet brontodon with random visual options \u2192 monster 2135 \u0027Lil\u0027 King\u0027"
+  },
+  {
+    "id": 1112669,
+    "monster_id": 2132,
+    "rule": "name",
+    "evidence": "cmd 1112669: ability 38305 \u0027Earthbreaker, Pet Hologram\u0027 / item of ability 38305 \u0027Earthbreaker, Pet Hologram\u0027 \u2194 monster 2132 \u0027Earthbreaker, Pet Hologram\u0027 (faction 4)"
+  },
+  {
+    "id": 1124750,
+    "monster_id": 2424,
+    "rule": "name",
+    "evidence": "cmd 1124750: ability 39400 \u0027NPC - Captive Chosen - Stasis Field\u0027 / item of ability 39400 \u0027NPC - Captive Chosen - Stasis Field\u0027 \u2194 monster 2424 \u0027Captive Chosen Stasis Field\u0027 (faction 2)"
+  },
+  {
+    "id": 1130469,
+    "monster_id": 2419,
+    "rule": "chassis-name",
+    "evidence": "cmd 1130469: ability 39113 \u0027NPC - Reaper Captain Cherise  - Shield Impact\u0027 / ability 39114 \u0027NPC - Reaper Captain Cherise - Shield Deploy\u0027 / item of ability 39114 \u0027NPC - Reaper Captain Cherise - Shield Spawn\u0027 \u2194 monster 2419 \u0027Reaper Captain Cherise\u0027s Shield\u0027 whose chassis 122940 is \u0027NPC Reaper Captain Cherise Shield Battleframe\u0027"
+  },
+  {
+    "id": 1140623,
+    "monster_id": 645,
+    "rule": "pet-words",
+    "evidence": "cmd 1140623: ability 36795 \u0027Elf Leash\u0027 / item of ability 36795 \u0027Elf Pet\u0027 \u2194 pet-faction monster 645 \u0027Wintertide Elf\u0027 (word subset, unique among pet-faction monsters)"
+  },
+  {
+    "id": 1140757,
+    "monster_id": 1024,
+    "rule": "name",
+    "evidence": "cmd 1140757: ability 36750 \u0027Tiny Tempest Leash\u0027 / item of ability 36750 \u0027Tiny Tempest Pet\u0027 \u2194 monster 1024 \u0027Tiny Tempest\u0027 (faction 4)"
+  },
+  {
+    "id": 1141646,
+    "monster_id": 1032,
+    "rule": "name",
+    "evidence": "cmd 1141646: ability 34957 \u0027Decoy\u0027 / item of ability 34957 \u0027Stock Decoy\u0027 / item of ability 34957 \u0027Regulation Decoy\u0027 \u2194 monster 1032 \u0027Decoy NPC\u0027 (faction 1)"
+  },
+  {
+    "id": 1150042,
+    "monster_id": 579,
+    "rule": "name",
+    "evidence": "cmd 1150042: ability 34884 \u0027Nanu Leash\u0027 \u2194 monster 579 \u0027Nanu\u0027 (faction 4)"
+  },
+  {
+    "id": 1150050,
+    "monster_id": 578,
+    "rule": "pet-words",
+    "evidence": "cmd 1150050: ability 34883 \u0027Oi Leash\u0027 / item of ability 34883 \u0027Oi Tiki Pet\u0027 \u2194 pet-faction monster 578 \u0027Oi\u0027 (word subset, unique among pet-faction monsters)"
+  },
+  {
+    "id": 1150078,
+    "monster_id": 569,
+    "rule": "name",
+    "evidence": "cmd 1150078: ability 34872 \u0027Boon Boon Leash\u0027 \u2194 monster 569 \u0027Boon Boon\u0027 (faction 4)"
+  },
+  {
+    "id": 1224440,
+    "monster_id": 2761,
+    "rule": "name",
+    "evidence": "cmd 1224440: ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 / item of ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 \u2194 monster 2761 \u0027Petty Officer Third Class Mike P. Patton\u0027 (faction 1)"
+  },
+  {
+    "id": 1224442,
+    "monster_id": 2761,
+    "rule": "name",
+    "evidence": "cmd 1224442: ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 / item of ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 \u2194 monster 2761 \u0027Petty Officer Third Class Mike P. Patton\u0027 (faction 1)"
+  },
+  {
+    "id": 1224444,
+    "monster_id": 2761,
+    "rule": "name",
+    "evidence": "cmd 1224444: ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 / item of ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 \u2194 monster 2761 \u0027Petty Officer Third Class Mike P. Patton\u0027 (faction 1)"
+  },
+  {
+    "id": 1224446,
+    "monster_id": 2761,
+    "rule": "name",
+    "evidence": "cmd 1224446: ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 / item of ability 40088 \u0027Petty Officer Third Class Mike P. Patton\u0027 \u2194 monster 2761 \u0027Petty Officer Third Class Mike P. Patton\u0027 (faction 1)"
+  },
+  {
+    "id": 1224457,
+    "monster_id": 2760,
+    "rule": "name",
+    "evidence": "cmd 1224457: ability 39763 \u0027Captain Leah Tallon\u0027 / item of ability 39763 \u0027Captain Leah Tallon\u0027 \u2194 monster 2760 \u0027Captain Leah Tallon\u0027 (faction 1)"
+  },
+  {
+    "id": 1224459,
+    "monster_id": 2760,
+    "rule": "name",
+    "evidence": "cmd 1224459: ability 39763 \u0027Captain Leah Tallon\u0027 / item of ability 39763 \u0027Captain Leah Tallon\u0027 \u2194 monster 2760 \u0027Captain Leah Tallon\u0027 (faction 1)"
+  },
+  {
+    "id": 1224461,
+    "monster_id": 2760,
+    "rule": "name",
+    "evidence": "cmd 1224461: ability 39763 \u0027Captain Leah Tallon\u0027 / item of ability 39763 \u0027Captain Leah Tallon\u0027 \u2194 monster 2760 \u0027Captain Leah Tallon\u0027 (faction 1)"
+  },
+  {
+    "id": 1224463,
+    "monster_id": 2760,
+    "rule": "name",
+    "evidence": "cmd 1224463: ability 39763 \u0027Captain Leah Tallon\u0027 / item of ability 39763 \u0027Captain Leah Tallon\u0027 \u2194 monster 2760 \u0027Captain Leah Tallon\u0027 (faction 1)"
+  },
+  {
+    "id": 1224532,
+    "monster_id": 2842,
+    "rule": "name",
+    "evidence": "cmd 1224532: ability 40309 \u0027Meat Shield\u0027 / item of ability 40309 \u0027Meat Shield\u0027 \u2194 monster 2842 \u0027Meat Shield\u0027 (faction 1)"
+  },
+  {
+    "id": 1228964,
+    "monster_id": 2837,
+    "rule": "name",
+    "evidence": "cmd 1228964: ability 40283 \u0027Panther of Hope\u0027 / item of ability 40283 \u0027Panther of Hope\u0027 \u2194 monster 2837 \u0027Panther of Hope\u0027 (faction 1)"
+  },
+  {
+    "id": 1287201,
+    "monster_id": 2901,
+    "rule": "pet-words",
+    "evidence": "cmd 1287201: ability 40624 \u0027Bunny Pet Spawn\u0027 / item of ability 40624 \u0027Robotic Moon Bunny Pet\u0027 \u2194 pet-faction monster 2901 \u0027Robotic Bunny\u0027 (word subset, unique among pet-faction monsters)"
+  },
+  {
+    "id": 1292020,
+    "monster_id": 2935,
+    "rule": "item-description",
+    "evidence": "cmd 1292020: item 139807 \u0027Strike Force One\u0027 (\u0022the men and woman\u0022), pet chain choosing between two spawns on a 0.5 roll; the two \u0027Arsenal Pet Battleframe\u0027 pets \u2192 monster 2935 \u0027Arsenal, Female\u0027"
+  },
+  {
+    "id": 1292022,
+    "monster_id": 2936,
+    "rule": "item-description",
+    "evidence": "cmd 1292022: item 139807 \u0027Strike Force One\u0027 (\u0022the men and woman\u0022), pet chain choosing between two spawns on a 0.5 roll; the two \u0027Arsenal Pet Battleframe\u0027 pets \u2192 monster 2936 \u0027Arsenal, Male\u0027"
+  },
+  {
+    "id": 1308865,
+    "monster_id": 2931,
+    "rule": "pet-words",
+    "evidence": "cmd 1308865: ability 40634 \u0027Spawn Double 11 Pet\u0027 / item of ability 40634 \u0027Double 11 Pet\u0027 \u2194 pet-faction monster 2931 \u0027Double 11 Bot\u0027 (word subset, unique among pet-faction monsters)"
+  },
+  {
+    "id": 1312688,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 1312688: ability 35543 \u0027Heavy Turret - Constructed effects\u0027 / ability 39420 \u0027Heavy Turret - Constructed effects\u0027 / deployable 946 \u0027Heavy Turret - Rank I\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1317811,
+    "monster_id": 2954,
+    "rule": "chassis-name\u002Bfriendly",
+    "evidence": "cmd 1317811: ability 40659 \u0027Triage Drone Projectile Spawn Ability\u0027 \u2194 monster 2954 \u0027Rescue Drone\u0027 whose chassis 139843 is \u0027Triage Drone Battleframe\u0027"
+  },
+  {
+    "id": 1334458,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 1334458: deployable 2797 \u0027Heavy Turret\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1336825,
+    "monster_id": 3047,
+    "rule": "name",
+    "evidence": "cmd 1336825: ability 40896 \u0027Spawn Panda Pet\u0027 / item of ability 40896 \u0027Panda Pet\u0027 \u2194 monster 3047 \u0027Panda\u0027 (faction 4)"
+  },
+  {
+    "id": 1349206,
+    "monster_id": 701,
+    "rule": "name",
+    "evidence": "cmd 1349206: deployable 4026 \u0027Heavy Turret\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1358597,
+    "monster_id": 3087,
+    "rule": "name",
+    "evidence": "cmd 1358597: ability 40922 \u0027RL-18 \u0022Ace Fighter\u0022 Support Drone\u0027 / item of ability 40922 \u0027RL-18 \u0022Ace Fighter\u0022 Support Drone\u0027 \u2194 monster 3087 \u0027RL-18 Support Drone\u0027 (faction 4)"
+  },
+  {
+    "id": 1361240,
+    "monster_id": 3095,
+    "rule": "name",
+    "evidence": "cmd 1361240: ability 40927 \u0027Summon Melding Puppy Pet\u0027 / item of ability 40927 \u0027Melding Puppy Pet\u0027 \u2194 monster 3095 \u0027Melding Puppy\u0027 (faction 4)"
+  },
+  {
+    "id": 1365595,
+    "monster_id": 3104,
+    "rule": "name",
+    "evidence": "cmd 1365595: ability 41081 \u0027Ho\u0027ou Leash\u0027 \u2194 monster 3104 \u0027Ho\u0027ou\u0027 (faction 4)"
+  },
+  {
+    "id": 1481227,
+    "monster_id": 3195,
+    "rule": "chassis-name",
+    "evidence": "cmd 1481227: ability 41551 \u0027Goldenfish, Pet Hologram\u0027 / item of ability 41551 \u0027Goldenfish, Pet Hologram\u0027 \u2194 monster 3195 \u0027Little Kahuna\u0027 whose chassis 142139 is \u0027Goldenfish Pet battleframe\u0027"
+  },
+  {
+    "id": 1490794,
+    "monster_id": 3200,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1490794: ability 41584 \u0027Brinewyrm , Pet Hologram\u0027 / item of ability 41584 \u0027Brinewyrm Pet Hologram\u0027 \u2194 monster 3200 \u0027Brinewyrm\u0027 (faction 4)"
+  },
+  {
+    "id": 1490882,
+    "monster_id": 3201,
+    "rule": "name",
+    "evidence": "cmd 1490882: ability 41587 \u0027Nian Jr., Pet Hologram\u0027 / item of ability 41587 \u0027Nian Jr., Pet Hologram\u0027 \u2194 monster 3201 \u0027Nian Jr.\u0027 (faction 4)"
+  },
+  {
+    "id": 1511021,
+    "monster_id": 2725,
+    "rule": "item-description",
+    "evidence": "cmd 1511021: ability 39716 \u0027Gadget - Summon Parrot\u0027; the only friendly parrot \u2192 monster 2725 \u0027Parrot Bomber\u0027"
+  },
+  {
+    "id": 1512136,
+    "monster_id": 2336,
+    "rule": "name",
+    "evidence": "cmd 1512136: ability 39735 \u0027Gadget - Summon Scorcher NPC Ally\u0027 \u2194 monster 2336 \u0027Scorcher\u0027 (faction 7)"
+  },
+  {
+    "id": 1520091,
+    "monster_id": 1032,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 1520091: after the spawn its chain applies effect 5152, which only the spawn of monster 1032 \u0027Decoy NPC\u0027 (cmd 1141646) applies among the anchored spawns (5152: 4 spawn commands)"
+  },
+  {
+    "id": 1520092,
+    "monster_id": 1032,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 1520092: after the spawn its chain applies effect 5152, which only the spawn of monster 1032 \u0027Decoy NPC\u0027 (cmd 1141646) applies among the anchored spawns (5152: 4 spawn commands)"
+  },
+  {
+    "id": 1520093,
+    "monster_id": 1032,
+    "rule": "follow-up-effect",
+    "evidence": "cmd 1520093: after the spawn its chain applies effect 5152, which only the spawn of monster 1032 \u0027Decoy NPC\u0027 (cmd 1141646) applies among the anchored spawns (5152: 4 spawn commands)"
+  },
+  {
+    "id": 1537124,
+    "monster_id": 3220,
+    "rule": "item-description",
+    "evidence": "cmd 1537124: item 143075 \u0027General Honcho, Pet Hologram\u0027 (\u0022the great war hero General Honcho\u0022); the only pet monster named General \u2192 monster 3220 \u0027Tiny General\u0027"
+  },
+  {
+    "id": 1537156,
+    "monster_id": 3221,
+    "rule": "name\u002Bpet-named",
+    "evidence": "cmd 1537156: item of ability 41793 \u0027Rookie Grinder, Pet Hologram\u0027 \u2194 monster 3221 \u0027Rookie Grinder\u0027 (faction 4)"
+  },
+  {
+    "id": 1606639,
+    "monster_id": 2169,
+    "rule": "weapon-name",
+    "evidence": "cmd 1606639: ability 38448 \u0027[OWPVP] Anti Personnel Turret Ability, Give Gunner\u0027 / deployable 3500 \u0027Anti Personnel Turret\u0027 \u2194 monster 2169 \u0027Turret\u0027 whose weapon 118945 is \u0027[OWPVP] Anti Personnel Turret, Weapon\u0027"
+  },
+  {
+    "id": 1613865,
+    "monster_id": 2932,
+    "rule": "name",
+    "evidence": "cmd 1613865: ability 40609 \u0027Ed the Zombie\u0027 / item of ability 40609 \u0027Ed the Zombie\u0027 \u2194 monster 2932 \u0027Ed the Zombie\u0027 (faction 4)"
+  },
+  {
+    "id": 1614217,
+    "monster_id": 3250,
+    "rule": "name",
+    "evidence": "cmd 1614217: item of ability 41965 \u00279 Tailed Fox Pet\u0027 \u2194 monster 3250 \u00279 Tailed Fox\u0027 (faction 4)"
+  },
+  {
+    "id": 1621077,
+    "monster_id": 3246,
+    "rule": "name",
+    "evidence": "cmd 1621077: ability 41953 \u0027Spawn Zodiac Monkey Pet\u0027 / item of ability 41953 \u0027Zodiac Monkey Pet\u0027 \u2194 monster 3246 \u0027Zodiac Monkey\u0027 (faction 4)"
+  }
+]

@@ -18,7 +18,7 @@ public class TargetClearCommand : Command, ICommand
         {
             context.Targets.Clear();
 
-            // TODO: Additional free logic?
+
         }
 
         if (Params.Former == 1)

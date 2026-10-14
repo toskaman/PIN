@@ -1,0 +1,770 @@
+[
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Zephyr Lava Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 222.13,
+      "Y": -562.5,
+      "Z": 85.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Zephyr Lava Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 232.13,
+      "Y": -552.5,
+      "Z": 85.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Zephyr Lava Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 212.13,
+      "Y": -572.5,
+      "Z": 84.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Zephyr Lava Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 242.13,
+      "Y": -542.5,
+      "Z": 86.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Caldera Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 95.74,
+      "Y": -434.26,
+      "Z": 175.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Caldera Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 105.74,
+      "Y": -424.26,
+      "Z": 175.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Caldera Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 85.74,
+      "Y": -444.26,
+      "Z": 176.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Caldera Ash Sieger",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": 98.06,
+      "Y": -431.94,
+      "Z": 174.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 314,
+    "CampName": "Caldera Fire Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 91.09,
+      "Y": -428.91,
+      "Z": 178.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 314,
+    "CampName": "Caldera Fire Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 101.09,
+      "Y": -438.91,
+      "Z": 178.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Obsidian Ridge Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 1518.2,
+      "Y": 131.8,
+      "Z": 72.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Obsidian Ridge Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 1528.2,
+      "Y": 141.8,
+      "Z": 72.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Obsidian Ridge Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1508.2,
+      "Y": 121.8,
+      "Z": 71.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Stronghold Approach",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 805.29,
+      "Y": 1610.07,
+      "Z": 134.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Stronghold Approach",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 815.29,
+      "Y": 1620.07,
+      "Z": 134.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Stronghold Approach",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 795.29,
+      "Y": 1600.07,
+      "Z": 133.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Volcanic Ash Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1561.78,
+      "Y": 832.35,
+      "Z": 125.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Volcanic Ash Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1576.78,
+      "Y": 847.35,
+      "Z": 126.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 602,
+    "CampName": "Melded Fissure Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 187.5,
+      "Y": -434.66,
+      "Z": 172.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Melded Fissure Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 197.5,
+      "Y": -424.66,
+      "Z": 171.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Spire Chosen Vanguard",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 136.09,
+      "Y": -413.91,
+      "Z": 182.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Spire Chosen Vanguard",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 146.09,
+      "Y": -403.91,
+      "Z": 182.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Spire Chosen Vanguard",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 126.09,
+      "Y": -423.91,
+      "Z": 181.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Thermal Vents Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1675.0,
+      "Y": 500.0,
+      "Z": 72.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Thermal Vents Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1685.0,
+      "Y": 510.0,
+      "Z": 72.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Thermal Vents Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1665.0,
+      "Y": 490.0,
+      "Z": 71.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Thermal Vents Chosen Flank",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 1535.88,
+      "Y": 114.12,
+      "Z": 70.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Thermal Vents Chosen Flank",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1525.88,
+      "Y": 124.12,
+      "Z": 70.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Crater Peak Chosen Artillery",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 502.5,
+      "Y": 1686.07,
+      "Z": 144.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Crater Peak Chosen Artillery",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 512.5,
+      "Y": 1696.07,
+      "Z": 144.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Crater Peak Chosen Artillery",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": 492.5,
+      "Y": 1676.07,
+      "Z": 143.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Crater Peak Melded Hunters",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -485.0,
+      "Y": 1662.72,
+      "Z": 142.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Crater Peak Melded Hunters",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -495.0,
+      "Y": 1672.72,
+      "Z": 142.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Basalt Ridge Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 60.58,
+      "Y": -448.59,
+      "Z": 94.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Basalt Ridge Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 70.58,
+      "Y": -438.59,
+      "Z": 94.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Obsidian Plains Chosen Warband",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": -777.5,
+      "Y": 1401.17,
+      "Z": 92.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Obsidian Plains Chosen Warband",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -767.5,
+      "Y": 1411.17,
+      "Z": 92.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Obsidian Plains Chosen Warband",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -787.5,
+      "Y": 1391.17,
+      "Z": 91.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Ash Valley Chosen Incursion",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": -59.67,
+      "Y": -545.33,
+      "Z": 66.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Ash Valley Chosen Incursion",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -49.67,
+      "Y": -555.33,
+      "Z": 66.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Ash Valley Chosen Incursion",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -69.67,
+      "Y": -535.33,
+      "Z": 65.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Lava Fields Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1634.35,
+      "Y": -3.38,
+      "Z": 63.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Lava Fields Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1644.35,
+      "Y": -13.38,
+      "Z": 63.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Lava Fields Melded Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1624.35,
+      "Y": 6.62,
+      "Z": 62.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Melding Breach Chosen Strike Force",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": -1105.0,
+      "Y": 1330.0,
+      "Z": 172.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Melding Breach Chosen Strike Force",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1095.0,
+      "Y": 1340.0,
+      "Z": 172.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Melding Breach Chosen Strike Force",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": -1115.0,
+      "Y": 1320.0,
+      "Z": 171.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Melding Breach Chosen Strike Force",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": -1085.0,
+      "Y": 1350.0,
+      "Z": 173.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  }
+]

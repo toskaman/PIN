@@ -1,4 +1,4 @@
-﻿namespace WebHost.ClientApi.Zones.Models;
+namespace WebHost.ClientApi.Zones.Models;
 
 public static class Zone
 {
@@ -20,12 +20,14 @@ public static class Zone
     public enum DifficultyKey
     { 
         NORMAL_MODE,
+        CHALLENGE_MODE,
         HARD_MODE
     }
 
     public enum UIString
     {
         INSTANCE_DIFFICULTY_NORMAL,
+        INSTANCE_DIFFICULTY_CHALLENGE,
         INSTANCE_DIFFICULTY_HARD
     }
 }

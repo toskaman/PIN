@@ -49,4 +49,13 @@ public class TypecodeAttribute : Attribute
     public int Namespace { get; }
     public int ViewOrdinal { get; }
     public string TypecodeName { get; }
+
+    /// <summary>Namespace-qualified instrumentation label; does not change wire dispatch routes.</summary>
+    public string TestDriveRouteName => ViewOrdinal < 0 ? TypecodeName : (Namespace switch
+    {
+        GssTables.Ns.Character => "Character",
+        GssTables.Ns.Vehicle => "Vehicle",
+        GssTables.Ns.Turret => "Turret",
+        _ => "Namespace" + Namespace
+    }) + "." + TypecodeName;
 }

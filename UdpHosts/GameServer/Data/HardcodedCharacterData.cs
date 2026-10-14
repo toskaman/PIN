@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using AeroMessages.GSS.Character.Event;
@@ -16,6 +16,7 @@ public static class HardcodedCharacterData
     public static byte EffectiveLevel = 45;
     public static int MaxHealth = 19192;
     public static int GeneratedLoadoutCounter = 20001;
+    public static int GetCanonicalLoadoutId(uint chassisId) => (int)(20000 + (chassisId % 10000));
     public static HashSet<uint> HostileFactionIds = [2, 3, 5, 6, 7, 8, 17, 22, 42, 43, 45, 46, 47, 48];
 
     public static BasicCharacterData FallbackData = new()
@@ -26,7 +27,7 @@ public static class HardcodedCharacterData
             Gender = (uint)CharacterGender.Male,
             Race = (uint)CharacterRace.Human,
             TitleId = 135,
-            CurrentBattleframeSDBId = 76331,
+            CurrentBattleframeSDBId = 76164,
             ArmyTag = ArmyTag,
             ArmyGuid = ArmyGUID,
             ArmyIsOfficer = true,
@@ -82,7 +83,6 @@ public static class HardcodedCharacterData
 
     public static List<LoadoutReferenceData> TempHardcodedLoadouts = 
     [
-        /*
         // Accord
         new LoadoutReferenceData
         {
@@ -447,7 +447,6 @@ public static class HardcodedCharacterData
                 { LoadoutSlotType.GearGadget2, 0 },
             }
         },
-        */
     ];
 
     public static uint[] FallbackInventoryItems =
@@ -843,6 +842,7 @@ public static class HardcodedCharacterData
     {
         LoadoutReferenceData refData = new()
         {
+            LoadoutId = GetCanonicalLoadoutId(chassisId),
             ChassisId = chassisId,
         };
 
@@ -852,17 +852,17 @@ public static class HardcodedCharacterData
         {
             foreach (LoadoutSlotType slot in defaultSlots.Keys)
             {
-                if (CharacterLoadout.LoadoutAbilitySlots.Contains(slot) || CharacterLoadout.LoadoutChassisSlots.Contains(slot) || CharacterLoadout.LoadoutWeaponSlots.Contains(slot))
+                if (slot == LoadoutSlotType.Backpack || CharacterLoadout.LoadoutAbilitySlots.Contains(slot) || CharacterLoadout.LoadoutChassisSlots.Contains(slot) || CharacterLoadout.LoadoutWeaponSlots.Contains(slot))
                 {
                     CharCreateLoadoutSlots record = defaultSlots.GetValueOrDefault((byte)slot);
                     if (record.DefaultPveModule != 0)
                     {
-                        refData.SlottedItemsPvE.Add(slot, record.DefaultPveModule);
+                        refData.SlottedItemsPvE[slot] = record.DefaultPveModule;
                     }
 
                     if (record.DefaultPvpModule != 0)
                     {
-                        refData.SlottedItemsPvP.Add(slot, record.DefaultPvpModule);
+                        refData.SlottedItemsPvP[slot] = record.DefaultPvpModule;
                     }
                 }
             }
@@ -873,7 +873,7 @@ public static class HardcodedCharacterData
 
     public static void GenerateLoadoutAndItems(CharacterInventory inventory, LoadoutReferenceData sourceData)
     {
-        var loadoutId = sourceData.LoadoutId == 0 ? GeneratedLoadoutCounter++ : sourceData.LoadoutId;
+        var loadoutId = sourceData.LoadoutId != 0 ? sourceData.LoadoutId : GetCanonicalLoadoutId(sourceData.ChassisId);
         var loadout = new Loadout()
         {
             FrameLoadoutId = loadoutId,
@@ -882,7 +882,8 @@ public static class HardcodedCharacterData
             LoadoutType = "battleframe"
         };
 
-        var chassisGuid = inventory.CreateItem(sourceData.ChassisId);
+        // QA 2026-10-08: reuse the saved chassis item; a new one was created at every login (+6 bag items per session).
+        var chassisGuid = inventory.GetOrCreateItem(sourceData.ChassisId);
 
         var pveConfig = new LoadoutConfig()
         {
@@ -959,6 +960,8 @@ public class BasicCharacterInfo
     public ulong ArmyGuid { get; set; }
     public bool ArmyIsOfficer { get; set; }
     public int TimePlayed { get; set; }
+    public uint CurrentLevel { get; set; } = 1;
+    public uint Experience { get; set; } = 0;
 }
 
 public class BasicCharacterVisuals
@@ -968,8 +971,8 @@ public class BasicCharacterVisuals
     public uint VoiceSet { get; set; }
     public uint Vehicle { get; set; }
     public uint Glider { get; set; }
-    public uint[] HeadAccessories { get; set; }
-    public uint[] Ornaments { get; set; }
+    public uint[] HeadAccessories { get; set; } = [];
+    public uint[] Ornaments { get; set; } = [];
     public uint SkinColor { get; set; }
     public uint EyeColor { get; set; }
     public uint LipColor { get; set; }
@@ -989,4 +992,8 @@ public class LoadoutReferenceData
     public uint ChassisId;
     public Dictionary<LoadoutSlotType, uint> SlottedItemsPvE = [];
     public Dictionary<LoadoutSlotType, uint> SlottedItemsPvP = [];
+
+    /// <summary>AUDIT pass 9: modules of the slotted item instances (PvE config) and the selected perks.</summary>
+    public Dictionary<LoadoutSlotType, uint[]> SlotModulesPvE = [];
+    public uint[] PerksPvE = [];
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -20,15 +20,36 @@ internal static class Program
                                                               typeof(WebHost.Replay.WebServer), typeof(WebHost.Market.WebServer), typeof(WebHost.WebAsset.WebServer)
                                                           };
 
-    private static IConfiguration Configuration { get; } = new ConfigurationBuilder()
-                                                           .SetBasePath(Path.Combine(Directory.GetCurrentDirectory(), "config"))
-                                                           .AddJsonFile("appsettings.json", false, true)
-                                                           .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", true)
-                                                           .AddEnvironmentVariables()
-                                                           .Build();
+    private static IConfiguration Configuration { get; } = BuildConfiguration();
+
+    private static IConfiguration BuildConfiguration()
+    {
+        var configDir = Path.Combine(AppContext.BaseDirectory, "config");
+        if (!Directory.Exists(configDir))
+        {
+            configDir = Path.Combine(Directory.GetCurrentDirectory(), "WebHosts", "WebHostManager", "config");
+        }
+
+        if (!Directory.Exists(configDir))
+        {
+            configDir = Path.Combine(Directory.GetCurrentDirectory(), "config");
+        }
+
+        return new ConfigurationBuilder()
+               .SetBasePath(configDir)
+               .AddJsonFile("appsettings.json", false, true)
+               .AddJsonFile($"appsettings.{Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"}.json", true)
+               .AddEnvironmentVariables()
+               .Build();
+    }
 
     private static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--erase-account")
+        {
+            Environment.Exit(AccountErasure.Run(args));
+        }
+
         Log.Logger = new LoggerConfiguration()
                      .ReadFrom.Configuration(Configuration)
                      .CreateLogger();

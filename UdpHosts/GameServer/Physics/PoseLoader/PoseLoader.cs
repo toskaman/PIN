@@ -47,7 +47,12 @@ public class PoseLoader
     {
         _logger.Debug("Pose file {assetId} Requested", assetId);
         result = default!;
-        if (string.IsNullOrWhiteSpace(assetId) || assetId.Length != 8 || !assetId.All(char.IsDigit))
+        if (string.IsNullOrWhiteSpace(assetId) || assetId == "00000000")
+        {
+            return false;
+        }
+
+        if (assetId.Length != 8 || !assetId.All(char.IsDigit))
         {
             _logger.Warning("Invalid asset ID format: {AssetId}", assetId);
             return false;
@@ -63,7 +68,7 @@ public class PoseLoader
         var path = ResolvePath(assetId);
         if (path == null)
         {
-            _logger.Warning("Pose file {AssetId} file not found", assetId);
+            _logger.Debug("Pose file {AssetId} file not found", assetId);
             return false;
         }
 

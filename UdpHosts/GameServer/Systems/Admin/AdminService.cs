@@ -43,19 +43,106 @@ public class AdminService
         return stringBuilder.ToString();
     }
 
-    public void ExecuteCommand(string input, INetworkPlayer sourcePlayer)
+    /// <summary>
+    /// Round 6 (release security): true when <paramref name="player"/> may run admin commands from chat
+    /// (<see cref="GameServerSettings.AdminCommandsForEveryone"/> or a name in <see cref="GameServerSettings.AdminCharacterNames"/>).
+    /// </summary>
+    public bool IsAdmin(INetworkPlayer player)
     {
+        var settings = _shard?.Settings;
+        if (settings == null || player == null)
+        {
+            return false;
+        }
+
+        // Release 2026-10-03: resolve the persisted owner only when an account grant is configured or required.
+        string? storage = null;
+        string? accountUid = null;
+        bool strict = true;
+        try
+        {
+            storage = System.IO.Path.GetDirectoryName(LocalCharacterPersistence.FindStoragePath() ?? string.Empty);
+            strict = Shared.Common.Accounts.LoginGrants.IsStrictMode(string.IsNullOrEmpty(storage) ? null : storage);
+            if (settings.AdminAccountUids.Length > 0 && player.CharacterId != 0)
+            {
+                accountUid = Shared.Common.Accounts.LoginGrants.GetCharacterAccountUid(storage, player.CharacterId);
+            }
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        {
+            _logger.Warning(ex, "Admin check could not read account storage; access refused");
+            return settings.AdminCommandsForEveryone;
+        }
+
+        return IsAuthorized(settings, player.CharacterEntity?.StaticInfo.DisplayName, accountUid, strict);
+    }
+
+    /// <summary>Admin rule on its own (testable): everyone when enabled, otherwise listed names only (legacy, non-strict).</summary>
+    public static bool IsAuthorized(GameServerSettings? settings, string? characterName)
+        => IsAuthorized(settings, characterName, null, strictAccounts: false);
+
+    /// <summary>
+    /// Release 2026-10-03: everyone when explicitly enabled; an account UID listed in
+    /// <see cref="GameServerSettings.AdminAccountUids"/>; or, outside strict account mode only, a listed character name.
+    /// In strict mode names are refused: any player can create a character with a free name (or a deleted admin's name).
+    /// </summary>
+    public static bool IsAuthorized(GameServerSettings? settings, string? characterName, string? accountUid, bool strictAccounts)
+    {
+        if (settings == null)
+        {
+            return false;
+        }
+
+        if (settings.AdminCommandsForEveryone)
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrEmpty(accountUid) && settings.AdminAccountUids.Any(u => string.Equals(u, accountUid, StringComparison.Ordinal)))
+        {
+            return true;
+        }
+
+        return !strictAccounts && !string.IsNullOrEmpty(characterName) && settings.AdminCharacterNames.Any(n => string.Equals(n, characterName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Admin command typed in chat by a player: runs only for admins.</summary>
+    public void ExecuteChatCommand(string input, INetworkPlayer sourcePlayer)
+    {
+        if (!IsAdmin(sourcePlayer))
+        {
+            _logger.Warning("Admin command refused for non-admin {Player}: {Input}", sourcePlayer?.CharacterEntity?.StaticInfo.DisplayName, input);
+            sourcePlayer?.SendDebugChat("Admin commands are not available.");
+            return;
+        }
+
+        ExecuteCommand(input, sourcePlayer);
+    }
+
+    public void ExecuteCommand(string input, INetworkPlayer sourcePlayer)
+        => TryExecuteCommand(input, sourcePlayer);
+
+    /// <summary>Executes a known command once; false means no registered command accepted the input.</summary>
+    public bool TryExecuteCommand(string input, INetworkPlayer sourcePlayer)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return false;
+        }
+
         var (commandName, parameters) = ParseCommand(input);
 
         if (_commandDictionary.TryGetValue(commandName.ToLower(), out var commandType))
         {
             var command = Activator.CreateInstance(commandType) as ServerCommand;
             command.Execute(parameters, new() { Service = this, Shard = _shard, SourcePlayer = sourcePlayer, Target = _targetDictionary.GetValueOrDefault(sourcePlayer) });
+            return true;
         }
         else
         {
             _logger.Information("Unknown command: {commandName} from {SourcePlayer}", commandName, sourcePlayer);
             sourcePlayer?.SendDebugChat($"Unknown command: {commandName}");
+            return false;
         }
     }
 

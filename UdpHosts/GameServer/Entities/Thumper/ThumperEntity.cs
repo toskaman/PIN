@@ -28,12 +28,19 @@ public sealed class ThumperEntity : BaseAptitudeEntity, IAptitudeTarget
         LandedAbility = commandDef.LandedAbility;
         CompletedAbility = commandDef.CompletedAbility;
         CalldownTimeMs = commandDef.CalldownTimeMs;
-        MaxHealth = commandDef.Health > 0 ? (uint)commandDef.Health : 5000;
+
+        var beacon = StaticDB.SDBInterface.GetResourceNodeBeacon(commandDef.ResourceNodeBeaconId);
+        uint matrixHealth = GetBaseHealthForBeacon(commandDef.ResourceNodeBeaconId, beacon?.Scale ?? 0.5f);
+
+        MaxHealth = commandDef.Health > 0 ? (uint)commandDef.Health : matrixHealth;
         CurrentHealth = MaxHealth;
         Interaction = new InteractionComponent()
           {
               Type = InteractionType.GenericHold,
               CompletedAbilityId = CompletedAbility,
+              Radius = 6.0f,
+              Height = 5.0f,
+              DurationMs = 2000,
           };
         InitFields();
         InitViews();
@@ -71,6 +78,35 @@ public sealed class ThumperEntity : BaseAptitudeEntity, IAptitudeTarget
     /// </summary>
     public bool IsAttackable => CurrentHealth > 0
         && StateInfo.State is >= (byte)ThumperState.WARMINGUP and < (byte)ThumperState.LEAVING;
+
+    public static uint GetBaseHealthForBeacon(uint beaconType, float scale = 0.5f)
+    {
+        // PIN RECONSTRUCTION (user decision, BUG-0075): the 0.7/0.8 open beta system is
+        // authoritative for thumpers. Beacons 3701-3708 are the open beta personal/squad tiers, so
+        // their tier and class come from that table and are NOT overridden by whatever the shipped
+        // 1.7 client SDB says - the shipped DB carries the later, rebalanced values.
+        var isOpenBetaBeacon = beaconType is >= 3701 and <= 3708;
+        var beacon = isOpenBetaBeacon ? null : StaticDB.SDBInterface.GetResourceNodeBeacon(beaconType);
+        var tier = isOpenBetaBeacon
+            ? ((beaconType - 3701u) % 4u + 1u)
+            : (beacon != null && beacon.Tier > 0 ? (uint)beacon.Tier : 1u);
+        var isSquad = isOpenBetaBeacon
+            ? beaconType >= 3705
+            : ((beacon != null && beacon.Scale >= 0.9f) || scale >= 0.9f);
+        return isSquad ? tier switch
+        {
+            1 => 15000u,
+            2 => 28000u,
+            3 => 45000u,
+            _ => 75000u
+        } : tier switch
+        {
+            1 => 2500u,
+            2 => 5000u,
+            3 => 8500u,
+            _ => 14000u
+        };
+    }
 
     public ushort StatusEffectsChangeTime_0 { get; set; }
     public ushort StatusEffectsChangeTime_1 { get; set; }
@@ -204,6 +240,7 @@ public sealed class ThumperEntity : BaseAptitudeEntity, IAptitudeTarget
                         CountdownTime = Shard.CurrentTime + newState.CountdownTime(),
                     };
         ResourceNode_ObserverView.StateInfoProp = StateInfo;
+        Shard.EntityMan?.FlushChanges(this);
     }
 
     public override bool IsInteractable()
@@ -213,9 +250,23 @@ public sealed class ThumperEntity : BaseAptitudeEntity, IAptitudeTarget
 
     public override bool CanBeInteractedBy(IEntity other)
     {
-        return IsInteractable()
-               && other is CharacterEntity character
-               && Encounter.Instance.Participants.Contains(character.Player);
+        if (!IsInteractable() || other is not CharacterEntity character || !character.IsPlayerControlled)
+        {
+            return false;
+        }
+
+        if (Encounter?.Instance is Systems.Encounters.Encounters.Thumper thumperEncounter)
+        {
+            if (thumperEncounter.Participants != null && thumperEncounter.Participants.Count > 0)
+            {
+                if (thumperEncounter.Participants.Contains(character.Player) || thumperEncounter.Participants.Contains(null))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return true;
     }
 
     private void InitFields()

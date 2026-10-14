@@ -1,0 +1,137 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.red5studios.com/" xmlns="http://www.red5studios.com/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:complexType name="textureType">
+		<xs:sequence>
+			<xs:element minOccurs="0" maxOccurs="unbounded" name="Region">
+				<xs:complexType>
+					<xs:attribute name="name" type="xs:string" use="required" />
+					<xs:attribute name="top" type="xs:int" use="required" />
+					<xs:attribute name="left" type="xs:int" use="required" />
+					<xs:attribute name="right" type="xs:int" use="required" />
+					<xs:attribute name="bottom" type="xs:int" use="required" />
+					<xs:attribute name="topPadding" type="xs:boolean" use="optional" />
+					<xs:attribute name="leftPadding" type="xs:boolean" use="optional" />
+					<xs:attribute name="rightPadding" type="xs:boolean" use="optional" />
+					<xs:attribute name="bottomPadding" type="xs:boolean" use="optional" />
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="src" type="xs:string" use="required" />
+		<xs:attribute name="premultiplied" type="xs:boolean" use="optional" />
+		<xs:attribute name="preload" type="xs:boolean" use="optional" />
+	</xs:complexType>
+	<xs:complexType name="maskType">
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="src" type="xs:string" use="required" />
+		<xs:attribute name="premultiplied" type="xs:boolean" use="optional" />
+		<xs:attribute name="sampleable" type="xs:boolean" use="optional" />
+	</xs:complexType>
+	<xs:complexType name="styleType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="name" type="xs:string" use="required" />
+				<xs:attribute name="parent" type="xs:string" use="optional" />
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	<xs:complexType name="meshType">
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="src" type="xs:string" use="required" />
+	</xs:complexType>
+	<xs:complexType name="fontType">
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="src" type="xs:string" use="required" />
+		<xs:attribute name="size" type="xs:int" use="required" />
+		<xs:attribute name="bold" type="xs:boolean" use="optional" />
+		<xs:attribute name="italic" type="xs:boolean" use="optional" />
+		<xs:attribute name="bgstyle" type="xs:string" use="optional" />
+		<xs:attribute name="strength" type="xs:float" use="optional" />
+	</xs:complexType>
+	<xs:complexType name="colorType">
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="value" type="xs:string" use="required" />
+	</xs:complexType>
+	<xs:complexType name="cursorType">
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="src" type="xs:string" use="required" />
+		<xs:attribute name="sys_override" type="xs:string" use="optional" />
+	</xs:complexType>
+	<xs:element name="Skin">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Info">
+					<xs:complexType>
+						<xs:attribute name="title" type="xs:string" use="required" />
+						<xs:attribute name="author" type="xs:string" use="required" />
+						<xs:attribute name="desc" type="xs:string" use="required" />
+						<xs:attribute name="url" type="xs:string" use="optional" />
+						<xs:attribute name="uiVersion" type="xs:int" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Fonts" maxOccurs="unbounded" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Font" type="fontType" />
+						</xs:sequence>
+						<xs:attribute name="lang" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Meshes" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Mesh" type="meshType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Textures" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Texture" type="textureType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Masks minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Mask" type="maskType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Colors" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Color" type="colorType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Cursors" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="Cursor" type="cursorType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Styles" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="StyleSheet" type="styleType" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="Config" minOccurs="0">
+					<xs:complexType>
+						<xs:sequence maxOccurs="unbounded" minOccurs="0">
+							<xs:element name="CVal">
+								<xs:complexType>
+									<xs:attribute name="name" type="xs:string" use="required"/>
+									<xs:attribute name="value" type="xs:string" use="required"/>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

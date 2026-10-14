@@ -1,0 +1,195 @@
+using System;
+using System.Collections.Concurrent;
+using System.Linq;
+using GameServer.Entities.Character;
+using GameServer.Systems.Encounters.Encounters;
+
+namespace GameServer.Systems.Missions;
+
+public partial class MissionService
+{
+    public const int CurrentInstanceEncounterVictoryVersion = 1;
+
+    private readonly ConcurrentDictionary<ulong, (INetworkPlayer Player, CharacterEntity Character, uint ZoneId)> _pendingReturnArrivals = new();
+    private readonly ConcurrentDictionary<ulong, INetworkPlayer> _returnRewardReadinessRequired = new();
+    private readonly ConcurrentDictionary<ulong, (INetworkPlayer Player, CharacterEntity Character, uint ZoneId)> _returnRewardReadyPlayers = new();
+
+    public void OnPlayerEnteringZone(INetworkPlayer player, uint zoneId)
+    {
+        if (player == null || !OwnsInstanceArrival(player, zoneId))
+        {
+            return;
+        }
+
+        // A real EnterZone starts a new native owned-character loading lifecycle,
+        // including same-zone reentry. Playing from the prior zone is not readiness.
+        _returnRewardReadinessRequired[player.PlayerId] = player;
+        _returnRewardReadyPlayers.TryRemove(player.PlayerId, out _);
+        _pendingReturnArrivals.TryRemove(player.PlayerId, out _);
+    }
+
+    public void OnPlayerReady(INetworkPlayer player)
+    {
+        if (player == null || player.Status != IPlayer.PlayerStatus.Playing || player.NetClientStatus != ClientStatus.Connected ||
+            !OwnsCheckpointPlayer(player) || player.CurrentZone?.ID != _shard.ZoneId)
+        {
+            return;
+        }
+
+        // NetworkPlayer invokes this only after the unchanged Elite cache initialization sends.
+        _returnRewardReadyPlayers[player.PlayerId] = (player, player.CharacterEntity, player.CurrentZone.ID);
+        CompleteVerifiedReturnAfterRestore(player);
+    }
+
+    private bool IsReturnRewardDeferred(INetworkPlayer player) =>
+        _returnRewardReadinessRequired.TryGetValue(player.PlayerId, out var required) &&
+        (!OwnsCheckpointPlayer(player) || !ReferenceEquals(required, player) || !_returnRewardReadyPlayers.TryGetValue(player.PlayerId, out var ready) ||
+         !ReferenceEquals(ready.Player, player) || !ReferenceEquals(ready.Character, player.CharacterEntity) ||
+         ready.ZoneId != player.CurrentZone?.ID || ready.ZoneId != _shard.ZoneId ||
+         player.Status != IPlayer.PlayerStatus.Playing || player.NetClientStatus != ClientStatus.Connected);
+
+    private void ClearReturnRewardReadiness(ulong playerId)
+    {
+        _returnRewardReadinessRequired.TryRemove(playerId, out _);
+        _returnRewardReadyPlayers.TryRemove(playerId, out _);
+    }
+
+    private void CompleteVerifiedReturnAfterRestore(INetworkPlayer player)
+    {
+        // Fresh login announces EnterZone before EnterZoneAck restores checkpoints.
+        // Consume only that observed arrival, never replay general zone interactions.
+        if (IsReturnRewardDeferred(player) || !_pendingReturnArrivals.TryGetValue(player.PlayerId, out var arrival) ||
+            !ReferenceEquals(arrival.Player, player) || arrival.ZoneId is not (448 or 1030 or 162) ||
+            !ReferenceEquals(arrival.Character, player.CharacterEntity) ||
+            !ReferenceEquals(player.AssignedShard, _shard) || !ReferenceEquals(player.CharacterEntity?.Shard, _shard) ||
+            !ReferenceEquals(_shard.Missions, this) || !_shard.Clients.Values.Any(current => ReferenceEquals(current, player)) ||
+            player.CurrentZone?.ID != arrival.ZoneId || _shard.ZoneId != arrival.ZoneId ||
+            !_playerMissions.TryGetValue(player.PlayerId, out var missions))
+        {
+            return;
+        }
+
+        var verifiedReturns = missions.Values.Where(m => m.Status == 2 && HasVerifiedReturnVictory(m) &&
+            m.Objectives.Values.Count(row => row.Status == 1) == 1).ToList();
+        if (verifiedReturns.Count == 0)
+        {
+            // A daily-only or not-yet-hydrated dictionary does not consume a real arrival.
+            return;
+        }
+
+        _pendingReturnArrivals.TryRemove(player.PlayerId, out _);
+
+        foreach (var mission in verifiedReturns)
+        {
+            var active = mission.Objectives.Values.Where(row => row.Status == 1).ToList();
+            if (active.Count != 1 || active[0].Order != mission.CurrentStageOrder || !IsBoundDungeonReturn(mission.MissionId, active[0]))
+            {
+                continue;
+            }
+
+            mission.InstanceEncounterWon = false;
+            mission.InstanceEncounterVictoryVersion = 0;
+            CompleteObjective(player, mission.MissionId, active[0].ObjectiveIdx);
+        }
+    }
+
+    private static bool ExactDungeonRow(ObjectiveProgress row, uint order, string title, string description) =>
+        row.Order == order && row.WaypointId == 0 &&
+        string.Equals(row.Title.TrimEnd('\0'), title, StringComparison.Ordinal) &&
+        string.Equals(row.Description.TrimEnd('\0'), description, StringComparison.Ordinal);
+
+    private static bool IsBoundDungeonEntry(uint missionId, ObjectiveProgress row) => missionId switch
+    {
+        815 => ExactDungeonRow(row, 2, "Travel to WARCOM", "Travel to WARCOM"),
+        817 => ExactDungeonRow(row, 1, "Enter Instance", "Head to the Provided Coordinates"),
+        743 => ExactDungeonRow(row, 2, "Enter Instance", "Get To The Accord Rally Point"),
+        751 => ExactDungeonRow(row, 1, "Enter Instance", "Get to the Rendezvous Location"),
+        810 => ExactDungeonRow(row, 1, "Enter Instance", "Take the Transport to WARCOM"),
+        836 => ExactDungeonRow(row, 1, "Enter Instance", "Get to Thump Dump"),
+        742 => ExactDungeonRow(row, 1, "Enter Instance", "Head to Thump Dump"),
+        838 => ExactDungeonRow(row, 2, "Catch a ride to the safe house", "Get a ride to Bathsheba's Safe House"),
+        497 => ExactDungeonRow(row, 1, "Enter Instance", "Secure Hamerkop"),
+        861 or 862 => ExactDungeonRow(row, 2, "Enter Instance", "Take the Transport to the Faulkner"),
+        747 => ExactDungeonRow(row, 2, "Enter Black Hills Hideout", "Enter Black Hills Hideout") ||
+               ExactDungeonRow(row, 3, "Entering Hideout...", "Entering Hideout..."),
+        506 or 502 or 491 or 507 => ExactDungeonRow(row, 2, "Wait to Deploy for Mission", "Wait to Deploy for Mission"),
+        863 => ExactDungeonRow(row, 2, "Load Into Instance", "Waiting for Mission Transport"),
+        1010 => ExactDungeonRow(row, 2, "Take Dropship", "Board the Dropship") ||
+                ExactDungeonRow(row, 3, "Wait to Deploy for Mission", "Wait to Deploy for Mission"),
+        1045 => ExactDungeonRow(row, 2, "Wait to Deploy", "Wait to Deploy"),
+        _ => false,
+    };
+
+    // Narrow project compatibility for the two coarse return-only quests. This is not
+    // retail level/NPC validation, and must never expand to other authored mission rows.
+    private static bool IsReturnOnlyEntryCompatibility(uint missionId, ObjectiveProgress row) => missionId switch
+    {
+        506 => ExactDungeonRow(row, 0, "Explore ARES Jobs and Response Requests to Reach Level 25", "Explore ARES Jobs and Response Requests to Reach Level 25") ||
+               ExactDungeonRow(row, 1, "Check in with Sergeant Cortese", "Check in with Sergeant Cortese"),
+        502 => ExactDungeonRow(row, 0, "Reach Level Req (35)", "Explore ARES Jobs and Response Requests to Reach Level 35") ||
+               ExactDungeonRow(row, 1, "Meet Oilspill at Andreev", "Meet Oilspill at Andreev Station"),
+        _ => false,
+    };
+
+    private static bool IsBoundDungeonReturn(uint missionId, ObjectiveProgress row) =>
+        missionId is 506 or 502 && ExactDungeonRow(row, 3, "Return to New Eden", "Return to New Eden");
+
+    private static bool HasVerifiedReturnVictory(PlayerMissionState mission) =>
+        mission.InstanceEncounterWon && mission.InstanceEncounterVictoryVersion == CurrentInstanceEncounterVictoryVersion &&
+        mission.Objectives.Values.Any(row => row.Status == 1 && row.Order == mission.CurrentStageOrder && IsBoundDungeonReturn(mission.MissionId, row));
+
+    private static bool IsBoundDungeonVictory(uint missionId, ObjectiveProgress row, TitanBossEncounter encounter)
+    {
+        var config = encounter.Config;
+        bool Boss(TitanType type, uint primary, uint secondary = 0) =>
+            config.Type == type && config.BossMonsterId == primary && config.SecondaryBossMonsterId == secondary &&
+            encounter.BossEntity?.TypeId == primary &&
+            (secondary == 0 || encounter.SecondaryBossEntity?.TypeId == secondary);
+        return missionId switch
+        {
+            862 => ExactDungeonRow(row, 19, "Mission Complete", "Defeat Agrievan") && Boss(TitanType.Agrievan, 2276),
+            863 => ExactDungeonRow(row, 3, "Mission Final Victory Objective", "(fka Deliver the Recorder to the Devilhawks)") && Boss(TitanType.AliyanTarantus, 2286, 2287),
+            1010 => ExactDungeonRow(row, 4, "Complete Mission", "Complete Mission Inside Instance") && Boss(TitanType.GateKeeper, 1658),
+            507 => ExactDungeonRow(row, 3, "Complete Mission in Instance", "Complete Mission in Instance") && Boss(TitanType.BlackwaterCore, 22),
+            1045 => ExactDungeonRow(row, 3, "Complete Mission", "Complete Mission") && Boss(TitanType.CoreTitan, 3133),
+            506 => IsBoundDungeonReturn(missionId, row) && Boss(TitanType.CryoMech, 2159),
+            502 => IsBoundDungeonReturn(missionId, row) && Boss(TitanType.OphanimOverseer, 2159),
+            // Ogrix/Executioner candidates exist in SDB, but configured encounters do not
+            // match them. Unknown bindings are intentionally rejected.
+            _ => false,
+        };
+    }
+
+    public void OnInstanceEncounterWon(INetworkPlayer player, TitanBossEncounter encounter)
+    {
+        if (player == null || encounter == null || !ReferenceEquals(encounter.Shard, _shard) ||
+            !encounter.HasVerifiedVictory || !encounter.IsEligibleParticipant(player) ||
+            !_shard.Encounters.TryGetValue(encounter.EntityId, out var active) || !ReferenceEquals(active, encounter) ||
+            !ZoneToMissionMap.TryGetValue(_shard.ZoneId, out var missionId) ||
+            !_playerMissions.TryGetValue(player.PlayerId, out var missions) ||
+            !missions.TryGetValue(missionId, out var mission) || mission.Status != 2)
+        {
+            return;
+        }
+
+        var snapshot = mission.Objectives.Values.Where(row => row.Status == 1 && row.Order == mission.CurrentStageOrder).ToList();
+        var authorized = snapshot.Where(row => IsBoundDungeonVictory(missionId, row, encounter)).ToList();
+        if (authorized.Count == 0)
+        {
+            Logger.Warning("Encounter {EncounterId} victory has no bound objective for mission {MissionId} stage {Stage}; no progression credited", encounter.EntityId, missionId, mission.CurrentStageOrder);
+            return;
+        }
+
+        mission.InstanceEncounterWon = true;
+        mission.InstanceEncounterVictoryVersion = CurrentInstanceEncounterVictoryVersion;
+        foreach (var row in authorized)
+        {
+            if (!IsBoundDungeonReturn(missionId, row))
+            {
+                CompleteObjective(player, missionId, row.ObjectiveIdx);
+            }
+        }
+
+        PersistMissionCheckpoints(player);
+    }
+}

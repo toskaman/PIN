@@ -3,4 +3,9 @@
     <PackageReference Include="Serilog" Version="4.4.0" />
     <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The nanoprinter catalogue extracted from the client's own blueprint tables. Embedded so
+         every host gets it without a deployment step; see NanoprintCatalogLoader. -->
+    <EmbeddedResource Include="ClassicCrafting/Data/nanoprints.json" Condition="Exists('ClassicCrafting/Data/nanoprints.json')" />
+  </ItemGroup>
 </Project>

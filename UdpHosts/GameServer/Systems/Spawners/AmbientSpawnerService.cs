@@ -27,13 +27,22 @@ public class AmbientSpawnerService
     private static readonly ILogger Logger = Log.ForContext<AmbientSpawnerService>();
 
     private readonly IShard _shard;
+    private readonly Func<uint, bool> _zoneSpawnerLoader;
+    private readonly Func<uint, bool> _embeddedSpawnerLoader;
     private readonly List<AmbientSpawnPoint> _spawnPoints = [];
     private readonly ConcurrentDictionary<ulong, AmbientSpawnPoint> _spawnedEntityToPoint = new();
+    private readonly Dictionary<Vector2, List<AmbientSpawnPoint>> _grid = new();
+    private readonly HashSet<Vector2> _activeCells = new();
     private bool _initialized;
+    private uint? _activeZoneId;
 
-    public AmbientSpawnerService(IShard shard, IEventBus eventBus)
+    public const float CellSize = 500f;
+
+    public AmbientSpawnerService(IShard shard, IEventBus eventBus, Func<uint, bool> zoneSpawnerLoader = null, Func<uint, bool> embeddedSpawnerLoader = null)
     {
         _shard = shard;
+        _zoneSpawnerLoader = zoneSpawnerLoader ?? TryLoadZoneSpawnersFromJson;
+        _embeddedSpawnerLoader = embeddedSpawnerLoader ?? TryLoadEmbeddedZoneSpawners;
         eventBus.Subscribe<CharacterDiedEvent>(OnCharacterDied);
     }
 
@@ -42,6 +51,16 @@ public class AmbientSpawnerService
     public void RegisterSpawnPoint(AmbientSpawnPoint spawnPoint)
     {
         _spawnPoints.Add(spawnPoint);
+
+        Vector2 cell = new Vector2(MathF.Floor(spawnPoint.Position.X / CellSize), MathF.Floor(spawnPoint.Position.Y / CellSize));
+        if (!_grid.TryGetValue(cell, out var list))
+        {
+            list = new List<AmbientSpawnPoint>();
+            _grid[cell] = list;
+        }
+        list.Add(spawnPoint);
+
+        _initialized = true;
     }
 
     public void RegisterSpawnPoints(IEnumerable<AmbientSpawnPoint> points)
@@ -52,85 +71,307 @@ public class AmbientSpawnerService
         }
     }
 
+    private static readonly System.Text.Json.JsonSerializerOptions _jsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        IncludeFields = true
+    };
+
+    public bool DynamicStreamingEnabled { get; set; } = false;
+    public const float ActivationRange = 380f;
+    public const float ActivationRangeSq = ActivationRange * ActivationRange;
+    public const float DespawnRange = 480f;
+    public const float DespawnRangeSq = DespawnRange * DespawnRange;
+
+    private const ulong StreamingCheckIntervalMs = 500;
+    private ulong _nextStreamingCheckAt;
+
     public void InitializeZoneSpawns(uint zoneId)
     {
-        if (_initialized)
+        if (_initialized && (_activeZoneId == zoneId || _activeZoneId == null))
         {
             return;
         }
 
-        _initialized = true;
-
-        if (zoneId == 448)
+        if (_activeZoneId.HasValue)
         {
-            SetupNewEdenSpawns();
+            // A shard hosts one active zone. Drop its ambient mobs before loading the next
+            // zone so overlapping map coordinates cannot retain enemies from the old zone.
+            foreach (var entityId in _spawnedEntityToPoint.Keys)
+            {
+                _shard.EntityMan.Remove(entityId);
+            }
+
+            _spawnedEntityToPoint.Clear();
+            _spawnPoints.Clear();
+            _grid.Clear();
+            _activeCells.Clear();
+            _nextStreamingCheckAt = 0;
         }
 
-        SpawnInitialEntities();
+        _activeZoneId = zoneId;
+        _initialized = true;
+        DynamicStreamingEnabled = true;
+
+        if (!_zoneSpawnerLoader(zoneId) && !_embeddedSpawnerLoader(zoneId))
+        {
+            if (zoneId is 448 or 1030 or 162)
+            {
+                _spawnedEntityToPoint.Clear();
+                _spawnPoints.Clear();
+                _grid.Clear();
+                _activeCells.Clear();
+                _activeZoneId = null;
+                _initialized = false;
+                DynamicStreamingEnabled = false;
+                throw new InvalidOperationException($"Ambient spawner manifest unavailable for zone {zoneId}; neither disk nor embedded catalog could be loaded.");
+            }
+        }
+
+        Logger.Information("AmbientSpawnerService: Initialized {Count} spawner points for zone {ZoneId} (Dynamic streaming: {Streaming})", _spawnPoints.Count, zoneId, DynamicStreamingEnabled);
+    }
+
+    private bool TryLoadZoneSpawnersFromJson(uint zoneId)
+    {
+        try
+        {
+            var fileName = $"spawners_zone{zoneId}.json";
+            var candidates = new[]
+            {
+                System.IO.Path.Combine(System.AppContext.BaseDirectory, "StaticDB", "CustomData", fileName),
+                System.IO.Path.Combine("StaticDB", "CustomData", fileName),
+                System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "UdpHosts", "GameServer", "StaticDB", "CustomData", fileName)
+            };
+
+            foreach (var path in candidates)
+            {
+                if (System.IO.File.Exists(path))
+                {
+                    var json = System.IO.File.ReadAllText(path);
+                    var points = System.Text.Json.JsonSerializer.Deserialize<List<AmbientSpawnPoint>>(json, _jsonOptions);
+                    if (points != null && points.Count > 0)
+                    {
+                        RegisterSpawnPoints(points);
+                        Logger.Information("Loaded {Count} ambient spawners for zone {ZoneId} from {Path}", points.Count, zoneId, path);
+                        return true;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning(ex, "Failed to load spawners JSON for zone {ZoneId}, trying embedded catalog", zoneId);
+        }
+
+        return false;
+    }
+
+    private bool TryLoadEmbeddedZoneSpawners(uint zoneId)
+    {
+        var resourceName = $"GameServer.SpawnManifest.spawners_zone{zoneId}.json";
+        try
+        {
+            using var stream = typeof(AmbientSpawnerService).Assembly.GetManifestResourceStream(resourceName);
+            if (stream == null)
+            {
+                return false;
+            }
+
+            var points = System.Text.Json.JsonSerializer.Deserialize<List<AmbientSpawnPoint>>(stream, _jsonOptions);
+            if (points == null || points.Count == 0)
+            {
+                return false;
+            }
+
+            RegisterSpawnPoints(points);
+            Logger.Warning("Loaded {Count} embedded ambient spawners for zone {ZoneId}; disk manifest was unavailable", points.Count, zoneId);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning(ex, "Failed to load embedded spawners for zone {ZoneId}", zoneId);
+            return false;
+        }
     }
 
     public void SpawnInitialEntities()
     {
         _initialized = true;
+        DynamicStreamingEnabled = false;
 
         foreach (var point in _spawnPoints)
         {
             SpawnEntityForPoint(point);
         }
 
-        Logger.Information("AmbientSpawnerService: Spawned {Count} initial ambient mobs", _spawnPoints.Count);
+        Logger.Information("AmbientSpawnerService: Spawned {Count} initial ambient mobs (Forced legacy mode)", _spawnPoints.Count);
     }
 
     public void Tick(double deltaTime, ulong currentTime, CancellationToken ct)
     {
-        if (!_initialized)
+        if (!_initialized || _shard.Clients.Count == 0)
         {
             return;
         }
 
-        foreach (var point in _spawnPoints)
+        if (!DynamicStreamingEnabled)
+        {
+            foreach (var point in _spawnPoints)
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                if (point.PendingRespawn && currentTime >= point.RespawnAtTimeLong)
+                {
+                    SpawnEntityForPoint(point);
+                }
+            }
+
+            return;
+        }
+
+        // Dynamic streaming path: check proximity to players at 500ms intervals
+        if (currentTime < _nextStreamingCheckAt)
+        {
+            return;
+        }
+
+        _nextStreamingCheckAt = currentTime + StreamingCheckIntervalMs;
+
+        var playerPositions = new List<Vector3>();
+        if (_shard.Clients.Count > 0)
+        {
+            foreach (var client in _shard.Clients.Values)
+            {
+                if ((client.Status == IPlayer.PlayerStatus.Playing || client.Status == IPlayer.PlayerStatus.Loading)
+                    && client.CharacterEntity is { IsAlive: true } pc)
+                {
+                    playerPositions.Add(pc.Position);
+                }
+            }
+        }
+
+        if (playerPositions.Count == 0 && _spawnedEntityToPoint.IsEmpty)
+        {
+            return;
+        }
+
+        foreach (var kvp in _spawnedEntityToPoint)
         {
             if (ct.IsCancellationRequested)
             {
                 return;
             }
 
-            if (point.PendingRespawn && currentTime >= point.RespawnAtTimeLong)
+            var point = kvp.Value;
+            var mobId = kvp.Key;
+
+            CharacterEntity mob;
+            if (!_shard.Entities.TryGetValue(mobId, out var entity)
+                || (mob = entity as CharacterEntity) == null
+                || !mob.IsAlive)
             {
-                SpawnEntityForPoint(point);
+                _spawnedEntityToPoint.TryRemove(mobId, out _);
+                point.CurrentEntityId = 0;
+                point.PendingRespawn = true;
+                point.RespawnAtTimeLong = currentTime + (ulong)(point.RespawnDelaySeconds * 1000f);
+                continue;
+            }
+
+            bool nearPlayer = false;
+            for (int i = 0; i < playerPositions.Count; i++)
+            {
+                if (Vector3.DistanceSquared(playerPositions[i], mob.Position) <= DespawnRangeSq
+                    || Vector3.DistanceSquared(playerPositions[i], point.Position) <= DespawnRangeSq)
+                {
+                    nearPlayer = true;
+                    break;
+                }
+            }
+
+            if (!nearPlayer)
+            {
+                bool inCombat = (_shard.AI?.HasActiveCombatTarget(mobId) == true)
+                                || (mob.CurrentHealth < mob.MaxHealth.Value);
+
+                if (!inCombat)
+                {
+                    _shard.EntityMan.Remove(mobId);
+                    _spawnedEntityToPoint.TryRemove(mobId, out _);
+                    point.CurrentEntityId = 0;
+                    point.PendingRespawn = false;
+                }
             }
         }
-    }
 
-    private void SetupNewEdenSpawns()
-    {
-        // 1. Copacabana North Beach - Melded Aranha Nest
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 528, Position = new Vector3(210f, 320f, 480f), RespawnDelaySeconds = 30f, CampName = "North Beach Aranhas" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 528, Position = new Vector3(225f, 335f, 478f), RespawnDelaySeconds = 30f, CampName = "North Beach Aranhas" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 2342, Position = new Vector3(195f, 310f, 482f), RespawnDelaySeconds = 25f, CampName = "North Beach Aranhas" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 2342, Position = new Vector3(240f, 350f, 476f), RespawnDelaySeconds = 25f, CampName = "North Beach Aranhas" });
+        _activeCells.Clear();
+        foreach (var pos in playerPositions)
+        {
+            float playerCellX = MathF.Floor(pos.X / CellSize);
+            float playerCellY = MathF.Floor(pos.Y / CellSize);
 
-        // 2. Copacabana East Dunes / Coast - Aranha Swarm
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 2342, Position = new Vector3(260f, 200f, 475f), RespawnDelaySeconds = 30f, CampName = "East Dunes Swarm" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 2342, Position = new Vector3(275f, 220f, 473f), RespawnDelaySeconds = 30f, CampName = "East Dunes Swarm" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 528, Position = new Vector3(290f, 190f, 470f), RespawnDelaySeconds = 35f, CampName = "East Dunes Swarm" });
+            _activeCells.Add(new Vector2(playerCellX, playerCellY));
+            _activeCells.Add(new Vector2(playerCellX - 1, playerCellY));
+            _activeCells.Add(new Vector2(playerCellX + 1, playerCellY));
+            _activeCells.Add(new Vector2(playerCellX, playerCellY - 1));
+            _activeCells.Add(new Vector2(playerCellX, playerCellY + 1));
+            _activeCells.Add(new Vector2(playerCellX - 1, playerCellY - 1));
+            _activeCells.Add(new Vector2(playerCellX + 1, playerCellY - 1));
+            _activeCells.Add(new Vector2(playerCellX - 1, playerCellY + 1));
+            _activeCells.Add(new Vector2(playerCellX + 1, playerCellY + 1));
+        }
 
-        // 3. Copacabana South Ridge - Chosen Incursion Patrol
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 1196, Position = new Vector3(140f, 130f, 502f), RespawnDelaySeconds = 40f, CampName = "South Ridge Chosen" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 1196, Position = new Vector3(155f, 115f, 505f), RespawnDelaySeconds = 40f, CampName = "South Ridge Chosen" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 1196, Position = new Vector3(125f, 140f, 500f), RespawnDelaySeconds = 40f, CampName = "South Ridge Chosen" });
+        foreach (var cell in _activeCells)
+        {
+            if (ct.IsCancellationRequested)
+            {
+                return;
+            }
 
-        // 4. Copacabana West Cliffs - Black Hills Bandits & Tanken
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 1304, Position = new Vector3(80f, 280f, 498f), RespawnDelaySeconds = 35f, CampName = "West Cliffs Bandits" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 2407, Position = new Vector3(65f, 295f, 501f), RespawnDelaySeconds = 35f, CampName = "West Cliffs Bandits" });
-        _spawnPoints.Add(new AmbientSpawnPoint { MonsterTypeId = 1304, Position = new Vector3(90f, 310f, 495f), RespawnDelaySeconds = 35f, CampName = "West Cliffs Bandits" });
+            if (!_grid.TryGetValue(cell, out var list))
+            {
+                continue;
+            }
+
+            foreach (var point in list)
+            {
+                if (point.CurrentEntityId != 0)
+                {
+                    continue;
+                }
+
+                if (point.PendingRespawn && currentTime < point.RespawnAtTimeLong)
+                {
+                    continue;
+                }
+
+                point.PendingRespawn = false;
+
+                bool nearPlayer = false;
+                for (int i = 0; i < playerPositions.Count; i++)
+                {
+                    if (Vector3.DistanceSquared(playerPositions[i], point.Position) <= ActivationRangeSq)
+                    {
+                        nearPlayer = true;
+                        break;
+                    }
+                }
+
+                if (nearPlayer)
+                {
+                    SpawnEntityForPoint(point);
+                }
+            }
+        }
     }
 
     private void SpawnEntityForPoint(AmbientSpawnPoint point)
     {
         try
         {
-            var character = _shard.EntityMan.SpawnCharacter(point.MonsterTypeId, point.Position);
+            var character = _shard.EntityMan.SpawnCharacter(point.MonsterTypeId, point.Position, point.Orientation);
             if (character != null)
             {
                 point.CurrentEntityId = character.EntityId;
@@ -154,6 +395,7 @@ public class AmbientSpawnerService
 
         if (_spawnedEntityToPoint.TryRemove(character.EntityId, out var point))
         {
+            point.CurrentEntityId = 0;
             point.PendingRespawn = true;
             point.RespawnAtTimeLong = _shard.CurrentTimeLong + (ulong)(point.RespawnDelaySeconds * 1000f);
             Logger.Information(

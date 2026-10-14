@@ -1,18 +1,43 @@
-﻿using System;
+using System;
 using System.Numerics;
+using Aero.Gen;
+using Aero.Protocol;
+using AeroMessages.GSS.Character.Command;
+using AeroMessages.GSS.Generic;
 using GameServer;
+using GameServer.Controllers;
+using GameServer.Controllers.Character;
 using GameServer.Data;
+using GameServer.Packets;
 using GameServer.Systems.Admin;
 using GameServer.Systems.Admin.Commands;
 using GameServer.Systems.World;
 using GameServer.Test;
 using PIN.Tests.TestHelpers;
+using Serilog;
 using Xunit;
 
 namespace PIN.Tests.World;
 
 public class ZoneTransitionTests
 {
+    [Theory]
+    [InlineData(1030u, 0u, 55u)]
+    [InlineData(162u, 0u, 72u)]
+    [InlineData(1030u, 99u, 99u)]
+    [InlineData(162u, 99u, 99u)]
+    public void DirectTransition_ResolvesArrivalHubWithoutOverridingExplicitOutpost(uint zoneId, uint requested, uint expected)
+    {
+        using var shard = new FakeShard();
+        var player = new TestPlayer(shard) { CurrentZone = DataUtils.GetZone(448) };
+        ZoneBorderTransition? observed = null;
+        shard.ZoneTransitions.PlayerTransitioned += (_, transition) => observed = transition;
+
+        Assert.True(shard.ZoneTransitions.TryTransitionPlayer(player, zoneId, requested));
+        Assert.NotNull(observed);
+        Assert.Equal(expected, observed.TargetOutpostId);
+    }
+
     [Fact]
     public void ZoneTransitionService_DefaultTransitions_AreSeededCorrectly()
     {
@@ -117,5 +142,62 @@ public class ZoneTransitionTests
 
         cmd.Execute(["162"], context);
         Assert.Equal(162u, player.CurrentZone.ID);
+    }
+
+    [Fact]
+    public void Arcporter_RequestTransfer_InitiatesZoneTransition()
+    {
+        var shard = new FakeShard();
+        var player = new TestPlayer(shard);
+        player.CurrentZone = DataUtils.GetZone(448);
+        player.Status = IPlayer.PlayerStatus.Playing;
+
+        var character = new GameServer.Entities.Character.CharacterEntity(shard, 10009, null);
+        character.Player = player;
+        player.CharacterEntity = character;
+        shard.Entities[character.EntityId] = character;
+
+        var controller = new BaseController();
+        var logger = new LoggerConfiguration().CreateLogger();
+        controller.Init(player, player, shard, logger);
+
+        var packet = PackAero(new RequestTransfer { ZoneId = 1030 });
+        controller.RequestTransfer(player, player, character.EntityId, packet);
+
+        Assert.Equal(1030u, player.CurrentZone.ID);
+        Assert.Equal(IPlayer.PlayerStatus.Loading, player.Status);
+        player.NetChannels[ChannelType.Matrix].Process(default);
+        Assert.NotEmpty(player.SentPackets);
+    }
+
+    [Fact]
+    public void Arcporter_RequestLeaveZone_SendsExitZone()
+    {
+        var shard = new FakeShard();
+        var player = new TestPlayer(shard);
+        player.CurrentZone = DataUtils.GetZone(448);
+        player.Status = IPlayer.PlayerStatus.Playing;
+
+        var character = new GameServer.Entities.Character.CharacterEntity(shard, 10010, null);
+        character.Player = player;
+        player.CharacterEntity = character;
+        shard.Entities[character.EntityId] = character;
+
+        var controller = new GenericShard();
+        var logger = new LoggerConfiguration().CreateLogger();
+        controller.Init(player, player, shard, logger);
+
+        controller.RequestLeaveZone(player, player, character.EntityId, new GamePacket(default, Array.Empty<byte>()));
+
+        player.NetChannels[ChannelType.Matrix].Process(default);
+        Assert.NotEmpty(player.SentPackets);
+    }
+
+    private static GamePacket PackAero<T>(T aeroObj)
+        where T : IAero
+    {
+        var bytes = new byte[aeroObj.GetPackedSize()];
+        aeroObj.Pack(bytes);
+        return new GamePacket(default, bytes);
     }
 }

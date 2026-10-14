@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <ItemGroup>
+        <ProjectReference Include="..\WebHost.ClientApi\WebHost.ClientApi.csproj" />
         <ProjectReference Include="..\..\Lib\Shared.Common\Shared.Common.csproj" />
         <ProjectReference Include="..\..\Lib\Shared.Web\Shared.Web.csproj" />
     </ItemGroup>
@@ -12,6 +13,12 @@
       <Compile Remove="Controllers\Constraints.cs" />
       <Compile Remove="Controllers\CharacterSheet.cs" />
       <Compile Remove="Controllers\Battleframe.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="Nanoprinter\nanoprinter.html">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
 </Project>

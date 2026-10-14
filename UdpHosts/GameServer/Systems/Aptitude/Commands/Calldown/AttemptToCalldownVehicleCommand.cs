@@ -1,4 +1,5 @@
 using GameServer.Entities.Character;
+using GameServer.StaticDB;
 using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Calldown;
@@ -24,11 +25,23 @@ public class AttemptToCalldownVehicleCommand : Command, ICommand
             var typeId = request.VehicleID;
             var position = request.Position;
             var orientation = request.Rotation;
-            entityMan.SpawnVehicle(typeId, position, orientation, caller as CharacterEntity);
+            var spawned = entityMan.SpawnVehicle(typeId, position, orientation, caller as CharacterEntity);
+            if (spawned == null)
+            {
+                // AUDIT FIX: unknown vehicle -> fail the activation and keep the calldown item.
+                result.SetFail();
+                return;
+            }
+
+            context.SpawnedVehicle = spawned;
 
             if (caller is CharacterEntity character && character.Player?.Inventory != null && request.VehicleID != 0)
             {
-                character.Player.Inventory.ConsumeItemOrResource(request.VehicleID, 1);
+                var rootItem = SDBInterface.GetRootItem(request.VehicleID);
+                if (rootItem != null && rootItem.Type != 18 && rootItem.ItemSubtype != 81)
+                {
+                    character.Player.Inventory.ConsumeItemOrResource(request.VehicleID, 1);
+                }
             }
 
             result.SetPass();

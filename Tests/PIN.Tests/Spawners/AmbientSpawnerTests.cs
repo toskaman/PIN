@@ -14,6 +14,8 @@ public class AmbientSpawnerTests
     public void AmbientSpawner_InitializesAndRespawnsOnDeath()
     {
         var shard = new FakeShard();
+        var player = new TestPlayer(shard);
+        shard.Clients[1] = player;
         var spawnerService = new AmbientSpawnerService(shard, shard.EventBus);
         shard.Spawners = spawnerService;
 

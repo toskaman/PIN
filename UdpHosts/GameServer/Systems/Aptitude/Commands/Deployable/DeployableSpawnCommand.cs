@@ -1,4 +1,5 @@
 using System.Numerics;
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.customdata;
 
 namespace GameServer.Systems.Aptitude.Commands.Deployable;
@@ -16,13 +17,20 @@ public class DeployableSpawnCommand : Command, ICommand
     public override void Execute(Context context, ref CommandResult result)
     {
         var target = context.Self;
-        var position = target.Position;
+
+        // AUDIT: from a projectile impact (Supply Station, SIN Beacon, Remote Explosive... are thrown) the deployable
+        // appears where the projectile landed, not at the thrower
+        var position = context.ExecutionHint == ExecutionHint.Projectile ? context.InitPosition : target.Position;
         var orientation = Quaternion.Identity;
 
-        if (Params.DeployableTypeId != null && Params.DeployableTypeId != 0)
+        // AUDIT: the type is server-only (27 of 356 in the aptgss dump); the others come from the evidence-based
+        // reconstruction (research/audit/DEPLOYABLE_SPAWN.md)
+        uint reconstructed = Params.DeployableTypeId is null or 0 ? StaticDB.DeployableSpawnParams.TypeFor(Params.Id) : 0;
+        if ((Params.DeployableTypeId != null && Params.DeployableTypeId != 0) || reconstructed != 0)
         {
-            var typeId = (uint)Params.DeployableTypeId;
-            var entity = context.Shard.EntityMan.SpawnDeployable(typeId, position, orientation);
+            var typeId = reconstructed != 0 ? reconstructed : (uint)Params.DeployableTypeId!;
+            var owner = (context.Initiator as CharacterEntity) ?? (context.Self as CharacterEntity);
+            var entity = context.Shard.EntityMan.SpawnDeployable(typeId, position, orientation, owner, true);
 
             if (entity == null)
             {
@@ -41,7 +49,7 @@ public class DeployableSpawnCommand : Command, ICommand
         }
         else
         {
-            Logger.Warning("Don't know which deployable to spawn in {Command} {CommandId}", nameof(DeployableSpawnCommand), Params.Id);
+            Logger.Debug("Don't know which deployable to spawn in {Command} {CommandId}", nameof(DeployableSpawnCommand), Params.Id);
             result.SetPass();
             return;
         }

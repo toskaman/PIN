@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Serilog;
 
 namespace GameServer.Systems.Aptitude;
@@ -45,7 +46,10 @@ public class AptitudeTargets : IEnumerable<IAptitudeTarget>
 
     public IEnumerator<IAptitudeTarget> GetEnumerator()
     {
-        return _targets.GetEnumerator();
+        // AUDIT FIX: enumerate a snapshot. Effect apply chains frequently share this target list (PassTargets) and
+        // push/pop/clear it while an outer command is still iterating it, which threw
+        // "Collection was modified" (runtime audit: ImpactApplyEffectCommand, abilities 34952 & co).
+        return _targets.ToArray().AsEnumerable().GetEnumerator();
     }
 
     public void Push(IAptitudeTarget target)

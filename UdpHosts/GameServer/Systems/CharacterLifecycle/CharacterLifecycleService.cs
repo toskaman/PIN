@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
@@ -98,6 +99,8 @@ public class CharacterLifecycleService
 
         target.SetCharacterState(CharacterStateData.CharacterStatus.Living, target.Shard.CurrentTime);
         target.SetCurrentHealth(int.Min(target.CurrentHealth + (target.MaxHealth.Value / 4), target.MaxHealth.Value));
+        target.SetRespawnTimes(null);
+        target.SetPermissionFlag(AeroMessages.GSS.Character.Controller.PermissionFlagsData.CharacterPermissionFlags.respawn_input, false);
 
         if (reviver != null)
         {
@@ -171,6 +174,7 @@ public class CharacterLifecycleService
         tracker.State = CharacterLifecycleState.Bleedout;
         tracker.BleedoutStartTime = character.Shard.CurrentTimeLong;
 
+        character.DismountVehicle(notifyClient: true);
         character.SetCharacterState(CharacterStateData.CharacterStatus.Incapacitated, character.Shard.CurrentTime);
 
         Logger.Information("{Name} entered bleedout", character);
@@ -192,10 +196,33 @@ public class CharacterLifecycleService
         tracker.State = CharacterLifecycleState.Dead;
         tracker.DeadStartTime = character.Shard.CurrentTimeLong;
 
+        character.DismountVehicle(notifyClient: true);
         character.SetCharacterState(CharacterStateData.CharacterStatus.Dead, character.Shard.CurrentTime);
         character.Alive = false;
 
+        if (character.IsShooting)
+        {
+            var fired = character.Character_CombatView?.WeaponBurstFiredProp ?? character.Shard.CurrentTime;
+            character.SetFireEnd(Math.Max(character.Shard.CurrentTime, fired));
+            character.Shard.EntityMan?.FlushChanges(character);
+        }
+
+        character.ClearAllActiveEffects();
+
         Logger.Information("{Name} died", character);
+
+        // PIN RECONSTRUCTION (BUG-0078): classic 0.7/0.8 wore crafted gear down on death, drawing
+        // against each item's finite repair pool. This is what made resource gathering a permanent
+        // part of the economy rather than a one-off.
+        if (character.Player != null)
+        {
+            var worn = Fabrication.ClassicFabrication.ApplyDeathWear(character.Player.CharacterId);
+            if (worn > 0)
+            {
+                Logger.Debug("Applied classic death wear to {Count} crafted items for {Name}", worn, character);
+            }
+        }
+
         _eventBus.Publish(new CharacterDiedEvent(character));
     }
 

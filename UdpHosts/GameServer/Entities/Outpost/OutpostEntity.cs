@@ -15,12 +15,15 @@ public sealed class OutpostEntity : BaseEntity
     public OutpostEntity(IShard shard, ulong eid, StaticDB.Records.customdata.Outpost record)
         : base(shard, eid)
     {
+        Outpost = record;
         AeroEntityId = new EntityId() { Backing = EntityId, ControllerId = Controller.Outpost };
         Scoping = new ScopingComponent() { Global = true };
         InitFields(record);
         InitViews(record);
         AddSpawnPoints(record);
     }
+
+    public StaticDB.Records.customdata.Outpost Outpost { get; private set; }
 
     public ObserverView Outpost_ObserverView { get; set; }
 

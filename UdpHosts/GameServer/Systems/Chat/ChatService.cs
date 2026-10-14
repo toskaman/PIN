@@ -22,12 +22,12 @@ public class ChatService
         ChatChannel.Yell,
     ];
 
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly EventBus _eventBus;
     private readonly ChatCommandService _commandService;
     private readonly ILogger _logger;
 
-    public ChatService(Shard shard, EventBus eventBus)
+    public ChatService(IShard shard, EventBus eventBus)
     {
         _shard = shard;
         _eventBus = eventBus;
@@ -39,9 +39,19 @@ public class ChatService
 
     public void CharacterPerformTextChat(INetworkClient client, IEntity entity, PerformTextChat query)
     {
-        if (query.Message.Length == 0 || query.AlternateData.AlternateType != ChatMessageAlternateData.ChatMessageAlternateType.NONE)
+        bool allowedAltType = query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.NONE ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.SquadInviteForward ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.SquadRequestInvite ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.QuickChatMessage ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.GroupWaypoint ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.LootCollected ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.ChatDuelResult ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.ChatUnlockedAchievement ||
+                              query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.FriendRequestOrRemove;
+
+        if (!allowedAltType || (string.IsNullOrEmpty(query.Message) && query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.NONE))
         {
-            // TODO: AlternateType messages
+            // Dropped unhandled AlternateType or empty message
             return;
         }
 
@@ -53,13 +63,19 @@ public class ChatService
             _commandService.ExecuteCommand(trimmed[1..], ((CharacterEntity)entity).Player);
             _logger.Information("Chat Command Executed: {message}", query.Message);
         }
+        else if (queryChannel == ChatChannel.Say)
+        {
+            // QA 2026-10-06 (19.2 / 42.5): local chat reaches only the players who can see the speaker, i.e. those
+            // inside the speaker's observer scope range. Retail radius unknown: see research/APPROXIMATION_REGISTER.md.
+            SendToRange(query.Message, queryChannel, entity, entity.GetScopeRange(), query.AlternateData);
+        }
         else if (PublicBroadcastChannels.Contains(queryChannel))
         {
-            SendToAll(query.Message, queryChannel, entity);
+            SendToAll(query.Message, queryChannel, entity, query.AlternateData);
         }
         else if (queryChannel == ChatChannel.Admin)
         {
-            _shard.Admin.ExecuteCommand(query.Message, ((CharacterEntity)entity).Player);
+            _shard.Admin.ExecuteChatCommand(query.Message, ((CharacterEntity)entity).Player);
         }
         else if (queryChannel == ChatChannel.Whisper)
         {
@@ -67,11 +83,11 @@ public class ChatService
         }
         else if (queryChannel == ChatChannel.Army || queryChannel == ChatChannel.Officer)
         {
-            SendToArmy(query.Message, queryChannel, (CharacterEntity)entity);
+            SendToArmy(query.Message, queryChannel, (CharacterEntity)entity, query.AlternateData);
         }
         else if (queryChannel == ChatChannel.Squad || queryChannel == ChatChannel.Platoon)
         {
-            SendToSquad(query.Message, queryChannel, (CharacterEntity)entity);
+            SendToSquad(query.Message, queryChannel, (CharacterEntity)entity, query.AlternateData);
         }
         else
         {
@@ -83,12 +99,39 @@ public class ChatService
     public void SendToPlayer(string message, ChatChannel channel, INetworkClient player)
     {
         var response = PrepareSingleMessage(message, channel, null);
-        player.NetChannels[ChannelType.UnreliableGss].SendMessage(response, _shard.InstanceId);
+        player.NetChannels[ChannelType.UnreliableGss].SendMessage(response, player.AssignedShard?.InstanceId ?? _shard.InstanceId);
     }
 
-    public void SendToAll(string message, ChatChannel channel, IEntity sender)
+    public void SendSquadInvite(string inviterName, INetworkClient targetClient)
     {
-        var response = PrepareSingleMessage(message, channel, sender);
+        var response = new ChatMessageList()
+        {
+            Messages =
+            [
+                new()
+                {
+                    SenderId = new EntityId() { Backing = _shard.InstanceId },
+                    SenderName = "Server",
+                    Message = "",
+                    Channel = (byte)ChatChannel.Whisper,
+                    ChatIconFlags = 1,
+                    AltData = new()
+                    {
+                        AlternateType = ChatMessageAlternateData.ChatMessageAlternateType.SquadInviteForward,
+                        HaveAltData = 1,
+                        AltData_SquadInviteForward = new ChatAltData_SquadInviteForward { SIF_Name = inviterName }
+                    },
+                    HaveAltEntity = 0,
+                    HaveAltString = 0,
+                },
+            ],
+        };
+        targetClient.NetChannels[ChannelType.ReliableGss].SendMessage(response, targetClient.AssignedShard?.InstanceId ?? _shard.InstanceId);
+    }
+
+    public void SendToAll(string message, ChatChannel channel, IEntity sender, ChatMessageAlternateData? altData = null)
+    {
+        var response = PrepareSingleMessage(message, channel, sender, altData);
         foreach (var client in _shard.Clients.Values)
         {
             if (client.Status.Equals(IPlayer.PlayerStatus.Playing))
@@ -98,12 +141,33 @@ public class ChatService
         }
     }
 
+    public void SendToRange(string message, ChatChannel channel, IEntity sender, float radius, ChatMessageAlternateData? altData = null)
+    {
+        var response = PrepareSingleMessage(message, channel, sender, altData);
+        var origin = sender.Position;
+        var radiusSq = radius * radius;
+        foreach (var client in _shard.Clients.Values)
+        {
+            if (!client.Status.Equals(IPlayer.PlayerStatus.Playing) || client.CharacterEntity == null)
+            {
+                continue;
+            }
+
+            if (client.CharacterEntity != sender && System.Numerics.Vector3.DistanceSquared(client.CharacterEntity.Position, origin) > radiusSq)
+            {
+                continue;
+            }
+
+            client.NetChannels[ChannelType.UnreliableGss].SendMessage(response, _shard.InstanceId);
+        }
+    }
+
     public string GetCommandList()
     {
         return _commandService.GetCommandList();
     }
 
-    private ChatMessageList PrepareSingleMessage(string message, ChatChannel channel, IEntity sender)
+    private ChatMessageList PrepareSingleMessage(string message, ChatChannel channel, IEntity sender, ChatMessageAlternateData? altData = null)
     {
         var senderId = sender != null ? sender.AeroEntityId : new EntityId() { Backing = _shard.InstanceId };
         var senderName = sender != null ? ((CharacterEntity)sender).StaticInfo.DisplayName : "Server";
@@ -120,7 +184,7 @@ public class ChatService
                     Message = message,
                     Channel = (byte)channel,
                     ChatIconFlags = chatIconFlags,
-                    AltData = new()
+                    AltData = altData ?? new()
                     {
                         AlternateType = ChatMessageAlternateData.ChatMessageAlternateType.NONE,
                         HaveAltData = 0,
@@ -163,7 +227,7 @@ public class ChatService
         var body = rawMessage[(spaceIdx + 1)..].Trim();
 
         INetworkPlayer targetPlayer = null;
-        foreach (var client in _shard.Clients.Values)
+        foreach (var client in _shard.GlobalClients)
         {
             if (client.CharacterEntity != null &&
                 string.Equals(client.CharacterEntity.StaticInfo.DisplayName, targetName, StringComparison.OrdinalIgnoreCase))
@@ -181,7 +245,7 @@ public class ChatService
 
         // Send to target
         var toTarget = PrepareSingleMessage(body, ChatChannel.Whisper, sender);
-        targetPlayer.NetChannels[ChannelType.UnreliableGss].SendMessage(toTarget, _shard.InstanceId);
+        targetPlayer.NetChannels[ChannelType.UnreliableGss].SendMessage(toTarget, targetPlayer.AssignedShard?.InstanceId ?? _shard.InstanceId);
 
         // Echo to sender
         var echo = PrepareSingleMessage($"[To {targetName}] {body}", ChatChannel.Whisper, null);
@@ -191,7 +255,7 @@ public class ChatService
     // ─── Army / Officer ───────────────────────────────────────────────────────
 
     /// <summary>Relay message to all players sharing the same army GUID.</summary>
-    private void SendToArmy(string message, ChatChannel channel, CharacterEntity sender)
+    private void SendToArmy(string message, ChatChannel channel, CharacterEntity sender, ChatMessageAlternateData? altData = null)
     {
         var senderArmyGuid = sender.ArmyGUID;
         if (senderArmyGuid == 0)
@@ -206,8 +270,8 @@ public class ChatService
             return;
         }
 
-        var packet = PrepareSingleMessage(message, channel, sender);
-        foreach (var client in _shard.Clients.Values)
+        var packet = PrepareSingleMessage(message, channel, sender, altData);
+        foreach (var client in _shard.GlobalClients)
         {
             if (client.Status != IPlayer.PlayerStatus.Playing)
             {
@@ -224,14 +288,14 @@ public class ChatService
                 continue;
             }
 
-            client.NetChannels[ChannelType.UnreliableGss].SendMessage(packet, _shard.InstanceId);
+            client.NetChannels[ChannelType.UnreliableGss].SendMessage(packet, client.AssignedShard?.InstanceId ?? _shard.InstanceId);
         }
     }
 
     // ─── Squad / Platoon ──────────────────────────────────────────────────────
 
     /// <summary>Relay message to all players in the same squad (SquadId on CharacterEntity).</summary>
-    private void SendToSquad(string message, ChatChannel channel, CharacterEntity sender)
+    private void SendToSquad(string message, ChatChannel channel, CharacterEntity sender, ChatMessageAlternateData? altData = null)
     {
         var squadId = sender.SquadId;
         if (squadId == 0)
@@ -240,8 +304,8 @@ public class ChatService
             return;
         }
 
-        var packet = PrepareSingleMessage(message, channel, sender);
-        foreach (var client in _shard.Clients.Values)
+        var packet = PrepareSingleMessage(message, channel, sender, altData);
+        foreach (var client in _shard.GlobalClients)
         {
             if (client.Status != IPlayer.PlayerStatus.Playing)
             {
@@ -253,7 +317,7 @@ public class ChatService
                 continue;
             }
 
-            client.NetChannels[ChannelType.UnreliableGss].SendMessage(packet, _shard.InstanceId);
+            client.NetChannels[ChannelType.UnreliableGss].SendMessage(packet, client.AssignedShard?.InstanceId ?? _shard.InstanceId);
         }
     }
 }

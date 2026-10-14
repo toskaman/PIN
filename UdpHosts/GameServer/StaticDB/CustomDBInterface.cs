@@ -3,6 +3,7 @@ using GameServer.StaticDB.Records.customdata.Encounters;
 namespace GameServer.StaticDB;
 
 using System.Collections.Generic;
+using System.Linq;
 using Records.customdata;
 
 public class CustomDBInterface
@@ -158,6 +159,14 @@ public class CustomDBInterface
     private static Dictionary<uint, Dictionary<uint, Outpost>> _outpost;
     private static Dictionary<uint, Dictionary<uint, MeldingRepulsorDef>> _meldingRepulsor;
     private static Dictionary<uint, Dictionary<uint, LgvRaceDef>> _lgvRace;
+    private static Dictionary<uint, Dictionary<uint, GliderChallengeDef>> _gliderChallenge;
+    private static Dictionary<uint, GliderChallengeDef> _gliderChallengeByRegistrar;
+    private static Dictionary<uint, GliderChallengeDef> _gliderChallengeByMission;
+
+    static CustomDBInterface()
+    {
+        Init();
+    }
 
     public static void Init()
     {
@@ -314,6 +323,13 @@ public class CustomDBInterface
         _outpost = loader.LoadOutpost();
         _meldingRepulsor = loader.LoadMeldingRepulsor();
         _lgvRace = loader.LoadLgvRace();
+        _gliderChallenge = loader.LoadGliderChallenge();
+        _gliderChallengeByRegistrar = _gliderChallenge?.Values
+            .SelectMany(d => d.Values)
+            .ToDictionary(g => g.RegistrarDeployableId, g => g) ?? [];
+        _gliderChallengeByMission = _gliderChallenge?.Values
+            .SelectMany(d => d.Values)
+            .ToDictionary(g => g.MissionId, g => g) ?? [];
     }
 
     // aptgss
@@ -462,9 +478,13 @@ public class CustomDBInterface
     public static UnpackItemCommandDef GetUnpackItemCommandDef(uint id) => _unpackItemCommandDef.GetValueOrDefault(id);
 
     // custom
-    public static Dictionary<uint, Deployable> GetZoneDeployables(uint zoneId) => _deployable.GetValueOrDefault(zoneId) ?? [];
-    public static Dictionary<uint, Melding> GetZoneMeldings(uint zoneId) => _melding.GetValueOrDefault(zoneId) ?? [];
-    public static Dictionary<uint, Outpost> GetZoneOutposts(uint zoneId) => _outpost.GetValueOrDefault(zoneId) ?? [];
-    public static Dictionary<uint, MeldingRepulsorDef> GetZoneMeldingRepulsors(uint zoneId) => _meldingRepulsor.GetValueOrDefault(zoneId) ?? [];
-    public static Dictionary<uint, LgvRaceDef> GetZoneLgvRaces(uint zoneId) => _lgvRace.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, Deployable> GetZoneDeployables(uint zoneId) => _deployable?.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, Melding> GetZoneMeldings(uint zoneId) => _melding?.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, Outpost> GetZoneOutposts(uint zoneId) => _outpost?.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, MeldingRepulsorDef> GetZoneMeldingRepulsors(uint zoneId) => _meldingRepulsor?.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, LgvRaceDef> GetZoneLgvRaces(uint zoneId) => _lgvRace?.GetValueOrDefault(zoneId) ?? [];
+    public static Dictionary<uint, GliderChallengeDef> GetZoneGliderChallenges(uint zoneId) => _gliderChallenge?.GetValueOrDefault(zoneId) ?? [];
+    public static GliderChallengeDef GetGliderChallengeByRegistrar(uint deployableId) =>
+        _gliderChallengeByRegistrar?.GetValueOrDefault(deployableId) ?? GliderChallengeDef.GetBuiltin(deployableId);
+    public static GliderChallengeDef GetGliderChallengeByMission(uint missionId) => _gliderChallengeByMission?.GetValueOrDefault(missionId);
 }

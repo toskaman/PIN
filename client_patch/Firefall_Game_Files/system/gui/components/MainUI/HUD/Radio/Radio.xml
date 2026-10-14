@@ -1,0 +1,93 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<Component xmlns="http://www.red5studios.com/"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.red5studios.com/ ../../../../schemas/component.xsd">
+	<Info
+		title="Radio"
+		author="Red 5 Studios"
+		description="Displays incoming messages from NPCs"
+		url="http://www.red5studios.com/"
+		uiVersion="1000"
+	/>
+
+	<Events>
+		<Event name="ON_COMPONENT_LOAD"				bind="OnComponentLoad"/>
+		<Event name="ON_RADIO_UPDATE"				bind="OnRadioUpdate"/>
+		<Event name="MY_FULLPANEL_EVENT"			bind="OnFullscreenEvent"/>
+	</Events>
+
+	<Textures>
+		<Texture name="radio_pieces" src="./radio_effects.dds" premultiplied="false" minScale="1">
+			<Region name="radio_backdrop" top="0" bottom="121" left="115" right="236" />
+			<Region name="radio_digital_noise" top="126" bottom="237" left="120" right="231" />
+			<Region name="radio_digital_noise_flip" top="237" bottom="126" left="231" right="120" />
+			<Region name="radio_static_tall" top="1" bottom="517" left="1" right="112" />
+			<Region name="radio_static_short" top="1" bottom="259" left="1" right="112" />
+		</Texture>
+		<Texture name="radio" src="./radio.dds" premultiplied="true">
+			<Region name="portrait_frame_right" top="0" bottom="168" left="0" right="42"/>
+			<Region name="portrait_frame_left" top="0" bottom="168" right="0" left="42"/>
+			<Region name="strips_end" top="44" bottom="84" left="44" right="86"/>
+			<Region name="strips_start" top="0" bottom="40" left="44" right="86"/>
+			<Region name="strips_wrap" top="88" bottom="128" left="45" right="75"/>
+		</Texture>
+		<RenderTarget name="portraitTex" width="256" height="256">
+			<Region name="mirrored" left="256" right="0" top="0" bottom="256"/>
+		</RenderTarget>
+	</Textures>
+
+	<!--
+	<Styles>
+
+	</Styles>
+
+	<BluePrints>
+
+	</BluePrints>
+	-->
+
+	<Frames>
+		<TextureFrame name="PortraitTexture" target="portraitTex">
+			<Children>
+				<Group dimensions="center-x:50%; center-y:50%; height:100%; width:100%" >
+					<Group id="Audio_Only" dimensions="dock:fill" style="visible:false;">
+						<StillArt dimensions="dock:fill" style="texture:colors; region:white; tint:202040"/>
+						<StillArt dimensions="dock:fill" style="texture:gradients; region:white_down_add; tint:202040"/>
+						<Text dimensions="center-x:50%; width:66%; height:100%" style="valign:center; halign:center; font:Wide_18B;" key="SOUND_ONLY"/>
+					</Group>
+					<Icon id="Portrait_Art" dimensions="center-x:50%; center-y:50%; width:100%; height:100%"/>
+				</Group>
+			</Children>
+		</TextureFrame>
+
+		<PanelFrame name="PortraitFrame" dimensions="left:63%-6t; width:11t; top:7; height:11%" permanent="true" visible="false" noclick="true" depth="10"><!-- PanelLayer1 -->
+			<Children>
+				<Group id="Portrait_Group" dimensions="dock:fill">
+					<StillArt dimensions="left:-5; right:100%+5; top:-5; bottom:100%+5" class="untinted" style="texture:radio_pieces; region:radio_backdrop"/>
+					<StillArt id="Portrait" dimensions="dock:fill" style="texture:portraitTex;"/>
+					<Text id="Name" dimensions="width:90%; center-x:50%; bottom:97%-4; height:50%" style="font:Demi_8; halign:center; valign:bottom; clip:false; wrap:true"/>
+					
+					<Group dimensions="dock:fill" style="clip-children:true">
+						<StillArt id="Tint" dimensions="dock:fill" style="alpha:0.10; texture:colors; region:white; tint:#29e3ff"/>
+						<StillArt id="DigitalNoise" dimensions="dock:fill" style="alpha:0; texture:radio_pieces; region:radio_digital_noise"/>
+						<StillArt id="DigitalNoiseFlip" dimensions="dock:fill" style="alpha:0; texture:radio_pieces; region:radio_digital_noise_flip"/>
+						<StillArt id="Static" dimensions="top:0; height:200; left:0; width:100%" class="untinted" style="alpha:0.15; texture:radio_pieces; region:radio_static_short"/>
+						<StillArt id="Static2" dimensions="top:0; height:520; left:0; width:100%" class="untinted" style="alpha:0.1; texture:radio_pieces; region:radio_static_tall"/>
+					</Group>
+				</Group>
+			</Children>
+		</PanelFrame>
+
+		<PanelFrame name="SubtitleFrame" dimensions="center-x:50%-6t; width:25%; top:7; height:11%" permanent="true" visible="false" noclick="true" depth="10"><!-- PanelLayer1 -->
+			<Children>
+				<Group id="subtitle_group" dimensions="dock:fill" style="alpha:0">
+					<StillArt id="subtitle_plate" dimensions="dock:fill" style="texture:colors; region:white; tint:#000000; alpha:0.5; shadow:1"/>
+					<Text id="subtitle_text_name" dimensions="dock:fill" style="font:Demi_10; halign:left; valign:top; clip:false; wrap:true;; color:#dea929; padding:4;"/>
+					<Text id="subtitle_text" dimensions="dock:fill" style="font:UbuntuMediumItalic_10; halign:left; valign:top; clip:false; wrap:true; padding:4;"/>
+				</Group>
+			</Children>
+		</PanelFrame>
+	</Frames>
+
+</Component>

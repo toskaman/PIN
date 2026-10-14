@@ -1,6 +1,4 @@
-﻿using System.Net.Http;
-using System.Text;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 
 namespace WebHost.InGameApi.Controllers;
 
@@ -9,14 +7,12 @@ namespace WebHost.InGameApi.Controllers;
 public class LoginAlertsController : ControllerBase
 {
     [HttpGet]
-    public HttpResponseMessage GetLoginAlerts()
+    public ContentResult GetLoginAlerts()
     {
-        return new HttpResponseMessage
-               {
-                   Content = new StringContent(@"<!DOCTYPE html>
+        return Content(@"<!DOCTYPE html>
 <html>
 <head>
-<meta charset=""utf - 8"" />
+<meta charset=""utf-8"" />
 <title>InGame</title>
 <link href = ""/assets/in-game/application-e6b9c1f0e3d1ae901d00a2626efed74a.css"" media=""screen"" rel=""stylesheet"" type=""text/css"" />
 
@@ -28,8 +24,6 @@ public class LoginAlertsController : ControllerBase
 
 </body>
 </html>",
-                                               Encoding.UTF8, 
-                                               "text/html")
-               };
+                                               "text/html; charset=utf-8");
     }
 }

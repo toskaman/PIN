@@ -1,4 +1,4 @@
-namespace GameServer.StaticDB;
+﻿namespace GameServer.StaticDB;
 
 using System.Collections.Generic;
 using Records.apt;
@@ -25,13 +25,16 @@ public interface ISDBLoader
     List<FactionRelations> LoadFactionRelations();
     Dictionary<uint, List<FactionReputations>> LoadFactionReputations();
     Dictionary<uint, Monster> LoadMonster();
+    Dictionary<byte, MonsterScaling> LoadMonsterScaling();
     Dictionary<uint, Turret> LoadTurret();
+    Dictionary<uint, TurretWeapon> LoadTurretWeapon();
     Dictionary<uint, PoseType> LoadPoseType();
     Dictionary<uint, CharInfo> LoadCharInfo();
     Dictionary<byte, DamageType> LoadDamageType();
     Dictionary<byte, DamageResponse> LoadDamageResponse();
     Dictionary<uint, DamageResponseDamageType> LoadDamageResponseDamageType();
     Dictionary<uint, TinyObject> LoadTinyObject();
+    Dictionary<uint, XPRewardType> LoadXPRewardType();
 
     // dbencounterdata
     Dictionary<uint, MapMarkerInfo> LoadMapMarkerInfo();
@@ -63,7 +66,11 @@ public interface ISDBLoader
     Dictionary<uint, LevelBand> LoadLevelBand();
     Dictionary<uint, ResourceNodeBeacon> LoadResourceNodeBeacon();
     Dictionary<KeyValuePair<uint, uint>, LevelCategoryScalars> LoadLevelCategoryScalars();
+    Dictionary<KeyValuePair<uint, uint>, LevelItemAttributes> LoadLevelItemAttributes();
     Dictionary<uint, FrameProgressionLevel> LoadFrameProgressionLevel();
+    Dictionary<uint, PerkModule> LoadPerkModules() => new();
+    Dictionary<uint, PerkPointCategory> LoadPerkPointCategories() => new();
+    Dictionary<uint, LoadoutSlot> LoadLoadoutSlots() => new();
     Dictionary<uint, Blueprints> LoadBlueprints();
     Dictionary<uint, List<Blueprint_Items>> LoadBlueprintItems();
     Dictionary<uint, List<BattleframeVisuals>> LoadBattleframeVisuals();
@@ -74,9 +81,14 @@ public interface ISDBLoader
     Dictionary<KeyValuePair<uint, uint>, VendorTokenKeyItems> LoadVendorTokenKeyItems();
     Dictionary<KeyValuePair<uint, uint>, List<VendorTokenLootTables>> LoadVendorTokenLootTables();
     Dictionary<KeyValuePair<uint, uint>, List<VendorTokenDisplayItems>> LoadVendorTokenDisplayItems();
+    Dictionary<uint, List<ItemModuleSlots>> LoadItemModuleSlots();
+    Dictionary<uint, ItemModule> LoadItemModules();
+    Dictionary<uint, ItemModuleType> LoadItemModuleTypes();
 
     // dbzonemetadata
     Dictionary<uint, ZoneRecord> LoadZoneRecord();
+    Dictionary<uint, ResourceNodeType> LoadResourceNodeType();
+    Dictionary<uint, List<ResourceNodeTypeResource>> LoadResourceNodeTypeResource();
 
     // apt
     Dictionary<uint, BaseCommandDef> LoadBaseCommandDef();
@@ -299,4 +311,6 @@ public interface ISDBLoader
     Dictionary<uint, List<TinkerPlansInputSubtypes>> LoadTinkerPlansInputSubtypes();
     Dictionary<uint, List<TinkerPlansOutputItemArrays>> LoadTinkerPlansOutputItemArrays();
     Dictionary<uint, TinkerTools> LoadTinkerTools();
+
+    void ReleaseRawSdb();
 }

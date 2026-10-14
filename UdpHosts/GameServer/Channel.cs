@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -15,6 +15,14 @@ using Shared.Udp;
 
 namespace GameServer;
 
+public class PendingReliablePacket
+{
+    public ushort SequenceNumber;
+    public Memory<byte> Data;
+    public DateTime SentTime;
+    public int ResendCount;
+}
+
 public class Channel
 {
     private const int _protocolHeaderSize = 80; // UDP + IP
@@ -30,6 +38,8 @@ public class Channel
     private readonly ConcurrentQueue<GamePacket> _incomingPackets;
     private readonly ConcurrentQueue<Memory<byte>> _outgoingPackets;
     private readonly SortedDictionary<ushort, GamePacket> _incomingSplitMessagePackets;
+    private readonly HashSet<ushort> _processedSequenceNumbers;
+    private readonly ConcurrentDictionary<ushort, PendingReliablePacket> _unackedPackets;
 
     private Channel(ChannelType channelType, bool isSequenced, bool isReliable,  bool isGSS, INetworkClient networkClient, ILogger logger, GssVersion gssProtocolVersion, MatrixVersion matrixProtocolVersion)
     {
@@ -47,6 +57,8 @@ public class Channel
         _incomingPackets = new ConcurrentQueue<GamePacket>();
         _outgoingPackets = new ConcurrentQueue<Memory<byte>>();
         _incomingSplitMessagePackets = [];
+        _processedSequenceNumbers = new HashSet<ushort>();
+        _unackedPackets = new ConcurrentDictionary<ushort, PendingReliablePacket>();
     }
 
     public delegate void PacketAvailableDelegate(GamePacket packet);
@@ -75,6 +87,26 @@ public class Channel
                };
     }
 
+    public void ResetState()
+    {
+        CurrentSequenceNumber = 1;
+        LastAck = 0;
+        InSplitMode = false;
+        _incomingSplitMessagePackets.Clear();
+        _processedSequenceNumbers.Clear();
+        _unackedPackets.Clear();
+    }
+
+    public void HandleAck(ushort sequenceNumber)
+    {
+        // Evict acknowledged sequence numbers and any preceding ones that might have been skipped
+        var keysToRemove = _unackedPackets.Keys.Where(k => (ushort)(sequenceNumber - k) < 32768).ToList();
+        foreach (var k in keysToRemove)
+        {
+            _unackedPackets.TryRemove(k, out _);
+        }
+    }
+
     public void HandlePacket(GamePacket packet)
     {
         _incomingPackets.Enqueue(packet);
@@ -82,6 +114,49 @@ public class Channel
 
     public void Process(CancellationToken ct)
     {
+        // Handle retransmissions
+        if (IsReliable)
+        {
+            var now = DateTime.Now;
+            foreach (var kvp in _unackedPackets)
+            {
+                var pending = kvp.Value;
+                if ((now - pending.SentTime).TotalMilliseconds > 250) // RTO
+                {
+                    if (pending.ResendCount < 3)
+                    {
+                        pending.ResendCount++;
+                    }
+                    pending.SentTime = now;
+                    
+                    var oldData = pending.Data.ToArray();
+                    var xorIndex = pending.ResendCount - 1;
+                    if (xorIndex >= 0)
+                    {
+                        for (int i = 0; i < oldData.Length - 4; i++) // Don't XOR header
+                        {
+                            oldData[i + 4] ^= _xorByte[xorIndex];
+                        }
+                    }
+                    
+                    // Increment resend count in header
+                    var headerBytes = oldData.AsSpan(0, 2);
+                    var oldHeader = new GamePacketHeader(Utils.SimpleFixEndianness(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(headerBytes)));
+                    var newHeader = new GamePacketHeader(oldHeader.Channel, (byte)pending.ResendCount, oldHeader.IsSplit, oldHeader.Length);
+                    Serializer.WritePrimitive(Utils.SimpleFixEndianness(newHeader.PacketHeader)).CopyTo(oldData);
+
+                    if (IsGSS)
+                    {
+                        _client.SequencedMessages.Enqueue(new Memory<byte>(oldData));
+                    }
+                    else
+                    {
+                        _outgoingPackets.Enqueue(new Memory<byte>(oldData));
+                    }
+                }
+            }
+        }
+
         while (_outgoingPackets.TryDequeue(out var qi))
         {
             _client.Send(qi);
@@ -102,7 +177,6 @@ public class Channel
                 sequenceNumber = Utils.SimpleFixEndianness(packet.Read<ushort>());
             }
 
-            // TODO: Verify if resent message handling works and resolve any issues
             if (packet.Header.ResendCount > 0)
             {
                 var xorIndex = packet.Header.ResendCount - 1;
@@ -154,13 +228,30 @@ public class Channel
             }
             else
             {
-                if (IsReliable && (sequenceNumber > LastAck || (sequenceNumber < 0xff && LastAck > 0xff00)))
+                if (IsReliable)
                 {
-                    _client.SendAck(Type, sequenceNumber, packet.Received);
-                    LastAck = sequenceNumber;
+                    if (_processedSequenceNumbers.Add(sequenceNumber))
+                    {
+                        // Clean up old sequence numbers to prevent memory leak
+                        if (_processedSequenceNumbers.Count > 1024)
+                        {
+                            var oldSeqNum = unchecked((ushort)(sequenceNumber - 1024));
+                            _processedSequenceNumbers.Remove(oldSeqNum);
+                        }
+                        
+                        _client.SendAck(Type, sequenceNumber, packet.Received);
+                        PacketAvailable?.Invoke(packet);
+                    }
+                    else
+                    {
+                        // Duplicate or retransmitted packet: resend ACK so client clears its send queue, but do NOT invoke PacketAvailable again
+                        _client.SendAck(Type, sequenceNumber, packet.Received);
+                    }
                 }
-
-                PacketAvailable?.Invoke(packet);
+                else
+                {
+                    PacketAvailable?.Invoke(packet);
+                }
             }
 
             LastActivity = DateTime.Now;
@@ -190,6 +281,7 @@ public class Channel
         }
 
         // Generate and send
+        Systems.TestDrive.TestDriveWire.OutboundView(_client, Type, "changes", view, typeof(TViewOrController).Name, entityId);
         view.SerializeChangesToMemory(out var packetMemory);
         return SendPacketMemory(entityId, 1, typecode, ref packetMemory);
     }
@@ -267,6 +359,7 @@ public class Channel
         }
 
         // Generate and send
+        Systems.TestDrive.TestDriveWire.OutboundView(_client, Type, "keyframe", view, typeof(TView).Name, entityId);
         view.SerializeToMemory(out var packetMemory);
         return SendPacketMemory(entityId, 3, wireTypecode, ref packetMemory);
     }
@@ -304,6 +397,7 @@ public class Channel
         }
 
         // Generate and send
+        Systems.TestDrive.TestDriveWire.OutboundView(_client, Type, "scope_out", null, typeof(TView).Name, entityId);
         var messageData = new Memory<byte>([]);
         return SendPacketMemory(entityId, 6, wireTypecode, ref messageData);
     }
@@ -312,6 +406,13 @@ public class Channel
     {
         var messageData = new Memory<byte>([]);
         return SendPacketMemory(entityId, 6, wireTypecode, ref messageData);
+    }
+
+    public bool SendControllerRemoveByTypecode(ulong entityId, byte wireTypecode, ulong playerId)
+    {
+        var messageData = new Memory<byte>(new byte[8]);
+        Serializer.WritePrimitive(playerId).CopyTo(messageData);
+        return SendPacketMemory(entityId, 5, wireTypecode, ref messageData);
     }
 
     /// <summary>
@@ -348,6 +449,7 @@ public class Channel
         }
 
         // Generate and send
+        Systems.TestDrive.TestDriveWire.OutboundView(_client, Type, "keyframe", controller, typeof(TController).Name, entityId);
         controller.SerializeToMemory(out var packetMemory);
         var messageData = new Memory<byte>(new byte[8 + packetMemory.Length]);
         packetMemory.CopyTo(messageData[8..]);
@@ -422,6 +524,7 @@ public class Channel
 
         var type = aeroMessageIdAttribute.Typ;
 
+        Systems.TestDrive.TestDriveWire.OutboundMessage(_client, Type, message, entityId);
         message.SerializeToMemory(out var packetMemory);
 
         switch (type)
@@ -449,6 +552,11 @@ public class Channel
         }
     }
 
+    public bool SendGssPreSerialized(ulong entityId, byte messageId, byte typecode, Memory<byte> packetToSend)
+    {
+        return SendPacketMemory(entityId, messageId, typecode, ref packetToSend);
+    }
+
     /// <summary>
     ///     Send serialized data of a gss channel packet to the client
     /// </summary>
@@ -465,10 +573,88 @@ public class Channel
                                   ref Memory<byte> packetToSend,
                                   Type? msgEnumType = null)
     {
-        const int HeaderByteSize = 9;
+        const int GssHeaderByteSize = 9;
+        var headerLength = IsSequenced ? 4 : 2;
+        var totalLength = headerLength + GssHeaderByteSize + packetToSend.Length;
 
-        var serializedData = new Memory<byte>(new byte[HeaderByteSize + packetToSend.Length]);
-        packetToSend.CopyTo(serializedData[HeaderByteSize..]);
+        if (totalLength <= _maxPacketSize)
+        {
+            var buf = new byte[totalLength];
+            var mem = new Memory<byte>(buf);
+
+            // Copy payload
+            packetToSend.CopyTo(mem[(headerLength + GssHeaderByteSize)..]);
+
+            // Write 8-byte EntityId, overwrite byte 0 with typecode, and byte 8 with messageId
+            Serializer.WritePrimitive(entityId).CopyTo(mem[headerLength..]);
+            Serializer.WritePrimitive(typecode).CopyTo(mem[headerLength..]);
+            Serializer.WritePrimitive(messageId).CopyTo(mem[(headerLength + 8)..]);
+
+            // Write sequence number if sequenced
+            ushort seqNumForPacket = 0;
+            if (IsSequenced)
+            {
+                if (IsReliable)
+                {
+                    _logger.Verbose("<- {Channel} SeqNum =  {SeqNum}", Type, CurrentSequenceNumber);
+                }
+
+                seqNumForPacket = CurrentSequenceNumber;
+                Serializer.WritePrimitive(Utils.SimpleFixEndianness(CurrentSequenceNumber)).CopyTo(mem.Slice(2, 2));
+                unchecked
+                {
+                    CurrentSequenceNumber++;
+                }
+            }
+
+            // Write GamePacketHeader
+            var header = new GamePacketHeader(Type, 0, false, (ushort)totalLength);
+            Serializer.WritePrimitive(Utils.SimpleFixEndianness(header.PacketHeader)).CopyTo(mem);
+
+            if (msgEnumType == null)
+            {
+                _logger.Verbose("<-- {Channel}: Typecode = {Typecode} Entity = 0x{EntityId:X16} MsgID = 0x{MessageId:X2}",
+                                Type,
+                                typecode,
+                                entityId,
+                                messageId);
+            }
+            else
+            {
+                _logger.Verbose("<-- {Channel}: Typecode = {Typecode} Entity = 0x{EntityId:X16} MsgID = {Message} (0x{MessageId:X2})",
+                                Type,
+                                typecode,
+                                entityId,
+                                Enum.Parse(msgEnumType,
+                                           Enum.GetName(msgEnumType, messageId) ?? throw new InvalidOperationException($"Message enum type {msgEnumType.FullName} has no element with a value of {messageId}")),
+                                messageId);
+            }
+
+            if (IsReliable && IsSequenced)
+            {
+                _unackedPackets[seqNumForPacket] = new PendingReliablePacket
+                {
+                    SequenceNumber = seqNumForPacket,
+                    Data = mem,
+                    SentTime = DateTime.Now,
+                    ResendCount = 0
+                };
+            }
+
+            if (IsGSS)
+            {
+                _client.SequencedMessages.Enqueue(mem);
+            }
+            else
+            {
+                _outgoingPackets.Enqueue(mem);
+            }
+
+            return true;
+        }
+
+        var serializedData = new Memory<byte>(new byte[GssHeaderByteSize + packetToSend.Length]);
+        packetToSend.CopyTo(serializedData[GssHeaderByteSize..]);
 
         Serializer.WritePrimitive(entityId).CopyTo(serializedData);
 
@@ -503,7 +689,7 @@ public class Channel
     /// </summary>
     /// <param name="messageId">Id of the matrix message being sent</param>
     /// <param name="packetMemory">Memory buffer</param>
-    /// <param name="msgEnumType">TODO: Optionally, the enum type containing the message id may be specified for enhanced verbose-level logging</param>
+    /// <param name="msgEnumType">Optionally, the enum type containing the message id may be specified for enhanced verbose-level logging</param>
     /// <returns>true if the operation succeeded, false in all other cases</returns>
     private bool SendPacketMemoryMatrix(byte messageId, ref Memory<byte> packetMemory, Type? msgEnumType = null)
     {
@@ -519,7 +705,7 @@ public class Channel
     /// </summary>
     /// <param name="packetData">Memory buffer</param>
     /// <returns>true if the operation succeeded, false in all other cases</returns>
-    private bool Send(Memory<byte> packetData)
+    public bool Send(Memory<byte> packetData)
     {
         var headerLength = 2;
         if (IsSequenced)
@@ -527,7 +713,11 @@ public class Channel
             headerLength += 2;
         }
 
-        // TODO: Send UGSS messages that are split over RGSS
+        if (Type == ChannelType.UnreliableGss && packetData.Length + headerLength > _maxPacketSize)
+        {
+            return _client.NetChannels[ChannelType.ReliableGss].Send(packetData);
+        }
+
         while (packetData.Length > 0)
         {
             var length = Math.Min(packetData.Length + headerLength, _maxPacketSize);
@@ -552,6 +742,17 @@ public class Channel
             var header = new GamePacketHeader(Type, 0, packetData.Length + headerLength > _maxPacketSize, (ushort)t.Length);
             var headerData = Serializer.WritePrimitive(Utils.SimpleFixEndianness(header.PacketHeader));
             headerData.CopyTo(t);
+
+            if (IsReliable)
+            {
+                _unackedPackets[unchecked((ushort)(CurrentSequenceNumber - 1))] = new PendingReliablePacket
+                {
+                    SequenceNumber = unchecked((ushort)(CurrentSequenceNumber - 1)),
+                    Data = t,
+                    SentTime = DateTime.Now,
+                    ResendCount = 0
+                };
+            }
 
             if (IsGSS)
             {

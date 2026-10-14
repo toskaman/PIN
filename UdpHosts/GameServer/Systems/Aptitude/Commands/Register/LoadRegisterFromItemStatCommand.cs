@@ -27,7 +27,7 @@ public class LoadRegisterFromItemStatCommand : Command, ICommand
             }
             else
             {
-                Logger.Warning("{Command} {CommandId} has FromTarget specified but we have no target, is something wrong?", nameof(LoadRegisterFromItemStatCommand), Params.Id);
+                Logger.Debug("{Command} {CommandId} has FromTarget specified but we have no target, falling back to Self", nameof(LoadRegisterFromItemStatCommand), Params.Id);
                 result.SetPass();
                 return;
             }
@@ -40,11 +40,12 @@ public class LoadRegisterFromItemStatCommand : Command, ICommand
 
         if (target is not CharacterEntity character)
         {
-            Logger.Warning("{Command} {CommandId} target is not a Character, is something wrong?", nameof(LoadRegisterFromItemStatCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} target is not a Character ({targetType})", nameof(LoadRegisterFromItemStatCommand), Params.Id, target?.GetType().Name);
             result.SetPass();
             return;
         }
 
+        context.LastItemStat = Params.Stat;
         float prevValue = context.Register;
         float statValue = character.GetItemAttribute(Params.Stat);
         context.Register = AbilitySystem.RegistryOp(prevValue, statValue, (Operand)Params.Regop);

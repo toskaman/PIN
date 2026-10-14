@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -10,10 +10,10 @@ namespace GameServer.Systems.Chat;
 public class ChatCommandService
 {
     private readonly Dictionary<string, Type> _commandDictionary;
-    private readonly Shard _shard;
+    private readonly IShard _shard;
     private readonly ILogger _logger;
 
-    public ChatCommandService(Shard shard)
+    public ChatCommandService(IShard shard)
     {
         _shard = shard;
         _logger = shard.Logger.ForContext<ChatCommandService>();

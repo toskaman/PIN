@@ -1,0 +1,385 @@
+<meta charset="utf-8">
+<title>Nanoprinter</title>
+<style>
+/* ---------------------------------------------------------------------------
+   PIN — classic nanoprinter, 0.8 skin.
+   Every measurement below was read off the reference frame at native 1920x1080
+   (Davelantor crafting tutorial, t=152s and t=330s; build watermark
+   "firefall public beta (beta) 1580r58507"). See
+   research/CLASSIC_NANOPRINTER_UI_REFERENCE.md PART 4.
+   Sizes are expressed as percentages of the viewport so the panel holds its
+   proportions at any client resolution.
+--------------------------------------------------------------------------- */
+@font-face { font-family: 'FFUI'; src: url('/nanoprinter/assets/EurostileLTStd-Cn.otf') format('opentype'); font-weight: normal; }
+@font-face { font-family: 'FFUI'; src: url('/nanoprinter/assets/EurostileLTStd-BoldCn.otf') format('opentype'); font-weight: bold; }
+@font-face { font-family: 'FFUIDemi'; src: url('/nanoprinter/assets/EurostileLTStd-Demi.otf') format('opentype'); }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  background: transparent; overflow: hidden;
+  font-family: 'FFUI', 'Eurostile', 'Arial Narrow', Arial, sans-serif;
+  color: #d5d5d5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The 3D printer room is drawn by the game engine behind this page. A web
+   surface cannot composite into it, so the stage stands in as a dark vignette
+   with the platform ring. */
+#stage {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 78%, rgba(40,70,95,0.30) 0%, rgba(0,0,0,0) 70%),
+    radial-gradient(ellipse 80% 70% at 50% 40%, rgba(18,26,34,0.85) 0%, #05070a 75%);
+}
+#ring {
+  position: absolute; left: 50%; top: 88%;
+  width: 46%; height: 13%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0.35vh solid rgba(225,245,255,0.92);
+  box-shadow: 0 0 3vh rgba(150,205,255,0.55), inset 0 0 2.5vh rgba(120,180,240,0.35);
+}
+
+/* ---------- panel chrome (grey, not blue — this is the 0.8 test skin) ---------- */
+.panel { position: absolute; }
+.panelHead {
+  height: 2.4%; min-height: 15px; line-height: 2.4%;
+  display: flex; align-items: center;
+  background: linear-gradient(180deg, #949494 0%, #8a8a8a 45%, #6e6e6e 100%);
+  color: #000; font-weight: bold; font-size: 1.28vh; letter-spacing: 0.4px;
+  text-transform: uppercase; padding: 0 0 0 0.45vw;
+  box-sizing: border-box;
+}
+.panelBody {
+  background: #1d1d1d; border: 1px solid #8a8a8a; border-top: none;
+  box-sizing: border-box; overflow: hidden;
+  font-size: 1.25vh; color: #d5d5d5;
+}
+
+/* ---------- left column ---------- */
+#nano { left: 0.21%; top: 7.96%; width: 19.6%; }
+#nano .panelBody { height: 44.5vh; padding: 0; display: flex; flex-direction: column; }
+#filterWrap { background: #000; padding: 0.25vh 0.3vw; }
+#search {
+  width: 100%; box-sizing: border-box; background: #000; border: none; outline: none;
+  color: #ffe800; font-family: inherit; font-weight: bold; font-size: 1.3vh;
+  letter-spacing: 0.3px; padding: 0;
+}
+#search::placeholder { color: #ffe800; opacity: 1; }
+#tree { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0.3vh 0 0.3vh 0; }
+#tree::-webkit-scrollbar { width: 0.55vw; background: #3a3a3a; }
+#tree::-webkit-scrollbar-thumb { background: #e8e8e8; }
+.cat { color: #dcdcdc; line-height: 1.5vh; padding: 0 0 0 0.3vw; white-space: nowrap; cursor: pointer; }
+.cat:hover { background: #333; }
+.item {
+  color: #dcdcdc; line-height: 1.5vh; padding: 0 0 0 0.85vw; white-space: nowrap;
+  cursor: pointer;
+}
+.item.ok { color: #3fd23f; }
+.item.locked { color: #c8c8c8; }
+.item:hover { background: #3a3a3a; }
+.item.sel { background: #585858; }
+
+#queue { left: 0.21%; top: 58.3%; width: 19.6%; }
+#queue .panelBody { height: 19.8vh; padding: 0.35vh 0.25vw; }
+.qRow {
+  background: linear-gradient(180deg, #949494 0%, #808080 100%);
+  color: #101010; font-size: 1.25vh; line-height: 2.2vh; padding: 0 0.35vw;
+  margin-bottom: 0.7vh;
+}
+
+#wallet { position: absolute; left: 0.5%; top: 92.5%; font-size: 1.35vh; color: #fff; line-height: 1.8vh; }
+#wallet .coin { display: inline-block; width: 1.1vh; height: 1.1vh; margin-left: 0.35vw; vertical-align: -0.1vh; border-radius: 2px; }
+#wallet .blue { background: #3aa3ff; }
+#wallet .red { background: #f0b020; }
+
+/* ---------- right column ---------- */
+#desc { right: 0; top: 8.1%; width: 20.2%; }
+#desc .panelBody { height: 8.8vh; padding: 0.5vh 0.4vw; line-height: 1.6vh; }
+#cons { right: 0; top: 22.0%; width: 20.2%; }
+#cons .panelBody { height: 9.5vh; padding: 0.35vh 0.3vw; }
+.consRow { background: #2a2a2a; padding: 0.35vh 0.35vw; margin-bottom: 0.4vh; font-size: 1.25vh; }
+#stats { right: 0; top: 35.4%; width: 20.2%; }
+#stats .panelBody { height: 38vh; padding: 0.4vh 0.4vw; overflow-y: auto; line-height: 1.7vh; }
+#stats .panelBody::-webkit-scrollbar { width: 0.55vw; background: #2a2a2a; }
+#stats .panelBody::-webkit-scrollbar-thumb { background: #f0f0f0; }
+#compare { right: 0; top: 76.9%; width: 20.2%; }
+#compare .panelHead { text-transform: none; }
+#compare .panelBody { height: 2.6vh; padding: 0; }
+#compare select {
+  width: 100%; height: 100%; box-sizing: border-box; background: #1d1d1d; color: #d5d5d5;
+  border: none; outline: none; font-family: inherit; font-size: 1.25vh; padding: 0 0.3vw;
+}
+
+/* ---------- centre ---------- */
+#buildTime {
+  position: absolute; left: 50%; top: 14.8%; transform: translateX(-50%);
+  width: 10.7%; height: 3.05%;
+  background: #eba51c; color: #1a1205;
+  font-weight: bold; font-size: 1.55vh; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center;
+}
+#manufacture {
+  position: absolute; left: 50%; top: 59.9%; transform: translateX(-50%);
+  width: 10.6%; height: 2.95%;
+  background: #12801a; border: 1px solid #1fae1f; color: #fff;
+  font-weight: bold; font-size: 1.5vh; letter-spacing: 1.5px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; box-sizing: border-box;
+}
+#manufacture:active { background: #0d600f; }
+#manufacture.disabled { background: #3a3a3a; border-color: #5a5a5a; color: #8a8a8a; cursor: default; }
+#itemName {
+  position: absolute; left: 50%; top: 66.5%; transform: translateX(-50%);
+  font-weight: bold; font-size: 2.5vh; color: #fff; white-space: nowrap;
+  text-shadow: 0 2px 5px #000;
+}
+
+/* Ingredients sit on the platform ring. In the real build each is a 3D model of
+   the resource above a translucent tinted quad; a web surface can draw the quad
+   and the caption but not the model. */
+#ingredients {
+  position: absolute; left: 50%; top: 79%; transform: translateX(-50%);
+  display: flex; justify-content: center; align-items: flex-start; gap: 1.6vw;
+}
+.ing {
+  width: 8.5vw; text-align: center; padding: 0.5vh 0.3vw;
+  background: rgba(30,60,80,0.30); border: 1px solid rgba(150,200,230,0.55);
+  color: #eef4f8; font-size: 1.2vh; line-height: 1.5vh;
+}
+.ing.c0 { background: rgba(90,30,35,0.32); border-color: rgba(220,130,130,0.55); }
+.ing.c1 { background: rgba(25,70,90,0.32); border-color: rgba(120,200,235,0.55); }
+.ing.c2 { background: rgba(30,80,40,0.32); border-color: rgba(130,220,140,0.55); }
+.ingName { font-weight: bold; margin-bottom: 0.3vh; }
+.ingAvail.missing { color: #ff6a5a; }
+
+#banner {
+  position: absolute; left: 50%; top: 0.6%; transform: translateX(-50%);
+  color: #f2f2f2; font-size: 1.9vh; white-space: nowrap; text-shadow: 0 2px 4px #000;
+}
+#status { position: absolute; left: 50%; top: 71%; transform: translateX(-50%); color: #eba51c; font-size: 1.4vh; height: 1.8vh; }
+#version { position: absolute; right: 21%; bottom: 1%; font-size: 1.05vh; color: rgba(160,170,180,0.35); }
+</style>
+
+<div id="stage"><div id="ring"></div></div>
+<div id="banner">Work In Progress. All nanoprints available for testing.</div>
+
+<div class="panel" id="nano">
+  <div class="panelHead">Nanoprints</div>
+  <div class="panelBody">
+    <div id="filterWrap"><input id="search" type="text" placeholder="Enter Nanoprint Filter"></div>
+    <div id="tree"></div>
+  </div>
+</div>
+
+<div class="panel" id="queue">
+  <div class="panelHead">Manufacturing Queue</div>
+  <div class="panelBody">
+    <div class="qRow" id="job0">Empty</div>
+    <div class="qRow" id="job1">Empty</div>
+  </div>
+</div>
+<div id="wallet"><span id="redbeans">0</span><span class="coin red"></span><br><span id="crystite">0</span><span class="coin blue"></span></div>
+
+<div class="panel" id="desc">
+  <div class="panelHead">Description</div>
+  <div class="panelBody" id="descBody">&nbsp;</div>
+</div>
+<div class="panel" id="cons">
+  <div class="panelHead">Constraints</div>
+  <div class="panelBody" id="consBody">&nbsp;</div>
+</div>
+<div class="panel" id="stats">
+  <div class="panelHead">Stats</div>
+  <div class="panelBody" id="statsBody">&nbsp;</div>
+</div>
+<div class="panel" id="compare">
+  <div class="panelHead">Compare With:</div>
+  <div class="panelBody"><select id="compareWith"><option>Item</option></select></div>
+</div>
+
+<div id="buildTime">0H 0M 0S</div>
+<div id="manufacture" class="disabled">Manufacture</div>
+<div id="itemName">&nbsp;</div>
+<div id="status"></div>
+<div id="ingredients"></div>
+<div id="version">PIN &mdash; classic nanoprinter (0.8 skin, measured 1580r58507)</div>
+
+<script type="text/javascript">
+var STATE = null, SELECTED = null;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function setStatus(m){ $("status").innerHTML = esc(m||""); }
+function fmtNumber(n){ var o="",s=String(n),c=0; for(var i=s.length-1;i>=0;i--){ o=s.charAt(i)+o; c++; if(c%3===0&&i>0){o=","+o;} } return o; }
+function fmtDur(sec){ var h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=Math.floor(sec%60); return h+"H "+m+"M "+s+"S"; }
+
+function getJson(url, cb){
+  var r=new XMLHttpRequest(); r.open("GET",url,true);
+  r.onreadystatechange=function(){ if(r.readyState===4){ if(r.status===200){ try{cb(JSON.parse(r.responseText));}catch(e){setStatus("Bad response.");} } else { setStatus("Server unreachable ("+r.status+")."); } } };
+  r.send(null);
+}
+function postJson(url, body, cb){
+  var r=new XMLHttpRequest(); r.open("POST",url,true);
+  r.setRequestHeader("Content-Type","application/json");
+  r.onreadystatechange=function(){ if(r.readyState===4){ try{cb(JSON.parse(r.responseText));}catch(e){setStatus("Bad response.");} } };
+  r.send(JSON.stringify(body));
+}
+
+/* The 0.8 build has no Refine/Build/Research tabs: refining and research are
+   ordinary categories inside the single nanoprint tree. */
+function allEntries(){
+  if(!STATE){ return []; }
+  var out=[], i;
+  var refine=STATE.refine||[], build=STATE.build||[], research=STATE.research||[];
+  for(i=0;i<refine.length;i++){ refine[i].__mode="Refine"; refine[i].__head="Refining Process"; out.push(refine[i]); }
+  for(i=0;i<build.length;i++){ build[i].__mode="Build"; build[i].__head=build[i].category; out.push(build[i]); }
+  for(i=0;i<research.length;i++){ research[i].__mode="Research"; research[i].__head="Research"; out.push(research[i]); }
+  return out;
+}
+
+var CATEGORY_ORDER = ["Refining Process","Weapons","Abilities","Cores","Common Components","Subcomponents","Crystite Modules","Research"];
+var OPEN = {};
+
+function toggleCat(ev){
+  var t=ev.target||ev.srcElement;
+  var head=t.getAttribute("data-head");
+  OPEN[head] = !OPEN[head];
+  renderTree();
+}
+
+function renderTree(){
+  var entries=allEntries(), filter=$("search").value.toLowerCase();
+  var groups={}, order=[], i;
+  for(i=0;i<entries.length;i++){
+    var e=entries[i];
+    if(filter && e.name.toLowerCase().indexOf(filter)<0){ continue; }
+    var head=e.__head || "Nanoprints";
+    if(!groups[head]){ groups[head]=[]; order.push(head); }
+    groups[head].push(e);
+  }
+  order.sort(function(a,b){
+    var ia=CATEGORY_ORDER.indexOf(a), ib=CATEGORY_ORDER.indexOf(b);
+    if(ia<0){ ia=99; } if(ib<0){ ib=99; }
+    return ia-ib || (a<b?-1:1);
+  });
+
+  // A category holding the selection is forced open, as it is in the reference
+  // frames where only the branch being browsed is expanded.
+  var html="";
+  for(i=0;i<order.length;i++){
+    var head=order[i], list=groups[head];
+    var holdsSelection=false;
+    for(var k=0;k<list.length;k++){
+      if(SELECTED && list[k].id===SELECTED.id && list[k].__mode===SELECTED.__mode){ holdsSelection=true; break; }
+    }
+    var open = OPEN[head] || (holdsSelection && OPEN[head]!==false) || !!filter;
+    html += '<div class="cat" data-head="'+esc(head)+'">'+(open?"-":"+")+" "+esc(head)+"</div>";
+    if(!open){ continue; }
+    for(var j=0;j<list.length;j++){
+      var it=list[j];
+      var cls="item "+(it.craftable?"ok":"locked")+(SELECTED && SELECTED.id===it.id && SELECTED.__mode===it.__mode ? " sel":"");
+      html += '<div class="'+cls+'" data-id="'+esc(it.id)+'" data-mode="'+it.__mode+'">'+esc(it.name)+"</div>";
+    }
+  }
+  if(html===""){ html='<div class="cat">No nanoprints.</div>'; }
+  $("tree").innerHTML=html;
+  var nodes=$("tree").getElementsByTagName("div");
+  for(i=0;i<nodes.length;i++){
+    if(nodes[i].className.indexOf("item")===0){ nodes[i].onclick=onPick; }
+    else if(nodes[i].className.indexOf("cat")===0){ nodes[i].onclick=toggleCat; }
+  }
+
+  if(!SELECTED && entries.length>0){
+    for(i=0;i<entries.length;i++){ if(entries[i].craftable){ SELECTED=entries[i]; break; } }
+    if(!SELECTED){ SELECTED=entries[0]; }
+  }
+}
+
+function onPick(ev){
+  var t=ev.target||ev.srcElement, id=t.getAttribute("data-id"), mode=t.getAttribute("data-mode");
+  var entries=allEntries();
+  for(var i=0;i<entries.length;i++){ if(String(entries[i].id)===String(id) && entries[i].__mode===mode){ SELECTED=entries[i]; break; } }
+  renderTree(); renderSelection();
+}
+
+function row(label, value){
+  return '<div>'+esc(label)+": "+esc(value)+"</div>";
+}
+
+function renderSelection(){
+  var s=SELECTED;
+  if(!s){
+    $("itemName").innerHTML="&nbsp;"; $("ingredients").innerHTML="";
+    $("descBody").innerHTML="&nbsp;"; $("consBody").innerHTML="&nbsp;"; $("statsBody").innerHTML="&nbsp;";
+    $("manufacture").className="disabled"; return;
+  }
+  $("itemName").innerHTML=esc(s.name);
+  $("buildTime").innerHTML=fmtDur(s.duration_seconds||0);
+
+  var html="", ings=s.ingredients||[];
+  for(var i=0;i<ings.length;i++){
+    var g=ings[i], miss=g.have<g.need?" missing":"";
+    html += '<div class="ing c'+(i%3)+'"><div class="ingName">'+esc(g.name)+"</div>"+
+            '<div class="ingReq">Requires: '+fmtNumber(g.need)+"</div>"+
+            '<div class="ingAvail'+miss+'">Available: '+fmtNumber(g.have)+"</div></div>";
+  }
+  $("ingredients").innerHTML=html;
+
+  if(s.__mode==="Refine"){
+    $("descBody").innerHTML="Raw "+esc(s.category)+" resource.<br>Refine before use in a nanoprint.";
+    $("consBody").innerHTML=
+      '<div class="consRow">MASS: '+s.mass+" kg</div>"+
+      '<div class="consRow">POWER: '+s.power+" kW</div>"+
+      '<div class="consRow">CORES: '+s.cores+" cores</div>";
+    $("statsBody").innerHTML=row("QUALITY", s.quality)+row("PURITY", s.purity)+row("YIELD", fmtNumber(s.refined_yield));
+  } else if(s.__mode==="Research"){
+    $("descBody").innerHTML="Stage "+esc(s.stage)+" nanoprint research.";
+    $("consBody").innerHTML='<div class="consRow">QUALITY CAP: Q'+s.quality_cap+"</div>";
+    $("statsBody").innerHTML=row("CRYSTITE", fmtNumber(s.crystite_cost))+row("RESEARCH", fmtNumber(s.research_points));
+  } else {
+    $("descBody").innerHTML=esc(s.name)+"<br>Stage "+esc(s.stage)+" nanoprint.";
+    $("consBody").innerHTML=
+      '<div class="consRow">MASS: '+s.mass+" kg</div>"+
+      '<div class="consRow">POWER: '+s.power+" kW</div>"+
+      '<div class="consRow">CORES: '+s.cores+" cores</div>";
+    $("statsBody").innerHTML=
+      row("QUALITY", s.quality)+
+      row("QUALITY CAP", "Q"+s.quality_cap)+
+      row("DURABILITY", fmtNumber(s.durability))+
+      row("REPAIR POOL", fmtNumber(s.repair_pool));
+  }
+  $("manufacture").className = s.craftable ? "" : "disabled";
+  $("manufacture").innerHTML = s.__mode==="Refine" ? "Refine" : (s.__mode==="Research" ? "Research" : "Manufacture");
+}
+
+function renderCommon(){
+  if(!STATE){ return; }
+  $("crystite").innerHTML=fmtNumber(STATE.crystite||0);
+  $("redbeans").innerHTML=fmtNumber(STATE.redbeans||0);
+  var jobs=STATE.jobs||[];
+  $("job0").innerHTML = jobs[0] ? esc(jobs[0].name) : "Empty";
+  $("job1").innerHTML = jobs[1] ? esc(jobs[1].name) : "Empty";
+}
+
+function refresh(){
+  getJson("/nanoprinter/state", function(d){
+    STATE=d;
+    if(SELECTED){
+      var entries=allEntries();
+      for(var i=0;i<entries.length;i++){ if(entries[i].id===SELECTED.id && entries[i].__mode===SELECTED.__mode){ SELECTED=entries[i]; break; } }
+    }
+    renderCommon(); renderTree(); renderSelection();
+  });
+}
+
+function onManufacture(){
+  if(!SELECTED || !SELECTED.craftable){ return; }
+  setStatus("Working...");
+  postJson("/nanoprinter/action", {tab: SELECTED.__mode, id: SELECTED.id}, function(res){ setStatus(res.message||""); refresh(); });
+}
+
+$("search").onkeyup=function(){ renderTree(); renderSelection(); };
+$("manufacture").onclick=onManufacture;
+refresh();
+setInterval(refresh, 5000);
+</script>

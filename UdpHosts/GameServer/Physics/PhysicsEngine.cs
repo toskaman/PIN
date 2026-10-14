@@ -24,7 +24,7 @@ namespace GameServer.Physics;
 /// <summary>
 ///    Runs physics simulations (primarily hit detection)
 /// </summary>
-public partial class PhysicsEngine
+public partial class PhysicsEngine : IDisposable
 {
     public const float TargetTimestepDuration = 50; // (1/20f)
     public const float TargetDebugTickDuration = 200;
@@ -33,8 +33,8 @@ public partial class PhysicsEngine
     private readonly EventBus _eventBus;
     private readonly ZoneLoader _zoneLoader;
     private readonly RigidBodyLoader _rigidBodyLoader;
-    private readonly Dictionary<BodyHandle, ulong> _bodyToEntityId = [];
-    private readonly Dictionary<ulong, BodyHandle> _entityIdToBody = [];
+    internal readonly Dictionary<BodyHandle, ulong> _bodyToEntityId = [];
+    internal readonly Dictionary<ulong, BodyHandle> _entityIdToBody = [];
     private readonly Dictionary<ulong, AssetCompoundKey> _entityIdToAssetKey = [];
     private readonly PhysicsEngineSettings _settings;
 
@@ -49,13 +49,15 @@ public partial class PhysicsEngine
         _logger = Log.Logger.ForContext<PhysicsEngine>();
         DebugProjectileHitCallbacks = debugProjectileHitCallbacks;
 
-        var targetThreadCount = int.Max(1, Environment.ProcessorCount > 4 ? Environment.ProcessorCount - 2 : Environment.ProcessorCount - 1);
+        // Release gate 2026-09-28: several shards now run side by side, each with its own dispatcher; cap the
+        // workers per simulation so N shards do not oversubscribe the CPU with spinning worker threads.
+        var targetThreadCount = int.Clamp(Environment.ProcessorCount / 2, 1, 4);
 
         BufferPool = new BufferPool();
         ThreadDispatcher = new ThreadDispatcher(targetThreadCount);
         Simulation = Simulation.Create(BufferPool, new NarrowPhaseCallbacks(), new PoseIntegratorCallbacks(new Vector3(0, 0, -8)), new SolveDescription(8, 1));
 
-        _fallbackShape = Simulation.Shapes.Add(new Sphere(0.9f));
+        _fallbackShape = Simulation.Shapes.Add(new Sphere(0.1f));
 
         _zoneLoader = new ZoneLoader(Simulation, BufferPool, ThreadDispatcher, _settings.MapsPath, _settings.CachePath);
         _rigidBodyLoader = new RigidBodyLoader(Simulation, BufferPool, ThreadDispatcher, _settings.AssetDBPath, _settings.CachePath);
@@ -70,6 +72,13 @@ public partial class PhysicsEngine
         {
             LoadZone(_settings.ZoneId);
         }
+        else if (_settings.ZoneId == 448)
+        {
+            // Load localized Copacabana hub chunks for fast startup and accurate ground collision
+            _zoneLoader.LoadChunksNear(_settings.ZoneId, new Vector3(-380.0f, -428.0f, 428.5f), 500f, _settings.ForceReload);
+            _zoneLoader.LoadChunksNear(_settings.ZoneId, new Vector3(170f, 260f, 492f), 400f, _settings.ForceReload);
+            ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp;
+        }
     }
 
     public long? ZoneFileTimestamp { get; private set; }
@@ -77,9 +86,68 @@ public partial class PhysicsEngine
     public Simulation Simulation { get; protected set; }
     public BufferPool BufferPool { get; private set; }
     public ThreadDispatcher ThreadDispatcher { get; private set; }
+
+    /// <summary>Timesteps skipped because nothing was awake (diagnostics).</summary>
+    public long SkippedIdleTimesteps { get; private set; }
     public double TimeAccumulator { get; protected set; }
     public PoseLoader.PoseLoader PoseLoader { get; private set; }
     private DebugProjectileHitCallbacks? DebugProjectileHitCallbacks { get; set; }
+
+    private bool _disposed;
+
+    /// <summary>
+    ///    Releases the BepuPhysics simulation, thread dispatcher, and buffer pool.
+    ///    Must be called before this instance is garbage collected, or the BufferPool's
+    ///    debug-build finalizer will assert ("Memory leak warning!") and crash the process.
+    /// </summary>
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        Simulation?.Dispose();
+        ThreadDispatcher?.Dispose();
+        BufferPool?.Clear();
+
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// PIN RECONSTRUCTION FIX (BUG-0072): updates <see cref="ZoneFileTimestamp"/> for a zone without
+    /// loading any of its collision geometry. Used by a runtime zone switch, where the timestamp must
+    /// match the zone being sent to the client but a full blocking zone load is not affordable.
+    /// </summary>
+    public long? LoadZoneTimestamp(uint zoneId)
+    {
+        var ts = _zoneLoader.ReadZoneTimestamp(zoneId);
+        if (ts.HasValue)
+        {
+            ZoneFileTimestamp = ts.Value;
+        }
+
+        return ts;
+    }
+
+    /// <summary>
+    /// PIN RECONSTRUCTION FIX (BUG-0072): loads only the collision chunks within <paramref name="radius"/>
+    /// of <paramref name="center"/>, mirroring what the constructor already does for the startup zone's
+    /// hubs. Also refreshes <see cref="ZoneFileTimestamp"/> for that zone.
+    /// </summary>
+    public int LoadChunksNear(uint zoneId, Vector3 center, float radius)
+    {
+        var count = _zoneLoader.LoadChunksNear(zoneId, center, radius, _settings.ForceReload);
+
+        if (_zoneLoader.LastZoneTimestamp.HasValue)
+        {
+            ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
+        }
+
+        return count;
+    }
 
     public void LoadZone(uint zoneId)
     {
@@ -88,11 +156,24 @@ public partial class PhysicsEngine
         {
             ZoneFileTimestamp = ts.Value;
         }
+        else if (_zoneLoader.LastZoneTimestamp.HasValue)
+        {
+            ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
+        }
     }
 
     public StaticDescription[] LoadRigidBody(string assetId)
     {
         return _rigidBodyLoader.Load(assetId);
+    }
+
+    /// <summary>
+    /// Called instead of <see cref="Tick"/> while nobody is in the shard: no simulation step (nothing observes it,
+    /// and static queries do not need one) and no accumulated catch-up burst when a player arrives.
+    /// </summary>
+    public void Idle()
+    {
+        TimeAccumulator = 0;
     }
 
     public void Tick(double deltaTime, ulong currentTime, CancellationToken ct)
@@ -101,7 +182,18 @@ public partial class PhysicsEngine
         while (!ct.IsCancellationRequested && TimeAccumulator >= TargetTimestepDuration)
         {
             DebugProcessMessages();
-            Simulation.Timestep(TargetTimestepDuration, ThreadDispatcher);
+
+            // Release gate 2026-09-28 (performance): with no awake body (an empty zone) a timestep only wakes the
+            // dispatcher's worker threads, which spin; a headless idle server burned ~90 % of a core this way.
+            if (Simulation.Bodies.ActiveSet.Count > 0)
+            {
+                Simulation.Timestep(TargetTimestepDuration, ThreadDispatcher);
+            }
+            else
+            {
+                SkippedIdleTimesteps++;
+            }
+
             TimeAccumulator -= TargetTimestepDuration;
         }
 
@@ -289,6 +381,87 @@ public partial class PhysicsEngine
     }
 
     /// <summary>
+    ///    Performs a segment raycast as though the given entities' hitboxes were at
+    ///    past positions rather than their current simulated ones - i.e. hitscan lag
+    ///    compensation ("hitbox rewind"). For each entry in <paramref name="rewoundPositions"/>,
+    ///    the corresponding body is temporarily moved to that position, the raycast is
+    ///    performed, and every moved body is restored to its exact original pose
+    ///    before this method returns (including on exceptions, via try/finally).
+    ///
+    ///    This relies on <see cref="GameServer.Shard"/>'s single-threaded tick order: by the time
+    ///    <c>ProjectileSim.Tick</c>/<c>WeaponSim.Tick</c> run, <c>Physics.Tick</c> (and its
+    ///    <c>Simulation.Timestep</c> call) has already fully completed for this frame, so
+    ///    there is no concurrent physics stepping that could observe or interfere with the
+    ///    temporarily-rewound poses.
+    ///
+    ///    Only position is rewound; orientation is left at its current (present-time) value,
+    ///    since <see cref="GameServer.Systems.ProjectileSim.LagCompensation.PositionHistoryBuffer"/> only records
+    ///    positions, not orientations.
+    /// </summary>
+    /// <param name="from">Ray origin.</param>
+    /// <param name="to">Ray end point.</param>
+    /// <param name="ignoreEntityId">Entity ID whose own body should not be able to self-hit (typically the shooter).</param>
+    /// <param name="rewoundPositions">Map of entity ID to the position that entity's hitbox should be temporarily placed at for this raycast.</param>
+    public SegmentRaycastHit RewindRaycast(Vector3 from, Vector3 to, ulong ignoreEntityId, IReadOnlyDictionary<ulong, Vector3> rewoundPositions)
+    {
+        if (rewoundPositions.Count == 0)
+        {
+            return SegmentRayCast(from, to, ignoreEntityId);
+        }
+
+        var savedPoses = new List<(BodyHandle Handle, RigidPose Pose)>(rewoundPositions.Count);
+
+        try
+        {
+            foreach (var (entityId, rewoundPosition) in rewoundPositions)
+            {
+                if (!_entityIdToBody.TryGetValue(entityId, out var bodyHandle) || !Simulation.Bodies.BodyExists(bodyHandle))
+                {
+                    continue;
+                }
+
+                var body = Simulation.Bodies[bodyHandle];
+                savedPoses.Add((bodyHandle, body.Pose));
+                body.Awake = true;
+                body.Pose.Position = rewoundPosition;
+
+                // Mutating Pose directly does not touch the broad phase's cached
+                // bounding box for this body - that only happens automatically as
+                // part of Simulation.Timestep(), which we deliberately are NOT
+                // calling here (this is a point-in-time query, not a simulation
+                // step). Without this, Simulation.RayCast's broad-phase tree
+                // traversal prunes the body using its STALE (pre-rewind) bounds
+                // and the raycast below can silently miss a body that should have
+                // been hit at its rewound position.
+                Simulation.Bodies.UpdateBounds(bodyHandle);
+            }
+
+            return SegmentRayCast(from, to, ignoreEntityId);
+        }
+        finally
+        {
+            foreach (var (bodyHandle, pose) in savedPoses)
+            {
+                if (!Simulation.Bodies.BodyExists(bodyHandle))
+                {
+                    continue;
+                }
+
+                var body = Simulation.Bodies[bodyHandle];
+                body.Awake = true;
+                body.Pose = pose;
+
+                // Symmetric with the rewind above: restore the broad phase's
+                // bounds to match the restored (true, present-time) pose so a
+                // subsequent plain SegmentRayCast/RewindRaycast call - or the
+                // next Simulation.Timestep()'s own bounds refresh - isn't left
+                // looking at bounds computed for the temporarily-rewound pose.
+                Simulation.Bodies.UpdateBounds(bodyHandle);
+            }
+        }
+    }
+
+    /// <summary>
     /// Probe ground height at the specified position.
     /// </summary>
     /// <param name="position">Position to test.</param>
@@ -335,13 +508,13 @@ public partial class PhysicsEngine
             bool emittedDirectHit = TryEmitDirectHit(source, trace, hit.Collidable, hit.ChildIndex, hit.HitPosition, hit.HitEntityId, damageAmount, isAbilityProjectile);
             if (!emittedDirectHit)
             {
-                EmitGenericProjectileHit(hit.HitEntityId, damageAmount, source.EntityId, isAbilityProjectile, isSplash: false);
+                EmitGenericProjectileHit(hit.HitEntityId, damageAmount, source?.EntityId ?? 0, isAbilityProjectile, isSplash: false);
             }
         }
 
         if (impactRadius > 0f)
         {
-            var targets = QueryEntityIdsInSphere(hit.HitPosition, impactRadius, source.EntityId);
+            var targets = QueryEntityIdsInSphere(hit.HitPosition, impactRadius, source?.EntityId ?? 0);
             foreach (var targetId in targets)
             {
                 if (targetId == hit.HitEntityId)
@@ -349,7 +522,7 @@ public partial class PhysicsEngine
                     continue;
                 }
 
-                EmitGenericProjectileHit(targetId, damageAmount, source.EntityId, isAbilityProjectile, isSplash: true);
+                EmitGenericProjectileHit(targetId, damageAmount, source?.EntityId ?? 0, isAbilityProjectile, isSplash: true);
             }
         }
     }

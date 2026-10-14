@@ -19,6 +19,7 @@
 -- ------------------------------------------------------------------
 
 require "table"
+require "string" -- PIN 2026-09-28: string.* is used at load time; Firefall only exposes it when required
 require "math"
 require "unicode"
 require "lib/lib_Callback2"
@@ -27,6 +28,7 @@ require "lib/lib_WebCache"
 require "lib/lib_Slash"
 require "lib/lib_PanelManager"
 require "lib/lib_Tooltip"
+pcall(function() require "lib/lib_TextFormat" end)
 require "lib/lib_SinvironmentModel"
 
 -- ------------------------------------------------------------------
@@ -39,7 +41,6 @@ local SCROLLER                      -- RowScroller over the nanoprint tree
 
 local c_RowHeight       = 16        -- reference: 16 px line height at 1080p
 local c_RefreshSeconds  = 5
-local c_BannerText      = "Work In Progress. All nanoprints available for testing."
 local c_FilterPlaceholder = "Enter Nanoprint Filter"
 
 -- The catalogue runs to well over a thousand prints. Two limits keep the panel light:
@@ -63,18 +64,45 @@ local c_CategoryOrder = {
 -- item floats just above that point and the ingredients sit lower, on the ring.
 local c_ItemPos       = { x = 0,    y = 0, z = 2.95 }
 local c_ItemSize      = 0.55
-local c_ItemSpin      = 0.06        -- rotations per second
+-- PIN RECONSTRUCTION (bug fix, 21/09, retested live: the first attempt at this - 0.06/0.10 raised
+-- to 0.25/0.35 "rotations per second" - was confirmed in game to still not spin). New evidence
+-- found this round: research/firefall/0.8/extracted/ui/scripts/EquipmentPreview1_8_EquipmentPreview.lua
+-- is a real retail Firefall addon (not ours) that spins a 3D item preview via a *different* model
+-- API, `Paperdoll`, with the literal call `Paperdoll.SetSpin(-10)`. That is the only concrete,
+-- real-client evidence of this game's 3D-preview spin scale found anywhere in this repo. 0.25-0.35
+-- only makes sense as "rotations per second"; a value on the order of 10, as the real client uses,
+-- only makes sense as degrees per second (0.25 deg/s would take 24 minutes for one turn - clearly
+-- not what any UI would ship). Treating AutoSpin's unit as degrees per second and matching that
+-- real magnitude, not as a full retraction of the previous guess but as strictly better evidence
+-- than it had. SinvironmentModel itself is still not a loose file anywhere (baked into the retail
+-- client's clientdb.sd2), so this is still not source-confirmed - only better-evidenced.
+local c_ItemSpin      = 1.125       -- degrees per second (half of 2.25 - user requested 2x slower 21/09)
 local c_RingPos       = { x = 0,    y = 0, z = 1.95 }
-local c_IngredientZ   = 2.15
-local c_IngredientGap = 0.62
-local c_IngredientSize= 0.20
-local c_IngredientSpin= 0.10
+local c_IngredientZ   = 2.14        -- PIN RECONSTRUCTION (bug fix, 21/09): raised from 2.01 to center directly behind
+                                     -- the 70px 2D IngPlate cards (~759px at 1080p).
+local c_IngredientFOVScale = 4.22   -- Camera frustum half-width at ingredient depth (dist 4.11, FOVy 60deg, 16:9),
+                                     -- converting 2D screen pixel offset from center to exact 3D world X.
+local c_IngredientSize= 0.14        -- 2x smaller per user request (was 0.28), cleanly framed behind the card.
+local c_IngredientSpin= 1.625       -- degrees per second (half of 3.25 - user requested 2x slower 21/09)
 
--- Per-plate tints, matching the three coloured ingredient quads in the frames.
-local c_PlateTints = {
-	{ fill = "#5A1E23", edge = "#DC8282" },
-	{ fill = "#19465A", edge = "#78C8EB" },
-	{ fill = "#1E5028", edge = "#82DC8C" },
+-- Cohesive card themes: solid crimson if missing resources, solid cyber green if satisfied.
+local c_PlateTheme = {
+	short = {
+		fill = "#1A080C",
+		accent = "#FF453A",
+		edge = "#992222",
+		avail = "#FF6565",
+		req = "#D8B2B2",
+		gauge = "#FF453A",
+	},
+	ok = {
+		fill = "#081810",
+		accent = "#3FD23F",
+		edge = "#268538",
+		avail = "#50FA7B",
+		req = "#B2D8BC",
+		gauge = "#3FD23F",
+	},
 }
 
 -- ------------------------------------------------------------------
@@ -97,6 +125,18 @@ local g_ServerNow = 0               -- server epoch seconds as of the last /nano
 local g_PollClientTime = 0          -- System.GetClientTime() at that same moment
 local g_Claiming = {}               -- instanceId -> true while a claim is in flight
 local g_TreeSignature               -- last drawn tree contents, to avoid needless rebuilds
+-- PIN RECONSTRUCTION (bug fix, 21/09, 3rd round): the player reported the tree empty on first
+-- open, only appearing after typing in the filter box and clearing it again. Every code path that
+-- could explain that from source (filter-placeholder gating, state/catalog arrival order) was
+-- tested against the real MPU.lua in a real Lua VM (Tests/ClientPanel) and ruled out - the render
+-- logic itself is correct. The one real, structural difference between "typing in the filter" and
+-- "the first automatic redraw" is that OnFilterChange calls lf.RenderTree() unconditionally, while
+-- lf.Redraw() below only calls it when the tree's signature changed since the last draw - and an
+-- engine-level repaint quirk on the very first draw (widgets created but not yet flushed to
+-- screen) cannot be ruled out from here, since the harness's RowScroller stub cannot exercise real
+-- painting. This flag makes the very first redraw behave exactly like a manual filter edit -
+-- unconditional - so that gap closes regardless of which of the two explanations is the real one.
+local g_TreeRenderedOnce = false
 local g_SelSignature                -- last drawn selection, likewise
 local g_Entries                     -- merged catalogue + state, rebuilt only when either changes
 local g_EntriesStamp                -- what g_Entries was built from
@@ -106,10 +146,77 @@ local g_LastDropped                 -- how many nameless entries were hidden las
 local g_ItemModel                   -- SinvironmentModel of the printed item
 local g_IngModels = {}              -- SinvironmentModel per ingredient
 local g_RingSO                      -- platform ring scene object
-local g_SceneReady = false
-local g_SceneSignature              -- what is currently on the ring, so it is not rebuilt for nothing
+local g_DraggingModel = false
+local g_DragStartX = 0
+local g_ModelAngle = 0
+
+-- ------------------------------------------------------------------
+-- PIN-TO-HUD
+--
+-- Posts the selected Build-mode nanoprint to the CraftPin addon (client/Addons/CraftPin), a
+-- separate, always-loaded HUD component that shows it on the main game screen with live
+-- missing-resource status and its own craft button, so the player can track and build it
+-- without reopening this panel. Only Build-mode entries can be pinned: Refine and Research
+-- post a different server action and neither one goes through the 2-slot manufacturing queue
+-- this feature is about (see NanoprinterController.cs's Action() switch).
+--
+-- Components in this client only exchange strings (every real cross-component PostMessage
+-- found in this client's own third-party addon corpus proves it: R5Chat json.encode()s its
+-- payload before sending, Surveyor tostring()s it - a bare Lua table does not survive the
+-- hop, and no json library is confirmed available to arbitrary addons here), so the pinned
+-- entry is packed into one delimited string. CraftPin.lua carries the exact same encode/
+-- decode pair; the two must be kept identical.
+-- ------------------------------------------------------------------
+local FS = string.char(30)   -- field separator: a raw control byte no item/ingredient name
+                              -- will ever contain, so nothing needs escaping.
+local g_PinnedKey             -- "<mode>:<id>" of whatever CraftPin currently has pinned, once known
+
+local function EncodePin(e)
+	local parts = {
+		e.__mode or "Build",
+		tostring(e.id or ""),
+		tostring(e.name or ""),
+		tostring(e.item_type_id or 0),
+		tostring(e.crystite_cost or 0),
+		tostring(e.duration_seconds or 0),
+		tostring(e.required_level or 0),
+		(e.__unlocked and "1" or "0"),
+		tostring(#(e.ingredients or {})),
+	}
+	for _, g in ipairs(e.ingredients or {}) do
+		table.insert(parts, tostring(g.name or ""))
+		table.insert(parts, tostring(g.item_type_id or 0))
+		table.insert(parts, tostring(g.need or 0))
+		table.insert(parts, g.is_resource and "1" or "0")
+		table.insert(parts, g.optional and "1" or "0")
+	end
+	return table.concat(parts, FS)
+end
+
+-- Only the first two fields matter here - "<mode><FS><id>" - used for the pin_state echo and
+-- the pin_cleared notice CraftPin sends back when the player unpins from the HUD widget.
+local function DecodePinKey(str)
+	if not str or str == "" then return nil end
+	local i = string.find(str, FS, 1, true)
+	if not i then return nil end
+	return string.sub(str, 1, i - 1) .. ":" .. string.sub(str, i + 1)
+end
 
 local lf = {}                       -- local functions
+
+function lf.PlaySound(soundName)
+	pcall(function()
+		if System and System.PlaySound then
+			System.PlaySound(soundName)
+		end
+	end)
+end
+
+function lf.GetCursorPos()
+	local ok, pos = pcall(function() return Component.GetCursorPos() end)
+	if ok and pos and pos.x then return pos end
+	return { x = 0, y = 0 }
+end
 
 -- ------------------------------------------------------------------
 -- EVENT HANDLERS
@@ -133,6 +240,8 @@ function OnComponentLoad()
 	W.Ring        = Component.GetWidget("PlatformRing")
 	W.Wallet1     = Component.GetWidget("Wallet1")
 	W.Wallet2     = Component.GetWidget("Wallet2")
+	W.PinButton   = Component.GetWidget("PinButton")
+	W.PinText     = Component.GetWidget("PinText")
 
 	lf.SetHead("NanoHead",    "NANOPRINTS")
 	lf.SetHead("QueueHead",   "MANUFACTURING QUEUE")
@@ -141,7 +250,6 @@ function OnComponentLoad()
 	lf.SetHead("StatsHead",   "STATS")
 	lf.SetHead("CompareHead", "Compare With:")
 
-	W.Banner:SetText(c_BannerText)
 	W.Filter:SetText(c_FilterPlaceholder)
 	-- The stylesheet colour does not always reach a TextInput's live text, so
 	-- set it explicitly; guarded because not every build exposes SetTextColor.
@@ -191,6 +299,22 @@ end
 -- The hub posts {type="default", data="open"/"close"} to MPU:Main when the
 -- crafting page is entered or left.
 function OnFrameMessage(args)
+	if not args then return end
+	-- CraftPin answering this panel's own query_pin (see lf.Open above), or telling this panel
+	-- it unpinned something from the HUD widget itself - either way, just keep the PIN/PINNED
+	-- button's idea of the current pin in sync; never confused with the hub's open/close below,
+	-- since the hub never sends these message types.
+	if args.type == "pin_state" then
+		g_PinnedKey = DecodePinKey(args.data)
+		if g_Selected then lf.UpdatePinButton() end
+		return
+	elseif args.type == "pin_cleared" then
+		if g_PinnedKey == DecodePinKey(args.data) then
+			g_PinnedKey = nil
+			if g_Selected then lf.UpdatePinButton() end
+		end
+		return
+	end
 	if args.data == "open" then
 		lf.Open()
 	elseif args.data == "close" then
@@ -230,6 +354,7 @@ function OnFrameClose()
 		g_QueueTickCB:Release()
 		g_QueueTickCB = nil
 	end
+	g_DraggingModel = false
 	lf.ClearScene()
 end
 
@@ -263,14 +388,129 @@ function OnFilterBlur()
 	if W.FilterGlow then W.FilterGlow:ParamTo("alpha", 0, 0.15) end
 end
 
+-- PIN RECONSTRUCTION (feature, 22/09): pins/unpins the selected Build-mode nanoprint on the
+-- CraftPin HUD widget. Mirrors OnBuildClick's own guard style - only Build-mode entries have
+-- a queue slot to free up, so Refine/Research selections never show this button at all (see
+-- lf.UpdatePinButton).
+function OnPinClick()
+	local s = g_Selected
+	if not s or s.__mode ~= "Build" then return end
+	lf.PlaySound("button_press")
+	local key = "Build:" .. tostring(s.id)
+	if g_PinnedKey == key then
+		Component.PostMessage("CraftPin:Main", "unpin", "")
+		g_PinnedKey = nil
+	else
+		Component.PostMessage("CraftPin:Main", "pin", EncodePin(s))
+		g_PinnedKey = key
+	end
+	lf.UpdatePinButton()
+end
+
+function OnPinHoverEnter()
+	if W.PinText then pcall(function() W.PinText:SetTextColor("#FFFFFF") end) end
+	lf.PlaySound("rollover")
+end
+
+function OnPinHoverLeave()
+	lf.UpdatePinButton()   -- restores the correct steady-state text/colour for pinned vs not
+end
+
+-- Shows/labels the PIN button for whatever is selected right now: hidden for Refine/Research
+-- (see OnPinClick), otherwise "PINNED" when CraftPin already has this exact entry pinned.
+function lf.UpdatePinButton()
+	if not W.PinButton then return end
+	local s = g_Selected
+	if not s or s.__mode ~= "Build" then
+		W.PinButton:Show(false)
+		return
+	end
+	W.PinButton:Show(true)
+	local key = "Build:" .. tostring(s.id)
+	local pinned = (g_PinnedKey == key)
+	if W.PinText then
+		W.PinText:SetText(pinned and "PINNED" or "PIN")
+		pcall(function() W.PinText:SetTextColor(pinned and "AccentCyan" or "#8FAAC0") end)
+	end
+	local fill = W.PinButton:GetChild("Fill")
+	if fill then fill:SetParam("tint", pinned and "#0E2733" or "#111C28") end
+end
+
 function OnBuildClick()
-	if not g_Selected or not g_Selected.craftable then return end
+	-- PIN RECONSTRUCTION (bug fix, 21/09): this used to return here with literally no visible
+	-- effect - no status text, no sound cue, nothing - whenever nothing was selected or the
+	-- selection was not (yet) craftable. Verified via the MPU test harness that the POST/refresh
+	-- path itself and the server-side bridge are both sound (a real job posted this way shows up
+	-- correctly in the queue), so a silent click that "does nothing" is consistent with this guard
+	-- firing rather than with a deeper bug - the fix is to always say why, instead of staying mute.
+	if not g_Selected then
+		W.StatusLine:SetText("Select a nanoprint first.")
+		return
+	end
+	if not g_Selected.craftable then
+		W.StatusLine:SetText("Can't build this yet - check requirements below.")
+		return
+	end
+	lf.PlaySound("button_press")
 	W.StatusLine:SetText("Working...")
 	WebCache.Post(g_ActionUrl, { tab = g_Selected.__mode, id = tostring(g_Selected.id) })
 	-- OnActionResponse shows the real result (queued / not enough resources / etc.) and
 	-- refreshes state as soon as it arrives; this is just a safety net if that response is
 	-- ever lost.
 	Callback2.FireAndForget(lf.Refresh, nil, 0.8)
+end
+
+-- PIN RECONSTRUCTION (visual pass, 21/09): the button had no feedback at all before a click
+-- landed. Bound in MPU.xml's BuildButton FocusBox (OnMouseEnter/OnMouseLeave); only brightens
+-- while the current selection is actually craftable, so hovering it while nothing is buildable
+-- doesn't invite a click that just prints "Select a nanoprint first."
+function OnBuildHoverEnter()
+	if W.BuildButton and g_Selected and g_Selected.craftable then
+		local gloss = W.BuildButton:GetChild("Gloss")
+		if gloss then gloss:ParamTo("alpha", 0.32, 0.12) end
+		lf.PlaySound("rollover")
+	end
+end
+
+function OnBuildHoverLeave()
+	if W.BuildButton then
+		local gloss = W.BuildButton:GetChild("Gloss")
+		if gloss then gloss:ParamTo("alpha", 0.15, 0.12) end
+	end
+end
+
+function OnModelDragStart()
+	if not g_ItemModel then return end
+	g_DraggingModel = true
+	local pos = lf.GetCursorPos()
+	g_DragStartX = pos.x
+	pcall(function()
+		g_ItemModel:AutoSpin(0)
+	end)
+end
+
+function OnModelDragMove()
+	if not g_DraggingModel or not g_ItemModel then return end
+	local pos = lf.GetCursorPos()
+	local dx = pos.x - g_DragStartX
+	g_DragStartX = pos.x
+	g_ModelAngle = (g_ModelAngle + dx * 0.75) % 360
+	pcall(function()
+		local anchor = g_ItemModel:GetAnchor()
+		if anchor and anchor.SetParam then
+			anchor:SetParam("rotation", { axis = { x = 0, y = 0, z = 1 }, angle = g_ModelAngle })
+		end
+	end)
+end
+
+function OnModelDragEnd()
+	if not g_DraggingModel then return end
+	g_DraggingModel = false
+	if g_ItemModel then
+		pcall(function()
+			g_ItemModel:AutoSpin(c_ItemSpin)
+		end)
+	end
 end
 
 function OnCatalogResponse(resp, err)
@@ -302,11 +542,23 @@ function lf.Redraw()
 
 	-- Rebuilding a thousand-row tree on every five-second poll would throw the player's
 	-- scroll position away mid-read, so both halves of the panel redraw only when what
-	-- they show has actually changed.
+	-- they show has actually changed - except the very first time, which always renders for
+	-- real regardless of the signature (see g_TreeRenderedOnce above).
 	local signature = lf.TreeSignature()
-	if signature ~= g_TreeSignature then
+	local isFirstRender = not g_TreeRenderedOnce
+	if signature ~= g_TreeSignature or isFirstRender then
 		g_TreeSignature = signature
+		g_TreeRenderedOnce = true
 		lf.RenderTree()
+
+		if isFirstRender then
+			-- Extra safety net for the first paint only: if the very first RenderTree() ran
+			-- before the frame's own geometry had settled (Show(true) and the network response
+			-- that triggers this can race in the real client, which the test harness cannot
+			-- reproduce), redrawing again a moment later after that settles costs nothing -
+			-- RenderTree() is idempotent - and guarantees a second real paint attempt either way.
+			Callback2.FireAndForget(lf.RenderTree, nil, 0.3)
+		end
 	end
 
 	local selSignature = lf.SelectionSignature()
@@ -367,11 +619,17 @@ function lf.Open()
 	end
 	FRAME:Show(true)
 	lf.BuildScene()
+	-- Learn whatever CraftPin already has pinned (e.g. restored from a previous session) so
+	-- the PIN/PINNED button reflects reality instead of assuming nothing is pinned.
+	pcall(function() Component.PostMessage("CraftPin:Main", "query_pin", "") end)
 end
 
 function lf.Close()
 	lf.ClearScene()
 	FRAME:Show(false)
+	if lf.SinvironmentActive() then
+		Component.PostMessage("Sinvironment:main", "activate", nil)
+	end
 end
 
 function lf.Refresh()
@@ -682,7 +940,22 @@ function lf.AddRow(text, colour, indent, info)
 				SEL:ParamTo("alpha", 0.35, 0.1)
 				ACCENT:ParamTo("alpha", 1, 0.1)
 			end
-			if info.entry then Tooltip.Show(lf.EntryTooltip(info.entry), { width = 230, delay = 0.15 }) end
+			-- PIN RECONSTRUCTION (visual pass, 21/09, best-effort): frame_color is a real option this
+			-- shared client tooltip accepts - confirmed from a genuine retail 0.8 addon, not guessed
+			-- (research/firefall/0.8/extracted/ui/scripts/Scrapii_v1.10_Ui.lua:904, which themes its own
+			-- tooltip the same way). Tinting it to this panel's own hover-accent amber (RowAccent in
+			-- MPU.xml) ties the tooltip to the row that opened it instead of showing the library's
+			-- generic default frame. Purely cosmetic - if lib_Tooltip ignores unknown option keys on
+			-- this client build, this line is a no-op, not a break.
+			if info.entry then
+				Tooltip.Show(lf.EntryTooltip(info.entry), {
+					width = 280,
+					delay = 0.15,
+					halign = "left",
+					frame_color = "#00E5FF",
+					alpha = 0.85,
+				})
+			end
 		end)
 		ROW:AddHandler("OnMouseLeave", function()
 			if not info.selected then
@@ -700,31 +973,100 @@ function lf.AddRow(text, colour, indent, info)
 	return WIDGET
 end
 
--- The mouse-following tooltip the rest of the client already uses (lib_Tooltip),
--- shown over a nanoprint row the way the open beta showed one over "Multi Turret":
--- name, category/stage, what it needs, and its cost, all from the static catalogue
--- alone since a tooltip can appear on anything in the tree, not just the selection.
+-- Beautiful tactical tooltip using rich TextFormat: title, category/stage, level rating,
+-- Crystite cost, build time, exact materials breakdown with [v] / [x], and clear status.
 function lf.EntryTooltip(e)
-	local lines = { tostring(e.name or "?") }
-	lines[#lines + 1] = tostring(e.__head or e.category or "") .. " - Stage " .. tostring(e.stage or 0)
-	if e.required_level and e.required_level > 0 then
-		lines[#lines + 1] = "Rated for level " .. tostring(e.required_level) .. "."
+	if not e then return nil end
+
+	local useTf = (TextFormat and type(TextFormat.Create) == "function")
+	local tf = useTf and TextFormat.Create()
+
+	local title = tostring(e.name or "?")
+	local cat = tostring(e.__head or e.category or "Item")
+	local stage = (e.stage and e.stage > 0) and ("Stage " .. tostring(e.stage)) or nil
+	local catLine = stage and (cat .. " - " .. stage) or cat
+
+	local cyCost = e.crystite_cost or 0
+	local dur = e.duration_seconds or 0
+	local ings = e.ingredients or {}
+
+	if tf then
+		-- 1. Item Title: bold crisp white
+		tf:AppendColor("#FFFFFF")
+		tf:AppendText(title .. "\n")
+
+		-- 2. Category & Stage: vibrant cyan
+		tf:AppendColor("#00E5FF")
+		tf:AppendText(catLine .. "\n")
+
+		-- 3. Level Requirement
+		if e.required_level and e.required_level > 0 then
+			tf:AppendColor("#8FAAC0")
+			tf:AppendText("Requires Level ")
+			tf:AppendColor("#FFE800")
+			tf:AppendText(tostring(e.required_level) .. "\n")
+		end
+
+		-- 4. Manufacturing Specs: cost in cyan, time in amber
+		tf:AppendText("\n")
+		tf:AppendColor("#8FAAC0")
+		tf:AppendText("Cost: ")
+		tf:AppendColor("#00E5FF")
+		tf:AppendText(lf.FormatNumber(cyCost) .. " Crystite")
+		tf:AppendColor("#8FAAC0")
+		tf:AppendText("    Time: ")
+		tf:AppendColor("#FFAA00")
+		tf:AppendText(lf.FormatDuration(dur) .. "\n")
+
+		-- 5. Materials breakdown: [v] green or [x] red with inventory/need counts
+		if #ings > 0 then
+			tf:AppendText("\n")
+			tf:AppendColor("#8FAAC0")
+			tf:AppendText("Required Materials:\n")
+			for _, g in ipairs(ings) do
+				local need = g.need or 0
+				local have = g.have or 0
+				local met = (have >= need)
+
+				tf:AppendColor(met and "#3FD23F" or "#FF4D4D")
+				tf:AppendText(met and " [v] " or " [x] ")
+
+				tf:AppendColor("#D5E4F0")
+				tf:AppendText(tostring(g.name or "?") .. ": ")
+
+				tf:AppendColor(met and "#4ADE80" or "#FF6565")
+				tf:AppendText(lf.FormatNumber(have) .. " / " .. lf.FormatNumber(need) .. "\n")
+			end
+		end
+
+		-- 6. Status Footer: green if craftable, red if insufficient
+		tf:AppendText("\n")
+		if e.craftable then
+			tf:AppendColor("#3FD23F")
+			tf:AppendText("Ready to manufacture")
+		else
+			tf:AppendColor("#FF5555")
+			tf:AppendText("Insufficient materials")
+		end
+
+		return tf
+	else
+		-- Plain-text fallback for test environments without TextFormat
+		local lines = { title, catLine }
+		if e.required_level and e.required_level > 0 then
+			table.insert(lines, "Requires Level " .. tostring(e.required_level))
+		end
+		table.insert(lines, "Cost: " .. lf.FormatNumber(cyCost) .. " CY   Time: " .. lf.FormatDuration(dur))
+		if #ings > 0 then
+			table.insert(lines, "Materials:")
+			for _, g in ipairs(ings) do
+				local met = (g.have or 0) >= (g.need or 0)
+				table.insert(lines, (met and " [v] " or " [x] ") .. tostring(g.name or "?") .. ": " .. lf.FormatNumber(g.have or 0) .. " / " .. lf.FormatNumber(g.need or 0))
+			end
+		end
+		table.insert(lines, e.craftable and "Ready to manufacture" or "Insufficient materials")
+		return table.concat(lines, "\n")
 	end
-	local need = {}
-	for _, g in ipairs(e.ingredients or {}) do
-		need[#need + 1] = tostring(g.name or "?") .. " x" .. lf.FormatNumber(g.need or 0)
-	end
-	if #need > 0 then
-		lines[#lines + 1] = "Requires: " .. table.concat(need, ", ")
-	end
-	if e.crystite_cost and e.crystite_cost > 0 then
-		lines[#lines + 1] = "Crystite: " .. lf.FormatNumber(e.crystite_cost)
-			.. "   Time: " .. lf.FormatDuration(e.duration_seconds or 0)
-	end
-	if e.craftable == false then
-		lines[#lines + 1] = "Not craftable yet."
-	end
-	return table.concat(lines, "\n")
 end
 
 function lf.OnRowActivate(info)
@@ -733,9 +1075,11 @@ function lf.OnRowActivate(info)
 	elseif info.is_category then
 		-- Toggle against what the row is actually showing, so one click always
 		-- flips the visible state whatever the default was.
+		lf.PlaySound("button_press")
 		g_Open[info.head] = not info.open
 		lf.RenderTree()
 	elseif info.entry then
+		lf.PlaySound("button_press")
 		g_Selected = info.entry
 		lf.RenderTree()
 		g_SelSignature = lf.SelectionSignature()
@@ -761,50 +1105,125 @@ end
 -- to collect" while a click on it is silently ignored for up to 5s until the next poll catches
 -- up - caught by Tests/ClientPanel/run_mpu_queue_tick_test.py, which clicks a row the instant the
 -- local estimate crosses 100% with no server poll in between.
+function lf.GetClientElapsed(since)
+	if not since or since == 0 then return 0 end
+	if type(since) == "userdata" and System.GetElapsedTime then
+		local ok, val = pcall(System.GetElapsedTime, since)
+		if ok and type(val) == "number" then return val end
+	end
+	local now = tonumber(System.GetClientTime()) or 0
+	local prev = tonumber(since) or 0
+	local diff = now - prev
+	if diff > 100000 then
+		diff = diff / 1000
+	end
+	return diff
+end
+
+local function JobInfo(job)
+	if not job then return nil end
+	local instanceId = job.instance_id or job.instanceId
+	local startedAt = job.started_at or job.startedAt
+	local duration = job.duration_seconds or job.durationSeconds or 1
+	local total = math.max(1, duration)
+	return {
+		instanceId = instanceId,
+		startedAt = startedAt,
+		duration = total,
+		ready = job.ready,
+		name = job.name or "Job"
+	}
+end
+
 function lf.EstimateJobReady(job, estNow)
 	if not job then return false end
 	if job.ready then return true end
-	estNow = estNow or (g_ServerNow + (System.GetClientTime() - g_PollClientTime))
-	local total = math.max(1, job.duration_seconds or 1)
-	local elapsed = estNow - (job.started_at or estNow)
-	return elapsed >= total
+	local info = JobInfo(job)
+	estNow = estNow or (g_ServerNow + lf.GetClientElapsed(g_PollClientTime))
+	local elapsed = estNow - (info.startedAt or estNow)
+	return elapsed >= info.duration
+end
+
+-- PIN RECONSTRUCTION (nanoprinter fix, 21/09): a short green flash on the claimed queue
+-- row so a successful claim reads as a positive confirmation instead of the slot just quietly
+-- reverting to "Ready" for up to 0.3s until the next poll clears it. ClaimFlash is a widget
+-- TickQueue never touches, so it can't fight the per-tick alpha/width writes above.
+function lf.PlayClaimFlash(rowIndex)
+	local row = g_QueueRows and g_QueueRows[rowIndex]
+	if not row then return end
+	local flash = row:GetChild("ClaimFlash")
+	if not flash then return end
+	pcall(function()
+		flash:SetParam("alpha", 0.8)
+		flash:ParamTo("alpha", 0, 0.5)
+	end)
 end
 
 function lf.TickQueue()
 	if not g_State then return end
 	local jobs = g_State.jobs or {}
-	local estNow = g_ServerNow + (System.GetClientTime() - g_PollClientTime)
+	local estNow = g_ServerNow + lf.GetClientElapsed(g_PollClientTime)
 
 	for i, row in ipairs(g_QueueRows) do
 		local job = jobs[i]
+		local info = JobInfo(job)
 		local label = row:GetChild("Label")
 		local timer = row:GetChild("Timer")
 		local fill = row:GetChild("Fill")
+		local fillGlow = row:GetChild("FillGlow")
 
-		if not job then
+		if not info then
 			label:SetText("Empty")
+			pcall(function() label:SetTextColor("#60788C") end)
 			timer:SetText("")
 			fill:SetParam("alpha", 0)
 			fill:SetDims("left:0; width:0%; top:0; bottom:100%")
-		elseif g_Claiming[job.instance_id] then
-			label:SetText(job.name or "Job")
+			if fillGlow then
+				fillGlow:SetParam("alpha", 0)
+				fillGlow:SetDims("left:0; width:0%; top:0; bottom:100%")
+			end
+		elseif info.instanceId and g_Claiming[info.instanceId] then
+			label:SetText(info.name)
+			pcall(function() label:SetTextColor("#FFFFFF") end)
 			timer:SetText("Claiming...")
+			pcall(function() timer:SetTextColor("TimerAmber") end)
 			fill:SetParam("alpha", 0.35)
+			if fillGlow then
+				fillGlow:SetParam("alpha", 0)
+			end
 		else
-			local total = math.max(1, job.duration_seconds or 1)
-			local elapsed = math.max(0, math.min(total, estNow - (job.started_at or estNow)))
+			local total = info.duration
+			local elapsed = math.max(0, math.min(total, estNow - (info.startedAt or estNow)))
 			local frac = elapsed / total
 			local ready = lf.EstimateJobReady(job, estNow)
+			local pct = math.floor(frac * 100)
 
-			label:SetText(job.name or "Job")
-			fill:SetDims("left:0; width:" .. math.floor(frac * 100) .. "%; top:0; bottom:100%")
+			label:SetText(info.name)
+			pcall(function() label:SetTextColor("#FFFFFF") end)
+			fill:SetDims("left:0; width:" .. pct .. "%; top:0; bottom:100%")
 			fill:SetParam("tint", ready and "QueueReady" or "QueueFill")
 			fill:SetParam("alpha", 0.35)
 
+			if fillGlow then
+				if ready then
+					fillGlow:SetDims("left:0; width:100%; top:0; bottom:100%")
+					fillGlow:SetParam("tint", "QueueReady")
+					fillGlow:SetParam("alpha", 0.15)
+				elseif pct > 0 and pct < 100 then
+					fillGlow:SetDims("left:" .. math.max(0, pct - 1) .. "%; width:2; top:0; bottom:100%")
+					fillGlow:SetParam("tint", "#FFFFFF")
+					fillGlow:SetParam("alpha", 0.5)
+				else
+					fillGlow:SetParam("alpha", 0)
+				end
+			end
+
 			if ready then
 				timer:SetText("Ready - click to collect")
+				pcall(function() timer:SetTextColor("QueueReady") end)
 			else
 				timer:SetText(lf.FormatDuration(math.ceil(total - elapsed)))
+				pcall(function() timer:SetTextColor("AccentCyan") end)
 			end
 		end
 	end
@@ -813,14 +1232,16 @@ end
 function lf.OnQueueRowClick(i)
 	local jobs = g_State and g_State.jobs or {}
 	local job = jobs[i]
-	if not job then return end
-	if g_Claiming[job.instance_id] then return end
+	local info = JobInfo(job)
+	if not info or not info.instanceId then return end
+	if g_Claiming[info.instanceId] then return end
 	if not lf.EstimateJobReady(job) then return end
 
-	g_Claiming[job.instance_id] = true
+	lf.PlaySound("button_press")
+	g_Claiming[info.instanceId] = true
 	lf.TickQueue()
 	W.StatusLine:SetText("Claiming...")
-	WebCache.Post(g_ActionUrl, { tab = "Claim", id = tostring(job.instance_id) })
+	WebCache.Post(g_ActionUrl, { tab = "Claim", id = tostring(info.instanceId) })
 end
 
 -- Response to both the MANUFACTURE button and a queue row claim: both post to g_ActionUrl, and
@@ -837,6 +1258,18 @@ function OnActionResponse(resp, err, params)
 	end
 
 	W.StatusLine:SetText(resp.message or (resp.success and "OK" or "Failed."))
+
+	if claimedId and resp.success then
+		local jobs = (g_State and g_State.jobs) or {}
+		for i, job in ipairs(jobs) do
+			local info = JobInfo(job)
+			if info and info.instanceId == claimedId then
+				lf.PlayClaimFlash(i)
+				break
+			end
+		end
+	end
+
 	Callback2.FireAndForget(lf.Refresh, nil, 0.3)
 end
 
@@ -849,7 +1282,9 @@ function lf.BuildQueueRows()
 		local w = Component.CreateWidget("QueueRow", W.QueueContent)
 		-- Reference frame: the two queue bars sit at y 652 and 688, 27 px tall.
 		w:SetDims("left:2; right:100%-2; top:" .. ((i - 1) * 36) .. "; height:27")
-		w:GetChild("Label"):SetText("Empty")
+		local label = w:GetChild("Label")
+		label:SetText("Empty")
+		pcall(function() label:SetTextColor("#60788C") end)
 		w:GetChild("HitBox"):BindEvent("OnMouseDown", "OnQueueRow" .. i .. "Click")
 		table.insert(g_QueueRows, w)
 	end
@@ -905,6 +1340,7 @@ function lf.RenderSelection()
 		lf.SetLines(W.DescContent, {})
 		lf.SetConstraints({})
 		lf.SetLines(W.StatsContent, {})
+		if W.PinButton then W.PinButton:Show(false) end
 		return
 	end
 
@@ -975,20 +1411,10 @@ function lf.RenderSelection()
 		local w = W.BuildButton:GetChild(name)
 		if w then w:SetParam("tint", edgeTint) end
 	end
+	lf.UpdatePinButton()
 end
 
-function lf.RenderIngredients(ings)
-	lf.ClearChildren(W.Ingredients)
-	g_Plates = {}
-	local n = #ings
-	if n == 0 then return end
-
-	-- The plates are laid out from the centre outwards, so they have to fit the row or the
-	-- outer ones hang off the screen and the whole strip stops looking centred. The plate
-	-- is the reference 130 px wide whenever the recipe is small enough to allow it, and
-	-- shrinks to fit when a print asks for more ingredients than that leaves room for.
-	-- Sized and gapped off the real 0.8 capture (streamable.com/lytez8): four plates sit in
-	-- a tight ~430 px cluster with an ~8 px gap between them, not spread wide with 24 px gaps.
+function lf.GetPlateMetrics(n)
 	local avail = 430
 	local ok, bounds = pcall(function() return W.Ingredients:GetBounds() end)
 	if ok and bounds and bounds.width and bounds.width > 0 then
@@ -1004,6 +1430,27 @@ function lf.RenderIngredients(ings)
 
 	local total = n * plateWidth + (n - 1) * gap
 	local startX = -total / 2
+	return plateWidth, gap, startX
+end
+
+function lf.GetPlateCenterX(i, n)
+	local plateWidth, gap, startX = lf.GetPlateMetrics(n)
+	return math.floor(startX + (i - 1) * (plateWidth + gap) + plateWidth / 2)
+end
+
+function lf.RenderIngredients(ings)
+	lf.ClearChildren(W.Ingredients)
+	g_Plates = {}
+	local n = #ings
+	if n == 0 then return end
+
+	-- The plates are laid out from the centre outwards, so they have to fit the row or the
+	-- outer ones hang off the screen and the whole strip stops looking centred. The plate
+	-- is the reference 130 px wide whenever the recipe is small enough to allow it, and
+	-- shrinks to fit when a print asks for more ingredients than that leaves room for.
+	-- Sized and gapped off the real 0.8 capture (streamable.com/lytez8): four plates sit in
+	-- a tight ~430 px cluster with an ~8 px gap between them, not spread wide with 24 px gaps.
+	local plateWidth, gap, startX = lf.GetPlateMetrics(n)
 	for i, g in ipairs(ings) do
 		local plate = lf.Own(W.Ingredients, Component.CreateWidget("IngPlate", W.Ingredients))
 		local x = math.floor(startX + (i - 1) * (plateWidth + gap) + plateWidth / 2)
@@ -1011,17 +1458,42 @@ function lf.RenderIngredients(ings)
 		-- dimension parser rejects and which aborted the whole render.
 		local offset = (x < 0) and ("-" .. tostring(-x)) or ("+" .. tostring(x))
 		plate:SetDims("center-x:50%" .. offset .. "; width:" .. plateWidth .. "; top:0; bottom:100%")
-		local tint = c_PlateTints[((i - 1) % #c_PlateTints) + 1]
-		plate:GetChild("Tint"):SetParam("tint", tint.fill)
-		for _, name in ipairs({ "Edge", "EdgeB", "EdgeL", "EdgeR" }) do
+
+		local need = g.need or 0
+		local have = g.have or 0
+		local short = (have < need)
+		local theme = short and c_PlateTheme.short or c_PlateTheme.ok
+
+		plate:GetChild("Tint"):SetParam("tint", theme.fill)
+		local accent = plate:GetChild("Accent")
+		if accent then accent:SetParam("tint", theme.accent) end
+		for _, name in ipairs({ "EdgeB", "EdgeL", "EdgeR" }) do
 			local e = plate:GetChild(name)
-			if e then e:SetParam("tint", tint.edge) end
+			if e then e:SetParam("tint", theme.edge) end
 		end
+
 		plate:GetChild("Name"):SetText(tostring(g.name or ""))
-		plate:GetChild("Req"):SetText("Requires: " .. lf.FormatNumber(g.need or 0))
+		local req = plate:GetChild("Req")
+		req:SetText("Requires: " .. lf.FormatNumber(need))
+		pcall(function() req:SetTextColor(theme.req) end)
+
 		local avail = plate:GetChild("Avail")
-		avail:SetText("Available: " .. lf.FormatNumber(g.have or 0))
-		avail:SetTextColor((g.have or 0) < (g.need or 0) and "#FF6A5A" or "#EEF4F8")
+		avail:SetText("Available: " .. lf.FormatNumber(have))
+		pcall(function() avail:SetTextColor(theme.avail) end)
+
+		local gauge = plate:GetChild("Gauge")
+		if gauge then
+			local gaugeFill = gauge:GetChild("GaugeFill")
+			if gaugeFill then
+				local pct = 100
+				if need > 0 then
+					pct = math.floor(math.min(100, math.max(0, (have / need) * 100)))
+				end
+				gaugeFill:SetDims("left:0; width:" .. pct .. "%; top:0; bottom:100%")
+				gaugeFill:SetParam("tint", theme.gauge)
+			end
+		end
+
 		table.insert(g_Plates, plate)
 	end
 end
@@ -1062,6 +1534,7 @@ end
 
 function lf.ClearScene()
 	g_SceneSignature = nil
+	g_DraggingModel = false
 	if g_ItemModel then
 		pcall(function() g_ItemModel:Destroy() end)
 		g_ItemModel = nil
@@ -1085,8 +1558,15 @@ function lf.MakeModel(itemTypeId, size, spin, pos)
 		MODEL:LoadItemType(itemTypeId)
 		MODEL:Normalize(size)
 		MODEL:GetAnchor():SetParam("translation", pos)
-		MODEL:AutoSpin(spin)
+		-- PIN RECONSTRUCTION (bug fix, 21/09, unverified pending live retest): Show(true) now runs
+		-- before AutoSpin() rather than after. Every other continuous per-frame behaviour in this
+		-- client (Callback2 cycles, widget handlers) only takes effect once its owning object is
+		-- already live, so a spin attached to a model that is not yet shown is a plausible way for
+		-- it to silently never start. Cannot be confirmed from source (see the c_ItemSpin comment
+		-- above); reorder is safe either way since AutoSpin does not depend on Show having not yet
+		-- run.
 		MODEL:Show(true)
+		MODEL:AutoSpin(spin)
 	end)
 	if not ok then
 		if MODEL then pcall(function() MODEL:Destroy() end) end
@@ -1115,7 +1595,7 @@ function lf.UpdateScene()
 		g_ItemModel = lf.MakeModel(s.item_type_id, c_ItemSize, c_ItemSpin, c_ItemPos)
 	end
 
-	-- ingredients, laid out across the platform ring
+	-- ingredients, laid out across the platform ring centered directly behind their 2D plates
 	for _, m in ipairs(g_IngModels) do
 		pcall(function() m:Destroy() end)
 	end
@@ -1123,13 +1603,16 @@ function lf.UpdateScene()
 	local ings = (s and s.ingredients) or {}
 	local n = #ings
 	if n == 0 then return end
-	local startX = -((n - 1) * c_IngredientGap) / 2
+
+	local screenW = 1920
+	local ok, sw, sh = pcall(function() return Component.GetScreenSize() end)
+	if ok and sw and sw > 0 then screenW = sw end
+
 	for i, g in ipairs(ings) do
-		local pos = { x = startX + (i - 1) * c_IngredientGap, y = 0, z = c_IngredientZ }
-		-- A resource-family input names a family, not an item, so there is nothing to spin.
-		local MODEL = (not g.is_resource)
-			and lf.MakeModel(g.item_type_id, c_IngredientSize, c_IngredientSpin, pos)
-			or nil
+		local x = lf.GetPlateCenterX(i, n)
+		local worldX = (x / (screenW * 0.5)) * c_IngredientFOVScale
+		local pos = { x = worldX, y = 0, z = c_IngredientZ }
+		local MODEL = lf.MakeModel(g.item_type_id, c_IngredientSize, c_IngredientSpin, pos)
 		if MODEL then table.insert(g_IngModels, MODEL) end
 	end
 end

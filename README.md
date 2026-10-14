@@ -88,8 +88,9 @@ PIN is a high-performance, server-authoritative reconstitution of the Firefall d
   - Inventory bag and gear slot mapping with SDB attribute binding.
   - Session logout state saving (`SaveCharacterSession`) for position, health, experience, and play time.
 - **Test Coverage & Quality Gate**:
-  - 100% automated test pass rate (164/164 tests passing in `PIN.Tests`).
-  - Strict 0 compiler warnings and 0 compiler errors across all 25 projects in `PIN.sln`.
+  - Release readiness evidence and remaining gates: [`RELEASE_TODO.md`](RELEASE_TODO.md) and [`research/testing/FINAL_RELEASE_READINESS_20261001.md`](research/testing/FINAL_RELEASE_READINESS_20261001.md).
+  - A full analyzer-enabled rebuild reported 1399 warnings on October 1, 2026. Incremental or warning-suppressed builds do not establish zero warnings.
+  - Portable server packaging: `Tools/package-release.ps1`; packaged `RELEASE.md` documents initialization and startup. Physical client validation and missing retail scripts still block a complete release.
 
 ---
 
@@ -97,7 +98,7 @@ PIN is a high-performance, server-authoritative reconstitution of the Firefall d
 
 ### Phase 0: Initial Audit & Infrastructure
 - [x] **0.1**: Repository code audit and build health restoration.
-- [x] **0.2**: Clean build validation with .NET 9 SDK (0 errors, 0 warnings).
+- [~] **0.2**: Release builds compile; analyzer warnings and complete deployment validation remain tracked in `RELEASE_TODO.md`.
 - [x] **0.3**: Automated test suite inception (`PIN.Tests` project created).
 - [x] **0.4**: Project memory system and documentation initialization.
 
@@ -263,6 +264,14 @@ PlayIntroMovie = false
    - `GameServer`
 6. Launch `FirefallClient.exe` and enter New Eden!
 
+### TestDrive: driving the real client in tandem with the server
+
+For development tests, the GameServer can expose a loopback hub (`PIN_TESTDRIVE_ENABLE=1`) that drives a test
+installation of `FirefallClient.exe` through an in-client Lua agent and records client and server events in one
+timeline. `python -m Tools.testdrive run --launch` starts the stack, runs scenarios that compare what the client
+shows with what the server holds, and writes reports and coverage. Never enable it on a public server.
+See [Docs/TESTDRIVE.md](Docs/TESTDRIVE.md).
+
 ---
 
 ## Ports & Services
@@ -289,4 +298,4 @@ PlayIntroMovie = false
 | Host          | UDP Port | Protocols Handled               |
 |---------------|----------|---------------------------------|
 | Matrix Server | 25000    | Handshake, Login, Server Redir  |
-| Game Server   | 25001    | GSS 4-Channel, Movement, Combat |
+| Game Server   | 25001    | GSS 4-Channel, Movement, Combat |

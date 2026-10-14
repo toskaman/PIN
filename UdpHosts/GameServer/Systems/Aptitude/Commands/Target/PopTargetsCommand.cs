@@ -1,4 +1,4 @@
-﻿using GameServer.StaticDB.Records.apt;
+using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Target;
 
@@ -19,15 +19,14 @@ public class PopTargetsCommand : Command, ICommand
             if (context.TargetStack.Count != 0)
             {
                 context.TargetStack.Pop();
-                result.SetPass(StatusCode.None);
-                return;
             }
             else
             {
-                Logger.Error("Targets stack underflow!");
-                result.SetFail(StatusCode.Status1);
-                return;
+                Logger.Debug("PopTargets {CommandId}: TargetStack empty, ignoring pop.", Params.Id);
             }
+
+            result.SetPass(StatusCode.None);
+            return;
         }
 
         if (Params.Former != 0)
@@ -38,9 +37,7 @@ public class PopTargetsCommand : Command, ICommand
             }
             else
             {
-                Logger.Error("Targets stack underflow!");
-                result.SetFail(StatusCode.Status1);
-                return;
+                Logger.Debug("PopTargets {CommandId}: TargetStack empty for FormerTargets, keeping existing.", Params.Id);
             }
         }
 
@@ -52,9 +49,7 @@ public class PopTargetsCommand : Command, ICommand
             }
             else
             {
-                Logger.Error("Targets stack underflow!");
-                result.SetFail(StatusCode.Status1);
-                return;
+                Logger.Debug("PopTargets {CommandId}: TargetStack empty for CurrentTargets, keeping existing.", Params.Id);
             }
         }
 

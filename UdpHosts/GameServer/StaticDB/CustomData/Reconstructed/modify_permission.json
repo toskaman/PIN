@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1508702,
+    "weapon": false,
+    "evidence": "retail capture 2016-11-15: effect 3419 applied 7x; weapon=False, abilities=False, jetpack=False change at its apply and revert at its removal"
+  },
+  {
+    "id": 1508703,
+    "abilities": false,
+    "evidence": "retail capture 2016-11-15: effect 3419 applied 7x; weapon=False, abilities=False, jetpack=False change at its apply and revert at its removal"
+  },
+  {
+    "id": 1508705,
+    "jetpack": false,
+    "evidence": "retail capture 2016-11-15: effect 3419 applied 7x; weapon=False, abilities=False, jetpack=False change at its apply and revert at its removal"
+  },
+  {
+    "id": 367312,
+    "weapon": false,
+    "evidence": "retail capture 2016-11-15: effect 3758 applied 7x; weapon=False change at its apply and revert at its removal"
+  }
+]

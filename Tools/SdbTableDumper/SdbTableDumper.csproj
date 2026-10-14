@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FauFau" Version="1.5.4" />
+    <ProjectReference Include="..\..\Lib\Shared.Common\Shared.Common.csproj" />
+    <ProjectReference Include="..\..\UdpHosts\GameServer\GameServer.csproj" />
+  </ItemGroup>
+</Project>

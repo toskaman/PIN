@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -34,6 +34,8 @@ namespace PIN.Tests.Loot;
 [Collection("StaticDB")]
 public class LootTests : IDisposable
 {
+    private readonly PIN.Tests.TestHelpers.SdbTableGuard _sdbGuard = new();
+
     private readonly FakeShard _shard;
     private readonly TestPlayer _player;
     private readonly TestNetworkClient _client;
@@ -66,6 +68,7 @@ public class LootTests : IDisposable
     public void Dispose()
     {
         SDBInterface.SetLootTablesForTesting(new Dictionary<uint, LootTable>());
+        _sdbGuard.Dispose(); // restore the real tables (pass 9)
     }
 
     [Fact]

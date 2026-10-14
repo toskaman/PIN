@@ -16,6 +16,21 @@ public enum ExecutionHint
     Proximity,
 
     /// <summary>
+    /// AUDIT: ammo impact / touch / airburst / periodic ability of a projectile.
+    /// </summary>
+    Projectile,
+
+    /// <summary>
+    /// AUDIT: passive ability (frame core group, gear/frame modules, perks, PassiveInitiation abilities).
+    /// </summary>
+    Passive,
+
+    /// <summary>
+    /// AUDIT: ability fired by a (reconstructed) ability trigger.
+    /// </summary>
+    Trigger,
+
+    /// <summary>
     /// As the apply chain of an effect
     /// </summary>
     ApplyEffect,

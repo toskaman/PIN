@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using AeroMessages.GSS.Character;
+using AeroMessages.GSS.Character.Controller;
 using GameServer.Entities.Character;
 using GameServer.Systems.CharacterLifecycle;
 using GameServer.Systems.SystemEvents;
@@ -37,7 +38,12 @@ public class PlayerRespawnService
             _respawnAt.Remove(character.EntityId);
             _characterLifecycle.Reset(character);
             character.SetCharacterState(CharacterStateData.CharacterStatus.Respawning, character.Shard.CurrentTime);
+            character.SetRespawnTimes(null);
+            character.SetPermissionFlag(PermissionFlagsData.CharacterPermissionFlags.respawn_input, false);
             character.Player.Respawn();
+            // TestDrive finding (2026-10-03): a forced respawn (admin/aptitude) did not raise the event that the timed
+            // respawn raises, so its subscribers never saw it.
+            _eventBus.Publish(new PlayerRespawnedEvent(character));
         }
     }
 
@@ -69,6 +75,8 @@ public class PlayerRespawnService
                     _respawnAt.Remove(kvp.Key);
                     _characterLifecycle.Reset(character);
                     character.SetCharacterState(CharacterStateData.CharacterStatus.Respawning, character.Shard.CurrentTime);
+                    character.SetRespawnTimes(null);
+                    character.SetPermissionFlag(PermissionFlagsData.CharacterPermissionFlags.respawn_input, false);
                     character.Player.Respawn();
                     _eventBus.Publish(new PlayerRespawnedEvent(character));
                 }
@@ -87,6 +95,7 @@ public class PlayerRespawnService
         ulong now = character.Shard.CurrentTimeLong;
         _respawnAt[character.EntityId] = now + (ulong)_rules.DeadDurationMs;
 
+        character.SetPermissionFlag(PermissionFlagsData.CharacterPermissionFlags.respawn_input, true);
         character.SetRespawnTimes(new()
         {
             ForcedAt = _rules.RespawnEnabled ? (uint)(now + (ulong)_rules.DeadDurationMs) : 0,
@@ -102,6 +111,7 @@ public class PlayerRespawnService
             return;
         }
 
+        character.SetPermissionFlag(PermissionFlagsData.CharacterPermissionFlags.respawn_input, true);
         character.SetRespawnTimes(new()
         {
             ForcedAt = _rules.RespawnEnabled ? (uint)evt.BleedoutExpiryAt : 0,

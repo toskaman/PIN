@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1029462,
+    "monster_id": 2423,
+    "revert": false,
+    "rule": "name",
+    "evidence": "ability 39403 \u0027Activate - Polymorph - Pantheon Event Boss\u0027 (items: Polymorph: Pantheon Boss): root chain \u2194 monster 2423 named \u0027Pantheon Event Boss\u0027"
+  },
+  {
+    "id": 1105287,
+    "monster_id": 0,
+    "revert": true,
+    "rule": "remove-chain",
+    "evidence": "ability 39196 \u0027\u0027 (items: ): REMOVE chain of effect 10393 (the polymorph ends)"
+  },
+  {
+    "id": 1105292,
+    "monster_id": 0,
+    "revert": true,
+    "rule": "remove-chain",
+    "evidence": "ability 39197 \u0027Polymorph: Bot, Developer\u0027 (items: Polymorph: Bot, Developer): REMOVE chain of effect 10394 (the polymorph ends)"
+  },
+  {
+    "id": 1105306,
+    "monster_id": 345,
+    "revert": false,
+    "rule": "name",
+    "evidence": "ability 39198 \u0027Polymorph: Turret Bot, Developer\u0027 (items: Polymorph: Turret Bot, Developer / Polymorph: Camera Bot, Developer): APPLY chain of effect 10396 \u2194 monster 345 named \u0027Turret Bot\u0027"
+  },
+  {
+    "id": 1105308,
+    "monster_id": 0,
+    "revert": true,
+    "rule": "remove-chain",
+    "evidence": "ability 39198 \u0027Polymorph: Turret Bot, Developer\u0027 (items: Polymorph: Turret Bot, Developer / Polymorph: Camera Bot, Developer): REMOVE chain of effect 10396 (the polymorph ends)"
+  },
+  {
+    "id": 1105313,
+    "monster_id": 0,
+    "revert": true,
+    "rule": "remove-chain",
+    "evidence": "ability 39155 \u0027Polymorph: Crab Norris, Developer\u0027 (items: Polymorph: Crab Norris, Developer): REMOVE chain of effect 11014 (the polymorph ends)"
+  },
+  {
+    "id": 1275569,
+    "monster_id": 0,
+    "revert": true,
+    "rule": "remove-chain",
+    "evidence": "ability 40563 \u0027Polymorph: RoboRabbit, Developer\u0027 (items: Polymorph: RoboRabbit, Developer): REMOVE chain of effect 12972 (the polymorph ends)"
+  },
+  {
+    "id": 1629483,
+    "monster_id": 3251,
+    "revert": false,
+    "rule": "name",
+    "evidence": "ability 42005 \u0027\u0027 (items: Chosen Fiend [20 min]): APPLY chain of effect 15397 \u2194 monster 3251 named \u0027Chosen Fiend\u0027"
+  },
+  {
+    "id": 1630393,
+    "monster_id": 3251,
+    "revert": false,
+    "rule": "name",
+    "evidence": "ability 42005 \u0027\u0027 (items: Chosen Fiend [20 min]): APPLY chain of effect 15403 \u2194 monster 3251 named \u0027Chosen Fiend\u0027"
+  }
+]

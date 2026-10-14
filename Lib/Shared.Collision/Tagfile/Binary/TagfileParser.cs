@@ -80,11 +80,12 @@ public static class TagfileParser
         return $"X{objectRef:D4}";
     }
 
-    public static BinaryTagfile ParseTagfile(BinaryReader reader)
+    public static BinaryTagfile ParseTagfile(ReadOnlySpan<byte> dataSpan)
     {
         var data = new BinaryTagfile();
+        var reader = new TagfileSpanReader(dataSpan);
 
-        reader.BaseStream.Seek(8, SeekOrigin.Current);
+        reader.Offset += 8;
 
         bool hitEnd = false;
         do
@@ -98,11 +99,11 @@ public static class TagfileParser
                     break;
 
                 case ControlTag.TAG_METADATA:
-                    ParseMetadata(reader, data);
+                    ParseMetadata(ref reader, data);
                     break;
 
                 case ControlTag.TAG_OBJECT_REMEMBER:
-                    var parsed = ParseObject(reader, data);
+                    var parsed = ParseObject(ref reader, data);
                     data.ObjectRoot ??= parsed; // First parsed object becomes root
                     break;
 
@@ -111,35 +112,17 @@ public static class TagfileParser
                     break;
 
                 default:
-                    throw new NotImplementedException($"Encountered unhandled tag {tag} at offset {reader.BaseStream.Position}");
+                    throw new NotImplementedException($"Encountered unhandled tag {tag} at offset {reader.Offset}");
             }
         }
-        while (reader.BaseStream.Position != reader.BaseStream.Length && !hitEnd);
+        while (reader.Offset != dataSpan.Length && !hitEnd);
 
         return data;
     }
 
-    private static (uint, bool) ParseVarInt(BinaryReader reader)
+    private static string ParseString(ref TagfileSpanReader reader, BinaryTagfile data)
     {
-        byte input;
-        bool hasMore;
-        uint result = 0;
-        byte index = 0;
-        do
-        {
-            input = reader.ReadByte();
-            hasMore = (byte)(input >> 7) == 1;
-            result = ((input & 0x7Fu) << (7 * index)) | result;
-            index++;
-        }
-        while (hasMore);
-
-        return (result >> 1, (byte)(result & 0x01) == 1);
-    }
-
-    private static string ParseString(BinaryReader reader, BinaryTagfile data)
-    {
-        var (result, isRef) = ParseVarInt(reader);
+        var (result, isRef) = reader.ParseVarInt();
 
         if (result < 2 && isRef)
         {
@@ -148,42 +131,43 @@ public static class TagfileParser
 
         if (isRef)
         {
-            return data.Strings.GetValueOrDefault(result) ?? throw new DataMisalignedException($"Failed to get referenced string");
+            return data.Strings.GetValueOrDefault((uint)result) ?? throw new DataMisalignedException($"Failed to get referenced string");
         }
         else
         {
-            string str = new(reader.ReadChars((int)result));
+            var strBytes = reader.ReadBytes((int)result);
+            string str = System.Text.Encoding.ASCII.GetString(strBytes);
             uint key = (uint)(2 + data.Strings.Count);
             data.Strings.Add(key, str);
             return str;
         }
     }
 
-    private static ClassData ParseMetadata(BinaryReader reader, BinaryTagfile data)
+    private static ClassData ParseMetadata(ref TagfileSpanReader reader, BinaryTagfile data)
     {
         ClassData meta = new ClassData
         {
-            Name = ParseString(reader, data),
+            Name = ParseString(ref reader, data),
             Version = (byte)(reader.ReadByte() >> 1)
         };
 
-        (uint metaRef, bool unknownFlagParent) = ParseVarInt(reader);
-        meta.Parent = data.Metadata.GetValueOrDefault(metaRef);
+        var (metaRef, unknownFlagParent) = reader.ParseVarInt();
+        meta.Parent = data.Metadata.GetValueOrDefault((uint)metaRef);
         if (unknownFlagParent)
         {
-            throw new NotImplementedException($"Encountered flag on parent parsing Metadata related to {meta.Name} at offset {reader.BaseStream.Position}. Value is {metaRef}");
+            throw new NotImplementedException($"Encountered flag on parent parsing Metadata related to {meta.Name} at offset {reader.Offset}. Value is {metaRef}");
         }
 
-        (uint declaredMembers, bool unknownFlagMembers) = ParseVarInt(reader);
+        var (declaredMembers, unknownFlagMembers) = reader.ParseVarInt();
         if (unknownFlagMembers)
         {
-            throw new NotImplementedException($"Encountered flag on declaredMembers when parsing Metadata related to {meta.Name} at offset {reader.BaseStream.Position}. Value is {declaredMembers}");
+            throw new NotImplementedException($"Encountered flag on declaredMembers when parsing Metadata related to {meta.Name} at offset {reader.Offset}. Value is {declaredMembers}");
         }
 
         meta.Members = new Member[declaredMembers];
-        for (int i = 0; i < declaredMembers; i++)
+        for (int i = 0; i < (int)declaredMembers; i++)
         {
-            meta.Members[i] = ParseMetadataMember(reader, data);
+            meta.Members[i] = ParseMetadataMember(ref reader, data);
         }
 
         uint key = (uint)(1 + data.Metadata.Count);
@@ -191,11 +175,11 @@ public static class TagfileParser
         return meta;
     }
 
-    private static Member ParseMetadataMember(BinaryReader reader, BinaryTagfile data)
+    private static Member ParseMetadataMember(ref TagfileSpanReader reader, BinaryTagfile data)
     {
         Member member = new Member
         {
-            Name = ParseString(reader, data),
+            Name = ParseString(ref reader, data),
             SubType = (DataType)(reader.ReadByte() >> 1),
         };
 
@@ -206,42 +190,42 @@ public static class TagfileParser
 
         if (DataTypeHasClassname(member.SubType))
         {
-            member.ClassName = ParseString(reader, data);
+            member.ClassName = ParseString(ref reader, data);
         }
 
         return member;
     }
 
-    private static ObjectData ParseObject(BinaryReader reader, BinaryTagfile data)
+    private static ObjectData ParseObject(ref TagfileSpanReader reader, BinaryTagfile data)
     {
-        var (metaRef, unknownFlagMeta) = ParseVarInt(reader);
+        var (metaRef, unknownFlagMeta) = reader.ParseVarInt();
         if (unknownFlagMeta)
         {
-            throw new NotImplementedException($"Encountered flag on metaRef at offset {reader.BaseStream.Position}. Value is {metaRef}");
+            throw new NotImplementedException($"Encountered flag on metaRef at offset {reader.Offset}. Value is {metaRef}");
         }
 
-        ClassData meta = data.Metadata.GetValueOrDefault(metaRef) ?? throw new InvalidProgramException($"Tried to find meta from ref {metaRef} but got null");
+        ClassData meta = data.Metadata.GetValueOrDefault((uint)metaRef) ?? throw new InvalidProgramException($"Tried to find meta from ref {metaRef} but got null");
 
-        var obj = (ObjectData)ParseObject(reader, meta, data);
+        var obj = (ObjectData)ParseObject(ref reader, meta, data);
         obj.BinIdx = (uint)(1 + data.Objects.Count);
         data.Objects.Add((uint)(1 + data.Objects.Count), obj);
         return obj;
     }
 
-    private static ObjectData ParseObjectInline(BinaryReader reader, BinaryTagfile data)
+    private static ObjectData ParseObjectInline(ref TagfileSpanReader reader, BinaryTagfile data)
     {
-        var (metaRef, _) = ParseVarInt(reader);
-        ClassData meta = data.Metadata.GetValueOrDefault(metaRef) ?? throw new InvalidProgramException($"Tried to find meta from ref {metaRef} but got null");
+        var (metaRef, _) = reader.ParseVarInt();
+        ClassData meta = data.Metadata.GetValueOrDefault((uint)metaRef) ?? throw new InvalidProgramException($"Tried to find meta from ref {metaRef} but got null");
 
-        return (ObjectData)ParseObject(reader, meta, data);
+        return (ObjectData)ParseObject(ref reader, meta, data);
     }
 
-    private static object ParseObject(BinaryReader reader, ClassData meta, BinaryTagfile data, bool asStructArray = false, int structArrayLength = 0)
+    private static object ParseObject(ref TagfileSpanReader reader, ClassData meta, BinaryTagfile data, bool asStructArray = false, int structArrayLength = 0)
     {
         Queue dataMembers = GetAllDataMembers(meta);
 
         int dataBitfieldByteCount = (int)Math.Ceiling((double)(dataMembers.Count / 8f));
-        byte[] dataBitfield = reader.ReadBytes(dataBitfieldByteCount);
+        var dataBitfield = reader.ReadBytes(dataBitfieldByteCount);
 
         byte bitValue = 1;
         byte byteIndex = 0;
@@ -273,11 +257,11 @@ public static class TagfileParser
                     {
                         if (DataTypeIsStruct(member.SubType) || DataTypeIsObject(member.SubType) || DataTypeIsTuple(member.SubType))
                         {
-                            dataArr[i] = ParseObjectData(reader, member, data, parsedUnkPrefixByte);
+                            dataArr[i] = ParseObjectData(ref reader, member, data, parsedUnkPrefixByte);
                         }
                         else
                         {
-                            dataArr[i] = ParseObjectDataBasic(reader, member.SubType & DataType.TYPE_MASK_BASIC_TYPES, data, parsedUnkPrefixByte);
+                            dataArr[i] = ParseObjectDataBasic(ref reader, member.SubType & DataType.TYPE_MASK_BASIC_TYPES, data, parsedUnkPrefixByte);
                         }
                     }
 
@@ -331,7 +315,7 @@ public static class TagfileParser
 
                 if (present)
                 {
-                    obj.MembersData.Add(member.Name, ParseObjectData(reader, member, data));
+                    obj.MembersData.Add(member.Name, ParseObjectData(ref reader, member, data));
                 }
 
                 if (bitValue == 0x80)
@@ -350,7 +334,7 @@ public static class TagfileParser
         }
     }
 
-    private static object ParseObjectData(BinaryReader reader, Member member, BinaryTagfile data, byte unkPrefixByte = 8)
+    private static object ParseObjectData(ref TagfileSpanReader reader, Member member, BinaryTagfile data, byte unkPrefixByte = 8)
     {
         bool isArray = DataTypeIsArray(member.SubType);
         bool isTuple = DataTypeIsTuple(member.SubType);
@@ -359,7 +343,7 @@ public static class TagfileParser
         int arrayLength = 0;
         if (isArray)
         {
-            var (pArrayLength, unk) = ParseVarInt(reader);
+            var (pArrayLength, unk) = reader.ParseVarInt();
             arrayLength = (int)pArrayLength;
         }
         else if (isTuple)
@@ -375,11 +359,11 @@ public static class TagfileParser
 
                 if (arrayLength == 1 && classMeta.Members.Length == 1)
                 {
-                    return ParseObject(reader, classMeta, data);
+                    return ParseObject(ref reader, classMeta, data);
                 }
                 else
                 {
-                    return ParseObject(reader, classMeta, data, true, arrayLength);
+                    return ParseObject(ref reader, classMeta, data, true, arrayLength);
                 }
             }
             else
@@ -390,14 +374,64 @@ public static class TagfileParser
                     parsedUnkPrefixByte = reader.ReadByte();
                 }
 
-                object[] dataArr = new object[arrayLength];
                 var basicSubType = member.SubType & DataType.TYPE_MASK_BASIC_TYPES;
-                for (int i = 0; i < arrayLength; i++)
-                {
-                    dataArr[i] = ParseObjectDataBasic(reader, basicSubType, data, parsedUnkPrefixByte);
-                }
 
-                return dataArr;
+                if (basicSubType == DataType.TYPE_INT)
+                {
+                    long[] dataArr = new long[arrayLength];
+                    for (int i = 0; i < arrayLength; i++)
+                    {
+                        var (val, isNeg) = reader.ParseVarInt();
+                        dataArr[i] = isNeg ? -(long)val : (long)val;
+                    }
+                    return dataArr;
+                }
+                else if (basicSubType == DataType.TYPE_VEC_4)
+                {
+                    System.Numerics.Vector4[] dataArr = new System.Numerics.Vector4[arrayLength];
+                    if (parsedUnkPrefixByte == 6)
+                    {
+                        for (int i = 0; i < arrayLength; i++)
+                        {
+                            dataArr[i] = new System.Numerics.Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), 0f);
+                        }
+                    }
+                    else
+                    {
+                        for (int i = 0; i < arrayLength; i++)
+                        {
+                            dataArr[i] = new System.Numerics.Vector4(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle());
+                        }
+                    }
+                    return dataArr;
+                }
+                else if (basicSubType == DataType.TYPE_BYTE)
+                {
+                    byte[] dataArr = new byte[arrayLength];
+                    for (int i = 0; i < arrayLength; i++)
+                    {
+                        dataArr[i] = reader.ReadByte();
+                    }
+                    return dataArr;
+                }
+                else if (basicSubType == DataType.TYPE_REAL)
+                {
+                    float[] dataArr = new float[arrayLength];
+                    for (int i = 0; i < arrayLength; i++)
+                    {
+                        dataArr[i] = reader.ReadSingle();
+                    }
+                    return dataArr;
+                }
+                else
+                {
+                    object[] dataArr = new object[arrayLength];
+                    for (int i = 0; i < arrayLength; i++)
+                    {
+                        dataArr[i] = ParseObjectDataBasic(ref reader, basicSubType, data, parsedUnkPrefixByte);
+                    }
+                    return dataArr;
+                }
             }
         }
         else if (isStruct)
@@ -405,22 +439,22 @@ public static class TagfileParser
             var classMeta = data.Metadata.Select(m => m.Value).Where(v => v.Name.Equals(member.ClassName)).First();
             return classMeta == null
                 ? throw new InvalidDataException($"Could not get meta for ${member.ClassName}")
-                : ParseObject(reader, classMeta, data);
+                : ParseObject(ref reader, classMeta, data);
         }
         else
         {
-            return ParseObjectDataBasic(reader, member.SubType, data, unkPrefixByte);
+            return ParseObjectDataBasic(ref reader, member.SubType, data, unkPrefixByte);
         }
     }
 
-    private static object ParseObjectDataBasic(BinaryReader reader, DataType subtype, BinaryTagfile data, byte unkPrefixByte = 8)
+    private static object ParseObjectDataBasic(ref TagfileSpanReader reader, DataType subtype, BinaryTagfile data, byte unkPrefixByte = 8)
     {
         switch (subtype)
         {
             case DataType.TYPE_BYTE:
                 return reader.ReadByte();
             case DataType.TYPE_INT:
-                return ParseVarInt(reader);
+                return reader.ParseVarInt();
             case DataType.TYPE_REAL:
                 return reader.ReadSingle();
             case DataType.TYPE_VEC_4:
@@ -495,20 +529,20 @@ public static class TagfileParser
                 }
 
             case DataType.TYPE_OBJECT:
-                var (objectRef, isInline) = ParseVarInt(reader);
+                var (objectRef, isInline) = reader.ParseVarInt();
                 if (isInline)
                 {
                     reader.ReadByte();
                     reader.ReadByte();
-                    return ParseObjectInline(reader, data);
+                    return ParseObjectInline(ref reader, data);
                 }
                 else
                 {
-                    return ObjectRefName(objectRef);
+                    return ObjectRefName((uint)objectRef);
                 }
 
             case DataType.TYPE_CSTRING:
-                return ParseString(reader, data);
+                return ParseString(ref reader, data);
 
             default:
                 throw new NotImplementedException($"Subtype {subtype}");

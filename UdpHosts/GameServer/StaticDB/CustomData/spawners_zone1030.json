@@ -1,0 +1,930 @@
+[
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Dredge Canyon Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1019.62,
+      "Y": -500.0,
+      "Z": 735.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Dredge Canyon Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1029.62,
+      "Y": -490.0,
+      "Z": 735.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Dredge Canyon Swarm",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1009.62,
+      "Y": -510.0,
+      "Z": 736.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Dredge Canyon Sieger",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": -1039.62,
+      "Y": -480.0,
+      "Z": 734.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 390,
+    "CampName": "Dredge Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -989.62,
+      "Y": -530.0,
+      "Z": 737.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Dredge Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -999.62,
+      "Y": -540.0,
+      "Z": 737.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dredge Desert Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1027.96,
+      "Y": -457.5,
+      "Z": 733.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dredge Desert Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1037.96,
+      "Y": -447.5,
+      "Z": 733.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "FOB Sagan Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 640.0,
+      "Y": 1055.0,
+      "Z": 725.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "FOB Sagan Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 650.0,
+      "Y": 1065.0,
+      "Z": 725.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "FOB Sagan Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 660.0,
+      "Y": 1045.0,
+      "Z": 724.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Sagan Dunes Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 762.35,
+      "Y": 1041.26,
+      "Z": 726.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2358,
+    "CampName": "Sagan Dunes Hissers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 772.35,
+      "Y": 1051.26,
+      "Z": 726.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Sertao Scavengers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 100.0,
+      "Y": 125.0,
+      "Z": 728.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Sertao Scavengers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 110.0,
+      "Y": 135.0,
+      "Z": 728.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Sertao Scavengers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 120.0,
+      "Y": 115.0,
+      "Z": 727.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Sertao Scavengers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 90.0,
+      "Y": 145.0,
+      "Z": 729.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Coral Gables Patrol",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 1285.0,
+      "Y": 480.0,
+      "Z": 722.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Coral Gables Patrol",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 1295.0,
+      "Y": 490.0,
+      "Z": 722.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Coral Gables Patrol",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1275.0,
+      "Y": 470.0,
+      "Z": 721.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 390,
+    "CampName": "Coral Gables Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1267.28,
+      "Y": 487.62,
+      "Z": 720.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 506,
+    "CampName": "Coral Gables Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1277.28,
+      "Y": 477.62,
+      "Z": 719.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Oasis Basin Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 247.06,
+      "Y": -130.67,
+      "Z": 760.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 609,
+    "CampName": "Oasis Basin Brontodons",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 262.06,
+      "Y": -145.67,
+      "Z": 761.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 417,
+    "CampName": "Oasis Basin Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1355.19,
+      "Y": -763.53,
+      "Z": 759.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 418,
+    "CampName": "Oasis Basin Culex",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 1365.19,
+      "Y": -753.53,
+      "Z": 759.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Lab 16 Chosen Siege",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 1275.0,
+      "Y": 475.0,
+      "Z": 725.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Lab 16 Chosen Siege",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1285.0,
+      "Y": 485.0,
+      "Z": 725.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Lab 16 Chosen Siege",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 1265.0,
+      "Y": 465.0,
+      "Z": 724.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Lab 16 Toxic Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 199.41,
+      "Y": 84.49,
+      "Z": 723.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Lab 16 Toxic Swarm",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 189.41,
+      "Y": 94.49,
+      "Z": 723.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Oasis Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1186.46,
+      "Y": 607.5,
+      "Z": 789.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Oasis Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1176.46,
+      "Y": 617.5,
+      "Z": 789.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Oasis Dunes Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1214.81,
+      "Y": 545.0,
+      "Z": 786.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 390,
+    "CampName": "Oasis Dunes Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1224.81,
+      "Y": 555.0,
+      "Z": 786.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Sertao Highway Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 56.47,
+      "Y": 123.63,
+      "Z": 729.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Sertao Highway Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 66.47,
+      "Y": 133.63,
+      "Z": 729.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 528,
+    "CampName": "Sertao Highway Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 110.0,
+      "Y": 110.0,
+      "Z": 726.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Sertao Highway Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": 100.0,
+      "Y": 120.0,
+      "Z": 726.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "FOB Harpoon Chosen Stronghold",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 1395.0,
+      "Y": -990.0,
+      "Z": 762.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "FOB Harpoon Chosen Stronghold",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 1405.0,
+      "Y": -1000.0,
+      "Z": 762.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "FOB Harpoon Chosen Stronghold",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 1385.0,
+      "Y": -980.0,
+      "Z": 761.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "FOB Harpoon Chosen Stronghold",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": 1415.0,
+      "Y": -1010.0,
+      "Z": 763.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "FOB Harpoon Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -410.0,
+      "Y": -1040.0,
+      "Z": 759.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 390,
+    "CampName": "FOB Harpoon Sand Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -420.0,
+      "Y": -1050.0,
+      "Z": 759.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Northern Wasteland Chosen",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": 286.11,
+      "Y": 1578.44,
+      "Z": 741.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Northern Wasteland Chosen",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": 296.11,
+      "Y": 1588.44,
+      "Z": 741.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 484,
+    "CampName": "Northern Wasteland Chosen",
+    "RespawnDelaySeconds": 45,
+    "Position": {
+      "X": 276.11,
+      "Y": 1568.44,
+      "Z": 740.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 644,
+    "CampName": "Northern Wasteland Threshers",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -634.26,
+      "Y": 1604.26,
+      "Z": 738.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Dustbowl Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -775.0,
+      "Y": 1465.52,
+      "Z": 761.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2407,
+    "CampName": "Dustbowl Bandits",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -765.0,
+      "Y": 1475.52,
+      "Z": 761.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dustbowl Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1360.0,
+      "Y": 1005.0,
+      "Z": 759.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 452,
+    "CampName": "Dustbowl Scarabs",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1370.0,
+      "Y": 1015.0,
+      "Z": 759.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1198,
+    "CampName": "Canyon Pass Sieger Camp",
+    "RespawnDelaySeconds": 50,
+    "Position": {
+      "X": -1254.12,
+      "Y": 552.11,
+      "Z": 764.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1196,
+    "CampName": "Canyon Pass Sieger Camp",
+    "RespawnDelaySeconds": 40,
+    "Position": {
+      "X": -1244.12,
+      "Y": 562.11,
+      "Z": 764.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 543,
+    "CampName": "Canyon Pass Sieger Camp",
+    "RespawnDelaySeconds": 35,
+    "Position": {
+      "X": -1264.12,
+      "Y": 542.11,
+      "Z": 763.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Canyon Pass Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1836.21,
+      "Y": -335.68,
+      "Z": 762.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1184,
+    "CampName": "Canyon Pass Aranhas",
+    "RespawnDelaySeconds": 30,
+    "Position": {
+      "X": -1846.21,
+      "Y": -325.68,
+      "Z": 762.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  }
+]

@@ -7,12 +7,29 @@ using System.Numerics;
 
 namespace GameServer.Physics.PoseLoader;
 
-public class PoseUtil
+public partial class PoseUtil
 {
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?")]
+    private static partial System.Text.RegularExpressions.Regex LeadingFloatRegex();
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[-+]?[0-9]+")]
+    private static partial System.Text.RegularExpressions.Regex LeadingIntRegex();
+
+    public static float ParseFloat(string input)
+    {
+        return TryParseFloat(input) ?? throw new FormatException($"Invalid float format: '{input}'");
+    }
+
     public static Vector3 ParseVector3(string input)
     {
-        var cleaned = input.Trim('<', '>', ' ');
-        var parts = cleaned.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var commentIndex = input.IndexOfAny([';', '#']);
+        if (commentIndex >= 0)
+        {
+            input = input[..commentIndex];
+        }
+
+        var cleaned = input.Trim('<', '>', ' ', '\t', '\"');
+        var parts = cleaned.Split([' ', '\t', ','], StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length != 3)
         {
@@ -20,16 +37,23 @@ public class PoseUtil
         }
 
         return new Vector3(
-            float.Parse(parts[0], CultureInfo.InvariantCulture),
-            float.Parse(parts[1], CultureInfo.InvariantCulture),
-            float.Parse(parts[2], CultureInfo.InvariantCulture));
+            ParseFloat(parts[0]),
+            ParseFloat(parts[1]),
+            ParseFloat(parts[2]));
     }
 
     public static Quaternion ParseRotation(string input)
     {
-        var vectors = input.Split(['>'], StringSplitOptions.RemoveEmptyEntries)
-                           .Select(v => ParseVector3(v + ">")) // Add back '>' so it parses correctly
-                           .ToArray();
+        var commentIndex = input.IndexOfAny([';', '#']);
+        if (commentIndex >= 0)
+        {
+            input = input[..commentIndex];
+        }
+
+        var cleaned = input.Trim('\"', ' ');
+        var vectors = cleaned.Split(['>'], StringSplitOptions.RemoveEmptyEntries)
+                             .Select(v => ParseVector3(v + ">")) // Add back '>' so it parses correctly
+                             .ToArray();
 
         if (vectors.Length != 3)
         {
@@ -58,7 +82,19 @@ public class PoseUtil
 
     public static float? TryParseFloat(string? input)
     {
-        if (float.TryParse(input?.Trim('"'), NumberStyles.Float, CultureInfo.InvariantCulture, out var result))
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+
+        var trimmed = input.Trim('"', ' ');
+        if (float.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var result))
+        {
+            return result;
+        }
+
+        var match = LeadingFloatRegex().Match(trimmed);
+        if (match.Success && float.TryParse(match.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out result))
         {
             return result;
         }
@@ -68,7 +104,19 @@ public class PoseUtil
 
     public static int? TryParseInt(string? input)
     {
-        if (int.TryParse(input?.Trim('"'), NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+
+        var trimmed = input.Trim('"', ' ');
+        if (int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out var result))
+        {
+            return result;
+        }
+
+        var match = LeadingIntRegex().Match(trimmed);
+        if (match.Success && int.TryParse(match.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out result))
         {
             return result;
         }

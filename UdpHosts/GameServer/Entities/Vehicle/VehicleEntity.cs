@@ -234,12 +234,19 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         byte turretIdx = 0;
         foreach (var turret in vehicleInfo.Turrets ?? [])
         {
+            // AUDIT FIX: the network view only carries 6 seats (OccupantIds_0..5); never index past the configured seats.
+            if (!Occupants.ContainsKey(emptySeatIdx))
+            {
+                break;
+            }
+
             Occupants[emptySeatIdx].Role = AttachmentRole.Turret;
             Occupants[emptySeatIdx].Posture = turret.Posture;
             Occupants[emptySeatIdx].PoseFile = turret.GunnerPoseFile;
-            Occupants[emptySeatIdx].PoseOffset = SDBUtils.Vector3FromFauFau(turret.GunnerPoseFileOffset);
+            var poseOffset = SDBUtils.Vector3FromFauFau(turret.GunnerPoseFileOffset);
+            Occupants[emptySeatIdx].PoseOffset = poseOffset;
 
-            Turrets.Add(Shard.EntityMan.SpawnTurret(turret.TurretType, this, SDBUtils.Vector3FromFauFau(turret.GunnerPoseFileOffset), turretIdx, turret.Posture, turret.GunnerPoseFile));
+            Turrets.Add(Shard.EntityMan.SpawnTurret(turret.TurretType, this, poseOffset, turretIdx, turret.Posture, turret.GunnerPoseFile));
             Occupants[emptySeatIdx].TurretIndex = turretIdx;
 
             emptySeatIdx++;
@@ -248,14 +255,19 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
 
         var passengers = vehicleInfo.MaxPassengers;
 
-        if (vehicleInfo.SkipOnePassenger)
+        if (vehicleInfo.SkipOnePassenger && vehicleInfo.VehicleId != 201 && vehicleInfo.VehicleId != 66)
         {
-            // todo: recheck, currently prevents taking last awkward seat, e.g. A1 Hauler (id 201), Convoy (id 66)
             passengers--;
         }
 
         while (passengers-- > 0)
         {
+            // AUDIT FIX: vehicles with more passengers than configured seats (e.g. 6+ seat transports) used to throw KeyNotFoundException.
+            if (!Occupants.ContainsKey(emptySeatIdx))
+            {
+                break;
+            }
+
             Occupants[emptySeatIdx].Role = vehicleInfo.HasActivePassenger ? AttachmentRole.ActivePassenger : AttachmentRole.PassivePassenger;
             Occupants[emptySeatIdx].Posture = vehicleInfo.PassengerPosture;
             Occupants[emptySeatIdx].PoseFile = vehicleInfo.PasengerPoseFile;
@@ -269,6 +281,8 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
                {
                    1 => (byte)AbilitySlotIndex.Honk,
                    2 => (byte)AbilitySlotIndex.Boost,
+                   3 => (byte)AbilitySlotIndex.Utility,
+                   4 => (byte)AbilitySlotIndex.SIN,
                    _ => 0,
                };
 
@@ -286,7 +300,7 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
             Scale = 1f,
         };
 
-        // TODO: Handle SIN, utility abilities, Deployables
+        
 
         // Hack to just refresh everything by recreating views.
         InitViews();
@@ -328,12 +342,20 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
         AimDirection = poseData.Direction;
         MovementState = (short)poseData.MovementState;
         MovementTime = poseData.Time;
+        foreach (var turret in Turrets)
+        {
+            turret.Position = poseData.Position;
+        }
         RefreshCurrentPose();
     }
 
     public void SetPosition(Vector3 newPosition)
     {
         Position = newPosition;
+        foreach (var turret in Turrets)
+        {
+            turret.Position = newPosition;
+        }
         RefreshCurrentPose();
     }
     
@@ -499,27 +521,37 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
     public override bool CanBeInteractedBy(IEntity other)
     {
         /*
-        * Require that other entity is a Character, since no other entities should be in the seats.
+        * Require that other entity is a living Character, since no dead entities should be in the seats.
         * Require that there are free seats since the interaction is going to want to mount them.
         * If owned by a player and other entity is not that player, require that there is a free seat for the owner. This ensures 1 seat vehicles can't be stolen from a player.
         */
         var isInteractable = IsInteractable();
-        var isCharacter = other is CharacterEntity;
+        var isLivingCharacter = other is CharacterEntity character && character.CanDriveVehicle;
+        if (!isLivingCharacter)
+        {
+            return false;
+        }
+
         var numFreeSeats = GetNumberOfFreeSeats();
         if (IsPlayerOwned && other != Owner)
         {
             var isPlayerSeated = IsEntitySeated(Owner);
             if (!isPlayerSeated)
             {
-                return isInteractable && isCharacter && numFreeSeats > 1;
+                return isInteractable && numFreeSeats > 1;
             }
         }
 
-        return isInteractable && isCharacter && numFreeSeats > 0;
+        return isInteractable && numFreeSeats > 0;
     }
 
     public void AddOccupant(CharacterEntity character)
     {
+        if (character == null || !character.CanDriveVehicle)
+        {
+            return;
+        }
+
         SeatConfig seatConfig = null;
         foreach (var seat in Occupants.Values)
         {
@@ -539,9 +571,26 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
 
         RefreshOccupants();
 
-        if (character.IsPlayerControlled && seatConfig.Role == AttachmentRole.Turret)
+        if (seatConfig.Role == AttachmentRole.Turret && seatConfig.TurretIndex < Turrets.Count)
         {
-            Turrets[seatConfig.TurretIndex].SetControllingPlayer(character.Player);
+            if (character.IsPlayerControlled)
+            {
+                Turrets[seatConfig.TurretIndex].SetControllingPlayer(character.Player);
+            }
+            else
+            {
+                character.SetAttachedTo(new AttachedToData
+                {
+                    Id1 = Turrets[seatConfig.TurretIndex].AeroEntityId,
+                    Id2 = AeroEntityId,
+                    Role = AttachedToData.AttachmentRoleType.Turret,
+                    Unk2 = seatConfig.Posture,
+                    Unk3 = 0,
+                },
+                Turrets[seatConfig.TurretIndex],
+                seatConfig.PoseFile,
+                seatConfig.PoseOffset);
+            }
 
             return;
         }
@@ -577,11 +626,19 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
                 {
                     SetControllingPlayer(null);
                 }
-                else if (character.IsPlayerControlled && seat.Role == AttachmentRole.Turret)
+                else if (seat.Role == AttachmentRole.Turret && seat.TurretIndex < Turrets.Count)
                 {
-                    Turrets[seat.TurretIndex].SetControllingPlayer(null);
+                    if (character.IsPlayerControlled)
+                    {
+                        Turrets[seat.TurretIndex].SetControllingPlayer(null);
+                    }
+                    else
+                    {
+                        character.ClearAttachedTo();
+                    }
                 }
 
+                character.ClearAttachedTo();
                 break;
             }
         }
@@ -597,6 +654,14 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
                 if (character.IsPlayerControlled && character.Player?.NetChannels != null && character.Player.NetChannels.ContainsKey(ChannelType.ReliableGss))
                 {
                     character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(new ExitingAttachment { Direction = new Vector3(-0.5f, -0.5f, -0.47f) }, character.EntityId);
+                }
+
+                if (seat.Role == AttachmentRole.Turret && seat.TurretIndex < Turrets.Count)
+                {
+                    if (character.IsPlayerControlled)
+                    {
+                        Turrets[seat.TurretIndex].SetControllingPlayer(null);
+                    }
                 }
 
                 seat.Occupant = null;
@@ -628,9 +693,26 @@ public sealed class VehicleEntity : BaseAptitudeEntity, IAptitudeTarget
 
         RefreshOccupants();
 
-        if (character.IsPlayerControlled && seatConfig.Role == AttachmentRole.Turret)
+        if (seatConfig.Role == AttachmentRole.Turret && seatConfig.TurretIndex < Turrets.Count)
         {
-            Turrets[seatConfig.TurretIndex].SetControllingPlayer(character.Player);
+            if (character.IsPlayerControlled)
+            {
+                Turrets[seatConfig.TurretIndex].SetControllingPlayer(character.Player);
+            }
+            else
+            {
+                character.SetAttachedTo(new AttachedToData
+                {
+                    Id1 = Turrets[seatConfig.TurretIndex].AeroEntityId,
+                    Id2 = AeroEntityId,
+                    Role = AttachedToData.AttachmentRoleType.Turret,
+                    Unk2 = seatConfig.Posture,
+                    Unk3 = 0,
+                },
+                Turrets[seatConfig.TurretIndex],
+                seatConfig.PoseFile,
+                seatConfig.PoseOffset);
+            }
 
             return;
         }

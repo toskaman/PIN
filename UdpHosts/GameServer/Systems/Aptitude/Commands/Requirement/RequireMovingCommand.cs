@@ -1,4 +1,4 @@
-﻿using GameServer.Entities.Character;
+using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.aptfs;
 
 namespace GameServer.Systems.Aptitude.Commands.Requirement;
@@ -26,18 +26,21 @@ public class RequireMovingCommand : Command, ICommand
             {
                 if (Params.Velocitytol == 0)
                 {
-                    cmdResult = !character.MovementStateContainer.Movement;
+                    cmdResult = character.MovementStateContainer.Movement || character.Velocity.LengthSquared() > 0.001f;
                 }
                 else
                 {
-                    // todo
-                    Logger.Debug("[{Command} {CommandId}] velocity tolerance: {VelocityTol}, negate: {Negate}", nameof(RequireMovingCommand), Params.Id, Params.Velocitytol, Params.Negate);
+                    cmdResult = character.Velocity.Length() >= Params.Velocitytol;
                 }
+            }
+            else
+            {
+                cmdResult = character.MovementStateContainer.Movement;
             }
         }
         else
         {
-            Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(RequireMovingCommand), Params.Id);
+            Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(RequireMovingCommand), Params.Id);
         }
 
         if (Params.Negate == 1)

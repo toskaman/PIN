@@ -164,16 +164,17 @@ public class PoseData
         return shapes;
     }
 
-    // "00213000\\00213550.HKX";
+    // "00213000\\00213550.HKX" or "engine/mtls/bad_reference.mtl";
     public static string TryParseFilename(string input)
     {
-        int lastIndex = input.LastIndexOf('\\');
+        var cleaned = input.Trim('\"', ' ');
+        int lastIndex = cleaned.LastIndexOfAny(['\\', '/']);
         if (lastIndex >= 0)
         {
-            return Path.GetFileNameWithoutExtension(input[(lastIndex + 1)..]);
+            return Path.GetFileNameWithoutExtension(cleaned[(lastIndex + 1)..]);
         }
 
-        return string.Empty;
+        return Path.GetFileNameWithoutExtension(cleaned);
     }
 
     public static ShapeFlags ParseFlags(string flagString)

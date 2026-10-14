@@ -23,7 +23,15 @@ public class VehicleCalldownCommand : Command, ICommand
             var typeId = request.VehicleID;
             var position = request.Position;
             var orientation = request.Rotation;
-            entityMan.SpawnVehicle(typeId, position, orientation, caller as CharacterEntity);
+            var spawned = entityMan.SpawnVehicle(typeId, position, orientation, caller as CharacterEntity);
+            if (spawned == null)
+            {
+                result.SetFail(); // AUDIT FIX: unknown vehicle id
+                return;
+            }
+
+            context.SpawnedVehicle = spawned;
+
             result.SetPass();
             return;
         }

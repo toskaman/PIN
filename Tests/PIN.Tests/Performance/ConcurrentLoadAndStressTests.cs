@@ -173,4 +173,39 @@ public class ConcurrentLoadAndStressTests
         Assert.Equal(playerCount, transitionCount);
         Assert.All(players, p => Assert.Equal(1030u, p.CurrentZone.ID));
     }
+
+    [Fact]
+    public void CharacterInventory_ConcurrentOperations_ThreadSafe()
+    {
+        var shard = new FakeShard();
+        var player = new TestPlayer(shard);
+        var character = new CharacterEntity(shard, 0x1234567800ul);
+        var inventory = new CharacterInventory(shard, player, character)
+        {
+            EnablePartialUpdates = false
+        };
+
+        // Concurrently invoke operations that modify or read internal collections
+        var exceptions = new ConcurrentBag<Exception>();
+        Parallel.For(0, 50, i =>
+        {
+            try
+            {
+                inventory.AddItemOrResource(10, 100);
+                ulong guid = inventory.CreateItem(12345);
+                inventory.AddResource(56, 50);
+                _ = inventory.GetResourceQuantity(10);
+                _ = inventory.HasItem(12345);
+                inventory.ConsumeResource(10, 10);
+                inventory.ConsumeItem(12345, 1);
+            }
+            catch (Exception ex)
+            {
+                exceptions.Add(ex);
+            }
+        });
+
+        Assert.Empty(exceptions);
+        Assert.True(inventory.GetResourceQuantity(10) > 0);
+    }
 }

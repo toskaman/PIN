@@ -1,0 +1,79 @@
+[
+  {
+    "id": 415545,
+    "item_id": 77441,
+    "slot": "WeaponModule",
+    "rule": "consumable-module",
+    "evidence": "cmd 415545 (effect 3334, ability 35207 \u0027Use Thermal Chamber\u0027): consumable 77428 \u0027Thermal Chamber\u0027 \u2194 weapon module 77441 \u0027Basic Thermal Chamber - 10%\u0027; no SwitchWeapon \u2192 weapon module"
+  },
+  {
+    "id": 415558,
+    "item_id": 77440,
+    "slot": "WeaponModule",
+    "rule": "consumable-module",
+    "evidence": "cmd 415558 (effect 2959, ability 35027 \u0027Use Storm Chamber\u0027): consumable 77205 \u0027Storm Chamber\u0027 \u2194 weapon module 77440 \u0027Basic Storm Chamber\u0027; no SwitchWeapon \u2192 weapon module"
+  },
+  {
+    "id": 415567,
+    "item_id": 77442,
+    "slot": "WeaponModule",
+    "rule": "consumable-module",
+    "evidence": "cmd 415567 (effect 3339, ability 35208 \u0027Use Chemical Chamber\u0027): consumable 77429 \u0027Chemical Chamber\u0027 \u2194 weapon module 77442 \u0027Basic Chemical Chamber\u0027; no SwitchWeapon \u2192 weapon module"
+  },
+  {
+    "id": 669240,
+    "item_id": 77443,
+    "slot": "WeaponModule",
+    "rule": "consumable-module",
+    "evidence": "cmd 669240 (effect 3340, ability 35209 \u0027Use Melding Chamber\u0027): consumable 77430 \u0027Heavy Melding Chamber\u0027 \u2194 weapon module 77443 \u0027Heavy Melding Chamber - 10%\u0027; no SwitchWeapon \u2192 weapon module"
+  },
+  {
+    "id": 730289,
+    "item_id": 97359,
+    "slot": "WeaponModule",
+    "rule": "consumable-module",
+    "evidence": "cmd 730289 (effect 7638, ability 37706 \u0027Use Light Melding Chamber\u0027): consumable 97357 \u0027Light Melding Chamber\u0027 \u2194 weapon module 97359 \u0027Light Melding Chamber \u002B5%\u0027; no SwitchWeapon \u2192 weapon module"
+  },
+  {
+    "id": 842019,
+    "item_id": 118287,
+    "slot": "Primary",
+    "rule": "launcher-name",
+    "evidence": "cmd 842019 (effect 8518, ability 38134 \u0027Glowing Orb Interact Ability\u0027): applied from ability 38134 \u0027Glowing Orb Interact Ability\u0027 (1 steps) \u2194 weapon \u0027Glowing Orb Weapon\u0027 (118287); slot Primary (SwitchWeapon )"
+  },
+  {
+    "id": 844262,
+    "item_id": 118230,
+    "slot": "Primary",
+    "rule": "launcher-name",
+    "evidence": "cmd 844262 (effect 8552, ability 127 \u0027\u0027): applied from ability 38143 \u0027Glider Challenge GliderPAD Launch Method\u0027 (5 steps) \u2194 weapon \u0027Glider Challenge AR\u0027 (118230); slot Primary (SwitchWeapon 2)"
+  },
+  {
+    "id": 1143906,
+    "item_id": 82345,
+    "slot": "Secondary",
+    "rule": "stat-name",
+    "evidence": "cmd 1143906 (effect 4404, no ability): stat \u0027Combat Shotgun Spread Reduction\u0027 \u2194 weapon \u0027Combat Shotgun\u0027; slot Secondary (SwitchWeapon 3)"
+  },
+  {
+    "id": 1224674,
+    "item_id": 77932,
+    "slot": "Secondary",
+    "rule": "stat-name",
+    "evidence": "cmd 1224674 (effect 3846, ability 35565 \u0027Chemical Sprayer\u0027): stat \u0027Accord Chemical Sprayer Duration\u0027 \u2194 weapon \u0027Accord Chemical Sprayer I\u0027; slot Secondary (SwitchWeapon 3)"
+  },
+  {
+    "id": 1224699,
+    "item_id": 77863,
+    "slot": "Secondary",
+    "rule": "stat-name",
+    "evidence": "cmd 1224699 (effect 3836, ability 39576 \u0027\u0027): stat \u0027Accord Mortar Launcher Potency\u0027 \u2194 weapon \u0027Accord Mortar Launcher\u0027; slot Secondary (SwitchWeapon 3)"
+  },
+  {
+    "id": 1487075,
+    "item_id": 77932,
+    "slot": "Secondary",
+    "rule": "stat-name",
+    "evidence": "cmd 1487075 (effect 11698, ability 39595 \u0027PvP Accord Chemical Sprayer Arcfold\u0027): stat \u0027Accord Chemical Sprayer Duration\u0027 \u2194 weapon \u0027Accord Chemical Sprayer I\u0027; slot Secondary (SwitchWeapon 3)"
+  }
+]

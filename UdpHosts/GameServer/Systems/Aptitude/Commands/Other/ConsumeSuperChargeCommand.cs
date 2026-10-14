@@ -36,7 +36,7 @@ public class ConsumeSuperChargeCommand : Command, ICommand
             return;
         }
 
-        Logger.Warning("{Command} {CommandId} fails because target is not a Character. If this is happening, we should investigate why.", nameof(ConsumeSuperChargeCommand), Params.Id);
+        Logger.Debug("{Command} {CommandId} fails because target is not a Character - expected for non-Character entities sharing this ability/effect chain (e.g. turrets, deployables).", nameof(ConsumeSuperChargeCommand), Params.Id);
 
         result.SetFail();
         return;

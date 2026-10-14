@@ -44,4 +44,7 @@ public struct ActiveProjectile
 
     public bool IsDrunk;
     public bool IsAbilityProjectile;
+
+    // AUDIT: last time the ammo's periodic ability ran (Ammo.PeriodAbilityId / PeriodAbilityMs).
+    public uint LastPeriodAbilityMs;
 }

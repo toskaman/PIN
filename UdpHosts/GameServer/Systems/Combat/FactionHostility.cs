@@ -36,6 +36,29 @@ public class FactionHostility
         Initialize(factions, relations);
     }
 
+    public enum FactionGroup : byte
+    {
+        Unknown = 0,
+        Accord = 1,       // Players (1), Citizen (3), Friendly (4), Corporations (10, 11, 12), Civilian (15)
+        Chosen = 2,       // Chosen (2), Ophanim (47)
+        Bandit = 3,       // Bandit (8), Tanken (17), Black Hills Bandits (22), Rebels (45), Reapers (46), Blackhats (48)
+        Wildlife = 4,     // Monster (5), Melding Wildlife (6), Gaea Wildlife (7)
+        Neutral = 5       // Neutral (9), Neutral Fauna (30)
+    }
+
+    public static FactionGroup GetFactionGroup(uint factionId)
+    {
+        return factionId switch
+        {
+            1 or 3 or 4 or 10 or 11 or 12 or 15 => FactionGroup.Accord,
+            2 or 47 => FactionGroup.Chosen,
+            8 or 17 or 19 or 22 or 45 or 46 or 48 => FactionGroup.Bandit,
+            5 or 6 or 7 => FactionGroup.Wildlife,
+            9 or 30 => FactionGroup.Neutral,
+            _ => FactionGroup.Unknown
+        };
+    }
+
     public void Initialize(IEnumerable<Faction> factions, IEnumerable<FactionRelations> relations)
     {
         _factionFriendlyDict.Clear();
@@ -49,15 +72,66 @@ public class FactionHostility
 
         var factionsById = factionList.ToDictionary(f => f.Id);
 
-        // 1. Initialize default baseline hostility for every faction pair based on DefaultStance
+        // 1. Initialize default baseline hostility for every faction pair based on FactionGroup and DefaultStance
         foreach (var primary in factionList)
         {
+            var pGroup = GetFactionGroup(primary.Id);
             foreach (var secondary in factionList)
             {
+                var sGroup = GetFactionGroup(secondary.Id);
                 var key = (primary.Id, secondary.Id);
                 if (primary.Id == secondary.Id)
                 {
                     _factionFriendlyDict[key] = true;
+                    _factionHostileDict[key] = false;
+                }
+                else if (pGroup != FactionGroup.Unknown && pGroup == sGroup)
+                {
+                    // Entities within the same group (e.g. Wildlife vs Wildlife, Bandit vs Bandit, Accord vs Accord) never infight
+                    _factionFriendlyDict[key] = true;
+                    _factionHostileDict[key] = false;
+                }
+                else if (pGroup == FactionGroup.Neutral || sGroup == FactionGroup.Neutral)
+                {
+                    // Ambient / neutral critters do not attack or draw aggression
+                    _factionFriendlyDict[key] = false;
+                    _factionHostileDict[key] = false;
+                }
+                else if ((pGroup == FactionGroup.Accord && (sGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)) ||
+                         (sGroup == FactionGroup.Accord && (pGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)))
+                {
+                    // Canon enemies of Accord / Players
+                    _factionFriendlyDict[key] = false;
+                    _factionHostileDict[key] = true;
+                }
+                else if ((pGroup == FactionGroup.Chosen && sGroup == FactionGroup.Wildlife) ||
+                         (sGroup == FactionGroup.Chosen && pGroup == FactionGroup.Wildlife))
+                {
+                    if (primary.Id == 6 || secondary.Id == 6)
+                    {
+                        // Canon SDB: Melded creatures (6) are allied with Chosen
+                        _factionFriendlyDict[key] = true;
+                        _factionHostileDict[key] = false;
+                    }
+                    else
+                    {
+                        // Canon SDB: Chosen exterminate native Earth wildlife (7)
+                        _factionFriendlyDict[key] = false;
+                        _factionHostileDict[key] = true;
+                    }
+                }
+                else if (pGroup is FactionGroup.Wildlife or FactionGroup.Bandit &&
+                         sGroup is FactionGroup.Wildlife or FactionGroup.Bandit)
+                {
+                    // Ambient coexistence between Wildlife and Bandits
+                    _factionFriendlyDict[key] = false;
+                    _factionHostileDict[key] = false;
+                }
+                else if (pGroup is FactionGroup.Bandit or FactionGroup.Chosen &&
+                         sGroup is FactionGroup.Bandit or FactionGroup.Chosen)
+                {
+                    // Ambient coexistence between Bandits and Chosen
+                    _factionFriendlyDict[key] = false;
                     _factionHostileDict[key] = false;
                 }
                 else if (primary.DefaultStance <= -1 || secondary.DefaultStance <= -1)
@@ -138,18 +212,16 @@ public class FactionHostility
         var key = (sourceFactionId, targetFactionId);
         if (_factionFriendlyDict.TryGetValue(key, out bool result))
         {
-            Log.Debug(
-                "FactionHostility {SourceFactionId} is {Status} Friendly with {TargetFactionId}",
-                sourceFactionId,
-                result ? string.Empty : "NOT",
-                targetFactionId);
             return result;
         }
 
-        Log.Debug(
-            "IsFriendlyFaction Failed to get relation {SourceFactionId} - {TargetFactionId}",
-            sourceFactionId,
-            targetFactionId);
+        var pGroup = GetFactionGroup(sourceFactionId);
+        var sGroup = GetFactionGroup(targetFactionId);
+        if (pGroup != FactionGroup.Unknown && pGroup == sGroup)
+        {
+            return true;
+        }
+
         return false;
     }
 
@@ -165,18 +237,53 @@ public class FactionHostility
         var key = (sourceFactionId, targetFactionId);
         if (_factionHostileDict.TryGetValue(key, out bool result))
         {
-            Log.Debug(
-                "FactionHostility {SourceFactionId} is {Status} Hostile with {TargetFactionId}",
-                sourceFactionId,
-                result ? string.Empty : "NOT",
-                targetFactionId);
             return result;
         }
 
-        Log.Debug(
-            "IsHostileFaction Failed to get relation {SourceFactionId} - {TargetFactionId}, using default stances",
-            sourceFactionId,
-            targetFactionId);
+        var pGroup = GetFactionGroup(sourceFactionId);
+        var sGroup = GetFactionGroup(targetFactionId);
+
+        if (pGroup != FactionGroup.Unknown && pGroup == sGroup)
+        {
+            return false;
+        }
+
+        if ((pGroup == FactionGroup.Chosen && sGroup == FactionGroup.Wildlife) ||
+            (sGroup == FactionGroup.Chosen && pGroup == FactionGroup.Wildlife))
+        {
+            // Canon SDB: Melded creatures (6) are allied with Chosen (2); native wildlife (7) is attacked
+            if (sourceFactionId == 6 || targetFactionId == 6)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        if (pGroup is FactionGroup.Wildlife or FactionGroup.Bandit &&
+            sGroup is FactionGroup.Wildlife or FactionGroup.Bandit)
+        {
+            return false;
+        }
+
+        if (pGroup is FactionGroup.Bandit or FactionGroup.Chosen &&
+            sGroup is FactionGroup.Bandit or FactionGroup.Chosen)
+        {
+            return false;
+        }
+
+        if ((pGroup == FactionGroup.Accord && (sGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)) ||
+            (sGroup == FactionGroup.Accord && (pGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)))
+        {
+            return true;
+        }
+
+        // Any non-Accord, non-Neutral entity interacting with Accord is hostile by default
+        if ((sourceFactionId == 1 && sGroup != FactionGroup.Accord && sGroup != FactionGroup.Neutral) ||
+            (targetFactionId == 1 && pGroup != FactionGroup.Accord && pGroup != FactionGroup.Neutral))
+        {
+            return true;
+        }
 
         var srcFaction = SDBInterface.GetFaction(sourceFactionId);
         var tgtFaction = SDBInterface.GetFaction(targetFactionId);
@@ -212,30 +319,66 @@ public class FactionHostility
         bool friendly = false;
         bool hostile = false;
 
+        var pGroup = GetFactionGroup(primaryFaction.Id);
+        var sGroup = GetFactionGroup(secondaryFaction.Id);
+
         if (primaryFaction.Id == secondaryFaction.Id)
         {
             friendly = true;
             hostile = false;
         }
-        else if (relation.HostilityStance >= 1)
+        else if (pGroup != FactionGroup.Unknown && pGroup == sGroup)
         {
+            // Same faction group (e.g. Wildlife vs Wildlife, Bandit vs Bandit, Accord vs Accord Allies) never infight
             friendly = true;
             hostile = false;
         }
-        else if (relation.HostilityStance <= -1)
+        else if (relation.FactionA == 0 || relation.FactionB == 0)
         {
+            // WILDCARD relation (e.g. Accord 1 vs 0):
+            // Wildcards must NEVER make canon enemies of Accord friendly
+            if ((pGroup == FactionGroup.Accord && (sGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)) ||
+                (sGroup == FactionGroup.Accord && (pGroup is FactionGroup.Chosen or FactionGroup.Bandit or FactionGroup.Wildlife)))
+            {
+                friendly = false;
+                hostile = true;
+            }
+            else if (relation.HostilityStance >= 1)
+            {
+                friendly = true;
+                hostile = false;
+            }
+            else if (relation.HostilityStance <= -1)
+            {
+                friendly = false;
+                hostile = true;
+            }
+        }
+        else if ((primaryFaction.Id == 19 && secondaryFaction.Id == 1) || (primaryFaction.Id == 1 && secondaryFaction.Id == 19))
+        {
+            // Specific historical SDB defect: SDB has (19, 1, Stance=1), but Hellhounds are hostile bandits to players
             friendly = false;
             hostile = true;
         }
-        else if (primaryFaction.DefaultStance <= -1 || secondaryFaction.DefaultStance <= -1)
+        else
         {
-            friendly = false;
-            hostile = true;
-        }
-        else if (primaryFaction.DefaultStance >= 1 && secondaryFaction.DefaultStance >= 1)
-        {
-            friendly = true;
-            hostile = false;
+            // SPECIFIC pair (relation.FactionA != 0 && relation.FactionB != 0):
+            // SDB explicit pair takes precedence!
+            if (relation.HostilityStance >= 1)
+            {
+                friendly = true;
+                hostile = false;
+            }
+            else if (relation.HostilityStance <= -1)
+            {
+                friendly = false;
+                hostile = true;
+            }
+            else
+            {
+                friendly = false;
+                hostile = false;
+            }
         }
 
         ProcessFactionRelationSet(key, friendly, hostile);

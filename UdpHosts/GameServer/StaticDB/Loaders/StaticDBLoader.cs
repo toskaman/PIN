@@ -1,4 +1,4 @@
-namespace GameServer.StaticDB;
+﻿namespace GameServer.StaticDB;
 
 using System;
 using System.Collections.Generic;
@@ -41,13 +41,26 @@ public class StaticDBLoader : ISDBLoader
         { "IgnoreSIN", "ignoreSIN" }, // dbencounterdata::MapMarkerInfo
         { "ShowWaypoint", "showWaypoint" }, // dbencounterdata::MapMarkerInfo
         { "ZoneType", "zoneType" }, // dbzonemetadata::ZoneRecord
+        { "MuzzleHardpoint", "muzzle_hardpoint_name" }, // dbcharacter::TurretWeapon
+        { "ShowSINTrail", "show_SIN_trail" }, // clientmissions::MissionObjective
     };
-    private static StaticDB _sdb;
+    private StaticDB _sdb;
 
     public StaticDBLoader(StaticDB instance)
     {
         _sdb = instance;
     }
+
+    public void ReleaseRawSdb()
+    {
+        _sdb = null;
+    }
+
+    public Records.dbelitelevels.EliteLevelsUpgradeTable[] LoadEliteStatUpgrades() =>
+        LoadStaticDB<Records.dbelitelevels.EliteLevelsUpgradeTable>("dbelitelevels::EliteLevelsUpgradeTable");
+
+    public Records.dbelitelevels.EliteLevelsTableEntries[] LoadEliteStatBonuses() =>
+        LoadStaticDB<Records.dbelitelevels.EliteLevelsTableEntries>("dbelitelevels::EliteLevelsTableEntries");
 
     public Dictionary<uint, CharCreateLoadout> LoadCharCreateLoadout()
     {
@@ -105,9 +118,21 @@ public class StaticDBLoader : ISDBLoader
         .ToDictionary(row => row.Id);
     }
 
+    public Dictionary<byte, MonsterScaling> LoadMonsterScaling()
+    {
+        return LoadStaticDB<MonsterScaling>("dbcharacter::MonsterScaling")
+        .ToDictionary(row => row.Level);
+    }
+
     public Dictionary<uint, Turret> LoadTurret()
     {
         return LoadStaticDB<Turret>("dbcharacter::Turret")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, TurretWeapon> LoadTurretWeapon()
+    {
+        return LoadStaticDB<TurretWeapon>("dbcharacter::TurretWeapon")
             .ToDictionary(row => row.Id);
     }
 
@@ -171,6 +196,28 @@ public class StaticDBLoader : ISDBLoader
     {
         return LoadStaticDB<RootItem>("dbitems::RootItem")
         .ToDictionary(row => row.SdbId);
+    }
+
+    // AUDIT: tables needed to run battleframe core/passive abilities.
+    public Dictionary<uint, List<AbilityGroupModule>> LoadAbilityGroupModules()
+    {
+        return LoadStaticDB<AbilityGroupModule>("dbcharacter::AbilityGroupModule")
+            .GroupBy(row => row.Groupid)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<AbilityGroupPassive>> LoadAbilityGroupPassives()
+    {
+        return LoadStaticDB<AbilityGroupPassive>("dbcharacter::AbilityGroupPassive")
+            .GroupBy(row => row.Groupid)
+            .ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    public Dictionary<uint, List<BattleframeSlot>> LoadBattleframeSlots()
+    {
+        return LoadStaticDB<BattleframeSlot>("dbitems::BattleframeSlot")
+            .GroupBy(row => row.BattleframeId)
+            .ToDictionary(g => g.Key, g => g.ToList());
     }
 
     public Dictionary<uint, Battleframe> LoadBattleframe()
@@ -1433,6 +1480,19 @@ public class StaticDBLoader : ISDBLoader
             .ToDictionary(row => row.Id);
     }
 
+    public Dictionary<uint, ResourceNodeType> LoadResourceNodeType()
+    {
+        return LoadStaticDB<ResourceNodeType>("dbzonemetadata::ResourceNodeType")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, List<ResourceNodeTypeResource>> LoadResourceNodeTypeResource()
+    {
+        return LoadStaticDB<ResourceNodeTypeResource>("dbzonemetadata::ResourceNodeTypeResource")
+            .GroupBy(row => row.NodeTypeId)
+            .ToDictionary(group => group.Key, group => group.ToList());
+    }
+
     public Dictionary<uint, ResourceNodeBeacon> LoadResourceNodeBeacon()
     {
         return LoadStaticDB<ResourceNodeBeacon>("dbitems::ResourceNodeBeacon")
@@ -1445,6 +1505,22 @@ public class StaticDBLoader : ISDBLoader
             .GroupBy(row => new KeyValuePair<uint, uint>(row.AttributeCategory, row.Level))
             .ToDictionary(group => group.Key, group => group.First());
     }
+
+    public Dictionary<KeyValuePair<uint, uint>, LevelItemAttributes> LoadLevelItemAttributes()
+    {
+        return LoadStaticDB<LevelItemAttributes>("dbitems::LevelItemAttributes")
+            .GroupBy(row => new KeyValuePair<uint, uint>(row.AttributeId, row.Level))
+            .ToDictionary(group => group.Key, group => group.First());
+    }
+
+    public Dictionary<uint, PerkModule> LoadPerkModules()
+        => LoadStaticDB<PerkModule>("dbitems::PerkModule").GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First());
+
+    public Dictionary<uint, PerkPointCategory> LoadPerkPointCategories()
+        => LoadStaticDB<PerkPointCategory>("dbitems::PerkPointCategory").GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First());
+
+    public Dictionary<uint, LoadoutSlot> LoadLoadoutSlots()
+        => LoadStaticDB<LoadoutSlot>("dbitems::LoadoutSlot").GroupBy(r => r.Id).ToDictionary(g => g.Key, g => g.First());
 
     public Dictionary<uint, FrameProgressionLevel> LoadFrameProgressionLevel()
     {
@@ -1492,6 +1568,25 @@ public class StaticDBLoader : ISDBLoader
             .ToDictionary(group => group.Key, group => group.ToList());
     }
 
+    public Dictionary<uint, List<ItemModuleSlots>> LoadItemModuleSlots()
+    {
+        return LoadStaticDB<ItemModuleSlots>("dbitems::ItemModuleSlots")
+            .GroupBy(row => row.ItemId)
+            .ToDictionary(group => group.Key, group => group.OrderBy(s => s.SlotIndex).ToList());
+    }
+
+    public Dictionary<uint, ItemModule> LoadItemModules()
+    {
+        return LoadStaticDB<ItemModule>("dbitems::ItemModule")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, ItemModuleType> LoadItemModuleTypes()
+    {
+        return LoadStaticDB<ItemModuleType>("dbitems::ItemModuleType")
+            .ToDictionary(row => row.Id);
+    }
+
     public Dictionary<uint, PhysicsMaterial> LoadPhysicsMaterial()
     {
         return LoadStaticDB<PhysicsMaterial>("dbphysicsmaterials::PhysicsMaterial")
@@ -1519,6 +1614,13 @@ public class StaticDBLoader : ISDBLoader
     public Dictionary<uint, TinyObject> LoadTinyObject()
     {
         return LoadStaticDB<TinyObject>("dbcharacter::TinyObject")
+            .ToDictionary(row => row.Id);
+    }
+
+    public Dictionary<uint, XPRewardType> LoadXPRewardType()
+    {
+        return LoadStaticDB<XPRewardType>("dbcharacter::XPRewardType")
+            .DistinctBy(row => row.Id)
             .ToDictionary(row => row.Id);
     }
 
@@ -1658,7 +1760,13 @@ public class StaticDBLoader : ISDBLoader
             .ToDictionary(row => row.Id);
     }
 
-    private static T[] LoadStaticDB<T>(string tableName)
+    /// <summary>AUDIT: record properties that matched no SDB column (they silently keep their default value).</summary>
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> UnmappedColumns = new();
+
+    /// <summary>AUDIT: record properties only found through the camelCase fallback (they were 0/null before the fix).</summary>
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> CamelCaseMappedColumns = new();
+
+    private T[] LoadStaticDB<T>(string tableName)
     where T : class, new()
     {
         HashSet<string> warningsSet = [];
@@ -1687,6 +1795,22 @@ public class StaticDBLoader : ISDBLoader
                             index = table.GetColumnIndexByName(propInfo.Name);
                         }
 
+                        // AUDIT FIX: some tables use camelCase column names (e.g. dbvisualrecords::OrnamentsMapGroups
+                        // "localizedNameId"), which neither snake_case nor PascalCase matched: the value stayed 0.
+                        if (index == -1 && propInfo.Name.Length > 1)
+                        {
+                            index = table.GetColumnIndexByName(char.ToLowerInvariant(propInfo.Name[0]) + propInfo.Name[1..]);
+                            if (index != -1)
+                            {
+                                CamelCaseMappedColumns[$"{tableName}.{propInfo.Name}"] = true;
+                            }
+                        }
+
+                        if (index == -1)
+                        {
+                            UnmappedColumns[$"{tableName}.{propInfo.Name}"] = true;
+                        }
+
                         return new { PropInfo = propInfo, ConvertedName = convertedName, Index = index, };
                     }).ToList();
 
@@ -1703,8 +1827,15 @@ public class StaticDBLoader : ISDBLoader
                         {
                             // FauFau SDB parser leaves null characters in strings, which can break things for us if we try to send one of these strings in a network message, so let's make sure that can't happen.
                             string rawStr = (string)row[prop.Index];
-                            string cleanStr = rawStr.Replace("\0", string.Empty);
+                            string cleanStr = rawStr?.Replace("\0", string.Empty);
                             prop.PropInfo.SetValue(entry, cleanStr, null);
+                        }
+                        else if (row[prop.Index] != null && prop.PropInfo.PropertyType.IsArray && row[prop.Index] is System.Collections.IList listVal && !prop.PropInfo.PropertyType.IsAssignableFrom(row[prop.Index].GetType()))
+                        {
+                            var elemType = prop.PropInfo.PropertyType.GetElementType()!;
+                            var array = Array.CreateInstance(elemType, listVal.Count);
+                            listVal.CopyTo(array, 0);
+                            prop.PropInfo.SetValue(entry, array, null);
                         }
                         else
                         {

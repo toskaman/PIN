@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" attributeFormDefault="unqualified" elementFormDefault="qualified" targetNamespace="http://www.red5studios.com/" xmlns="http://www.red5studios.com/" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:complexType name="AuthType">
+		<xs:attribute name="token" type="xs:string" />
+	</xs:complexType>
+	<xs:complexType name="StringType">
+		<xs:attribute name="n" type="xs:string" use="optional" />
+		<xs:attribute name="v" type="xs:string" use="required" />
+	</xs:complexType>
+	<xs:complexType name="NumberType">
+		<xs:attribute name="n" type="xs:string" use="optional" />
+		<xs:attribute name="v" type="xs:float" use="required" />
+	</xs:complexType>
+	<xs:complexType name="NilType">
+		<xs:attribute name="n" type="xs:string" use="optional" />
+	</xs:complexType>
+	<xs:complexType name="ObjectType">
+		<xs:choice maxOccurs="unbounded" minOccurs="0">
+			<xs:element name="Obj" type="ObjectType" />
+			<xs:element name="Str" type="StringType" />
+			<xs:element name="Num" type="NumberType" />
+			<xs:element name="Nil" type="NilType" />
+		</xs:choice>
+		<xs:attribute name="n" type="xs:string" use="optional" />
+	</xs:complexType>
+	<xs:element name="LuaData">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element minOccurs="0" name="Auth" type="AuthType" />
+				<xs:element name="Root" type="ObjectType" />
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

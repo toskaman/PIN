@@ -19,13 +19,18 @@ public class BaseController : Base
     {
         var movementInput = packet.Unpack<MovementInput>();
         client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out IEntity entity);
-        if (entity == null)
+        if (entity is not Entities.Vehicle.VehicleEntity vehicle)
         {
             return;
         }
 
-        var vehicle = entity as Entities.Vehicle.VehicleEntity;
-        if (vehicle.ControllingPlayer == player)
+        var character = player.CharacterEntity;
+        if (character == null || !character.CanDriveVehicle)
+        {
+            return;
+        }
+
+        if (vehicle.ControllingPlayer == player && vehicle.Alive)
         {
             client.AssignedShard.Movement.VehicleMovementInput(client, vehicle, movementInput);
         }
@@ -81,6 +86,36 @@ public class BaseController : Base
         if (entity is not Entities.Vehicle.VehicleEntity vehicle)
         {
             return;
+        }
+    }
+
+    [MessageID(GssVehicleCommand.MovementInputFake)]
+    public void MovementInputFake(INetworkClient client, IPlayer player, ulong entityId, GamePacket packet)
+    {
+        var movementInput = packet.Unpack<MovementInputFake>();
+        client.AssignedShard.Entities.TryGetValue(entityId & 0xffffffffffffff00, out IEntity entity);
+        if (entity is not Entities.Vehicle.VehicleEntity vehicle)
+        {
+            return;
+        }
+
+        var character = player.CharacterEntity;
+        if (character == null || !character.CanDriveVehicle)
+        {
+            return;
+        }
+
+        if (vehicle.ControllingPlayer == player && vehicle.Alive)
+        {
+            var moveInput = new MovementInput
+            {
+                Position = movementInput.Position,
+                Rotation = movementInput.Rotation,
+                Direction = movementInput.Direction,
+                MovementState = movementInput.MovementState,
+                Time = movementInput.Time
+            };
+            client.AssignedShard.Movement.VehicleMovementInput(client, vehicle, moveInput);
         }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using WebHost.OperatorApi.Capability;
@@ -22,7 +22,8 @@ public class CapabilityController : ControllerBase
     [Route("check")]
     public async Task<HostInformation> CheckAsync(string environment, int build)
     {
-        return await _capabilityRepository.GetHostInformationAsync(environment, build);
+        var host = (Request != null && !string.IsNullOrWhiteSpace(Request.Host.Host)) ? Request.Host.Host : "localhost";
+        return await _capabilityRepository.GetHostInformationAsync(environment, build, host);
     }
 
     [HttpGet]

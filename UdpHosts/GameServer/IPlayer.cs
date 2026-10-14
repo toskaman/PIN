@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Threading;
 using GameServer.Data;
+using GameServer.StaticDB.Records.customdata;
 using CharacterEntity = GameServer.Entities.Character.CharacterEntity;
 
 namespace GameServer;
@@ -28,6 +29,9 @@ public interface IPlayer
     PlayerStatus Status { get; }
     PlayerPreferences Preferences { get; }
     Zone CurrentZone { get; }
+    uint CurrentOutpostId => 0;
+    uint ReturnZoneId { get; set; }
+    SpawnPoint? CurrentSpawnPoint => null;
     uint ConnectedAt { get; }
     uint LastRequestedUpdate { get; set; }
     uint RequestedClientTime { get; set; }
@@ -37,11 +41,11 @@ public interface IPlayer
     /// <summary>
     ///     The player's user id on steam
     /// </summary>
-    /// <remarks>
-    ///     ToDo: Maybe persist the player's steam id?
-    ///     ToDo: Maybe Parse and enable/disable stuff according to https://developer.valvesoftware.com/wiki/SteamID
     /// </remarks>
     ulong SteamUserId { get; set; }
+    int ConsecutiveLoginDays { get; set; }
+    int ClaimedStreakDay { get; set; }
+    bool DailyItemClaimed { get; set; }
 
     void Init(IShard shard);
 
@@ -54,6 +58,7 @@ public interface IPlayer
     void Jump();
     void Tick(double deltaTime, ulong currentTime, CancellationToken ct);
     uint FindClosestAvailableOutpost(Zone zone, uint targetOutpostId);
-    void HandleFireWeaponProjectile(uint time, Vector3 aim, Vector3? shooterVelocity = null);
+    bool HandleFireWeaponProjectile(uint time, Vector3 aim, Vector3? shooterVelocity = null);
     void RequestRevive(INetworkPlayer reviver);
+    void SendDailyLoginRewards(int claimedDay);
 }

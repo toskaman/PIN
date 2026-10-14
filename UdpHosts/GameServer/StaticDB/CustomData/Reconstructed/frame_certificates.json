@@ -1,0 +1,428 @@
+[
+  {
+    "chassis": 75772,
+    "name": "Dreadnaught",
+    "certificates": [
+      741,
+      1377
+    ]
+  },
+  {
+    "chassis": 75773,
+    "name": "Recon",
+    "certificates": [
+      744,
+      1376
+    ]
+  },
+  {
+    "chassis": 75774,
+    "name": "Biotech",
+    "certificates": [
+      738,
+      1375
+    ]
+  },
+  {
+    "chassis": 75775,
+    "name": "Engineer",
+    "certificates": [
+      735,
+      1374
+    ]
+  },
+  {
+    "chassis": 76132,
+    "name": "Tigerclaw",
+    "certificates": [
+      732,
+      734
+    ]
+  },
+  {
+    "chassis": 76133,
+    "name": "Firecat",
+    "certificates": [
+      732,
+      733
+    ]
+  },
+  {
+    "chassis": 76164,
+    "name": "Assault",
+    "certificates": [
+      732,
+      1373
+    ]
+  },
+  {
+    "chassis": 76331,
+    "name": "Mammoth",
+    "certificates": [
+      741,
+      742
+    ]
+  },
+  {
+    "chassis": 76332,
+    "name": "Rhino",
+    "certificates": [
+      741,
+      743
+    ]
+  },
+  {
+    "chassis": 76333,
+    "name": "Nighthawk",
+    "certificates": [
+      744,
+      745
+    ]
+  },
+  {
+    "chassis": 76334,
+    "name": "Raptor",
+    "certificates": [
+      744,
+      746
+    ]
+  },
+  {
+    "chassis": 76335,
+    "name": "Dragonfly",
+    "certificates": [
+      738,
+      739
+    ]
+  },
+  {
+    "chassis": 76336,
+    "name": "Recluse",
+    "certificates": [
+      738,
+      740
+    ]
+  },
+  {
+    "chassis": 76337,
+    "name": "Electron",
+    "certificates": [
+      735,
+      736
+    ]
+  },
+  {
+    "chassis": 76338,
+    "name": "Bastion",
+    "certificates": [
+      735,
+      737
+    ]
+  },
+  {
+    "chassis": 82359,
+    "name": "KS-G01 \u0022Graviton\u0022",
+    "certificates": [
+      735,
+      747
+    ]
+  },
+  {
+    "chassis": 82360,
+    "name": "Arsenal",
+    "certificates": [
+      741,
+      748
+    ]
+  },
+  {
+    "chassis": 82394,
+    "name": "Archangel",
+    "certificates": [
+      732,
+      749
+    ]
+  },
+  {
+    "chassis": 85694,
+    "name": "A-43 \u0022Firecat\u0022",
+    "certificates": [
+      732,
+      733
+    ]
+  },
+  {
+    "chassis": 95412,
+    "name": "Holmgang \u0022Arsenal\u0022",
+    "certificates": [
+      741,
+      748
+    ]
+  },
+  {
+    "chassis": 95441,
+    "name": "Holmgang E-46 \u0022Electron\u0022",
+    "certificates": [
+      735,
+      736
+    ]
+  },
+  {
+    "chassis": 95446,
+    "name": "Holmgang R-23 \u0022Nighthawk\u0022",
+    "certificates": [
+      744,
+      745
+    ]
+  },
+  {
+    "chassis": 96915,
+    "name": "Fireball Firecat Battleframe",
+    "certificates": [
+      732,
+      733
+    ]
+  },
+  {
+    "chassis": 106358,
+    "name": "Arc - Mourningstar - E-33 \u0022Bastion\u0022",
+    "certificates": [
+      735,
+      737
+    ]
+  },
+  {
+    "chassis": 106610,
+    "name": "Arc - Sadiq - \u0022Nighthawk\u0022",
+    "certificates": [
+      744,
+      745
+    ]
+  },
+  {
+    "chassis": 107772,
+    "name": "Arc - Mourningstar - E-33 \u0022Bastion\u0022 - field version",
+    "certificates": [
+      735,
+      737
+    ]
+  },
+  {
+    "chassis": 117580,
+    "name": "NPE_Fuller Arsenal Frame",
+    "certificates": [
+      741,
+      748
+    ]
+  },
+  {
+    "chassis": 118408,
+    "name": "[ARC][COMBAT] Claire\u0027s Firecat",
+    "certificates": [
+      732,
+      733
+    ]
+  },
+  {
+    "chassis": 122604,
+    "name": "David\u0027s Magic Nighthawk",
+    "certificates": [
+      744,
+      745
+    ]
+  },
+  {
+    "chassis": 122634,
+    "name": "David\u0027s Magic Raptor",
+    "certificates": [
+      744,
+      746
+    ]
+  },
+  {
+    "chassis": 123416,
+    "name": "PVP Biotech",
+    "certificates": [
+      738
+    ]
+  },
+  {
+    "chassis": 123418,
+    "name": "PVP Engineer",
+    "certificates": [
+      735
+    ]
+  },
+  {
+    "chassis": 123419,
+    "name": "PvP Assault",
+    "certificates": [
+      732
+    ]
+  },
+  {
+    "chassis": 123422,
+    "name": "PvP Dreadnaught",
+    "certificates": [
+      741,
+      743
+    ]
+  },
+  {
+    "chassis": 123423,
+    "name": "PVP Recon",
+    "certificates": [
+      744
+    ]
+  },
+  {
+    "chassis": 136303,
+    "name": "Experemental Raptor",
+    "certificates": [
+      744,
+      746
+    ]
+  },
+  {
+    "chassis": 136305,
+    "name": "Experemental Nighthawk",
+    "certificates": [
+      744,
+      745
+    ]
+  },
+  {
+    "chassis": 136323,
+    "name": "Experemental Bastion",
+    "certificates": [
+      735,
+      737
+    ]
+  },
+  {
+    "chassis": 136929,
+    "name": "Experemental Recluse",
+    "certificates": [
+      738,
+      740
+    ]
+  },
+  {
+    "chassis": 136976,
+    "name": "Experemental Dragonfly",
+    "certificates": [
+      738,
+      739
+    ]
+  },
+  {
+    "chassis": 137016,
+    "name": "Experemental Mammoth",
+    "certificates": [
+      741,
+      742
+    ]
+  },
+  {
+    "chassis": 137051,
+    "name": "Experemental Rhino",
+    "certificates": [
+      741,
+      743
+    ]
+  },
+  {
+    "chassis": 137056,
+    "name": "Experemental Tigerclaw",
+    "certificates": [
+      732,
+      734
+    ]
+  },
+  {
+    "chassis": 137069,
+    "name": "Experemental Firecat",
+    "certificates": [
+      732,
+      733
+    ]
+  },
+  {
+    "chassis": 137208,
+    "name": "PvP Firecat",
+    "certificates": [
+      733
+    ]
+  },
+  {
+    "chassis": 139123,
+    "name": "PvP Tigerclaw",
+    "certificates": [
+      734
+    ]
+  },
+  {
+    "chassis": 139386,
+    "name": "PVP Dragonfly",
+    "certificates": [
+      739
+    ]
+  },
+  {
+    "chassis": 139675,
+    "name": "PVP Recluse",
+    "certificates": [
+      740
+    ]
+  },
+  {
+    "chassis": 139838,
+    "name": "Arsenal Pet Battleframe",
+    "certificates": [
+      741,
+      748
+    ]
+  },
+  {
+    "chassis": 140754,
+    "name": "PvP Mammoth",
+    "certificates": [
+      742
+    ]
+  },
+  {
+    "chassis": 140760,
+    "name": "PvP Nighthawk",
+    "certificates": [
+      745
+    ]
+  },
+  {
+    "chassis": 140939,
+    "name": "PvP Electron",
+    "certificates": [
+      736
+    ]
+  },
+  {
+    "chassis": 141423,
+    "name": "PvP Raptor",
+    "certificates": [
+      746
+    ]
+  },
+  {
+    "chassis": 141554,
+    "name": "PvP Bastion",
+    "certificates": [
+      737
+    ]
+  },
+  {
+    "chassis": 142192,
+    "name": "PvP Rhino",
+    "certificates": [
+      743
+    ]
+  }
+]

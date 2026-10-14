@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Numerics;
@@ -212,6 +213,40 @@ public class SocialAndArmyTests : IDisposable
         var members = repo.GetMembers(59331, 1, 50);
         var memberArray = Assert.IsAssignableFrom<ArmyMember[]>(members.Results);
         Assert.Contains(memberArray, m => m.CharacterGuid == 7777 && m.Name == "NewRecruit");
+    }
+
+    [Fact]
+    public void ArmiesController_CharacterApplicationsAndInvites_HandlesNilAndValidCharacter()
+    {
+        var repoPath = Path.Combine(_testDir, "armies.json");
+        var repo = new ArmyRepository(repoPath);
+        var controller = new ArmiesController(repo);
+
+        // Nil or empty character ID should return empty array, not error or 404
+        var nilApps = controller.GetCharacterArmyApplications("nil");
+        var nilAppsArray = Assert.IsAssignableFrom<ArmyApplication[]>(nilApps);
+        Assert.Empty(nilAppsArray);
+
+        var nilInvites = controller.GetCharacterArmyInvites("nil");
+        var nilInvitesArray = Assert.IsAssignableFrom<ArmyApplication[]>(nilInvites);
+        Assert.Empty(nilInvitesArray);
+
+        var emptyApps = controller.GetCharacterArmyApplications(string.Empty);
+        Assert.Empty(Assert.IsAssignableFrom<ArmyApplication[]>(emptyApps));
+
+        // When character has an application
+        repo.ApplyToArmy(59331, 8888, "ApplicantChar", "Hello");
+        var charApps = controller.GetCharacterArmyApplications("8888");
+        var charAppsList = Assert.IsAssignableFrom<List<ArmyApplication>>(charApps);
+        Assert.Single(charAppsList);
+        Assert.Equal("ApplicantChar", charAppsList[0].Name);
+
+        // When character has an invite
+        repo.InviteToArmy(59331, 9999, "InvitedChar", "Join us!");
+        var charInvites = controller.GetCharacterArmyInvites("9999");
+        var charInvitesList = Assert.IsAssignableFrom<List<ArmyApplication>>(charInvites);
+        Assert.Single(charInvitesList);
+        Assert.Equal("InvitedChar", charInvitesList[0].Name);
     }
 
     [Fact]

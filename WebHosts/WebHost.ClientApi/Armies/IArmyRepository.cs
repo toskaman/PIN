@@ -38,6 +38,10 @@ public interface IArmyRepository
 
     List<ArmyApplication> GetApplications(ulong armyGuid);
 
+    List<ArmyApplication> GetCharacterApplications(ulong characterGuid);
+
+    List<ArmyApplication> GetCharacterInvites(ulong characterGuid);
+
     bool ApplyToArmy(ulong armyGuid, ulong characterGuid, string characterName, string message);
 
     bool InviteToArmy(ulong armyGuid, ulong inviterGuid, string characterName, string message);

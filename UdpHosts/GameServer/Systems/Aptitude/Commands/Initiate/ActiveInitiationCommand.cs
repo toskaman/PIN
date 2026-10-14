@@ -1,7 +1,3 @@
-using System;
-using AeroMessages.GSS.Character;
-using AeroMessages.GSS.Character.Event;
-using GameServer.Entities.Character;
 using GameServer.StaticDB.Records.apt;
 
 namespace GameServer.Systems.Aptitude.Commands.Initiate;
@@ -11,37 +7,17 @@ public class ActiveInitiationCommand : Command, ICommand
     private ActiveInitiationCommandDef Params;
 
     public ActiveInitiationCommand(ActiveInitiationCommandDef par)
-    : base(par)
+: base(par)
     {
         Params = par;
     }
 
     public override void Execute(Context context, ref CommandResult result)
     {
-        if (context.Self is CharacterEntity character)
-        {
-            if (character.IsPlayerControlled)
-            {
-                var player = character.Player;
-                var message = new AbilityActivated
-                {
-                    ActivatedAbilityId = context.AbilityId,
-                    ActivatedTime = context.InitTime,
-                    AbilityCooldownsData = new AbilityCooldownsData
-                    {
-                        ActiveCooldowns_Group1 = Array.Empty<ActiveCooldown>(),
-                        ActiveCooldowns_Group2 = Array.Empty<ActiveCooldown>(),
-                        Unk = 0,
-                        GlobalCooldown_Activated_Time = context.InitTime,
-                        GlobalCooldown_ReadyAgain_Time = context.InitTime + 300,
-                    }
-                };
-                Logger.Information("ActivateAbility {ActivatedAbilityId} at {ActivatedTime}", message.ActivatedAbilityId, message.ActivatedTime);
-                player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
-            }
-        }
-
+        // AUDIT FIX: this used to send AbilityActivated immediately, i.e. before the cooldown/energy/state
+        // requirements that follow it in the chain had been evaluated, so the client was told every press
+        // succeeded. The confirmation is now sent when the activation commits (InstantActivation / Staged /
+        // Timed activation) and CombatController answers AbilityFailed when the chain fails before that.
         result.SetPass();
-        return;
     }
 }

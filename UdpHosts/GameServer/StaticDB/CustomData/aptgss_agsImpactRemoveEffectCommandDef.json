@@ -1227,7 +1227,9 @@
 	},
 	{
 		"id": 210186,
-		"comment": "Triggered by Effect 2080  "
+		"comment": "Remove Effect 2079 on Effect 2080 remove",
+		"effect_id": 2079,
+		"remove_from_self": true
 	},
 	{
 		"id": 210385,
@@ -2917,6 +2919,8 @@
 	},
 	{
 		"id": 373946,
+		"effect_id": 1489,
+		"remove_from_self": true,
 		"comment": "Triggered by Effect 1489  "
 	},
 	{
@@ -5943,7 +5947,9 @@
 	},
 	{
 		"id": 884623,
-		"comment": " through logic 884626 - Triggered by Ability 34503 - Scan Hammer\u0000 "
+		"comment": " through logic 884626 - Triggered by Ability 34503 - Scan Hammer\u0000 ",
+		"effect_id": 2080,
+		"remove_from_self": true
 	},
 	{
 		"id": 884780,
@@ -13541,14 +13547,20 @@
 	},
 	{
 		"id": 1508700,
+		"effect_id": 3419,
+		"remove_from_self": true,
 		"comment": "Triggered by Effect 3419  "
 	},
 	{
 		"id": 1509151,
+		"effect_id": 8097,
+		"remove_from_self": true,
 		"comment": "Triggered by Effect 8097  "
 	},
 	{
 		"id": 1509152,
+		"effect_id": 8097,
+		"remove_from_self": true,
 		"comment": "Triggered by Effect 8097  "
 	},
 	{

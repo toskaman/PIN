@@ -21,12 +21,21 @@ public class TargetByHealthCommand : Command, ICommand
 
         var healthPct = AbilitySystem.RegistryOp(context.Register, Params.HealthPct, (Operand)Params.HealthRegop);
 
-        foreach (IAptitudeTarget target in previousTargets)
+        // QA 2026-10-14: NullReferenceException in the shard tick (targets without a base controller, e.g. NPCs being
+        // removed) and integer division (health % was always 0 or 100).
+        foreach (IAptitudeTarget target in previousTargets ?? new AptitudeTargets())
         {
             if (target is CharacterEntity character)
             {
-                var currentHealthPct = (character.Character_BaseController.CurrentHealthProp /
-                                        character.Character_BaseController.MaxHealthProp.Value) * 100;
+                var controller = character.Character_BaseController;
+                float current = controller?.CurrentHealthProp ?? character.CurrentHealth;
+                float max = controller?.MaxHealthProp.Value ?? character.MaxHealth.Value;
+                if (max <= 0)
+                {
+                    continue;
+                }
+
+                var currentHealthPct = current / max * 100f;
 
                 if (currentHealthPct >= healthPct)
                 {

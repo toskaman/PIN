@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -62,6 +62,37 @@ public class LootService
         return results;
     }
 
+    public List<(uint SdbId, uint Quantity)> GetAllLootTableItems(uint lootTableId, HashSet<uint> visited = null)
+    {
+        var results = new List<(uint SdbId, uint Quantity)>();
+        if (lootTableId == 0) return results;
+
+        visited ??= new HashSet<uint>();
+        if (!visited.Add(lootTableId)) return results;
+
+        var itemDists = SDBInterface.GetLootTableItemDist((ushort)lootTableId);
+        var subTableDists = SDBInterface.GetLootTableSubTableDist((ushort)lootTableId);
+
+        if (subTableDists != null && subTableDists.Count > 0)
+        {
+            foreach (var sub in subTableDists)
+            {
+                if (sub.SubtableId != 0)
+                    results.AddRange(GetAllLootTableItems(sub.SubtableId, visited));
+            }
+        }
+
+        if (itemDists != null && itemDists.Count > 0)
+        {
+            foreach (var item in itemDists)
+            {
+                if (item.ItemdropId != 0)
+                    results.Add((item.ItemdropId, Math.Max(1u, item.MinQuantity)));
+            }
+        }
+        return results;
+    }
+
     public List<(uint SdbId, uint Quantity)> RollNpcLoot(CharacterEntity character)
     {
         var drops = new List<(uint SdbId, uint Quantity)>();
@@ -114,4 +145,10 @@ public class LootService
         _logger.Information("Dropped {Count} loot item(s) at {Position} (AVD {EntityId})", itemList.Count, position, avd.EntityId);
         return avd;
     }
+
+    public void Tick(double deltaTime, ulong currentTime, System.Threading.CancellationToken ct)
+    {
+        // Process time-gated components for this service
+    }
 }
+

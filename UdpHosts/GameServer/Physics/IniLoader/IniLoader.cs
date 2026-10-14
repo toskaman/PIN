@@ -45,10 +45,26 @@ public static class IniLoader
                 var key = line[..separatorIndex].Trim();
                 var value = line[(separatorIndex + 1)..].Trim();
 
-                // Remove surrounding quotes if present
-                if (value.StartsWith('\"') && value.EndsWith('\"') && value.Length >= 2)
+                // Strip inline comment and surrounding quotes if present
+                if (value.StartsWith('\"'))
                 {
-                    value = value[1..^1];
+                    var closingQuoteIndex = value.IndexOf('\"', 1);
+                    if (closingQuoteIndex > 0)
+                    {
+                        value = value[1..closingQuoteIndex];
+                    }
+                    else
+                    {
+                        value = value[1..].Trim();
+                    }
+                }
+                else
+                {
+                    var commentIndex = value.IndexOfAny([';', '#']);
+                    if (commentIndex >= 0)
+                    {
+                        value = value[..commentIndex].Trim();
+                    }
                 }
 
                 if (!iniData.Sections.ContainsKey(currentSection))

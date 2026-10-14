@@ -36,6 +36,22 @@ public class Character
     public uint LastZoneId { get; set; }
     public uint CurrentHealth { get; set; }
     public uint Experience { get; set; }
+    public Dictionary<string, List<uint>> FramePerks { get; set; } = new();
+    public uint ActiveMissionId { get; set; } = 0;
+    public List<uint> CompletedMissions { get; set; } = [];
+    public bool TutorialCompleted { get; set; } = false;
+    public ulong ZoneUnlocks { get; set; } = 0;
+    public ulong RegionUnlocks { get; set; } = 0;
+    public string LastLoginDate { get; set; }
+    public int ConsecutiveDays { get; set; } = 1;
+    public int ClaimedStreakDay { get; set; } = 0;
+    public bool DailyItemClaimed { get; set; } = false;
+
+    /// <summary>Round 7: owning account (Services.AccountStore uid); empty for characters created before accounts.</summary>
+    public string AccountUid { get; set; }
+
+    [System.Text.Json.Serialization.JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement> ExtensionData { get; set; }
 }
 
 public class CharacterData

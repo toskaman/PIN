@@ -17,32 +17,22 @@ public class CarryableObjectSpawnCommand : Command, ICommand
         var target = context.Self;
         var position = target.Position;
 
-        if (Params.CarryableTypeId != null && Params.CarryableTypeId != 0)
+        uint typeId = Params?.CarryableTypeId is > 0 ? (uint)Params.CarryableTypeId : 40u;
+        var entity = context.Shard.EntityMan.SpawnCarryable(typeId, position);
+
+        if (entity == null)
         {
-            var typeId = (uint)Params.CarryableTypeId;
-            var entity = context.Shard.EntityMan.SpawnCarryable(typeId, position);
-
-            if (entity == null)
-            {
-                Logger.Warning("{Command} {CommandId}, Failed to spawn?", nameof(CarryableObjectSpawnCommand), Params.Id);
-                result.SetFail();
-                return;
-            }
-
-            if (Params.Lifetime != null && Params.Lifetime != 0)
-            {
-                context.Shard.EntityMan.SetRemainingLifetime(entity, (uint)Params.Lifetime);
-            }
-
-            result.SetPass();
-            return;
-        }
-        else
-        {
-            Logger.Warning("Don't know which carryable to spawn in {Command} {CommandId}, failing.", nameof(CarryableObjectSpawnCommand), Params.Id);
+            Logger.Warning("{Command} {CommandId}, Failed to spawn?", nameof(CarryableObjectSpawnCommand), Params?.Id);
             result.SetFail();
             return;
         }
+
+        if (Params?.Lifetime is > 0)
+        {
+            context.Shard.EntityMan.SetRemainingLifetime(entity, (uint)Params.Lifetime);
+        }
+
+        result.SetPass();
     }
 
     public override void Reset(Context context)

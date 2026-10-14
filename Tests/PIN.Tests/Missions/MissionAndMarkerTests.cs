@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using AeroMessages.Common;
@@ -12,9 +12,11 @@ using GameServer.Extensions;
 using GameServer.Packets;
 using GameServer.StaticDB;
 using GameServer.StaticDB.Records.clientmissions;
+using System.Numerics;
 using PIN.Tests.TestHelpers;
 using Serilog;
 using Xunit;
+using GenericShard = GameServer.Controllers.GenericShard;
 using MissionAndMarkerController = GameServer.Controllers.Character.MissionAndMarkerController;
 
 namespace PIN.Tests.Missions;
@@ -22,6 +24,8 @@ namespace PIN.Tests.Missions;
 [Collection("StaticDB")]
 public class MissionAndMarkerTests : IDisposable
 {
+    private readonly PIN.Tests.TestHelpers.SdbTableGuard _sdbGuard = new();
+
     private readonly FakeShard _shard;
     private readonly TestPlayer _player;
     private readonly TestNetworkClient _client;
@@ -39,30 +43,26 @@ public class MissionAndMarkerTests : IDisposable
     public void Dispose()
     {
         SDBInterface.SetMissionsForTesting(new Dictionary<uint, Mission>());
+        _sdbGuard.Dispose(); // restore the real tables (pass 9)
     }
 
     [Fact]
-    public void RequestAllAchievements_WhenNoAchievements_SendsEmptyAndTotalPoints()
+    public void RequestAllAchievements_WhenNoAchievements_SendsEmptyAchievements()
     {
         SDBInterface.SetMissionsForTesting(new Dictionary<uint, Mission>());
 
         _controller.RequestAllAchievements(_client, _player, _player.EntityId, default);
 
-        Assert.Equal(2, _client.SequencedMessages.Count);
+        Assert.Equal(1, _client.SequencedMessages.Count);
 
         var firstPacket = _client.SequencedMessages.ElementAt(0);
         var achievements = new Achievements();
         achievements.Unpack(firstPacket.Span[13..]);
         Assert.Empty(achievements.Data);
-
-        var secondPacket = _client.SequencedMessages.ElementAt(1);
-        var totalPoints = new TotalAchievementPoints();
-        totalPoints.Unpack(secondPacket.Span[13..]);
-        Assert.Equal(0u, totalPoints.Points);
     }
 
     [Fact]
-    public void RequestAllAchievements_WhenLargeSet_ChunksBatchesOf250()
+    public void RequestAllAchievements_WhenLargeSet_ChunksBatchesOf100()
     {
         var testMissions = new Dictionary<uint, Mission>();
         for (uint i = 1; i <= 600; i++)
@@ -78,31 +78,17 @@ public class MissionAndMarkerTests : IDisposable
 
         _controller.RequestAllAchievements(_client, _player, _player.EntityId, default);
 
-        // 600 achievements chunked at 250 -> 250 + 250 + 100 = 3 chunks + 1 TotalAchievementPoints = 4 packets
-        Assert.Equal(4, _client.SequencedMessages.Count);
+        // 600 achievements chunked at 100 -> exactly 6 chunks
+        Assert.Equal(6, _client.SequencedMessages.Count);
 
-        var chunk1 = new Achievements();
-        chunk1.Unpack(_client.SequencedMessages.ElementAt(0).Span[13..]);
-        Assert.Equal(250, chunk1.Data.Length);
-        Assert.Equal(1u, chunk1.Data[0].AchievementId);
-        Assert.Equal(250u, chunk1.Data[249].AchievementId);
-
-        var chunk2 = new Achievements();
-        chunk2.Unpack(_client.SequencedMessages.ElementAt(1).Span[13..]);
-        Assert.Equal(250, chunk2.Data.Length);
-        Assert.Equal(251u, chunk2.Data[0].AchievementId);
-        Assert.Equal(500u, chunk2.Data[249].AchievementId);
-
-        var chunk3 = new Achievements();
-        chunk3.Unpack(_client.SequencedMessages.ElementAt(2).Span[13..]);
-        Assert.Equal(100, chunk3.Data.Length);
-        Assert.Equal(501u, chunk3.Data[0].AchievementId);
-        Assert.Equal(600u, chunk3.Data[99].AchievementId);
-
-        var totalPointsPacket = _client.SequencedMessages.ElementAt(3);
-        var totalPoints = new TotalAchievementPoints();
-        totalPoints.Unpack(totalPointsPacket.Span[13..]);
-        Assert.Equal(0u, totalPoints.Points);
+        for (int b = 0; b < 6; b++)
+        {
+            var chunk = new Achievements();
+            chunk.Unpack(_client.SequencedMessages.ElementAt(b).Span[13..]);
+            Assert.Equal(100, chunk.Data.Length);
+            Assert.Equal((uint)(b * 100 + 1), chunk.Data[0].AchievementId);
+            Assert.Equal((uint)((b + 1) * 100), chunk.Data[99].AchievementId);
+        }
     }
 
     [Fact]
@@ -223,5 +209,232 @@ public class MissionAndMarkerTests : IDisposable
         msg.Unpack(packet.Span[13..]);
         Assert.Equal(501ul, msg.MissionId);
         Assert.Equal((byte)2, msg.Status);
+    }
+
+    [Fact]
+    public void UnlockAchievement_UpdatesSet_IncrementsPoints_AndDispatchesPackets()
+    {
+        var testMissions = new Dictionary<uint, Mission>
+        {
+            [100] = new Mission { Id = 100, IsAchievement = 1, Points = 25 }
+        };
+        SDBInterface.SetMissionsForTesting(testMissions);
+
+        var character = new CharacterEntity(_shard, 1001) { Player = _player };
+        _player.CharacterEntity = character;
+
+        Assert.Empty(character.CompletedAchievements);
+        Assert.Equal(0u, character.TotalAchievementPoints);
+
+        var result = character.UnlockAchievement(100);
+        Assert.True(result);
+        Assert.Contains(100u, character.CompletedAchievements);
+        Assert.Equal(25u, character.TotalAchievementPoints);
+
+        Assert.Single(_player.SequencedMessages);
+
+        var firstPacket = _player.SequencedMessages.ElementAt(0);
+        var unlocked = new AchievementUnlocked();
+        unlocked.Unpack(firstPacket.Span[13..]);
+        Assert.Equal(100ul, unlocked.AchievementId);
+
+        var duplicate = character.UnlockAchievement(100);
+        Assert.False(duplicate);
+        Assert.Equal(25u, character.TotalAchievementPoints);
+    }
+
+    [Fact]
+    public void RequestAllAchievements_WithCompletedAchievements_ReturnsCompletedFlag()
+    {
+        var testMissions = new Dictionary<uint, Mission>
+        {
+            [100] = new Mission { Id = 100, IsAchievement = 1, Points = 25 },
+            [101] = new Mission { Id = 101, IsAchievement = 1, Points = 50 }
+        };
+        SDBInterface.SetMissionsForTesting(testMissions);
+
+        var character = new CharacterEntity(_shard, 1001) { Player = _player };
+        _player.CharacterEntity = character;
+        character.UnlockAchievement(100);
+        _client.SequencedMessages.Clear();
+
+        _controller.RequestAllAchievements(_client, _player, character.EntityId, default);
+
+        Assert.Single(_client.SequencedMessages);
+        var achievements = new Achievements();
+        achievements.Unpack(_client.SequencedMessages.ElementAt(0).Span[13..]);
+        Assert.Equal(2, achievements.Data.Length);
+        Assert.Equal(100u, achievements.Data[0].AchievementId);
+        Assert.Equal((byte)1, achievements.Data[0].Completed);
+        Assert.Equal(101u, achievements.Data[1].AchievementId);
+        Assert.Equal((byte)0, achievements.Data[1].Completed);
+    }
+
+    [Fact]
+    public void TrailRequest_WithExplicitDestination_GeneratesTrailAndSendsTrailResponse()
+    {
+        var genericController = new GenericShard();
+        genericController.Init(_client, _player, _shard, new LoggerConfiguration().CreateLogger());
+
+        var origin = new Vector3(100, 200, 10);
+        var destination = new Vector3(150, 250, 10);
+
+        var req = new TrailRequest
+        {
+            Id = 42,
+            Unk2 = 0,
+            Origin = origin,
+            Destination = destination
+        };
+
+        byte[] buffer = new byte[64];
+        int size = req.Pack(buffer.AsSpan());
+        var packet = new GamePacket(default, buffer.AsMemory(0, size));
+
+        _client.SequencedMessages.Clear();
+        genericController.TrailRequest(_client, _player, 0, packet);
+
+        Assert.Single(_client.SequencedMessages);
+        var trailPacket = _client.SequencedMessages.First();
+        var trail = new Trail();
+        trail.Unpack(trailPacket.Span[13..]);
+
+        Assert.Equal(42u, trail.Unk1);
+        Assert.Equal((byte)0, trail.Unk2);
+        Assert.NotEmpty(trail.Points);
+        Assert.Equal(destination, trail.Points[^1]);
+    }
+
+    [Fact]
+    public void TrailRequest_CopacabanaGarageToSinTower_GeneratesDenseWaypointsAlongRoad()
+    {
+        var genericController = new GenericShard();
+        genericController.Init(_client, _player, _shard, new LoggerConfiguration().CreateLogger());
+
+        var origin = new Vector3(-421.7f, -395.3f, 449.4f); // Copacabana Garage
+        var destination = new Vector3(-312.55f, -416.05f, 417.76f); // Copacabana SIN Tower
+
+        var req = new TrailRequest
+        {
+            Id = 88,
+            Unk2 = 0,
+            Origin = origin,
+            Destination = destination
+        };
+
+        byte[] buffer = new byte[64];
+        int size = req.Pack(buffer.AsSpan());
+        var packet = new GamePacket(default, buffer.AsMemory(0, size));
+
+        _client.SequencedMessages.Clear();
+        genericController.TrailRequest(_client, _player, 0, packet);
+
+        Assert.Single(_client.SequencedMessages);
+        var trailPacket = _client.SequencedMessages.First();
+        var trail = new Trail();
+        trail.Unpack(trailPacket.Span[13..]);
+
+        Assert.Equal(88u, trail.Unk1);
+        Assert.True(trail.Points.Length >= 20, $"Expected dense ground-conforming points, got {trail.Points.Length}");
+        Assert.Equal(destination, trail.Points[^1]);
+    }
+
+    [Fact]
+    public void TrailRequest_WithClearMode_SendsEmptyPoints()
+    {
+        var genericController = new GenericShard();
+        genericController.Init(_client, _player, _shard, new LoggerConfiguration().CreateLogger());
+
+        var req = new TrailRequest
+        {
+            Id = 99,
+            Unk2 = 2, // Clear mode
+            Origin = Vector3.Zero,
+            Destination = Vector3.Zero
+        };
+
+        byte[] buffer = new byte[64];
+        int size = req.Pack(buffer.AsSpan());
+        var packet = new GamePacket(default, buffer.AsMemory(0, size));
+
+        _client.SequencedMessages.Clear();
+        genericController.TrailRequest(_client, _player, 0, packet);
+
+        Assert.Single(_client.SequencedMessages);
+        var trailPacket = _client.SequencedMessages.First();
+        var trail = new Trail();
+        trail.Unpack(trailPacket.Span[13..]);
+
+        Assert.Equal(99u, trail.Unk1);
+        Assert.Equal((byte)2, trail.Unk2);
+        Assert.Empty(trail.Points);
+    }
+
+    [Fact]
+    public void TrailRequest_WithZeroDestination_ResolvesFromActiveMissionWaypoint()
+    {
+        var genericController = new GenericShard();
+        genericController.Init(_client, _player, _shard, new LoggerConfiguration().CreateLogger());
+
+        var missionService = new GameServer.Systems.Missions.MissionService(_shard, _shard.EventBus);
+        _shard.Missions = missionService;
+
+        var waypoint = new FauFau.Util.CommmonDataTypes.Vector3 { x = 300, y = 400, z = 20 };
+        var missionWaypoint = new MissionWaypoint
+        {
+            Id = 555,
+            Location = waypoint
+        };
+
+        var waypoints = new Dictionary<uint, MissionWaypoint>
+        {
+            [555] = missionWaypoint
+        };
+        SDBInterface.SetMissionWaypointsForTesting(waypoints);
+
+        var character = new CharacterEntity(_shard, 1001) { Player = _player };
+        character.Position = new Vector3(10, 20, 30);
+        character.ActiveMissionId = 777;
+        _player.CharacterEntity = character;
+
+        var playerMission = new GameServer.Systems.Missions.PlayerMissionState
+        {
+            MissionId = 777,
+            Status = 2,
+            CurrentStageOrder = 1
+        };
+        playerMission.Objectives[1] = new GameServer.Systems.Missions.ObjectiveProgress
+        {
+            ObjectiveIdx = 1,
+            WaypointId = 555,
+            Status = 1,
+            Order = 1
+        };
+
+        missionService.SetPlayerMissionForTesting(_player.PlayerId, playerMission);
+
+        var req = new TrailRequest
+        {
+            Id = 7,
+            Unk2 = 0,
+            Origin = Vector3.Zero,
+            Destination = Vector3.Zero
+        };
+
+        byte[] buffer = new byte[64];
+        int size = req.Pack(buffer.AsSpan());
+        var packet = new GamePacket(default, buffer.AsMemory(0, size));
+
+        _client.SequencedMessages.Clear();
+        genericController.TrailRequest(_client, _player, 0, packet);
+
+        Assert.Single(_client.SequencedMessages);
+        var trailPacket = _client.SequencedMessages.First();
+        var trail = new Trail();
+        trail.Unpack(trailPacket.Span[13..]);
+
+        Assert.Equal(7u, trail.Unk1);
+        Assert.NotEmpty(trail.Points);
+        Assert.Equal(new Vector3(300, 400, 20), trail.Points[^1]);
     }
 }

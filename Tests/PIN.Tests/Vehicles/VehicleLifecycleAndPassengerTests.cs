@@ -136,20 +136,26 @@ public class VehicleLifecycleAndPassengerTests
 
         var client = new TestNetworkClient(shard);
         var newPosition = new Vector3(500, 600, 700);
+        var newRotation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 1.25f);
 
         shard.Movement.VehicleMovementInput(client, vehicle, new MovementInput
         {
             Position = newPosition,
-            Rotation = Quaternion.Identity,
+            Rotation = newRotation,
             Direction = Vector3.UnitX,
             MovementState = 0x8000,
             Time = 12345,
         });
 
-        // Vehicle, driver, and passenger must all share the updated world position
+        // Vehicle, driver, and passenger must all share the updated world position and orientation
         Assert.Equal(newPosition, vehicle.Position);
         Assert.Equal(newPosition, driverChar.Position);
         Assert.Equal(newPosition, passengerChar.Position);
+        Assert.Equal(newRotation, vehicle.Orientation);
+        Assert.Equal(newRotation, driverChar.Orientation);
+        Assert.Equal(newRotation, passengerChar.Orientation);
+        Assert.Equal(unchecked((short)0xd000), passengerChar.MovementState);
+        Assert.NotEmpty(passengerPlayer.SequencedMessages);
     }
 
     [Fact]
@@ -229,6 +235,132 @@ public class VehicleLifecycleAndPassengerTests
         Assert.False(passengerChar.IsAttached);
         Assert.Null(vehicle.ControllingPlayer);
         Assert.False(vehicle.IsPlayerControlled);
+        Assert.Equal(2, vehicle.GetNumberOfFreeSeats());
+    }
+
+    [Fact]
+    public void Vehicle_DriverDeath_DismountsImmediatelyAndClearsControllingPlayer()
+    {
+        var shard = new FakeShard();
+        var vehicle = new VehicleEntity(shard, 50006);
+
+        var vehicleInfo = new VehicleInfoResult
+        {
+            VehicleId = 106,
+            MaxHitPoints = 5000,
+            HasDriverSeat = true,
+            MaxPassengers = 1,
+        };
+        vehicle.Load(vehicleInfo);
+
+        var driverPlayer = new TestPlayer(shard);
+        var driverChar = new CharacterEntity(shard, 4001)
+        {
+            Player = driverPlayer,
+            Alive = true,
+        };
+        driverPlayer.CharacterEntity = driverChar;
+        shard.Entities[driverChar.EntityId] = driverChar;
+        shard.Entities[vehicle.EntityId] = vehicle;
+        shard.CharacterLifecycle.OnCharacterCreated(driverChar);
+
+        vehicle.AddOccupant(driverChar);
+        Assert.True(driverChar.IsAttached);
+        Assert.Equal(driverPlayer, vehicle.ControllingPlayer);
+        Assert.True(vehicle.IsPlayerControlled);
+        Assert.Equal(1, vehicle.GetNumberOfFreeSeats());
+
+        // Driver dies
+        shard.CharacterLifecycle.ForceDeath(driverChar);
+
+        // Driver must be dismounted immediately
+        Assert.False(driverChar.IsAttached);
+        Assert.Null(driverChar.AttachedToEntity);
+        Assert.Null(vehicle.ControllingPlayer);
+        Assert.False(vehicle.IsPlayerControlled);
+        Assert.False(vehicle.IsEntitySeated(driverChar));
+        Assert.Equal(2, vehicle.GetNumberOfFreeSeats());
+    }
+
+    [Fact]
+    public void Vehicle_DeadDriver_MovementInputIgnored()
+    {
+        var shard = new FakeShard();
+        var vehicle = new VehicleEntity(shard, 50007)
+        {
+            Position = new Vector3(100, 200, 300),
+        };
+
+        var vehicleInfo = new VehicleInfoResult
+        {
+            VehicleId = 107,
+            MaxHitPoints = 5000,
+            HasDriverSeat = true,
+            MaxPassengers = 0,
+        };
+        vehicle.Load(vehicleInfo);
+
+        var driverPlayer = new TestPlayer(shard);
+        var driverChar = new CharacterEntity(shard, 4002)
+        {
+            Player = driverPlayer,
+            Alive = true,
+            Position = new Vector3(100, 200, 300),
+        };
+        driverPlayer.CharacterEntity = driverChar;
+        shard.Entities[driverChar.EntityId] = driverChar;
+        shard.Entities[vehicle.EntityId] = vehicle;
+        shard.CharacterLifecycle.OnCharacterCreated(driverChar);
+
+        vehicle.AddOccupant(driverChar);
+
+        // Kill driver
+        shard.CharacterLifecycle.ForceDeath(driverChar);
+
+        // Attempt movement input while dead
+        var client = new TestNetworkClient(shard);
+        shard.Movement.VehicleMovementInput(client, vehicle, new MovementInput
+        {
+            Position = new Vector3(999, 999, 999),
+            Rotation = Quaternion.Identity,
+            Direction = Vector3.UnitX,
+            MovementState = 0x8000,
+            Time = 99999,
+        });
+
+        // Vehicle must NOT have moved
+        Assert.Equal(new Vector3(100, 200, 300), vehicle.Position);
+    }
+
+    [Fact]
+    public void Vehicle_DeadCharacter_CannotInteractOrMount()
+    {
+        var shard = new FakeShard();
+        var vehicle = new VehicleEntity(shard, 50008);
+
+        var vehicleInfo = new VehicleInfoResult
+        {
+            VehicleId = 108,
+            MaxHitPoints = 5000,
+            HasDriverSeat = true,
+            MaxPassengers = 1,
+        };
+        vehicle.Load(vehicleInfo);
+
+        var deadPlayer = new TestPlayer(shard);
+        var deadChar = new CharacterEntity(shard, 4003)
+        {
+            Player = deadPlayer,
+            Alive = false,
+        };
+        deadChar.SetCharacterState(AeroMessages.GSS.Character.CharacterStateData.CharacterStatus.Dead, 0);
+
+        Assert.False(vehicle.CanBeInteractedBy(deadChar));
+
+        // Direct mount attempt must also be rejected
+        vehicle.AddOccupant(deadChar);
+        Assert.False(vehicle.IsEntitySeated(deadChar));
+        Assert.Null(vehicle.ControllingPlayer);
         Assert.Equal(2, vehicle.GetNumberOfFreeSeats());
     }
 }

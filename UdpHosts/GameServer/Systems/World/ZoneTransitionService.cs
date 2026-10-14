@@ -127,6 +127,13 @@ public class ZoneTransitionService
             return false;
         }
 
+        // Direct/arcporter requests omit an outpost. Use the existing arrival
+        // hub rather than the default POI, which can be a return-portal trigger.
+        if (targetOutpostId == 0)
+        {
+            targetOutpostId = targetZone.DefaultOutpostId;
+        }
+
         _logger.Information(
             "Transitioning player {PlayerId} from zone {CurrentZone} to {TargetZone} (Outpost {Outpost})",
             player.PlayerId,
@@ -136,7 +143,7 @@ public class ZoneTransitionService
 
         if (player is INetworkClient networkClient)
         {
-            networkClient.NetChannels[ChannelType.Matrix].SendMessage(new ExitZone());
+            NetworkPlayer.BeginExitZone(networkClient);
         }
 
         player.EnterZone(targetZone, targetOutpostId);
@@ -160,7 +167,11 @@ public class ZoneTransitionService
             TargetZoneId: 1030,
             TriggerCenter: new Vector3(500.0f, 1500.0f, 200.0f),
             TriggerRadius: 30.0f,
-            TargetOutpostId: 0));
+
+            // PIN RECONSTRUCTION FIX (BUG-0072): was 0, which left EnterZone with no spawn point for
+            // the target zone and dropped the player at a hardcoded New Eden coordinate. 55 is
+            // Dredge Hub, Sertao's arrival hub.
+            TargetOutpostId: 55));
 
         // 2. Sertao (1030) -> New Eden (448) North Gate
         RegisterTransition(new ZoneBorderTransition(
@@ -180,7 +191,13 @@ public class ZoneTransitionService
             TargetZoneId: 162,
             TriggerCenter: new Vector3(-532.0f, -469.0f, 473.0f),
             TriggerRadius: 25.0f,
-            TargetOutpostId: 0));
+
+            // PIN RECONSTRUCTION FIX (BUG-0072): was 0. Diamond Head's terrain sits ~350m below New
+            // Eden's, so falling through to the hardcoded New Eden fallback spawn put the arriving
+            // player high above (and outside) the map - the transition "worked" and still looked
+            // broken. 72 is FOB Zephyr, Diamond Head's arrival hub, and is far enough from the
+            // return trigger at (-718, 736, 103) that arriving cannot immediately re-trigger it.
+            TargetOutpostId: 72));
 
         // 4. Diamond Head (162) -> New Eden (448) Return Dropship
         RegisterTransition(new ZoneBorderTransition(
