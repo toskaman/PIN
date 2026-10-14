@@ -1,0 +1,64 @@
+# Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
+
+Mis à jour : 2026-10-14 (Rounds 19 → 22d). Chaque ligne indique la preuve. Une ligne n'est à rejouer que si le code
+du système concerné change. Les éléments « À FAIRE » sont listés en bas.
+
+## Validé en jeu (vrai client prod-1962 + serveurs)
+| Système | Résultat | Date / preuve |
+| --- | --- | --- |
+| Transfert multizone 448→1030→448 | Chargement 13,7 s / 5,9 s, PlayerReady, Playing | 14/10, Round 21, `live_20261014T125828` |
+| Mission 425 (garage) | SIN/interact/terminal_sin n'avancent plus ; étape 2 conservée après reconnexion | 14/10, Round 22 |
+| Reroll Elite | `EliteLevels_RerollCompleted` reçu (3 cartes) | 14/10, Round 22 |
+| Cartes Elite (`AdditionalInfo=[niveau]`) | plus aucune erreur « Found 0 uint data entries » au login/reroll | 14/10 22:28, Round 22e |
+| Index réseau des objectifs (0-based) | plus aucun « objectiveIdx … found in order » ni « Could not find objectives for Mission 472 » | 14/10 22:28, Round 22e |
+| Comptes stricts | 2 vrais clients (testdrive/testdrive2) en jeu sans 4xx ; requêtes non signées → 401 | 14/10, Round 22 |
+| Portes (terminaux 3396/3397 + 3 autres) | interaction client `Player.BeginInteraction` → ShutterDoorPassage, 5 portes ouvertes | 14/10, Round 22 (all_machines) |
+| Escouades | invitation, acceptation, départ, promotion, exclusion | Round 19 |
+| Partage de kill d'escouade (13.11) | mission 306 complétée pour les deux membres | Round 19 |
+| Marketplace | mise en vente objet unique (escrow durabilité/module), frais 5 % / 10 %, ordres d'achat | Round 19 |
+| Inventaire | compteur de poids 14/155 → 14/165 après extension | Round 19 |
+| Boutique Red Beans | achat extension d'inventaire, id personnage via `window.Red5` | Round 20 |
+| Équipement | demandes invalides refusées (Result 0), slot/type/propriété vérifiés | Round 20 |
+| Loot | ramassage Crystite | Round 19 |
+| Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
+
+## Validé par balayage automatique exhaustif (TestDrive, vrai client)
+| Balayage | Résultat | Preuve |
+| --- | --- | --- |
+| `exhaustive.all_abilities` | PASS | `mcp_20261014T130039` |
+| `exhaustive.all_deployables` | 3902/3902 PASS | `mcp_20261014T141322` |
+| `exhaustive.all_npcs` | 3109/3109 PASS | `mcp_20261014T144341` |
+| `exhaustive.all_thumpers` | 61/61 PASS | `mcp_20261014T151331` |
+| `exhaustive.all_machines` | 180+ machines interagies, 0 échec (balayage interrompu, non terminé) | `mcp_20261014T141322` |
+| `exhaustive.all_items` | 60125/60125 objets créés/retirés, 0 exception serveur ; seul échec : le client a cessé de répondre quelques fois sous la charge (agent revenu) | `exh_r22` |
+| `exhaustive.all_items_used` | 25 950 objets utilisés/équipés, 0 échec (arrêté à l'id 104649 à la demande du propriétaire, à reprendre) | `exh_r22` |
+| Scénarios standards (agent/protocol/tandem/release) | 18 PASS, 5 SKIP structurels | Round 21 |
+
+## Validé hors jeu (build / tests / paquet)
+| Élément | Résultat |
+| --- | --- |
+| Build Release .NET 10 | 0 erreur ; serveurs en runtime 10.0.9 sans erreur |
+| Tests ciblés (filtre `r13/test_filter.txt`) | 356/356 sous net10.0 |
+| Identité des objets entre connexions | tests synthétiques + 2 personnages réels (257/258 objets) |
+| Paquet portable `D:\DevBackups\pin_pkg_r22_net10` | Initialize OK, Smoke PASS, `StartServers.bat` lance les 3 serveurs |
+| Effacement RGPD `--erase-account` | testé sur copie de ServerData |
+| Pages légales `/legal/privacy`, `/legal/terms` | HTTP 200 |
+| Dépendances NuGet signalées | résolues (Caching.Memory 9.0.20, SQLitePCLRaw 3.0.2) |
+| Git | branche `release/2026-10-14` (a7e7e84, 1bffa30, f30bf0c) |
+
+## Connu et accepté (ne pas rechercher à nouveau)
+- « Failed to find the current battleframe in the elitelevels cache » au login : RE client 0x8d7a80 / 0x8a09d4 — le cache est
+  remis à zéro à l'« Entering match » côté client puis rempli au ClientReady ; erreur transitoire unique, sans effet.
+- `OnInventoryEntryChanged` (PaperdollSlotting) pendant les balayages : bug Lua retail (widget absent) — garde ajoutée dans
+  `client_patch/.../PaperdollSlotting.lua` et dans l'installation locale.
+- 404 AssetStream 00180091/00213608.bnk, « visual record 0 », poses/omesh manquants : fichiers absents de l'installation client.
+- `all_battleframes` : l'API Lua de changement de loadout exige une action utilisateur ; limite du harnais.
+- Station de réparation Copacabana : positions issues des captures 2016, interaction serveur présente.
+
+## À FAIRE (non validé)
+- Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) et terminer `exhaustive.all_machines`.
+- Touche E physique sur les terminaux de portes (portée 1,2 m) ; dialogue courrier 11139 (P1-3).
+- Infos du roster d'escouade (niveau/frame/genre) : bloc d'info membre (Squad.GetRoster 0xaf0d80) non alimenté.
+- Certification : 6 clients / 3 zones, tirs/skills simultanés, lag, performance soutenue.
+- Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).
+- `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.

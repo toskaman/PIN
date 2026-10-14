@@ -1,5 +1,8 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+> **Avant de tester : consulter `VALIDATION_REGISTRY.md`** (tout ce qui est déjà validé, avec preuves — ne pas retester sans modification du code concerné).
+
+
 ## Bilan du 13 octobre, 23h46 — identités de châssis et oracle MCP
 
 Ce point prévaut sur les suivis antérieurs. **Release NON CERTIFIÉE.** Interruption de disponibilité18h24→23h38, aucune activité continue revendiquée ; reprise sans jeu/serveur résiduel.
@@ -199,7 +202,7 @@ Backup delta du suivi et du pilote : `D:\DevBackups\PIN\PIN_2026-10-07_18-09-55.
 - [x] Suite complète après isolation/migration/fraîcheur : 1164/1164, zéro échec/ignoré. Répétition sur les deux derniers rechargements en cours ; cinq anciens échecs de persistance absents.
 - [x] Client et serveur lancés ensemble via MCP : sélection Elite, redémarrage du client et respec vérifiés sur fixture isolée ; points/amélioration conservés après reconnexion. 9/9 scénarios MCP, aucun ignoré ; stack arrêtée proprement.
 - [x] Reroll : commande227 **(Round 22, 2026-10-14 : handler implémenté, EliteLevels_RerollCompleted reçu par le vrai client avec 3 nouvelles cartes ; coût non débité, voir APPROXIMATION_REGISTER)** traitée mais aucune réponse après sa requête ; les deux anciennes réponses capturées appartiennent à la sélection/respec. Coût/respec et bonus appliqués au gameplay restent ouverts.
-- [x] **(Round 22 : RE client — data[0]=upgrade_level, `AdditionalInfo=[niveau]` ; à confirmer en jeu)** Nouvelle preuve native : cartes Elite123/124/120 rejetées car `AdditionalInfo` contient zéro entier ; valeur exacte à extraire d'une capture brute. Les 9 scénarios ne certifient pas l'absence d'erreurs client.
+- [x] **(Round 22e : validé en jeu 14/10 22:28 — plus d'erreur « Found 0 uint data entries »)** Nouvelle preuve native : cartes Elite123/124/120 rejetées car `AdditionalInfo` contient zéro entier ; valeur exacte à extraire d'une capture brute. Les 9 scénarios ne certifient pas l'absence d'erreurs client.
 
 Preuves : `research/testing/PERSISTENCE_ISOLATION_REROLL_20261004.md` ; vérification physique `Tools/testdrive/runs/mcp_20261004T183702/report.md`. Ces résultats remplacent les anciens constats de persistance et nuancent la validation des cartes Elite.
 
@@ -208,7 +211,7 @@ Preuves : `research/testing/PERSISTENCE_ISOLATION_REROLL_20261004.md` ; vérific
 - [x] `stack_start` renvoie désormais `isError:true` pour `LaunchError`/absence de session en monde ouvert au lieu de couper la réponse HTTP ; les processus démarrés par une tentative échouée sont arrêtés, les processus externes restent intacts. Régression serveur/client/session et reprise couvertes.
 - [x] Radio : liaison XML `ON_DEBUG_EVAL → OnDebug` orpheline retirée ; `OnDebug` n'existe pas dans le Lua prod-1962 extrait ni installé. Événements radio réels, portraits et sous-titres conservés. Source du patch, installation locale et deux archives ZIP synchronisées.
 - [x] Tests : RED 6 échecs/25 réussites ; GREEN 31/31 ; suite Python élargie 99/99 ; session physique finale MCP 8/8 sans ignoré. Réveil TestDrive répété sans aucune erreur radio.OnDebug ; tentative de second démarrage renvoie une erreur exploitable et la session existante survit. Stack de test arrêtée proprement à la fin.
-- [ ] (Round 22b : cache elitelevels → ordre d'envoi corrigé ; objectifs (index réseau 0-based, « Could not find objectives for Mission 472 ») corrigés ; CraftPin/MPU ne produisent plus que des logs de chargement ; à confirmer en jeu) Restent : cache elitelevels, doublons CraftPin/MPU, DNS/RPC HTTP, objectifs 301/303/305/306 absents, categories d'inventaire à confirmer par SDB. Aucun warning n'a été supprimé pour masquer ces défauts ; aucune classification d'inventaire devinée.
+- [ ] (Round 22e validé en jeu : objectifs sans avertissement ; erreur cache elitelevels = transitoire au login, expliquée par RE (reset client à l'« Entering match ») ; CraftPin/MPU : logs de chargement seulement) Restent : cache elitelevels, doublons CraftPin/MPU, DNS/RPC HTTP, objectifs 301/303/305/306 absents, categories d'inventaire à confirmer par SDB. Aucun warning n'a été supprimé pour masquer ces défauts ; aucune classification d'inventaire devinée.
 
 Preuves : `research/testing/MCP_RECOVERY_RADIO_20261004.md`. Backups ciblés : `PIN_2026-10-04_17-05-36.zip` (MCP, tests MCP, Radio.xml installé), `PIN_2026-10-04_17-11-03.zip` (deux archives client, RELEASE_TODO.md, runner de validation). Archives plus anciennes que 90 jours purgées dans `D:\DevBackups\PIN`.
 
@@ -432,7 +435,7 @@ Lancement de FirefallClient.exe et tests via MCP autorisés par le propriétaire
 - [x] Tornade d'Amalgame jouable : entonnoir 552 + Fragments 553/559/560/561, cristaux → boss → succès.
 - [x] `worldevent end` nettoie réellement (OnFailure, ambushes, invocations).
 - [ ] AccessViolation GameServer vu une fois (run 05:52), non reproduit — surveiller.
-- [ ] Erreur Lua retail OnInventoryEntryChanged (PaperdollSlotting) en stress-test — bruit client.
+- [x] **(Round 22e : garde ajoutée dans `client_patch/.../PaperdollSlotting.lua`)** Erreur Lua retail OnInventoryEntryChanged (PaperdollSlotting) en stress-test — bruit client.
 - [ ] Preflight : Account mode=open / ClaimUnownedCharacters laissés tels quels (choix utilisateur).
 
 ## Round 12 (2026-10-06)
