@@ -76,8 +76,9 @@ internal class MatrixServer : PacketServer
                         Logger.Information("[MATRIX] SocketID [{SocketID:X8}] GSS Protocol {GssVersion} ({StreamingProtocolVersion})", kiss.ReceivedSocketID, gssVersion, kiss.StreamingProtocolVersion);
                     }
 
-                    var hugg = new MatrixPacketHugg(1, 25001);
-                    Logger.Information("[MATRIX] Sending HUGG (GameServerPort=25001) to {RemoteEndpoint}", packet.RemoteEndpoint);
+                    var gamePort = Shared.Common.PublicPorts.GameServer();
+                    var hugg = new MatrixPacketHugg(1, gamePort);
+                    Logger.Information("[MATRIX] Sending HUGG (GameServerPort={Port}) to {RemoteEndpoint}", gamePort, packet.RemoteEndpoint);
                     _ = SendAsync(Serializer.WriteStruct(hugg), packet.RemoteEndpoint);
                     break;
                 case "ABRT":
