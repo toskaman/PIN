@@ -383,7 +383,7 @@ Lancement de FirefallClient.exe et tests via MCP autorisés par le propriétaire
 - [x] **P1-1** Commandes admin du chat et pont local protégés (`AdminCommandsForEveryone=false`, `EnableLocalAdminCommandBridge=false` par défaut). Renseigner les noms admin voulus et activer explicitement le pont seulement pour un environnement local.
 - [x] **P1-2** Sources RB/tokens (round 7, décision propriétaire) : RB thumper 1 %, tornade 10 %, boss 20 %, ennemi 0,001 %, +1 récompense quotidienne ; Pilot Tokens : 1 par frame niveau 45, boss 1 %, tornade 0,5 %, LGV/crashed thumper 0,25 % (+ mission 479, streak jour 7). `Systems/Economy/EconomyRewards.cs`.
 - [x] World events doublés (150 s, 2 par tick) et répartis dans plusieurs zones (max 4 à la fois, ≥ 300 m d'écart, ancrés sur joueurs et avant-postes).
-- [ ] **P1-3** Vérifier que le dialogue courier 11139 ne boucle pas.
+- [x] **(Round 22f : vérifié en jeu — le client coupe la boucle de données après 11139, voir VALIDATION_REGISTRY.md)** **P1-3** Vérifier que le dialogue courier 11139 ne boucle pas.
 - [ ] **P1-4** Test de charge à plusieurs clients réels.
 - [~] P2 : compteurs LGV, consommation des respecs et capacité d'inventaire implémentés au Round 8 ; `RequireItemDurability` contrôle maintenant les trois chaînes médicales actives (slot 123, durabilité > 0). `ImpactMarkInteractives` reste volontairement non câblé : quatre définitions SDB sans chaîne active ni sémantique confirmée. Validation client reste sous P0-1.
 
@@ -434,7 +434,7 @@ Lancement de FirefallClient.exe et tests via MCP autorisés par le propriétaire
 - [x] PhysicsEngine : monstres SDB sans données chassis (89 PNJ) ne lèvent plus de NullReference.
 - [x] Tornade d'Amalgame jouable : entonnoir 552 + Fragments 553/559/560/561, cristaux → boss → succès.
 - [x] `worldevent end` nettoie réellement (OnFailure, ambushes, invocations).
-- [ ] AccessViolation GameServer vu une fois (run 05:52), non reproduit — surveiller.
+- [x] **(Round 22f : reproduit pendant `exhaustive.all_machines` — AV dans `Tree.Refine2`/BroadPhase. Correctif : toutes les entrées publiques de PhysicsEngine prennent `SimulationGate` (les handlers de paquets de plusieurs clients tournent en parallèle), garde NaN sur les poses, pas de corps orphelin si création double. 401/401 tests ; balayage `exhaustive.all_machines` de vérification PASS 267/267 sans exception)** AccessViolation GameServer vu une fois (run 05:52), non reproduit — surveiller.
 - [x] **(Round 22e : garde ajoutée dans `client_patch/.../PaperdollSlotting.lua`)** Erreur Lua retail OnInventoryEntryChanged (PaperdollSlotting) en stress-test — bruit client.
 - [ ] Preflight : Account mode=open / ClaimUnownedCharacters laissés tels quels (choix utilisateur).
 

@@ -20,6 +20,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Boutique Red Beans | achat extension d'inventaire, id personnage via `window.Red5` | Round 20 |
 | Équipement | demandes invalides refusées (Result 0), slot/type/propriété vérifiés | Round 20 |
 | Loot | ramassage Crystite | Round 19 |
+| Dialogue courrier 11138→11139 (P1-3) | joué en jeu : le client détecte la boucle de données (« Dialog Script 11138 creates an infinite loop. Ending script at 11139 ») et l'arrête après 11139 ; pas de boucle visible | 14/10 23:57, Round 22f |
+| Terminal de porte 3396 à 0,9 m | le serveur répond `AddOrUpdateInteractives` (type 0B GenericHold, 2000 ms) à chaque requête ; le client alterne ON_INTERACT_AVAILABLE/UNAVAILABLE (contrôle de visée/orientation côté client) — touche E physique non testable sans contrôle du PC | 14/10 23:58, Round 22f |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
@@ -29,7 +31,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | `exhaustive.all_deployables` | 3902/3902 PASS | `mcp_20261014T141322` |
 | `exhaustive.all_npcs` | 3109/3109 PASS | `mcp_20261014T144341` |
 | `exhaustive.all_thumpers` | 61/61 PASS | `mcp_20261014T151331` |
-| `exhaustive.all_machines` | 180+ machines interagies, 0 échec (balayage interrompu, non terminé) | `mcp_20261014T141322` |
+| `exhaustive.all_machines` | 1er passage : 180+ machines OK ; 2e passage (`machines_r22`) : **AccessViolation GameServer** dans Bepu BroadPhase après ~96 machines → correctif (verrou `SimulationGate` + gardes NaN/double corps), 3e passage `machines_r22b` : **PASS 267/267, 0 erreur/exception serveur** | Round 22f |
 | `exhaustive.all_items` | 60125/60125 objets créés/retirés, 0 exception serveur ; seul échec : le client a cessé de répondre quelques fois sous la charge (agent revenu) | `exh_r22` |
 | `exhaustive.all_items_used` | 25 950 objets utilisés/équipés, 0 échec (arrêté à l'id 104649 à la demande du propriétaire, à reprendre) | `exh_r22` |
 | Scénarios standards (agent/protocol/tandem/release) | 18 PASS, 5 SKIP structurels | Round 21 |
@@ -56,8 +58,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Station de réparation Copacabana : positions issues des captures 2016, interaction serveur présente.
 
 ## À FAIRE (non validé)
-- Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) et terminer `exhaustive.all_machines`.
-- Touche E physique sur les terminaux de portes (portée 1,2 m) ; dialogue courrier 11139 (P1-3).
+- Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
+- Touche E physique sur les terminaux de portes : à faire manuellement (face au terminal), le serveur est validé.
 - Infos du roster d'escouade (niveau/frame/genre) : bloc d'info membre (Squad.GetRoster 0xaf0d80) non alimenté.
 - Certification : 6 clients / 3 zones, tirs/skills simultanés, lag, performance soutenue.
 - Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).

@@ -33,6 +33,14 @@ public partial class PhysicsEngine : IDisposable
     private readonly EventBus _eventBus;
     private readonly ZoneLoader _zoneLoader;
     private readonly RigidBodyLoader _rigidBodyLoader;
+    /// <summary>
+    /// Release 2026-10-15: Bepu's Simulation and BufferPool are not thread-safe. Packet handlers of different clients run
+    /// in parallel (Shard.NetworkTick Parallel.ForEach) and called UpdateEntity/raycasts concurrently with each other;
+    /// a GameServer AccessViolation in BroadPhase tree refinement was reproduced during a long sweep. Every public entry
+    /// point that touches the simulation now takes this gate (re-entrant within a thread).
+    /// </summary>
+    public readonly object SimulationGate = new();
+
     internal readonly Dictionary<BodyHandle, ulong> _bodyToEntityId = [];
     internal readonly Dictionary<ulong, BodyHandle> _entityIdToBody = [];
     private readonly Dictionary<ulong, AssetCompoundKey> _entityIdToAssetKey = [];
@@ -139,26 +147,32 @@ public partial class PhysicsEngine : IDisposable
     /// </summary>
     public int LoadChunksNear(uint zoneId, Vector3 center, float radius)
     {
-        var count = _zoneLoader.LoadChunksNear(zoneId, center, radius, _settings.ForceReload);
-
-        if (_zoneLoader.LastZoneTimestamp.HasValue)
+        lock (SimulationGate)
         {
-            ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
-        }
+            var count = _zoneLoader.LoadChunksNear(zoneId, center, radius, _settings.ForceReload);
 
-        return count;
+            if (_zoneLoader.LastZoneTimestamp.HasValue)
+            {
+                ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
+            }
+
+            return count;
+        }
     }
 
     public void LoadZone(uint zoneId)
     {
-        var ts = _zoneLoader.LoadZone(zoneId, _settings.ForceReload);
-        if (ts.HasValue)
+        lock (SimulationGate)
         {
-            ZoneFileTimestamp = ts.Value;
-        }
-        else if (_zoneLoader.LastZoneTimestamp.HasValue)
-        {
-            ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
+            var ts = _zoneLoader.LoadZone(zoneId, _settings.ForceReload);
+            if (ts.HasValue)
+            {
+                ZoneFileTimestamp = ts.Value;
+            }
+            else if (_zoneLoader.LastZoneTimestamp.HasValue)
+            {
+                ZoneFileTimestamp = _zoneLoader.LastZoneTimestamp.Value;
+            }
         }
     }
 
@@ -178,206 +192,250 @@ public partial class PhysicsEngine : IDisposable
 
     public void Tick(double deltaTime, ulong currentTime, CancellationToken ct)
     {
-        TimeAccumulator += deltaTime;
-        while (!ct.IsCancellationRequested && TimeAccumulator >= TargetTimestepDuration)
+        lock (SimulationGate)
         {
-            DebugProcessMessages();
-
-            // Release gate 2026-09-28 (performance): with no awake body (an empty zone) a timestep only wakes the
-            // dispatcher's worker threads, which spin; a headless idle server burned ~90 % of a core this way.
-            if (Simulation.Bodies.ActiveSet.Count > 0)
+            TimeAccumulator += deltaTime;
+            while (!ct.IsCancellationRequested && TimeAccumulator >= TargetTimestepDuration)
             {
-                Simulation.Timestep(TargetTimestepDuration, ThreadDispatcher);
+                DebugProcessMessages();
+
+                // Release gate 2026-09-28 (performance): with no awake body (an empty zone) a timestep only wakes the
+                // dispatcher's worker threads, which spin; a headless idle server burned ~90 % of a core this way.
+                if (Simulation.Bodies.ActiveSet.Count > 0)
+                {
+                    Simulation.Timestep(TargetTimestepDuration, ThreadDispatcher);
+                }
+                else
+                {
+                    SkippedIdleTimesteps++;
+                }
+
+                TimeAccumulator -= TargetTimestepDuration;
             }
-            else
-            {
-                SkippedIdleTimesteps++;
-            }
 
-            TimeAccumulator -= TargetTimestepDuration;
-        }
-
-        if (!ct.IsCancellationRequested && !_settings.IsDebugPipeClient)
-        {
-            _debugTimeAccumulator += deltaTime;
-            if (_debugTimeAccumulator >= TargetDebugTickDuration)
+            if (!ct.IsCancellationRequested && !_settings.IsDebugPipeClient)
             {
-                DebugSendTickUpdate();
-                _debugTimeAccumulator = 0;
+                _debugTimeAccumulator += deltaTime;
+                if (_debugTimeAccumulator >= TargetDebugTickDuration)
+                {
+                    DebugSendTickUpdate();
+                    _debugTimeAccumulator = 0;
+                }
             }
         }
     }
 
     public BodyHandle CreateKineticEntity(CharacterEntity entity)
     {
-        _logger.Debug("CreateKineticEntity Character {entityId}", entity.EntityId);
-        var pose = new RigidPose { Position = entity.Position, Orientation = Quaternion.Inverse(entity.Orientation) };
-        AssetCompoundKey key = GetCharacterPoseAsset(entity);
-        var shape = GetAssetShape(key);
-        var body = Simulation.Bodies.Add(BodyDescription.CreateKinematic(pose, shape, -1));
-        _bodyToEntityId[body] = entity.EntityId;
-        _entityIdToBody[entity.EntityId] = body;
-        _entityIdToAssetKey[entity.EntityId] = key;
-
-        _ = DebugPipe?.SendAsync(new PipeMessage
+        lock (SimulationGate)
         {
-            CreateKineticEntity = new CreateKineticEntity
+            if (_entityIdToBody.ContainsKey(entity.EntityId))
             {
-                EntityId = entity.EntityId,
-                Pose = pose.ToProto(),
-                Shape = new PipeCollisionShape
-                {
-                    AssetId = key.AssetId,
-                    Offset = key.Offset.ToProto(),
-                    Scale = key.Scale,
-                },
+                RemoveEntity(entity); // never leave an orphan body: a second Add for the same entity leaked the first one
             }
-        });
 
-        return body;
+            _logger.Debug("CreateKineticEntity Character {entityId}", entity.EntityId);
+            var pose = new RigidPose { Position = entity.Position, Orientation = Quaternion.Inverse(entity.Orientation) };
+            AssetCompoundKey key = GetCharacterPoseAsset(entity);
+            var shape = GetAssetShape(key);
+            var body = Simulation.Bodies.Add(BodyDescription.CreateKinematic(pose, shape, -1));
+            _bodyToEntityId[body] = entity.EntityId;
+            _entityIdToBody[entity.EntityId] = body;
+            _entityIdToAssetKey[entity.EntityId] = key;
+
+            _ = DebugPipe?.SendAsync(new PipeMessage
+            {
+                CreateKineticEntity = new CreateKineticEntity
+                {
+                    EntityId = entity.EntityId,
+                    Pose = pose.ToProto(),
+                    Shape = new PipeCollisionShape
+                    {
+                        AssetId = key.AssetId,
+                        Offset = key.Offset.ToProto(),
+                        Scale = key.Scale,
+                    },
+                }
+            });
+
+            return body;
+        }
     }
 
     public BodyHandle CreateKineticEntity(BaseEntity entity)
     {
-        _logger.Debug("CreateKineticEntity Base {entityId}", entity.EntityId);
-        var assetId = entity.Collision.HitboxCollisionId;
-        var offset = Vector3.Zero;
-        var scale = entity.Collision.Scale;
-        var pose = new RigidPose { Position = entity.Position, Orientation = Quaternion.Inverse(entity.Orientation) };
-        var key = new AssetCompoundKey(assetId, offset, scale);
-        var shape = GetAssetShape(key);
-        var body = Simulation.Bodies.Add(BodyDescription.CreateKinematic(pose, shape, -1));
-        _bodyToEntityId[body] = entity.EntityId;
-        _entityIdToBody[entity.EntityId] = body;
-        _entityIdToAssetKey[entity.EntityId] = key;
-
-        _ = DebugPipe?.SendAsync(new PipeMessage
+        lock (SimulationGate)
         {
-            CreateKineticEntity = new CreateKineticEntity
+            if (_entityIdToBody.ContainsKey(entity.EntityId))
             {
-                EntityId = entity.EntityId,
-                Pose = pose.ToProto(),
-                Shape = new PipeCollisionShape
-                {
-                    AssetId = assetId,
-                    Offset = offset.ToProto(),
-                    Scale = scale,
-                }
+                RemoveEntity(entity); // never leave an orphan body: a second Add for the same entity leaked the first one
             }
-        });
 
-        return body;
+            _logger.Debug("CreateKineticEntity Base {entityId}", entity.EntityId);
+            var assetId = entity.Collision.HitboxCollisionId;
+            var offset = Vector3.Zero;
+            var scale = entity.Collision.Scale;
+            var pose = new RigidPose { Position = entity.Position, Orientation = Quaternion.Inverse(entity.Orientation) };
+            var key = new AssetCompoundKey(assetId, offset, scale);
+            var shape = GetAssetShape(key);
+            var body = Simulation.Bodies.Add(BodyDescription.CreateKinematic(pose, shape, -1));
+            _bodyToEntityId[body] = entity.EntityId;
+            _entityIdToBody[entity.EntityId] = body;
+            _entityIdToAssetKey[entity.EntityId] = key;
+
+            _ = DebugPipe?.SendAsync(new PipeMessage
+            {
+                CreateKineticEntity = new CreateKineticEntity
+                {
+                    EntityId = entity.EntityId,
+                    Pose = pose.ToProto(),
+                    Shape = new PipeCollisionShape
+                    {
+                        AssetId = assetId,
+                        Offset = offset.ToProto(),
+                        Scale = scale,
+                    }
+                }
+            });
+
+            return body;
+        }
     }
 
     public void UpdateEntity(CharacterEntity entity)
     {
-        if (!_entityIdToBody.ContainsKey(entity.EntityId))
+        lock (SimulationGate)
         {
-            return;
-        }
+            if (!float.IsFinite(entity.Position.X) || !float.IsFinite(entity.Position.Y) || !float.IsFinite(entity.Position.Z))
+            {
+                return; // a NaN/infinite pose corrupts the broad-phase tree
+            }
 
-        var bodyHandle = _entityIdToBody[entity.EntityId];
-        var body = Simulation.Bodies[bodyHandle];
-        ref var currentPose = ref body.Pose;
-        var currentShape = body.Collidable.Shape;
-        AssetCompoundKey key = GetCharacterPoseAsset(entity);
-        var shape = GetAssetShape(key);
+            if (!_entityIdToBody.ContainsKey(entity.EntityId))
+            {
+                return;
+            }
 
-        var orientation = Quaternion.Inverse(entity.Orientation);
-        if (currentPose.Position != entity.Position || currentPose.Orientation != orientation || currentShape != shape)
-        {
-            _entityIdToAssetKey[entity.EntityId] = key;
-            body.Awake = true;
-            body.SetShape(shape);
-            currentPose.Position = entity.Position;
-            currentPose.Orientation = orientation;
+            var bodyHandle = _entityIdToBody[entity.EntityId];
+            var body = Simulation.Bodies[bodyHandle];
+            ref var currentPose = ref body.Pose;
+            var currentShape = body.Collidable.Shape;
+            AssetCompoundKey key = GetCharacterPoseAsset(entity);
+            var shape = GetAssetShape(key);
+
+            var orientation = Quaternion.Inverse(entity.Orientation);
+            if (currentPose.Position != entity.Position || currentPose.Orientation != orientation || currentShape != shape)
+            {
+                _entityIdToAssetKey[entity.EntityId] = key;
+                body.Awake = true;
+                body.SetShape(shape);
+                currentPose.Position = entity.Position;
+                currentPose.Orientation = orientation;
+            }
         }
     }
 
     public void UpdateEntity(BaseEntity entity)
     {
-        if (!_entityIdToBody.ContainsKey(entity.EntityId))
+        lock (SimulationGate)
         {
-            return;
-        }
+            if (!float.IsFinite(entity.Position.X) || !float.IsFinite(entity.Position.Y) || !float.IsFinite(entity.Position.Z))
+            {
+                return; // a NaN/infinite pose corrupts the broad-phase tree
+            }
 
-        var bodyHandle = _entityIdToBody[entity.EntityId];
-        ref var currentPose = ref Simulation.Bodies[bodyHandle].Pose;
+            if (!_entityIdToBody.ContainsKey(entity.EntityId))
+            {
+                return;
+            }
 
-        var orientation = Quaternion.Inverse(entity.Orientation);
-        if (currentPose.Position != entity.Position || currentPose.Orientation != orientation)
-        {
-            var body = Simulation.Bodies[bodyHandle];
-            body.Awake = true;
-            currentPose.Position = entity.Position;
-            currentPose.Orientation = orientation;
+            var bodyHandle = _entityIdToBody[entity.EntityId];
+            ref var currentPose = ref Simulation.Bodies[bodyHandle].Pose;
+
+            var orientation = Quaternion.Inverse(entity.Orientation);
+            if (currentPose.Position != entity.Position || currentPose.Orientation != orientation)
+            {
+                var body = Simulation.Bodies[bodyHandle];
+                body.Awake = true;
+                currentPose.Position = entity.Position;
+                currentPose.Orientation = orientation;
+            }
         }
     }
 
     public bool HasEntity(IEntity entity)
     {
-        return _entityIdToBody.ContainsKey(entity.EntityId);
+        lock (SimulationGate)
+        {
+            return _entityIdToBody.ContainsKey(entity.EntityId);
+        }
     }
 
     public void RemoveEntity(IEntity entity)
     {
-        if (!_entityIdToBody.ContainsKey(entity.EntityId))
+        lock (SimulationGate)
         {
-            _logger.Warning("RemoveEntity was called for {entity} but there is no body!", entity.ToString());
-            return;
-        }
-
-        var bodyHandle = _entityIdToBody[entity.EntityId];
-        _entityIdToAssetKey.Remove(entity.EntityId);
-        _entityIdToBody.Remove(entity.EntityId);
-        _bodyToEntityId.Remove(bodyHandle);
-        Simulation.Bodies.Remove(bodyHandle);
-
-        _ = DebugPipe?.SendAsync(new PipeMessage
-        {
-            RemoveEntity = new RemoveEntity
+            if (!_entityIdToBody.ContainsKey(entity.EntityId))
             {
-                EntityId = entity.EntityId,
+                _logger.Warning("RemoveEntity was called for {entity} but there is no body!", entity.ToString());
+                return;
             }
-        });
+
+            var bodyHandle = _entityIdToBody[entity.EntityId];
+            _entityIdToAssetKey.Remove(entity.EntityId);
+            _entityIdToBody.Remove(entity.EntityId);
+            _bodyToEntityId.Remove(bodyHandle);
+            Simulation.Bodies.Remove(bodyHandle);
+
+            _ = DebugPipe?.SendAsync(new PipeMessage
+            {
+                RemoveEntity = new RemoveEntity
+                {
+                    EntityId = entity.EntityId,
+                }
+            });
+        }
     }
 
     public SegmentRaycastHit SegmentRayCast(Vector3 from, Vector3 to, ulong ignoreEntityId)
     {
-        var hitResult = default(SegmentRaycastHit);
-        var direction = Vector3.Normalize(to - from);
-        var distance = Vector3.Distance(from, to);
-
-        if (distance < 0.01f)
+        lock (SimulationGate)
         {
+            var hitResult = default(SegmentRaycastHit);
+            var direction = Vector3.Normalize(to - from);
+            var distance = Vector3.Distance(from, to);
+
+            if (distance < 0.01f)
+            {
+                return hitResult;
+            }
+
+            var hitHandler = default(RayHitHandler);
+            hitHandler.T = distance;
+            hitHandler.AvoidSourceBody = ignoreEntityId != 0;
+            hitHandler.SourceBody = _entityIdToBody.GetValueOrDefault(ignoreEntityId);
+
+            Simulation.RayCast(from, direction, distance, BufferPool, ref hitHandler);
+
+            if (hitHandler.T < distance)
+            {
+                hitResult.Hit = true;
+                hitResult.T = hitHandler.T;
+                hitResult.HitPosition = from + (direction * hitHandler.T);
+                hitResult.Normal = hitHandler.Normal;
+                hitResult.ChildIndex = hitHandler.ChildIndex;
+                hitResult.Collidable = hitHandler.HitCollidable;
+
+                // Only a body-owned collidable has a body handle. A read on a
+                // static collidable (zone terrain, with LoadMapsCollision on)
+                // stops the process with a Bepu assertion.
+                hitResult.HitEntityId = hitHandler.HitCollidable.Mobility != CollidableMobility.Static
+                    ? _bodyToEntityId.GetValueOrDefault(hitHandler.HitCollidable.BodyHandle)
+                    : 0;
+            }
+
             return hitResult;
         }
-
-        var hitHandler = default(RayHitHandler);
-        hitHandler.T = distance;
-        hitHandler.AvoidSourceBody = ignoreEntityId != 0;
-        hitHandler.SourceBody = _entityIdToBody.GetValueOrDefault(ignoreEntityId);
-
-        Simulation.RayCast(from, direction, distance, BufferPool, ref hitHandler);
-
-        if (hitHandler.T < distance)
-        {
-            hitResult.Hit = true;
-            hitResult.T = hitHandler.T;
-            hitResult.HitPosition = from + (direction * hitHandler.T);
-            hitResult.Normal = hitHandler.Normal;
-            hitResult.ChildIndex = hitHandler.ChildIndex;
-            hitResult.Collidable = hitHandler.HitCollidable;
-
-            // Only a body-owned collidable has a body handle. A read on a
-            // static collidable (zone terrain, with LoadMapsCollision on)
-            // stops the process with a Bepu assertion.
-            hitResult.HitEntityId = hitHandler.HitCollidable.Mobility != CollidableMobility.Static
-                ? _bodyToEntityId.GetValueOrDefault(hitHandler.HitCollidable.BodyHandle)
-                : 0;
-        }
-
-        return hitResult;
     }
 
     /// <summary>
@@ -404,59 +462,62 @@ public partial class PhysicsEngine : IDisposable
     /// <param name="rewoundPositions">Map of entity ID to the position that entity's hitbox should be temporarily placed at for this raycast.</param>
     public SegmentRaycastHit RewindRaycast(Vector3 from, Vector3 to, ulong ignoreEntityId, IReadOnlyDictionary<ulong, Vector3> rewoundPositions)
     {
-        if (rewoundPositions.Count == 0)
+        lock (SimulationGate)
         {
-            return SegmentRayCast(from, to, ignoreEntityId);
-        }
-
-        var savedPoses = new List<(BodyHandle Handle, RigidPose Pose)>(rewoundPositions.Count);
-
-        try
-        {
-            foreach (var (entityId, rewoundPosition) in rewoundPositions)
+            if (rewoundPositions.Count == 0)
             {
-                if (!_entityIdToBody.TryGetValue(entityId, out var bodyHandle) || !Simulation.Bodies.BodyExists(bodyHandle))
-                {
-                    continue;
-                }
-
-                var body = Simulation.Bodies[bodyHandle];
-                savedPoses.Add((bodyHandle, body.Pose));
-                body.Awake = true;
-                body.Pose.Position = rewoundPosition;
-
-                // Mutating Pose directly does not touch the broad phase's cached
-                // bounding box for this body - that only happens automatically as
-                // part of Simulation.Timestep(), which we deliberately are NOT
-                // calling here (this is a point-in-time query, not a simulation
-                // step). Without this, Simulation.RayCast's broad-phase tree
-                // traversal prunes the body using its STALE (pre-rewind) bounds
-                // and the raycast below can silently miss a body that should have
-                // been hit at its rewound position.
-                Simulation.Bodies.UpdateBounds(bodyHandle);
+                return SegmentRayCast(from, to, ignoreEntityId);
             }
 
-            return SegmentRayCast(from, to, ignoreEntityId);
-        }
-        finally
-        {
-            foreach (var (bodyHandle, pose) in savedPoses)
+            var savedPoses = new List<(BodyHandle Handle, RigidPose Pose)>(rewoundPositions.Count);
+
+            try
             {
-                if (!Simulation.Bodies.BodyExists(bodyHandle))
+                foreach (var (entityId, rewoundPosition) in rewoundPositions)
                 {
-                    continue;
+                    if (!_entityIdToBody.TryGetValue(entityId, out var bodyHandle) || !Simulation.Bodies.BodyExists(bodyHandle))
+                    {
+                        continue;
+                    }
+
+                    var body = Simulation.Bodies[bodyHandle];
+                    savedPoses.Add((bodyHandle, body.Pose));
+                    body.Awake = true;
+                    body.Pose.Position = rewoundPosition;
+
+                    // Mutating Pose directly does not touch the broad phase's cached
+                    // bounding box for this body - that only happens automatically as
+                    // part of Simulation.Timestep(), which we deliberately are NOT
+                    // calling here (this is a point-in-time query, not a simulation
+                    // step). Without this, Simulation.RayCast's broad-phase tree
+                    // traversal prunes the body using its STALE (pre-rewind) bounds
+                    // and the raycast below can silently miss a body that should have
+                    // been hit at its rewound position.
+                    Simulation.Bodies.UpdateBounds(bodyHandle);
                 }
 
-                var body = Simulation.Bodies[bodyHandle];
-                body.Awake = true;
-                body.Pose = pose;
+                return SegmentRayCast(from, to, ignoreEntityId);
+            }
+            finally
+            {
+                foreach (var (bodyHandle, pose) in savedPoses)
+                {
+                    if (!Simulation.Bodies.BodyExists(bodyHandle))
+                    {
+                        continue;
+                    }
 
-                // Symmetric with the rewind above: restore the broad phase's
-                // bounds to match the restored (true, present-time) pose so a
-                // subsequent plain SegmentRayCast/RewindRaycast call - or the
-                // next Simulation.Timestep()'s own bounds refresh - isn't left
-                // looking at bounds computed for the temporarily-rewound pose.
-                Simulation.Bodies.UpdateBounds(bodyHandle);
+                    var body = Simulation.Bodies[bodyHandle];
+                    body.Awake = true;
+                    body.Pose = pose;
+
+                    // Symmetric with the rewind above: restore the broad phase's
+                    // bounds to match the restored (true, present-time) pose so a
+                    // subsequent plain SegmentRayCast/RewindRaycast call - or the
+                    // next Simulation.Timestep()'s own bounds refresh - isn't left
+                    // looking at bounds computed for the temporarily-rewound pose.
+                    Simulation.Bodies.UpdateBounds(bodyHandle);
+                }
             }
         }
     }
@@ -471,26 +532,29 @@ public partial class PhysicsEngine : IDisposable
     /// <returns>Z coordinate of ground hit, or null if no hit.</returns>
     public float? GetGroundHeight(Vector3 position, ulong walkableEntityId = 0, float probeUp = 40f, float probeDown = 120f)
     {
-        var from = position + new Vector3(0f, 0f, probeUp);
-        var distance = probeUp + probeDown;
-
-        var hitHandler = default(RayHitHandler);
-        hitHandler.T = distance;
-        hitHandler.StaticsOnly = true;
-        if (walkableEntityId != 0 && _entityIdToBody.TryGetValue(walkableEntityId, out var walkableBody))
+        lock (SimulationGate)
         {
-            hitHandler.HasWalkableBody = true;
-            hitHandler.WalkableBody = walkableBody;
+            var from = position + new Vector3(0f, 0f, probeUp);
+            var distance = probeUp + probeDown;
+
+            var hitHandler = default(RayHitHandler);
+            hitHandler.T = distance;
+            hitHandler.StaticsOnly = true;
+            if (walkableEntityId != 0 && _entityIdToBody.TryGetValue(walkableEntityId, out var walkableBody))
+            {
+                hitHandler.HasWalkableBody = true;
+                hitHandler.WalkableBody = walkableBody;
+            }
+
+            Simulation.RayCast(from, new Vector3(0f, 0f, -1f), distance, BufferPool, ref hitHandler);
+
+            if (hitHandler.T < distance)
+            {
+                return from.Z - hitHandler.T;
+            }
+
+            return null;
         }
-
-        Simulation.RayCast(from, new Vector3(0f, 0f, -1f), distance, BufferPool, ref hitHandler);
-
-        if (hitHandler.T < distance)
-        {
-            return from.Z - hitHandler.T;
-        }
-
-        return null;
     }
 
     public void HandleProjectileImpact(CharacterEntity source, uint trace, SegmentRaycastHit hit, float impactRadius, float damage, bool isAbilityProjectile = false)
@@ -529,69 +593,78 @@ public partial class PhysicsEngine : IDisposable
 
     public List<ulong> QueryEntityIdsInSphere(Vector3 center, float radius, ulong ignoreEntityId)
     {
-        var results = new List<ulong>();
-        if (radius <= 0f)
+        lock (SimulationGate)
         {
+            var results = new List<ulong>();
+            if (radius <= 0f)
+            {
+                return results;
+            }
+
+            bool hasIgnoreBody = _entityIdToBody.TryGetValue(ignoreEntityId, out var ignoreBody);
+            var enumerator = new EntitySphereEnumerator
+            {
+                Center = center,
+                Radius = radius,
+                IgnoreEntityId = ignoreEntityId,
+                IgnoreBody = ignoreBody,
+                HasIgnoreBody = hasIgnoreBody,
+                Engine = this,
+                Results = results,
+                Seen = new HashSet<ulong>()
+            };
+
+            Simulation.BroadPhase.GetOverlaps(center - new Vector3(radius), center + new Vector3(radius), BufferPool, ref enumerator);
             return results;
         }
-
-        bool hasIgnoreBody = _entityIdToBody.TryGetValue(ignoreEntityId, out var ignoreBody);
-        var enumerator = new EntitySphereEnumerator
-        {
-            Center = center,
-            Radius = radius,
-            IgnoreEntityId = ignoreEntityId,
-            IgnoreBody = ignoreBody,
-            HasIgnoreBody = hasIgnoreBody,
-            Engine = this,
-            Results = results,
-            Seen = new HashSet<ulong>()
-        };
-
-        Simulation.BroadPhase.GetOverlaps(center - new Vector3(radius), center + new Vector3(radius), BufferPool, ref enumerator);
-        return results;
     }
 
     public bool TryGetActivePoseShapeData(CollidableReference collidable, int childIndex, out ActivePoseShapeData shapeData)
     {
-        shapeData = default;
-
-        var body = Simulation.Bodies[collidable.BodyHandle];
-        var shape = body.Collidable.Shape;
-        if (!_poseCompoundToAssetId.TryGetValue(shape, out var poseId))
+        lock (SimulationGate)
         {
-            return false;
-        }
+            shapeData = default;
 
-        if (!_assetIdToPoseCompoundData.TryGetValue(poseId, out var poseData))
-        {
-            return false;
-        }
+            var body = Simulation.Bodies[collidable.BodyHandle];
+            var shape = body.Collidable.Shape;
+            if (!_poseCompoundToAssetId.TryGetValue(shape, out var poseId))
+            {
+                return false;
+            }
 
-        return poseData.TryGetValue(childIndex, out shapeData);
+            if (!_assetIdToPoseCompoundData.TryGetValue(poseId, out var poseData))
+            {
+                return false;
+            }
+
+            return poseData.TryGetValue(childIndex, out shapeData);
+        }
     }
 
     public (bool, Vector3, ulong) TargetRayCast(Vector3 origin, Vector3 direction, CharacterEntity source, float maxRange = 500f)
     {
-        bool outHit = false;
-        Vector3 outPos = Vector3.Zero;
-        ulong outEnt = 0;
-
-        var hitHandler = default(RayHitHandler);
-        hitHandler.T = maxRange;
-        hitHandler.AvoidSourceBody = true;
-        hitHandler.SourceBody = _entityIdToBody.GetValueOrDefault(source.EntityId);
-        Simulation.RayCast(origin, direction, float.MaxValue, BufferPool, ref hitHandler);
-        if (hitHandler.T < maxRange)
+        lock (SimulationGate)
         {
-            outHit = true;
-            outPos = origin + (direction * hitHandler.T);
-            outEnt = hitHandler.HitCollidable.Mobility != CollidableMobility.Static
-                ? _bodyToEntityId.GetValueOrDefault(hitHandler.HitCollidable.BodyHandle)
-                : 0;
-        }
+            bool outHit = false;
+            Vector3 outPos = Vector3.Zero;
+            ulong outEnt = 0;
 
-        return (outHit, outPos, outEnt);
+            var hitHandler = default(RayHitHandler);
+            hitHandler.T = maxRange;
+            hitHandler.AvoidSourceBody = true;
+            hitHandler.SourceBody = _entityIdToBody.GetValueOrDefault(source.EntityId);
+            Simulation.RayCast(origin, direction, float.MaxValue, BufferPool, ref hitHandler);
+            if (hitHandler.T < maxRange)
+            {
+                outHit = true;
+                outPos = origin + (direction * hitHandler.T);
+                outEnt = hitHandler.HitCollidable.Mobility != CollidableMobility.Static
+                    ? _bodyToEntityId.GetValueOrDefault(hitHandler.HitCollidable.BodyHandle)
+                    : 0;
+            }
+
+            return (outHit, outPos, outEnt);
+        }
     }
 
     private static bool SphereIntersectsAabb(Vector3 center, float radius, Vector3 min, Vector3 max)
