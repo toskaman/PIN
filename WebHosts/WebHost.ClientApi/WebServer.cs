@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Web;
@@ -34,6 +35,29 @@ public class WebServer : BaseWebServer
         // QA 2026-10-08: the client's Market panel calls clientapi_host (/api/v2/market/..., /api/v2/characters/{id}/market/...,
         // market_categories, item_display_attributes) but those routes live in WebHost.Market (4410): every market call
         // returned 404 in game. Requests no ClientApi controller handled are forwarded there unchanged (signature included).
+        // Release 2026-10-14: public legal pages (no signature needed): /legal/privacy and /legal/terms.
+        app.Use(async (context, next) =>
+        {
+            var legalPath = context.Request.Path.Value?.TrimEnd('/') ?? string.Empty;
+            var page = legalPath.Equals("/legal/privacy", System.StringComparison.OrdinalIgnoreCase) ? "PRIVACY.md"
+                : legalPath.Equals("/legal/terms", System.StringComparison.OrdinalIgnoreCase) ? "TERMS.md" : null;
+            if (page == null || !HttpMethods.IsGet(context.Request.Method))
+            {
+                await next();
+                return;
+            }
+
+            var file = Services.LegalPages.Find(page);
+            if (file == null)
+            {
+                context.Response.StatusCode = 404;
+                return;
+            }
+
+            context.Response.ContentType = "text/html; charset=utf-8";
+            await context.Response.WriteAsync(Services.LegalPages.Render(System.IO.File.ReadAllText(file), Configuration));
+        });
+
         var marketBase = System.Environment.GetEnvironmentVariable("PIN_MARKET_URL") ?? "http://127.0.0.1:4410";
         var proxy = new System.Net.Http.HttpClient { Timeout = System.TimeSpan.FromSeconds(15) };
         app.Use(async (context, next) =>
