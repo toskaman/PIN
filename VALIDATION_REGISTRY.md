@@ -1,6 +1,6 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
-Mis à jour : 2026-10-14 (Rounds 19 → 22d). Chaque ligne indique la preuve. Une ligne n'est à rejouer que si le code
+Mis à jour : 2026-10-15 (Rounds 19 → 22i). Chaque ligne indique la preuve. Une ligne n'est à rejouer que si le code
 du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 
 ## Validé en jeu (vrai client prod-1962 + serveurs)
@@ -24,6 +24,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Terminal de porte 3396 à 0,9 m | le serveur répond `AddOrUpdateInteractives` (type 0B GenericHold, 2000 ms) à chaque requête ; le client alterne ON_INTERACT_AVAILABLE/UNAVAILABLE (contrôle de visée/orientation côté client) — touche E physique non testable sans contrôle du PC | 14/10 23:58, Round 22f |
 | **Certification multi-clients** : 6 vrais clients (6 comptes, dont 4 créés par le flux client en mode strict) répartis 2/2/2 sur 448, 1030 et 162 | tous Playing ; `tandem.*`/`protocol.*` PASS pour chacun (8–10 PASS, 2 SKIP) ; combat PNJ réel en 162 (20 PNJ) ; 10,8 min de charge : lag tick 31–33 ms, mémoire gérée ~205 Mo stable, **0 ERR/FTL** serveur | 15/10 00:52–01:03, Round 22g |
 | **Lag réseau simulé** : relais UDP (Matrix 26000→25000, jeu 26001→25001) 40±10 ms par sens (RTT ~95 ms), 1 % de perte ; ports publics via `ServerData/public_ports.json` | connexion, monde, 15 scénarios `tandem/protocol/agent` PASS, transfert 448→1030 en 4,2 s, paquets perdus retransmis sans déconnexion | 15/10 01:08, Round 22h |
+| **Endurance** : 2 clients en 448 + 16 PNJ, 27 min continues | lag tick 31 ms stable, mémoire gérée 173–206 Mo (pas de fuite), working set ~2,1 Go stable, 0 ERR/FTL serveur | 15/10 01:11–01:38, Round 22i |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
@@ -63,6 +64,13 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
 - Touche E physique sur les terminaux de portes : à faire manuellement (face au terminal), le serveur est validé.
 - Infos du roster d'escouade (niveau/frame/genre) : bloc d'info membre (Squad.GetRoster 0xaf0d80) non alimenté.
-- Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur), charge > 1 h.
+- Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur) ; endurance > 1 h (27 min validées).
 - Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).
 - `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
+
+## Outils / infos de reprise
+- Ports publics (NAT, relais de lag) : `ServerData/public_ports.json` (`{ "Matrix": p, "GameServer": p }`) ; le fichier de test a été renommé `public_ports.json.lagtest-disabled`.
+- Balayages longs : `python -m Tools.testdrive run <scénarios> --all --launch --out <dossier>` lancé hors MCP ; ne pas faire d'autres appels MCP pendant ce temps.
+- Lag : outils MCP `network_start` (relais 26000→25000 et 26001→25001) + `public_ports.json`.
+- Comptes de test : testdrive@ … testdrive6@pin.local / testdrive (personnages Ares Operative, AresWingman, AresThird…AresSixth).
+- Git : branche `release/2026-10-14`, non poussée (sous-modules à pousser aussi).
