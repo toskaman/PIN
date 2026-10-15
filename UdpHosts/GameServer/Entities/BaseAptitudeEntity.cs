@@ -87,8 +87,11 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
             MoreDataFlag = 0
         };
         var index = state.Index;
-        SetStatusEffect(index, time, data);
-        Shard.EntityMan.FlushChanges(this); // Force flush so that we communicate every change
+        if (!IsHiddenEffect(state.Effect.Id))
+        {
+            SetStatusEffect(index, time, data);
+            Shard.EntityMan.FlushChanges(this); // Force flush so that we communicate every change
+        }
 
         return state;
     }
@@ -122,9 +125,21 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
     {
         ActiveEffects[state.Index] = null;
         var time = unchecked((ushort)state.Context.Shard.CurrentTime);
-        ClearStatusEffect(state.Index, time, state.Effect.Id);
-        Shard.EntityMan.FlushChanges(this); // Force flush so that we communicate every change
+        if (!IsHiddenEffect(state.Effect.Id))
+        {
+            ClearStatusEffect(state.Index, time, state.Effect.Id);
+            Shard.EntityMan.FlushChanges(this); // Force flush so that we communicate every change
+        }
     }
+
+    /// <summary>
+    /// QA 2026-10-15 (Charge camera lock): retail never replicated Hidden status effects (0 of the 125 effects in the
+    /// 2016-11-15 capture are Hidden, while 3.3 % of SDB effects are; Charge's hidden 15456 never appeared in 10/10
+    /// activations). The client runs those locally from its predicted chain; replicating them made the client keep
+    /// Charge's MaxTurnRate/TurnSpeed x0 after the effect ended. Server logic still runs, only replication is skipped.
+    /// </summary>
+    internal static bool IsHiddenEffect(uint effectId)
+        => global::GameServer.StaticDB.SDBInterface.GetStatusEffectData(effectId)?.Hidden == 1;
 
     public void ClearAllActiveEffects()
     {

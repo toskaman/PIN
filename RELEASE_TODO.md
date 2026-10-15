@@ -447,3 +447,4 @@ Lancement de FirefallClient.exe et tests via MCP autorisés par le propriétaire
 - [ ] Dégâts de chute : aucune donnée SDB pour les joueurs (non implémenté volontairement).
 
 - [x] **Round 22j** : roster d'escouade (niveau/frame/genre/élite) alimenté via PlayerStateDetails (ChatService) ; endurance 60 min validée.
+- [~] **Round 22k** : Charge (Dreadnaught, slot 1) bloquait la caméra → les effets Hidden (ex. 15456, MaxTurnRate/TurnSpeed ×0) ne sont plus répliqués au client (retail : 0/125 effets répliqués Hidden). Côté serveur vérifié (turn rate restauré à 500 ms, 15456 absent des slots) ; à confirmer en jeu par appui réel sur la touche 1.
