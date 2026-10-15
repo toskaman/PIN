@@ -39,6 +39,17 @@ public class ChatService
 
     public void CharacterPerformTextChat(INetworkClient client, IEntity entity, PerformTextChat query)
     {
+        if (query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.RequestPlayerStateDetails)
+        {
+            var queryCh = (ChatChannel)query.Channel;
+            if (queryCh == ChatChannel.Squad || queryCh == ChatChannel.Platoon)
+            {
+                SendSquadPlayerStateDetails(queryCh, (CharacterEntity)entity);
+            }
+
+            return;
+        }
+
         bool allowedAltType = query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.NONE ||
                               query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.SquadInviteForward ||
                               query.AlternateData.AlternateType == ChatMessageAlternateData.ChatMessageAlternateType.SquadRequestInvite ||
@@ -320,4 +331,76 @@ public class ChatService
             client.NetChannels[ChannelType.UnreliableGss].SendMessage(packet, client.AssignedShard?.InstanceId ?? _shard.InstanceId);
         }
     }
-}
+
+    // ─── Squad roster details (RE 2026-10-15: client sends AltType 6 on squad/platoon, fills roster level/frame from AltType 5) ───
+
+    private void SendSquadPlayerStateDetails(ChatChannel channel, CharacterEntity requester)
+    {
+        var squadId = requester.SquadId;
+        var requesterClient = requester.Player;
+        if (squadId == 0 || requesterClient == null)
+        {
+            return;
+        }
+
+        // Full mesh: a member's own roster entry is only filled from its own details, and only one client of the
+        // squad may send the request (QA 2026-10-15), so every member receives every member's details.
+        var members = _shard.GlobalClients
+            .Where(c => c.Status == IPlayer.PlayerStatus.Playing && c.CharacterEntity != null && c.CharacterEntity.SquadId == squadId)
+            .ToList();
+        foreach (var member in members)
+        {
+            var details = BuildPlayerStateDetails(channel, member.CharacterEntity);
+            foreach (var to in members)
+            {
+                to.NetChannels[ChannelType.ReliableGss].SendMessage(details, to.AssignedShard?.InstanceId ?? _shard.InstanceId);
+            }
+        }
+    }
+
+    internal static ChatMessageList BuildPlayerStateDetails(ChatChannel channel, CharacterEntity member)
+    {
+        var shard = member.Shard;
+        var level = (byte)Math.Clamp(member.CurrentLevel, 1u, 255u);
+        var chassis = member.ProgressionChassisId != 0 ? member.ProgressionChassisId : member.CurrentBattleframeSDBId;
+        return new ChatMessageList()
+        {
+            Messages =
+            [
+                new()
+                {
+                    SenderId = member.AeroEntityId,
+                    SenderName = member.StaticInfo.DisplayName,
+                    Message = string.Empty,
+                    Channel = (byte)channel,
+                    ChatIconFlags = 0,
+                    AltData = new()
+                    {
+                        AlternateType = ChatMessageAlternateData.ChatMessageAlternateType.PlayerStateDetails,
+                        HaveAltData = 1,
+                        AltData_PlayerStateDetails = new ChatAltData_PlayerStateDetails
+                        {
+                            DataLength = 37, // payload bytes after this field (empty ServerHost, no PSDData)
+                            Unk1 = 0,
+                            ChassisId = chassis,
+                            Level = level,
+                            EffectiveLevel = level,
+                            EliteRank = member.EliteRank,
+                            InstanceId = shard?.InstanceId ?? 0,
+                            ZoneId = shard?.ZoneId ?? 0,
+                            ServerHost = string.Empty,
+                            PvPRank = 0,
+                            HaveUnk10 = 0,
+                            ChatIconFlags = 0,
+                            CharacterState = 0,
+                            MaxHealth = (uint)Math.Max(0, member.MaxHealth.Value),
+                            Unk14 = 0,
+                        },
+                    },
+                    HaveAltEntity = 0,
+                    HaveAltString = 0,
+                },
+            ],
+        };
+    }
+}

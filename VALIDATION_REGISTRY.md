@@ -14,6 +14,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Comptes stricts | 2 vrais clients (testdrive/testdrive2) en jeu sans 4xx ; requêtes non signées → 401 | 14/10, Round 22 |
 | Portes (terminaux 3396/3397 + 3 autres) | interaction client `Player.BeginInteraction` → ShutterDoorPassage, 5 portes ouvertes | 14/10, Round 22 (all_machines) |
 | Escouades | invitation, acceptation, départ, promotion, exclusion | Round 19 |
+| Roster d'escouade (niveau, frame, genre, élite) | Squad.GetRoster complet des deux côtés (2 clients réels) via PlayerStateDetails (chat AltType 5/6) | Round 22j |
 | Partage de kill d'escouade (13.11) | mission 306 complétée pour les deux membres | Round 19 |
 | Marketplace | mise en vente objet unique (escrow durabilité/module), frais 5 % / 10 %, ordres d'achat | Round 19 |
 | Inventaire | compteur de poids 14/155 → 14/165 après extension | Round 19 |
@@ -24,6 +25,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Terminal de porte 3396 à 0,9 m | le serveur répond `AddOrUpdateInteractives` (type 0B GenericHold, 2000 ms) à chaque requête ; le client alterne ON_INTERACT_AVAILABLE/UNAVAILABLE (contrôle de visée/orientation côté client) — touche E physique non testable sans contrôle du PC | 14/10 23:58, Round 22f |
 | **Certification multi-clients** : 6 vrais clients (6 comptes, dont 4 créés par le flux client en mode strict) répartis 2/2/2 sur 448, 1030 et 162 | tous Playing ; `tandem.*`/`protocol.*` PASS pour chacun (8–10 PASS, 2 SKIP) ; combat PNJ réel en 162 (20 PNJ) ; 10,8 min de charge : lag tick 31–33 ms, mémoire gérée ~205 Mo stable, **0 ERR/FTL** serveur | 15/10 00:52–01:03, Round 22g |
 | **Lag réseau simulé** : relais UDP (Matrix 26000→25000, jeu 26001→25001) 40±10 ms par sens (RTT ~95 ms), 1 % de perte ; ports publics via `ServerData/public_ports.json` | connexion, monde, 15 scénarios `tandem/protocol/agent` PASS, transfert 448→1030 en 4,2 s, paquets perdus retransmis sans déconnexion | 15/10 01:08, Round 22h |
+| **Endurance > 1 h** : 2 clients en 448 + 16 PNJ, 60 min continues (Round 22j, 15/10 14:01–15:01) : working set 2044→1850 Mo, GC 210→200 Mo, 0 ERR/FTL | validé |
 | **Endurance** : 2 clients en 448 + 16 PNJ, 27 min continues | lag tick 31 ms stable, mémoire gérée 173–206 Mo (pas de fuite), working set ~2,1 Go stable, 0 ERR/FTL serveur | 15/10 01:11–01:38, Round 22i |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
@@ -63,8 +65,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## À FAIRE (non validé)
 - Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
 - Touche E physique sur les terminaux de portes : à faire manuellement (face au terminal), le serveur est validé.
-- Infos du roster d'escouade (niveau/frame/genre) : bloc d'info membre (Squad.GetRoster 0xaf0d80) non alimenté.
-- Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur) ; endurance > 1 h (27 min validées).
+- Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur) .
 - Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).
 - `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
 
