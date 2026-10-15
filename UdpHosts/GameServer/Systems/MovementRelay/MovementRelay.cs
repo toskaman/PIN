@@ -20,7 +20,7 @@ namespace GameServer.Systems.MovementRelay;
 public class MovementRelay
 {
     /// <summary>QA 2026-10-15 (Charge pitch lock): send Velocity-only confirmations like retail.</summary>
-    public static bool ConfirmVelocityOnly { get; set; } = true;
+    public static bool ConfirmVelocityOnly { get; set; } = false; // true broke server teleports (machines sweep 90/267, Round 22k)
 
     private readonly IShard _shard;
     private readonly ConcurrentDictionary<ulong, long> _lastWaypointCheck = new();
