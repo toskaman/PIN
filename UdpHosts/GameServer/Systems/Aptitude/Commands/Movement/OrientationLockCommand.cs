@@ -30,6 +30,17 @@ public class OrientationLockCommand : Command, ICommand
 
     public void OnRemove(Context context, ICommandActiveContext activeCommandContext)
     {
-        // OrientationLock does not initiate forced translation, no ForcedMovementCancelled required
+        // Retail 2016-11-15 capture (Charge 35366): the server ends the client's predicted orientation lock with
+        // ForcedMovementCancelled {CommandId = 1635109 (this OrientationLock), ShortTime} when effect 15253 ends,
+        // ~0.6 s after the ApplyFreeze cancel. Without it the client keeps the camera locked forever.
+        if (context.Self is CharacterEntity { IsPlayerControlled: true } character && character.Player != null)
+        {
+            var message = new ForcedMovementCancelled
+            {
+                CommandId = Params.Id,
+                ShortTime = context.Shard.CurrentShortTime,
+            };
+            character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
+        }
     }
 }
