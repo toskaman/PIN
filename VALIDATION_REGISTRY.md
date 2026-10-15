@@ -35,9 +35,9 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | --- | --- | --- |
 | `exhaustive.all_abilities` | PASS | `mcp_20261014T130039` ; re-PASS après correctif Charge (Round 22k, `r22k_abilities`, + all_deployables 3902/3902, 401 tests unitaires) |
 | `exhaustive.all_deployables` | 3902/3902 PASS | `mcp_20261014T141322` |
-| `exhaustive.all_npcs` | 3109/3109 PASS | `mcp_20261014T144341` |
-| `exhaustive.all_thumpers` | 61/61 PASS | `mcp_20261014T151331` |
-| `exhaustive.all_machines` | 1er passage : 180+ machines OK ; 2e passage (`machines_r22`) : **AccessViolation GameServer** dans Bepu BroadPhase après ~96 machines → correctif (verrou `SimulationGate` + gardes NaN/double corps), 3e passage `machines_r22b` : **PASS 267/267, 0 erreur/exception serveur** | Round 22f |
+| `exhaustive.all_npcs` | 3109/3109 PASS | `mcp_20261014T144341` ; re-PASS Round 22k (`r22k_world`) |
+| `exhaustive.all_thumpers` | 61/61 PASS | `mcp_20261014T151331` ; re-PASS Round 22k (`r22k_world`) |
+| `exhaustive.all_machines` | 1er passage : 180+ machines OK ; 2e passage (`machines_r22`) : **AccessViolation GameServer** dans Bepu BroadPhase après ~96 machines → correctif (verrou `SimulationGate` + gardes NaN/double corps), 3e passage `machines_r22b` : **PASS 267/267, 0 erreur/exception serveur** | Round 22f ; 267/267 re-PASS Round 22k (`r22k_machines2`) |
 | `exhaustive.all_items` | 60125/60125 objets créés/retirés, 0 exception serveur ; seul échec : le client a cessé de répondre quelques fois sous la charge (agent revenu) | `exh_r22` |
 | `exhaustive.all_items_used` | 25 950 objets utilisés/équipés, 0 échec (arrêté à l'id 104649 à la demande du propriétaire, à reprendre) | `exh_r22` |
 | Scénarios standards (agent/protocol/tandem/release) | 18 PASS, 5 SKIP structurels | Round 21 |
