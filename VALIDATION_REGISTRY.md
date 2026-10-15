@@ -13,6 +13,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Index réseau des objectifs (0-based) | plus aucun « objectiveIdx … found in order » ni « Could not find objectives for Mission 472 » | 14/10 22:28, Round 22e |
 | Comptes stricts | 2 vrais clients (testdrive/testdrive2) en jeu sans 4xx ; requêtes non signées → 401 | 14/10, Round 22 |
 | Portes (terminaux 3396/3397 + 3 autres) | interaction client `Player.BeginInteraction` → ShutterDoorPassage, 5 portes ouvertes | 14/10, Round 22 (all_machines) |
+| Charge (Dreadnaught) — caméra libre après usage | validé en jeu par l'utilisateur (haut/bas/gauche/droite, sensibilité normale) | Round 22k |
 | Escouades | invitation, acceptation, départ, promotion, exclusion | Round 19 |
 | Roster d'escouade (niveau, frame, genre, élite) | Squad.GetRoster complet des deux côtés (2 clients réels) via PlayerStateDetails (chat AltType 5/6) | Round 22j |
 | Partage de kill d'escouade (13.11) | mission 306 complétée pour les deux membres | Round 19 |
@@ -32,7 +33,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
 | Balayage | Résultat | Preuve |
 | --- | --- | --- |
-| `exhaustive.all_abilities` | PASS | `mcp_20261014T130039` |
+| `exhaustive.all_abilities` | PASS | `mcp_20261014T130039` ; re-PASS après correctif Charge (Round 22k, `r22k_abilities`, + all_deployables 3902/3902, 401 tests unitaires) |
 | `exhaustive.all_deployables` | 3902/3902 PASS | `mcp_20261014T141322` |
 | `exhaustive.all_npcs` | 3109/3109 PASS | `mcp_20261014T144341` |
 | `exhaustive.all_thumpers` | 61/61 PASS | `mcp_20261014T151331` |
