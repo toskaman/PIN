@@ -341,6 +341,13 @@ public partial class AbilitySystem
             ExecutionHint = ExecutionHint.Ability,
             ItemSdbId = itemSdbId,
         };
+        if (activationTime != 0 && initiator is Entities.Character.CharacterEntity { IsPlayerControlled: true })
+        {
+            var offset = unchecked((int)(activationTime - shard.CurrentTime));
+            context.ClientClockOffset = Math.Abs(offset) < 5000 ? offset : 0;
+            ((Entities.Character.CharacterEntity)initiator).ClientClockOffset = context.ClientClockOffset;
+            _logger.Information("Ability {AbilityId} client clock offset {Offset} ms", abilityId, offset);
+        }
         if (abilityId == UnresolvedCompensationAbilityId)
         {
             _logger.Warning("Reward package activation refused: Ability {AbilityId}, Chain {ChainId}, Item {ItemSdbId} has no verified payout; inventory is preserved", abilityId, chainId, itemSdbId);

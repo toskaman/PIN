@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AeroMessages.GSS;
 using GameServer.Entities.Character;
@@ -78,12 +79,21 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
 
         ActiveEffects[firstFreeIndex] = state;
 
-        var time = unchecked((ushort)state.Time);
+        var wireTime = unchecked((uint)(state.Time + context.ClientClockOffset));
+
+        // Retail capture (Charge 35366): effects applied by the activation itself carry the client's ActivatedTime
+        // exactly (15252/15253 Time == AbilityActivated.ActivatedTime); the client matches its predicted effect on it.
+        if (context.InitTime != 0 && unchecked((int)(wireTime - context.InitTime)) is >= 0 and < 60)
+        {
+            wireTime = context.InitTime;
+        }
+
+        var time = unchecked((ushort)wireTime);
         var data = new StatusEffectData
         {
             Id = state.Effect.Id,
             Initiator = state.Context.Initiator.AeroEntityId,
-            Time = state.Time,
+            Time = wireTime,
             MoreDataFlag = 0
         };
         var index = state.Index;
@@ -124,7 +134,7 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
     public void ClearEffect(EffectState state)
     {
         ActiveEffects[state.Index] = null;
-        var time = unchecked((ushort)state.Context.Shard.CurrentTime);
+        var time = unchecked((ushort)(state.Context.Shard.CurrentTime + state.Context.ClientClockOffset));
         if (!IsHiddenEffect(state.Effect.Id))
         {
             ClearStatusEffect(state.Index, time, state.Effect.Id);
@@ -139,7 +149,24 @@ public abstract class BaseAptitudeEntity : BaseEntity, IAptitudeTarget
     /// Charge's MaxTurnRate/TurnSpeed x0 after the effect ended. Server logic still runs, only replication is skipped.
     /// </summary>
     internal static bool IsHiddenEffect(uint effectId)
-        => global::GameServer.StaticDB.SDBInterface.GetStatusEffectData(effectId)?.Hidden == 1;
+    {
+        if (!SkipHiddenEffectReplication)
+        {
+            return false;
+        }
+
+        try
+        {
+            return global::GameServer.StaticDB.SDBInterface.GetStatusEffectData(effectId)?.Hidden == 1;
+        }
+        catch (ArgumentNullException)
+        {
+            return false; // StaticDB not loaded (unit tests)
+        }
+    }
+
+    /// <summary>Runtime switch for the hidden-effect replication experiment (QA 2026-10-15).</summary>
+    public static bool SkipHiddenEffectReplication { get; set; } = true;
 
     public void ClearAllActiveEffects()
     {

@@ -34,6 +34,10 @@ public class Context
     public float FormerRegister { get; set; }
     public int Bonus { get; set; }
     public uint InitTime { get; set; }
+
+    /// <summary>Client activation clock minus server clock at activation (QA 2026-10-15, Charge pitch lock): the
+    /// replicated status effect / cancel times are on the client's ability timeline, as in the retail capture.</summary>
+    public int ClientClockOffset { get; set; }
     public Vector3 InitPosition { get; set; }
     public Quaternion InitOrientation { get; set; }
     public ExecutionHint ExecutionHint { get; set; }
@@ -96,6 +100,7 @@ public class Context
             Register = original.Register,
             Bonus = original.Bonus,
             InitTime = original.InitTime,
+            ClientClockOffset = original.ClientClockOffset,
             InitPosition = original.InitPosition,
             InitOrientation = original.InitOrientation,
             ExecutionHint = original.ExecutionHint,

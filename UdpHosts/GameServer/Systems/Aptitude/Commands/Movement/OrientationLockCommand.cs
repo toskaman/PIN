@@ -38,7 +38,7 @@ public class OrientationLockCommand : Command, ICommand
             var message = new ForcedMovementCancelled
             {
                 CommandId = Params.Id,
-                ShortTime = context.Shard.CurrentShortTime,
+                ShortTime = unchecked((ushort)(context.Shard.CurrentTime + context.ClientClockOffset)),
             };
             character.Player.NetChannels[ChannelType.ReliableGss].SendMessage(message, character.EntityId);
         }

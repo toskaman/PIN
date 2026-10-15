@@ -19,6 +19,9 @@ namespace GameServer.Systems.MovementRelay;
 
 public class MovementRelay
 {
+    /// <summary>QA 2026-10-15 (Charge pitch lock): send Velocity-only confirmations like retail.</summary>
+    public static bool ConfirmVelocityOnly { get; set; } = true;
+
     private readonly IShard _shard;
     private readonly ConcurrentDictionary<ulong, long> _lastWaypointCheck = new();
 
@@ -171,7 +174,9 @@ public class MovementRelay
             PoseData = new MovementPoseData
             {
                 ShortTime = input.ShortTime,
-                MovementType = MovementDataType.PosRotState,
+                // Retail 2016-11-15 capture: the owner's ConfirmedPoseUpdate is Velocity-only while the client is
+                // authoritative; PosRotState (a server correction) only appears around forced movement (Charge).
+                MovementType = ConfirmVelocityOnly ? MovementDataType.Velocity : MovementDataType.PosRotState,
                 WaterLevelAndDesc = poseData.WaterLevelAndDesc,
                 PosRotState = new MovementPosRotState
                             {

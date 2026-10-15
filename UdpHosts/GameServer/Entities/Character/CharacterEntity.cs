@@ -250,6 +250,10 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     public int SelectedLoadout { get; set; }
     public uint CurrentLevel { get; set; } = 1;
 
+    /// <summary>Client clock minus server clock, measured at the last ability activation (QA 2026-10-15).
+    /// Stat/flag change times are replicated on the client's timeline so they sort after its predicted entries.</summary>
+    public int ClientClockOffset { get; set; }
+
     public uint ProgressionXp { get; set; } = 0;
 
     private uint _redBeans;
@@ -953,7 +957,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         { AptitudeStat.ThrustAirControl,     1.0f },
         { AptitudeStat.Friction,             1.0f },
         { AptitudeStat.AmmoConsumption,      1.0f },
-        { AptitudeStat.MaxTurnRate,          -1.0f },
+        { AptitudeStat.MaxTurnRate,          0.0f }, // retail 2016-11-15 CombatController: MaxTurnRate = 0 at login and through Charge (QA 2026-10-15)
         { AptitudeStat.TurnSpeed,            1.0f },
         { AptitudeStat.TimeDilation,         1.0f },
         { AptitudeStat.AccuracyModifier,     1.0f },
@@ -1872,7 +1876,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             StatMultiplierData value = new()
             {
                 Value = GetCurrentStatModifierValue(stat),
-                Time = Shard.CurrentTime,
+                Time = unchecked((uint)(Shard.CurrentTime + ClientClockOffset)),
             };
 
             Logger.Debug("StatModifier {Stat} set to {Value}", stat, value.Value);
@@ -3432,7 +3436,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             combined |= f;
         }
 
-        SetCombatFlags(new CombatFlagsData { Value = combined, Time = Shard.CurrentTime });
+        SetCombatFlags(new CombatFlagsData { Value = combined, Time = unchecked((uint)(Shard.CurrentTime + ClientClockOffset)) });
     }
 
     private void RebuildWeaponDetailsCache(CharacterLoadout loadout)
@@ -3744,7 +3748,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             ThrustAirControlProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             FrictionProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             AmmoConsumptionProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
-            MaxTurnRateProp = new StatMultiplierData { Value = -1.0f, Time = Shard.CurrentTime },
+            MaxTurnRateProp = new StatMultiplierData { Value = 0.0f, Time = Shard.CurrentTime },
             TurnSpeedProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             TimeDilationProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },
             FireRateModifierProp = new StatMultiplierData { Value = 1.0f, Time = Shard.CurrentTime },

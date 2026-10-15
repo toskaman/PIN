@@ -25,6 +25,7 @@ public class ApplyClientStatusEffectCommand : Command, ICommand
         {
             ExecutionId = context.ExecutionId,
             InitTime = context.InitTime,
+            ClientClockOffset = context.ClientClockOffset,
             ExecutionHint = ExecutionHint.ApplyEffect
         };
 

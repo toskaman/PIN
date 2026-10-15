@@ -20,6 +20,7 @@ public class ImpactApplyEffectCommand : Command, ICommand
             ChainId = context.ChainId,
             ExecutionId = context.ExecutionId,
             InitTime = context.InitTime,
+            ClientClockOffset = context.ClientClockOffset,
             ExecutionHint = ExecutionHint.ApplyEffect
         };
 

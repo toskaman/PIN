@@ -20,6 +20,7 @@ public class ImpactToggleEffectCommand : Command, ICommand
             ChainId = context.ChainId,
             ExecutionId = context.ExecutionId,
             InitTime = context.InitTime,
+            ClientClockOffset = context.ClientClockOffset,
         };
 
         if (Params.PassRegister == 1)

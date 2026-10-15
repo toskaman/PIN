@@ -26,18 +26,18 @@ public class SkillDamageAndCameraTests
         var character = new CharacterEntity(shard, 1001);
         character.SetControllingPlayer(new TestPlayer(shard));
 
-        // 1. Verify default in BaseStatModifiers is -1.0f (unconstrained, NOT 1.0f which clamps to 1 deg/sec)
+        // 1. Default MaxTurnRate is 0 (retail 2016-11-15 capture: 0 at login and through Charge)
         Assert.True(character.BaseStatModifiers.TryGetValue(AptitudeStat.MaxTurnRate, out float baseVal));
-        Assert.Equal(-1.0f, baseVal);
+        Assert.Equal(0.0f, baseVal);
 
         // 2. Verify initial Character_CombatController property is -1.0f
         Assert.NotNull(character.Character_CombatController);
-        Assert.Equal(-1.0f, character.Character_CombatController.MaxTurnRateProp.Value);
+        Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
         Assert.Equal(1.0f, character.Character_CombatController.TurnSpeedProp.Value);
 
         // 3. Verify RefreshStatModifier restores -1.0f when no overrides exist
         character.RefreshStatModifier(AptitudeStat.MaxTurnRate);
-        Assert.Equal(-1.0f, character.Character_CombatController.MaxTurnRateProp.Value);
+        Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
 
         // 4. Verify adding a temporary stat modifier (e.g. Charge: MaxTurnRate * 0) locks camera to 0, then removal restores -1.0f
         var chargeModifier = new ActiveStatModifier { Stat = AptitudeStat.MaxTurnRate, Multi = 0.0f };
@@ -45,7 +45,7 @@ public class SkillDamageAndCameraTests
         Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
 
         character.RemoveStatModifier(1635056, AptitudeStat.MaxTurnRate);
-        Assert.Equal(-1.0f, character.Character_CombatController.MaxTurnRateProp.Value);
+        Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public class SkillDamageAndCameraTests
         character.SetControllingPlayer(new TestPlayer(shard));
 
         // Initial state: pitch unconstrained (-1.0f), yaw multiplier 1.0f, combat flags 0
-        Assert.Equal(-1.0f, character.Character_CombatController.MaxTurnRateProp.Value);
+        Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
         Assert.Equal(1.0f, character.Character_CombatController.TurnSpeedProp.Value);
         Assert.Equal((AeroMessages.GSS.Character.CombatFlagsData.CharacterCombatFlags)0, character.Character_CombatController.CombatFlagsProp.Value);
 
@@ -227,7 +227,7 @@ public class SkillDamageAndCameraTests
         character.RemoveCombatFlags(combatFlags);
 
         // Verification: pitch restored to -1.0f (unconstrained), yaw restored to 1.0f, combat flags clean 0
-        Assert.Equal(-1.0f, character.Character_CombatController.MaxTurnRateProp.Value);
+        Assert.Equal(0.0f, character.Character_CombatController.MaxTurnRateProp.Value);
         Assert.Equal(1.0f, character.Character_CombatController.TurnSpeedProp.Value);
         Assert.Equal((AeroMessages.GSS.Character.CombatFlagsData.CharacterCombatFlags)0, character.Character_CombatController.CombatFlagsProp.Value);
     }
