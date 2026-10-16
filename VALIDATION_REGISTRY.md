@@ -32,6 +32,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Porte Verides intérieure — touche E physique** (SendInput, client réel) | terminal 3397 → effet local 11488 (porte animée, joueur seul) → `ShutterDoorPassage` : verrou 3 s puis ForcedMovement de l'autre côté, permissions rétablies — séquence identique à la capture retail 2016 (2019,68 s → 2022,67 s) | 16/10 22:46, Round 23 |
 | **Plateforme planeur (pad 2122) — chaîne retail** | marcher sur le pad : le client envoie `LocalProximityAbilitySuccess` 793655 → ability 37482 → effets 1051/2458/7081 → 3418/3417 (glider + HUD), ForcedMovement **Type 5** vitesse (0,0,30) comme le retail (Type 5, (0,0,33) sur 35181) ; plus d'auto-lancement serveur | 16/10 22:40, Round 23 |
 | **Mission 471 complète** | pad → « Use the Glider Pad » ; course 6 anneaux démarrée par le lancement ; 6/6 anneaux → 471 complétée (+1250 XP, 125 Crystite) | 16/10 22:41, Round 23 (anneaux traversés par téléportation fixture ; positions d'anneaux approximées, voir BUG-0071) |
+| **Tir / compétence / rechargement par entrées physiques** (souris gauche, touche 1, R via SendInput) | `SelectWeapon` → `FireBurst` → 13× `FireWeaponProjectile` → `FireEnd` ; `ActivateAbility` slot 0 (35366) ; `ReloadWeapon` puis `FireCancel` pendant le rechargement — tous traités côté serveur, 0 ERR/FTL | 16/10 22:49, Round 23 |
+| **Spawn tables (invocations)** | Hisser Queen 1029 + ability 34415 → 3 Hisser Broodling créés (1 → 4 PNJ) ; 8 invocations reconstruites (voir APPROXIMATION_REGISTER), autres tables no-op journalisé | 16/10 22:52, Round 23 (serveur) |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
@@ -69,8 +71,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 
 ## À FAIRE (non validé)
 - Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
-- Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur) .
-- Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).
+- Tirs/skills : validés par entrées physiques (Round 23) ; plusieurs clients simultanés en entrées physiques non faisable sur un seul poste (un seul focus fenêtre).
+- Contenu donjons (portes/consoles 838…) ; spawn tables : 8 invocations reconstruites (Round 23), 46 autres sans données source.
 - `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
 
 ## Outils / infos de reprise

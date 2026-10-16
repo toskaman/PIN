@@ -502,8 +502,8 @@ public class Factory
             //     return new LoadRegisterFromModulePowerCommand(SDBInterface.GetLoadRegisterFromModulePowerCommandDef(commandId));
             case CommandType.ForcedMovementDuration:
                 return new ForcedMovementDurationCommand(SDBInterface.GetForcedMovementDurationCommandDef(commandId));
-            // case CommandType.ActivateSpawnTable:
-            //     return new ActivateSpawnTableCommand(CustomDBInterface.GetActivateSpawnTableCommandDef(commandId));
+            case CommandType.ActivateSpawnTable:
+                return new ActivateSpawnTableCommand(CustomDBInterface.GetActivateSpawnTableCommandDef(commandId));
             case CommandType.SinLinkReveal:
                 return new SinLinkRevealCommand(CustomDBInterface.GetSinLinkRevealCommandDef(commandId));
             // case CommandType.SinLinkUnlock:
@@ -583,8 +583,8 @@ public class Factory
                 return new RequireAbilityPhysicsCommand(CustomDBInterface.GetRequireAbilityPhysicsCommandDef(commandId));
             // case CommandType.ClearHostility:
             //     return new ClearHostilityCommand(CustomDBInterface.GetClearHostilityCommandDef(commandId));
-            // case CommandType.UpdateSpawnTable:
-            //     return new UpdateSpawnTableCommand(CustomDBInterface.GetUpdateSpawnTableCommandDef(commandId));
+            case CommandType.UpdateSpawnTable:
+                return new UpdateSpawnTableCommand(CustomDBInterface.GetUpdateSpawnTableCommandDef(commandId));
             case CommandType.TargetByHostility:
                 return new TargetByHostilityCommand(SDBInterface.GetTargetByHostilityCommandDef(commandId));
             case CommandType.RegisterClientProximity:
