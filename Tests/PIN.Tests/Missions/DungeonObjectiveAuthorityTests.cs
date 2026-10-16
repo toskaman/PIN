@@ -60,7 +60,6 @@ public sealed class DungeonObjectiveAuthorityTests : IDisposable
     [InlineData(17u)]
     [InlineData(18u)]
     [InlineData(19u)]
-    [InlineData(20u)]
     [InlineData(21u)]
     public void Exact838_ConfiguredHarbingerCannotReplaceDoorGiGiBathshebaOgrixOrDebris(uint order)
     {
@@ -73,8 +72,26 @@ public sealed class DungeonObjectiveAuthorityTests : IDisposable
         Assert.DoesNotContain(838u, _player.CharacterEntity!.CompletedMissions);
     }
 
+    [Fact]
+    public void Exact838_OgrixVictoryCompletesKillBossStage()
+    {
+        // Round 22l: the M11 instance boss is Ogrix 2272; its verified victory completes only row 20 "Kill Boss".
+        var state = ArrangeExactStage(838, 1114, 20);
+        var encounter = Win(1114);
+        encounter.OnSuccess();
+        Assert.Equal(21u, state.CurrentStageOrder);
+    }
+
+    [Fact]
+    public void Exact836_ExecutionerVictoryCompletesKillExecutionerStage()
+    {
+        // Round 22l: the M09 instance boss is the Executioner 2332; its verified victory completes row 11 only.
+        var state = ArrangeExactStage(836, 1099, 11);
+        Win(1099);
+        Assert.Equal(12u, state.CurrentStageOrder);
+    }
+
     [Theory]
-    [InlineData(11u)]
     [InlineData(12u)]
     [InlineData(13u)]
     public void Exact836_ConfiguredExtractionOverseerCannotReplaceExecutionerOrKaraActions(uint order)

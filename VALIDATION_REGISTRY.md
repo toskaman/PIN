@@ -14,6 +14,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Comptes stricts | 2 vrais clients (testdrive/testdrive2) en jeu sans 4xx ; requêtes non signées → 401 | 14/10, Round 22 |
 | Portes (terminaux 3396/3397 + 3 autres) | interaction client `Player.BeginInteraction` → ShutterDoorPassage, 5 portes ouvertes | 14/10, Round 22 (all_machines) |
 | Charge (Dreadnaught) — caméra libre après usage | validé en jeu par l'utilisateur (haut/bas/gauche/droite, sensibilité normale) | Round 22k |
+| Donjons 838 / 836 (contenu dirigé approximatif) | parcours complet en jeu : 838 22/22 étapes + boss Ogrix + récompenses ; 836 14/14 étapes + Executioner ; 537 tests | Round 22l |
 | Escouades | invitation, acceptation, départ, promotion, exclusion | Round 19 |
 | Roster d'escouade (niveau, frame, genre, élite) | Squad.GetRoster complet des deux côtés (2 clients réels) via PlayerStateDetails (chat AltType 5/6) | Round 22j |
 | Partage de kill d'escouade (13.11) | mission 306 complétée pour les deux membres | Round 19 |

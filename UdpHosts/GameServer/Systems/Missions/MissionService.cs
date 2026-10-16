@@ -408,6 +408,7 @@ public partial class MissionService : IMissionService
 
 
                 UpdateMissionMapMarker(player, state);
+                OnDirectedStageActivated(player, state);
             }
             else
             {
@@ -744,6 +745,11 @@ public partial class MissionService : IMissionService
     {
         var victim = evt.Target;
         if (victim == null || victim.IsPlayerControlled)
+        {
+            return;
+        }
+
+        if (OnDirectedCharacterDied(victim))
         {
             return;
         }
@@ -1321,9 +1327,14 @@ public partial class MissionService : IMissionService
         EvaluateDefendObjectives(player, missions);
         EvaluateMeetObjectives(player, missions, playerPosition);
 
+        foreach (var mission in missions.Values.Where(m => m.Status == 2 && GetDirectedStep(m.MissionId, m.CurrentStageOrder) != null).ToList())
+        {
+            CheckDirectedReach(player, playerPosition, mission);
+        }
+
         foreach (var mission in missions.Values)
         {
-            if (mission.Status != 2)
+            if (mission.Status != 2 || GetDirectedStep(mission.MissionId, mission.CurrentStageOrder) != null)
             {
                 continue;
             }
@@ -1720,6 +1731,11 @@ public partial class MissionService : IMissionService
             {
                 CompleteObjective(player, missionId, row.ObjectiveIdx);
             }
+        }
+
+        if (_playerMissions.TryGetValue(player.PlayerId, out var arrivedMissions) && arrivedMissions.TryGetValue(missionId, out var arrived))
+        {
+            OnDirectedStageActivated(player, arrived);
         }
     }
 
@@ -2332,5 +2348,6 @@ public partial class MissionService : IMissionService
     public void Tick(double deltaTime, ulong currentTime, System.Threading.CancellationToken ct)
     {
         // Process time-gated components for this service
+        TickDirectedTimers();
     }
 }

@@ -354,8 +354,8 @@ public class TitanBossEncounter : BaseEncounter, IDisposable
         TitanType.ExtractionCarrier => new TitanEncounterConfig
         {
             Type = TitanType.ExtractionCarrier,
-            BossName = "Chosen Extraction Overseer",
-            BossMonsterId = 2104,
+            BossName = "Executioner", // Round 22l: mission 836 row 11 "Defeat The Executioner" (was Pterothan 2104)
+            BossMonsterId = 2332,
             MaxHealth = 65_000,
             MinionMonsterIds = [1196, 543],
             MinionCount = 6,
@@ -384,8 +384,8 @@ public class TitanBossEncounter : BaseEncounter, IDisposable
         TitanType.ChosenHarbinger => new TitanEncounterConfig
         {
             Type = TitanType.ChosenHarbinger,
-            BossName = "Chosen Harbinger",
-            BossMonsterId = 2159,
+            BossName = "Ogrix", // Round 22l: mission 838 row 20 "Defeat Ogrix" (was Rashnu 2159)
+            BossMonsterId = 2272,
             MaxHealth = 75_000,
             MinionMonsterIds = [1196, 2104],
             MinionCount = 6,

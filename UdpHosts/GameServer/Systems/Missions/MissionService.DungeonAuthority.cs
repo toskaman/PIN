@@ -152,6 +152,9 @@ public partial class MissionService
             1010 => ExactDungeonRow(row, 4, "Complete Mission", "Complete Mission Inside Instance") && Boss(TitanType.GateKeeper, 1658),
             507 => ExactDungeonRow(row, 3, "Complete Mission in Instance", "Complete Mission in Instance") && Boss(TitanType.BlackwaterCore, 22),
             1045 => ExactDungeonRow(row, 3, "Complete Mission", "Complete Mission") && Boss(TitanType.CoreTitan, 3133),
+            // Round 22l (approximation): the M11 instance boss is Ogrix 2272, named by the objective row itself.
+            836 => ExactDungeonRow(row, 11, "Kill Executioner", "Defeat The Executioner") && Boss(TitanType.ExtractionCarrier, 2332),
+            838 => ExactDungeonRow(row, 20, "Kill Boss", "Defeat Ogrix") && Boss(TitanType.ChosenHarbinger, 2272),
             506 => IsBoundDungeonReturn(missionId, row) && Boss(TitanType.CryoMech, 2159),
             502 => IsBoundDungeonReturn(missionId, row) && Boss(TitanType.OphanimOverseer, 2159),
             // Ogrix/Executioner candidates exist in SDB, but configured encounters do not
