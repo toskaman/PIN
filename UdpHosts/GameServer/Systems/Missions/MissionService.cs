@@ -1312,17 +1312,9 @@ public partial class MissionService : IMissionService
             return;
         }
 
-        // Step-on Glider Pad auto-launch (Verides Station NPE pad & general pads)
-        var gliderPadPos = new Vector3(-251.89f, -339.07f, 472.70f);
-        if (Vector3.Distance(playerPosition, gliderPadPos) <= 4.5f && player.CharacterEntity != null && !player.CharacterEntity.IsAirborne)
-        {
-            var charEntity = player.CharacterEntity;
-            if (charEntity.MovementStateContainer.Movestate is not (Movestate.Glider or Movestate.GliderThrusters))
-            {
-                Systems.Aptitude.Commands.Interaction.EndInteractionCommand.LaunchGlider(_shard, player, charEntity);
-                Systems.Aptitude.Commands.Interaction.EndInteractionCommand.StartGliderRingCourse(_shard, player, gliderPadPos);
-            }
-        }
+        // Glider pads launch through their own client proximity ability (pad effect 7075 registers
+        // RegisterClientProximity 793655 -> ability 37482, retail Copa pads 781736 -> 35181); the client reports
+        // LocalProximityAbilitySuccess and AbilitySystem runs the authentic launch chain. No server-side auto-launch.
 
         EvaluateDefendObjectives(player, missions);
         EvaluateMeetObjectives(player, missions, playerPosition);

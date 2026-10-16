@@ -60,35 +60,11 @@ public class ForcePushCommand : Command, ICommand
                     strength = 45f; // fallback to the previously-tuned default when the SDB provides no usable strength
                 }
 
-                float loft = Params.Loft > 0f ? Math.Clamp(Params.Loft, 0f, 1f) : 1f; // default to a pure-vertical launch if unspecified
-                float verticalSpeed = strength * loft;
-                float horizontalSpeed = strength * (1f - loft);
-
-                Vector3 horizontalDir = Vector3.Zero;
-                if (context.Initiator is IAptitudeTarget initiator && !ReferenceEquals(initiator, character))
-                {
-                    var toTarget = character.Position - initiator.Position;
-                    toTarget.Z = 0;
-                    if (toTarget.LengthSquared() > 0.0001f)
-                    {
-                        horizontalDir = Vector3.Normalize(toTarget);
-                    }
-                }
-                if (horizontalDir == Vector3.Zero && character.AimDirection != Vector3.Zero)
-                {
-                    var aimFlat = character.AimDirection;
-                    aimFlat.Z = 0;
-                    if (aimFlat.LengthSquared() > 0.0001f)
-                    {
-                        horizontalDir = Vector3.Normalize(aimFlat);
-                    }
-                }
-
+                // Retail (2016-11-15 capture, glider pad 35181 -> effect 8097 ForcePush Strength 30): the server sent
+                // ForcedMovement Type 5 with Params5.Velocity = (0, 0, 33), Time2 = Time1 + 1 - a purely vertical
+                // launch of the (register-adjusted) strength; the client's glider/physics handles the rest.
                 var currentVelocity = new Vector3(character.Velocity[0], character.Velocity[1], character.Velocity[2]);
-                var velocity = new Vector3(
-                    currentVelocity.X + (horizontalDir.X * horizontalSpeed),
-                    currentVelocity.Y + (horizontalDir.Y * horizontalSpeed),
-                    currentVelocity.Z + verticalSpeed);
+                var velocity = new Vector3(currentVelocity.X, currentVelocity.Y, strength);
 
                 character.Velocity = velocity;
                 character.IsAirborne = true;
@@ -139,14 +115,14 @@ public class ForcePushCommand : Command, ICommand
                 {
                     Data = new AeroMessages.GSS.ForcedMovementData
                     {
-                        Type = 1,
-                        Unk1 = Params.Id,
-                        Params1 = new AeroMessages.GSS.ForcedMovementType1Params
+                        Type = 5,
+                        Unk1 = 0,
+                        Params5 = new AeroMessages.GSS.ForcedMovementType5Params
                         {
-                            Position = character.Position,
-                            Direction = character.AimDirection != Vector3.Zero ? character.AimDirection : Vector3.UnitY,
-                            Velocity = velocity,
-                            Time = clientTime
+                            Velocity = new Vector3(0f, 0f, strength),
+                            Time1 = clientTime,
+                            Time2 = clientTime + 1,
+                            Unk2 = 0,
                         }
                     },
 

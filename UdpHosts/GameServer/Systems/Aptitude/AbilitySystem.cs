@@ -285,6 +285,23 @@ public partial class AbilitySystem
             HandleActivateAbility(shard, source, commandDef.AbilityId, time, targets, execId);
         }
 
+        // Glider pad launch (deployable with the launch proximity): progress "use the glider pad" objectives and
+        // start the pad's ring course (mission 471) for the player that was launched.
+        if (source is global::GameServer.Entities.Deployable.DeployableEntity pad
+            && pad.Type is 372 or 1369 or 2122 or 3646 or 3033)
+        {
+            foreach (var t in targets)
+            {
+                if (t is global::GameServer.Entities.Character.CharacterEntity { IsPlayerControlled: true } ch
+                    && ch.Player is INetworkPlayer np)
+                {
+                    shard.Missions?.HandleClientUIEvent(np, "glider");
+                    shard.Missions?.HandleClientUIEvent(np, "glider_pad");
+                    Commands.Interaction.EndInteractionCommand.StartGliderRingCourse(shard, np, pad.Position);
+                }
+            }
+        }
+
         if (commandDef.Chain != 0)
         {
             var chain = Factory.LoadChain(commandDef.Chain);

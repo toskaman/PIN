@@ -1,6 +1,6 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
-Mis à jour : 2026-10-15 (Rounds 19 → 22i). Chaque ligne indique la preuve. Une ligne n'est à rejouer que si le code
+Mis à jour : 2026-10-16 (Rounds 19 → 23). Chaque ligne indique la preuve. Une ligne n'est à rejouer que si le code
 du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 
 ## Validé en jeu (vrai client prod-1962 + serveurs)
@@ -29,6 +29,9 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Lag réseau simulé** : relais UDP (Matrix 26000→25000, jeu 26001→25001) 40±10 ms par sens (RTT ~95 ms), 1 % de perte ; ports publics via `ServerData/public_ports.json` | connexion, monde, 15 scénarios `tandem/protocol/agent` PASS, transfert 448→1030 en 4,2 s, paquets perdus retransmis sans déconnexion | 15/10 01:08, Round 22h |
 | **Endurance > 1 h** : 2 clients en 448 + 16 PNJ, 60 min continues (Round 22j, 15/10 14:01–15:01) : working set 2044→1850 Mo, GC 210→200 Mo, 0 ERR/FTL | validé |
 | **Endurance** : 2 clients en 448 + 16 PNJ, 27 min continues | lag tick 31 ms stable, mémoire gérée 173–206 Mo (pas de fuite), working set ~2,1 Go stable, 0 ERR/FTL serveur | 15/10 01:11–01:38, Round 22i |
+| **Porte Verides intérieure — touche E physique** (SendInput, client réel) | terminal 3397 → effet local 11488 (porte animée, joueur seul) → `ShutterDoorPassage` : verrou 3 s puis ForcedMovement de l'autre côté, permissions rétablies — séquence identique à la capture retail 2016 (2019,68 s → 2022,67 s) | 16/10 22:46, Round 23 |
+| **Plateforme planeur (pad 2122) — chaîne retail** | marcher sur le pad : le client envoie `LocalProximityAbilitySuccess` 793655 → ability 37482 → effets 1051/2458/7081 → 3418/3417 (glider + HUD), ForcedMovement **Type 5** vitesse (0,0,30) comme le retail (Type 5, (0,0,33) sur 35181) ; plus d'auto-lancement serveur | 16/10 22:40, Round 23 |
+| **Mission 471 complète** | pad → « Use the Glider Pad » ; course 6 anneaux démarrée par le lancement ; 6/6 anneaux → 471 complétée (+1250 XP, 125 Crystite) | 16/10 22:41, Round 23 (anneaux traversés par téléportation fixture ; positions d'anneaux approximées, voir BUG-0071) |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
@@ -66,7 +69,6 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 
 ## À FAIRE (non validé)
 - Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
-- Touche E physique sur les terminaux de portes : à faire manuellement (face au terminal), le serveur est validé.
 - Certification restante : tirs/skills clients simultanés (APIs Lua réservées à une action utilisateur) .
 - Contenu donjons (portes/consoles 838…), spawn tables (Activate/UpdateSpawnTable).
 - `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
