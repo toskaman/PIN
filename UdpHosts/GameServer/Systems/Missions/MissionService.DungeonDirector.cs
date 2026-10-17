@@ -89,6 +89,27 @@ public partial class MissionService
             [10] = new(DirectedStepKind.Timed, 0, [], 0, 3),
         },
 
+        // M04 Razorwind (zone 1102, BUG-0110, APPROXIMATION): only the breach-charge row keeps a waypoint (727).
+        // Repulsor/rally/cinematic rows are timed, the turret core and the base assault are Chosen fights.
+        [743] = new()
+        {
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
+            [7] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [8] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [9] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [10] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [11] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
+            [12] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [13] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [14] = new(DirectedStepKind.Reach, 727, [], 0),
+            [15] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [16] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [17] = new(DirectedStepKind.Timed, 0, [], 0, 10),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),

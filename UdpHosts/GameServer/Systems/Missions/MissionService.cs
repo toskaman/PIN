@@ -1439,7 +1439,10 @@ public partial class MissionService : IMissionService
                 bool currentStageHasWaypoint = mission.Objectives.Values
                     .Any(o => o.Order == mission.CurrentStageOrder && o.WaypointId > 0);
 
-                if (!currentStageHasWaypoint)
+                // Instance missions (743 Razorwind): a later row's waypoint belongs to the instance zone; its position
+                // resolved in the open world must not skip the briefing or the "Enter Instance" row (BUG-0110).
+                bool outsideMissionInstance = MissionToZoneMap.TryGetValue(mission.MissionId, out var missionZone) && _shard?.ZoneId != missionZone;
+                if (!currentStageHasWaypoint && !outsideMissionInstance)
                 {
                     var nextStageObjs = mission.Objectives.Values
                         .Where(o => o.Order > mission.CurrentStageOrder && o.WaypointId > 0 && !IsNonProximityObjective(o.Title, o.Description))
