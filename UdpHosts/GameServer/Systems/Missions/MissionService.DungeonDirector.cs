@@ -183,6 +183,29 @@ public partial class MissionService
             [13] = new(DirectedStepKind.Timed, 0, [], 0, 4),
         },
 
+        // M15 Agrievan's lab (zone 803, BUG-0120, APPROXIMATION): rows 3-18 have no waypoint and no script survives.
+        // Search/rubble/rally/escape/river rows are timed, energy-core rows are Chosen fights; row 19 (Defeat
+        // Agrievan) stays bound to the real instance boss (DungeonAuthority).
+        [862] = new()
+        {
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [6] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [7] = new(DirectedStepKind.Fight, 0, ChosenAssault, 3),
+            [8] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
+            [9] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [10] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [11] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
+            [12] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [13] = new(DirectedStepKind.Fight, 0, ChosenAssault, 3),
+            [14] = new(DirectedStepKind.Timed, 0, [], 0, 4),
+            [15] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [16] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
+            [17] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [18] = new(DirectedStepKind.Timed, 0, [], 0, 10),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),

@@ -54,6 +54,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **747 Catch of the Day** (zone 1134) | niveau 17 → Harrelson → transport → 2 lignes d’entrée → Behemoth → +16000 XP, enchaîne 742 (BUG-0116) | 17/10 10:46, Round 23 |
 | **742 Off the Grid** (zone 1106) | Harrelson → transport → contenu dirigé → +18000 XP, enchaîne 497 (BUG-0117) | 17/10 10:55, Round 23 |
 | **497 Prison Break** (zone 1155, file 2121) | Song → instance → niveau 20 → Warden → achat battleframe → +12000 XP, enchaîne 861 (BUG-0118) | 17/10 11:00, Round 23 |
+| **861 Faulkner** (zone 1154) | niveau 23 → Prince → transport → contenu dirigé → +23000 XP, enchaîne 506 (BUG-0119) | 17/10 11:11, Round 23 |
+| **506 Icebreaker** (revalidé) et **862 Agrievan** (zone 803) | 506 → +20000 XP ; 862 niveau 28 → Finch → transport → contenu dirigé → Agrievan → terminée (BUG-0120) | 17/10 11:16, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

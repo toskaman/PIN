@@ -159,6 +159,8 @@ public partial class MissionService
             747 => ExactDungeonRow(row, 4, "Follow Kara Instructions", "Follow Kara Instructions") && Boss(TitanType.ThrasherBehemoth, 2342),
             // M12 Prison Break (zone 1155, BUG-0118): the instance row is closed by the zone's Prison Warden.
             497 => ExactDungeonRow(row, 3, "PrisonBreak Instance", "") && Boss(TitanType.PrisonWarden, 543),
+            // M16 Unearthed (zone 864, queue 2102, BUG-0121): the closing row is reached by beating the instance Colossus.
+            491 => ExactDungeonRow(row, 3, "Go to the Bandit Cave", "Go to the Bandit Cave") && Boss(TitanType.Colossus, 22),
             495 => ExactDungeonRow(row, 1, "Travel to Harvester Island and Rescue Oilspill", "Travel to Harvester Island and Rescue Oilspill") && Boss(TitanType.AmbushCommander, 2104),
             862 => ExactDungeonRow(row, 19, "Mission Complete", "Defeat Agrievan") && Boss(TitanType.Agrievan, 2276),
             863 => ExactDungeonRow(row, 3, "Mission Final Victory Objective", "(fka Deliver the Recorder to the Devilhawks)") && Boss(TitanType.AliyanTarantus, 2286, 2287),
