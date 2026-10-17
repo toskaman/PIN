@@ -1976,12 +1976,21 @@ public partial class MissionService : IMissionService
         // Round 9: "Meet with Lieutenant Draper", "Speak to Corporal Platt", "Report to Commander Harrelson"... The story
         // NPCs exist in the SDB but no retail placement data survives, so an un-waypointed briefing step would block
         // the golden path forever. It is treated as a dialog step and advances by itself.
-        if (obj.WaypointId == 0 && Regex.IsMatch(t, @"^(meet|speak|talk|report|check in|rendezvous)\b") && MissionNpcs.Resolve(obj) == null)
+        // 837 "Sergeant Hammer" / "Meet with Sergeant Hammer in Thump Dump": the verb can be in the description only
+        // ("rendezvous" excluded there: 837's "Rendezvous with Kara at the Safehouse" is an instance entry).
+        if (obj.WaypointId == 0 && (Regex.IsMatch(t, @"^(meet|speak|talk|report|check in|rendezvous)\b") ||
+                                    Regex.IsMatch(d, @"^(meet|speak|talk|report|check in)\b")) && MissionNpcs.Resolve(obj) == null)
         {
             return true;
         }
 
         if (string.IsNullOrWhiteSpace(t) && string.IsNullOrWhiteSpace(d) && obj.WaypointId == 0 && obj.HasUiPopup == 0)
+        {
+            return true;
+        }
+
+        // Script bookkeeping rows (837 "Hidden Mission Complete", no description, no target).
+        if (obj.WaypointId == 0 && t.StartsWith("hidden mission complete"))
         {
             return true;
         }

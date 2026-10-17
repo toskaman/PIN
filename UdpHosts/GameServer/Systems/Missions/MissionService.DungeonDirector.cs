@@ -110,6 +110,24 @@ public partial class MissionService
             [17] = new(DirectedStepKind.Timed, 0, [], 0, 10),
         },
 
+        // M05 No Exit (zone 1117, BUG-0112, APPROXIMATION): only the rendezvous keeps a waypoint (738). The dropship
+        // defence alternates "Destroy Ogrix's Armor" (heavy Chosen 543 pairs) and "Defend the Dropship" waves there.
+        [751] = new()
+        {
+            [2] = new(DirectedStepKind.Reach, 738, [], 0),
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [6] = new(DirectedStepKind.Fight, 738, [543], 2),
+            [7] = new(DirectedStepKind.Fight, 738, ChosenAssault, 4),
+            [8] = new(DirectedStepKind.Fight, 738, [543], 2),
+            [9] = new(DirectedStepKind.Fight, 738, ChosenAssault, 4),
+            [10] = new(DirectedStepKind.Fight, 738, [543], 2),
+            [11] = new(DirectedStepKind.Fight, 738, ChosenAssault, 5),
+            [12] = new(DirectedStepKind.Fight, 738, [543], 3),
+            [13] = new(DirectedStepKind.Fight, 738, ChosenAssault, 6),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
@@ -354,5 +372,7 @@ public partial class MissionService
     private static bool IsInstanceTransportRow(PlayerMissionState state, ObjectiveProgress row) =>
         IsBoundDungeonEntry(state.MissionId, row) ||
         (!IsBoundDungeonReturn(state.MissionId, row) &&
+         !row.Title.TrimStart().StartsWith("Reach Level", StringComparison.OrdinalIgnoreCase) && // 837: grind in the open world
+         !row.Description.TrimStart().StartsWith("Explore", StringComparison.OrdinalIgnoreCase) &&
          state.Objectives.Values.Any(r => r.Status == 2 && r.Order < row.Order && IsBoundDungeonEntry(state.MissionId, r)));
 }

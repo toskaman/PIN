@@ -102,6 +102,8 @@ public partial class MissionService
     {
         815 => ExactDungeonRow(row, 2, "Travel to WARCOM", "Travel to WARCOM"),
         817 => ExactDungeonRow(row, 1, "Enter Instance", "Head to the Provided Coordinates"),
+        // M07 safehouse (zone 1113): arriving at Kara's safehouse is the instance entry (BUG-0113).
+        837 => ExactDungeonRow(row, 1, "Safehouse", "Rendezvous with Kara at the Safehouse"),
         743 => ExactDungeonRow(row, 2, "Enter Instance", "Get To The Accord Rally Point"),
         751 => ExactDungeonRow(row, 1, "Enter Instance", "Get to the Rendezvous Location"),
         810 => ExactDungeonRow(row, 1, "Enter Instance", "Take the Transport to WARCOM"),
