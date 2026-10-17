@@ -1621,7 +1621,17 @@ public class BaseController : Base
         var netPlayer = player as INetworkPlayer;
         if (netPlayer != null)
         {
+            static int CountModules(INetworkPlayer p, ulong guid) =>
+                p.Inventory != null && p.Inventory.TryGetItem(guid, out var it) && it.Modules != null ? it.Modules.Count(m => m != 0) : 0;
+            var modulesBefore = CountModules(netPlayer, req.ItemGUID);
             var response = ModuleSocketService.ProcessSlotModuleRequest(netPlayer, req);
+
+            // 850 "Equip Your New Module": an accepted module slotting is a gear change (BUG-0115).
+            if (CountModules(netPlayer, req.ItemGUID) > modulesBefore)
+            {
+                client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "slot_gear");
+            }
+
             if (netPlayer.NetChannels != null && netPlayer.NetChannels.TryGetValue(ChannelType.ReliableGss, out var ch))
             {
                 ch.SendMessage(response, entityId);

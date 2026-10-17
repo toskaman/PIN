@@ -203,6 +203,8 @@ public static class TransactionService
 
         player.CharacterEntity.GrantUnlocks("battleframe", [chassisId]);
         player.Inventory.SendFullInventory();
+        // 497 "Upgrade to an Advanced Battleframe" (BUG-0118): every frame sold is an advanced frame.
+        NotifyMissions(player, "advanced_battleframe");
         return TransactionResult.Ok($"Battleframe {chassisId} purchased with {currencyType}.");
     }
 

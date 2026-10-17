@@ -128,6 +128,61 @@ public partial class MissionService
             [13] = new(DirectedStepKind.Fight, 738, ChosenAssault, 6),
         },
 
+        // M07 Trespass / WARCOM infiltration (zone 1101, BUG-0114, APPROXIMATION): no waypoint and no stealth script
+        // survive. Security/gadget/forcefield/EMP rows are timed, "Find a Way to Distract the Guards" is a guard fight.
+        [810] = new()
+        {
+            [2] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [6] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [7] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [8] = new(DirectedStepKind.Fight, 0, ChosenAssault, 3),
+            [9] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [10] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [11] = new(DirectedStepKind.Timed, 0, [], 0, 10),
+        },
+
+        // 868 "Defend the Accord Thumper" (open world, BUG-0115, APPROXIMATION): no row has a waypoint and the thumper
+        // site is unknown, so locate/navigate are short timers and the defence is an Aranha wave around the player.
+        [868] = new()
+        {
+            [0] = new(DirectedStepKind.Timed, 0, [], 0, 3),
+            [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [3] = new(DirectedStepKind.Fight, 0, [245, 384], 6),
+        },
+
+        // M09 Off the Grid (zone 1106, BUG-0117, APPROXIMATION): no waypoint. The substation hold is three Chosen fights;
+        // the NPC meetings inside the instance (Ol' Man Bill, Fuller) and the turret row are timed.
+        [742] = new()
+        {
+            [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [4] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
+            [5] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
+            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
+            [7] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [8] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+        },
+
+        // M13 Faulkner / Omnidyne facility (zone 1154, BUG-0119, APPROXIMATION): no waypoint. Rally/defence setup,
+        // turret, terminal and charge rows are timed; the two "Defend the ASM" rows are Chosen fights.
+        [861] = new()
+        {
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
+            [7] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [8] = new(DirectedStepKind.Timed, 0, [], 0, 4),
+            [9] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [10] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [11] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
+            [12] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [13] = new(DirectedStepKind.Timed, 0, [], 0, 4),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),

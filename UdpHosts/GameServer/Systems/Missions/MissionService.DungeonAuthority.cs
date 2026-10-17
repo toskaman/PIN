@@ -155,6 +155,10 @@ public partial class MissionService
             // its configured instance boss (Chosen Shadow Operative 1196) closes the "Follow Fuller" row.
             815 => ExactDungeonRow(row, 3, "Follow Fuller through WARCOM", "Follow Fuller's Command through WARCOM") && Boss(TitanType.ShadowOperative, 1196),
             // M03 Crash Down (APPROXIMATION, BUG-0109): the rescue run has no scripted steps; its instance boss closes it.
+            // M08 Catch of the Day (APPROXIMATION, BUG-0116): Kara's instructions end with the zone's Thrasher Behemoth.
+            747 => ExactDungeonRow(row, 4, "Follow Kara Instructions", "Follow Kara Instructions") && Boss(TitanType.ThrasherBehemoth, 2342),
+            // M12 Prison Break (zone 1155, BUG-0118): the instance row is closed by the zone's Prison Warden.
+            497 => ExactDungeonRow(row, 3, "PrisonBreak Instance", "") && Boss(TitanType.PrisonWarden, 543),
             495 => ExactDungeonRow(row, 1, "Travel to Harvester Island and Rescue Oilspill", "Travel to Harvester Island and Rescue Oilspill") && Boss(TitanType.AmbushCommander, 2104),
             862 => ExactDungeonRow(row, 19, "Mission Complete", "Defeat Agrievan") && Boss(TitanType.Agrievan, 2276),
             863 => ExactDungeonRow(row, 3, "Mission Final Victory Objective", "(fka Deliver the Recorder to the Devilhawks)") && Boss(TitanType.AliyanTarantus, 2286, 2287),

@@ -49,6 +49,11 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **1025 Red Bean Store** | ouverture boutique (pont) + achat glider pad 86514 (5 RB) → mission terminée, enchaîne 751 ; 866/867 via SetPerks/Repair (BUG-0111). UI boutique à confirmer manuellement | 17/10 10:02, Round 23 |
 | **751 No Exit** (zone 1117) | Cato → transport → wp738 → vagues → +12000 XP, enchaîne 837 (BUG-0112) | 17/10 10:14, Round 23 |
 | **837 Safehouse** (zone 1113) | Hammer (sans PNJ) auto → transport → arrivée → ligne cachée → attend niveau 15 (BUG-0113) | 17/10 10:18, Round 23 |
+| **837 fin (niveau 15)** et **810 WARCOM** (zone 1101) | 837 terminée au niveau 15 ; 810 Mullen auto → transport → contenu dirigé → +16000 XP, enchaîne 850 (BUG-0114) | 17/10 10:32, Round 23 |
+| **850** (module + agent wp788) et **868** (défense thumper) | événement module → proximité → +45000 XP ; 868 restauré → timers → vague → terminée (BUG-0115) | 17/10 10:36, Round 23 |
+| **747 Catch of the Day** (zone 1134) | niveau 17 → Harrelson → transport → 2 lignes d’entrée → Behemoth → +16000 XP, enchaîne 742 (BUG-0116) | 17/10 10:46, Round 23 |
+| **742 Off the Grid** (zone 1106) | Harrelson → transport → contenu dirigé → +18000 XP, enchaîne 497 (BUG-0117) | 17/10 10:55, Round 23 |
+| **497 Prison Break** (zone 1155, file 2121) | Song → instance → niveau 20 → Warden → achat battleframe → +12000 XP, enchaîne 861 (BUG-0118) | 17/10 11:00, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

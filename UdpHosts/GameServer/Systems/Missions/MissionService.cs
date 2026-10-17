@@ -328,6 +328,11 @@ public partial class MissionService : IMissionService
         {
             ScheduleInstanceTransport(player, state, entryZone);
         }
+        else if (checkpointRestored && state.Status == 2 && !MissionToZoneMap.ContainsKey(missionId))
+        {
+            // Open-world directed steps (868 timers/waves) must be re-armed after a reconnect.
+            OnDirectedStageActivated(player, state);
+        }
 
         PersistMissionCheckpoints(player);
         return true;
@@ -1783,7 +1788,7 @@ public partial class MissionService : IMissionService
 
         // Only the exact return-only compatibility rows may fast-forward. All other
         // entries authorize the currently active transport snapshot, never level/NPC gates.
-        int iterations = missionId is 506 or 502 ? 3 : 1;
+        int iterations = missionId is 506 or 502 ? 3 : missionId == 747 ? 2 : 1; // 747: "Enter Black Hills Hideout" then "Entering Hideout..."
         for (int i = 0; i < iterations && mission.Status == 2; i++)
         {
             var snapshot = mission.Objectives.Values.Where(row => row.Status == 1 && row.Order == mission.CurrentStageOrder).ToList();
@@ -1976,10 +1981,10 @@ public partial class MissionService : IMissionService
         // Round 9: "Meet with Lieutenant Draper", "Speak to Corporal Platt", "Report to Commander Harrelson"... The story
         // NPCs exist in the SDB but no retail placement data survives, so an un-waypointed briefing step would block
         // the golden path forever. It is treated as a dialog step and advances by itself.
-        // 837 "Sergeant Hammer" / "Meet with Sergeant Hammer in Thump Dump": the verb can be in the description only
+        // 837 "Sergeant Hammer" / "Meet with Sergeant Hammer in Thump Dump", 810 "See Chief Engineer Mullen": the verb can be in the description only
         // ("rendezvous" excluded there: 837's "Rendezvous with Kara at the Safehouse" is an instance entry).
         if (obj.WaypointId == 0 && (Regex.IsMatch(t, @"^(meet|speak|talk|report|check in|rendezvous)\b") ||
-                                    Regex.IsMatch(d, @"^(meet|speak|talk|report|check in)\b")) && MissionNpcs.Resolve(obj) == null)
+                                    Regex.IsMatch(d, @"^(meet|speak|talk|report|check in|see)\b")) && MissionNpcs.Resolve(obj) == null)
         {
             return true;
         }
@@ -2210,6 +2215,11 @@ public partial class MissionService : IMissionService
                     else if (lower == "purchase_glider_pad")
                     {
                         matches = objTitle.Contains("purchase glider pad");
+                    }
+                    else if (lower == "advanced_battleframe")
+                    {
+                        // 497 "Complete Advanced Battlelab | Upgrade to an Advanced Battleframe".
+                        matches = objTitle.Contains("advanced battlelab") || objDesc.Contains("advanced battleframe");
                     }
                     else if (lower == "salvage")
                     {
