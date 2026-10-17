@@ -2,7 +2,7 @@
 
 **Target Client Build**: Firefall `prod-1962` (Patch 1.7.0.0 / 1.6)  
 **Architecture**: Hybrid Authoritative UDP GSS (Port 25001) + Matrix (Port 25000) + WebHostManager HTTP (Ports 4400-4411)  
-**Last Updated**: 2026-10-17 02:38:32 UTC  
+**Last Updated**: 2026-10-17 03:08:57 UTC  
 
 Allowed Status: `WORKING`, `PARTIAL`, `BROKEN`, `NOT IMPLEMENTED`, `UNKNOWN`, `BLOCKED`
 

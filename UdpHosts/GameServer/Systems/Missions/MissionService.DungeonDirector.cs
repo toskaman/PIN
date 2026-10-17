@@ -66,6 +66,13 @@ public partial class MissionService
             [1] = new(DirectedStepKind.Fight, 614, [270, 538], 4),
         },
 
+        // 508 "Defeat Executioner" (waypoint 690): open-world boss step; kill credit excludes the Executioner by name,
+        // so the boss itself (monster 2332) is spawned at its waypoint and the step completes when it dies.
+        [508] = new()
+        {
+            [18] = new(DirectedStepKind.Fight, 690, [2332], 1),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),

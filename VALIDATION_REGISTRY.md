@@ -39,6 +39,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Mission 474 « Investigate the Melding Signature »** | arcporter 613 → groupe mêlé (4) au site 614, tué → LGV de Fuller → complétée (+2500 XP, 250 Crystite) (BUG-0104). Chaîne NPE 470→474 complète en jeu | 17/10 04:18, Round 23 |
 | **Mission 470 « Investigate Verides SIN Relay Station »** | 777 → 2640 (1 étape) → 2742 (1 étape) → 776 → complétée | 17/10 04:46, Round 23 |
 | Suite .NET complète après Round 23 | **1542 PASS / 0 FAIL / 0 SKIP** (5 min 34 s) | 17/10 04:44 |
+| **Missions 469 / 633** | 469 : tour SIN → interface → complétée ; 633 : LGV 716 → défense 718 (vagues au niveau du joueur, survécu) → 691 → complétée (+500 XP) | 17/10 05:00, Round 23 |
+| **Mission 508 « Investigate Chosen Presence »** | 17 waypoints → Executioner (2332) apparu/tué → contrôles de porte (seul le terminal 3492 valide) → complétée (BUG-0105) | 17/10 05:05, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

@@ -1290,16 +1290,22 @@ public partial class MissionService : IMissionService
                 // NPE 473 "Defend the Accord Thumpers": the defence happens at the ARES thumping site north of
                 // Copacabana (waypoint 691, the mission's own glide target). Time only counts while the player is
                 // there; leaving resets it, and Aranha waves attack the site every 45 s.
-                if (mission.MissionId == 473 && player.CharacterEntity != null)
+                // Any defend row with a waypoint (e.g. 633 "Defend the Accord Motor Pool", wp 718) is likewise held
+                // on site.
+                var siteWaypoint = mission.MissionId == 473 ? 691u : obj.WaypointId;
+                if (siteWaypoint != 0 && player.CharacterEntity != null)
                 {
-                    var site = SDBInterface.GetMissionWaypointPosition(691, _shard.ZoneId);
-                    if (site == Vector3.Zero || Vector3.Distance(player.CharacterEntity.Position, site) > 80f)
+                    var site = SDBInterface.GetMissionWaypointPosition(siteWaypoint, _shard.ZoneId);
+                    if (site != Vector3.Zero)
                     {
-                        _defendTimers.TryRemove(key, out _);
-                        continue;
-                    }
+                        if (Vector3.Distance(player.CharacterEntity.Position, site) > 80f)
+                        {
+                            _defendTimers.TryRemove(key, out _);
+                            continue;
+                        }
 
-                    SpawnThumperSiteWave(player, key, site, now);
+                        SpawnThumperSiteWave(player, key, site, now);
+                    }
                 }
 
                 var startedAt = _defendTimers.GetOrAdd(key, now);
@@ -1323,6 +1329,7 @@ public partial class MissionService : IMissionService
     }
 
     private readonly ConcurrentDictionary<(ulong, uint, uint), ulong> _thumperSiteWaves = new();
+    private readonly ConcurrentDictionary<(ulong, uint, uint), List<ulong>> _siteWaveMembers = new();
 
     private void SpawnThumperSiteWave(INetworkPlayer player, (ulong, uint, uint) key, Vector3 site, ulong now)
     {
@@ -1331,16 +1338,32 @@ public partial class MissionService : IMissionService
             return;
         }
 
+        // The next wave only comes once the previous one is dead, and adds are scaled to the player's level:
+        // stacking unscaled waves killed a level 11 character on the motor pool defence.
+        if (_siteWaveMembers.TryGetValue(key, out var members) &&
+            members.Any(id => _shard.Entities.TryGetValue(id, out var e) && e is CharacterEntity { CurrentHealth: > 0 }))
+        {
+            return;
+        }
+
         _thumperSiteWaves[key] = now;
+        var level = (byte)Math.Clamp(player.CharacterEntity?.CurrentLevel ?? 1u, 1u, 50u);
         uint[] wave = [245, 384, 245];
+        var spawned = new List<ulong>();
         for (int i = 0; i < wave.Length; i++)
         {
             var angle = (2 * Math.PI * i) / wave.Length;
             var pos = new Vector3(site.X + (float)(Math.Cos(angle) * 25), site.Y + (float)(Math.Sin(angle) * 25), site.Z + 1f);
-            _shard.EntityMan?.SpawnCharacter(wave[i], pos);
+            var npc = _shard.EntityMan?.SpawnCharacter(wave[i], pos, null, false, level);
+            if (npc != null)
+            {
+                spawned.Add(npc.EntityId);
+            }
         }
 
-        Logger.Information("Mission 473: Aranha wave at the ARES thumping site for player 0x{PlayerId:X16}", player.PlayerId);
+        _siteWaveMembers[key] = spawned;
+
+        Logger.Information("Defend objective: Aranha wave at {Site} for player 0x{PlayerId:X16}", site, player.PlayerId);
     }
 
     public void CheckWaypointProximity(INetworkPlayer player, System.Numerics.Vector3 playerPosition)
@@ -1390,7 +1413,6 @@ public partial class MissionService : IMissionService
                         {
                             Logger.Information("Player 0x{PlayerId:X16} reached Waypoint {WaypointId} for Mission {MissionId} Objective {ObjIdx}",
                                 player.PlayerId, obj.WaypointId, mission.MissionId, obj.ObjectiveIdx);
-                            player.SendChat($"[A.E.R.O.] Reached waypoint for: {obj.Title}", ChatChannel.SinMessenger);
                             AdvanceObjective(player, mission.MissionId, obj.ObjectiveIdx);
                             reached = true;
                             break;
@@ -1902,6 +1924,7 @@ public partial class MissionService : IMissionService
                t.Contains("craft") || d.Contains("craft") ||
                t.Contains("press 'e'") || d.Contains("press 'e'") ||
                t.Contains("interface with") || d.Contains("interface with") ||
+               t.Contains("interact with") || d.Contains("interact with") ||
                t.Contains("interfacing") || d.Contains("interfacing") ||
                t.Contains("learn how to interact") ||
                t.Contains("kill") || d.Contains("kill") ||
@@ -2124,8 +2147,18 @@ public partial class MissionService : IMissionService
                         continue;
                     }
 
+                    // "Interact with Door Controls" (508) needs an actual door authorization terminal, not any terminal.
+                    if ((objTitle.Contains("door control") || objDesc.Contains("door control")) && lower != "door_opened")
+                    {
+                        continue;
+                    }
+
                     bool matches = false;
-                    if (lower == "strifebringer_explosive")
+                    if (lower == "door_opened")
+                    {
+                        matches = objTitle.Contains("door") || objDesc.Contains("door");
+                    }
+                    else if (lower == "strifebringer_explosive")
                     {
                         // Only the strifebringer objective (mission 472) counts planted explosives.
                         matches = objTitle.Contains("strifebringer") || objDesc.Contains("strifebringer");
