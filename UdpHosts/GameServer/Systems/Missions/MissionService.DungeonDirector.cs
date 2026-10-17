@@ -108,6 +108,7 @@ public partial class MissionService
         {
             if (_shard.ZoneId != zoneId)
             {
+                ScheduleInstanceTransport(player, state, zoneId);
                 return;
             }
         }
@@ -255,4 +256,66 @@ public partial class MissionService
             }
         }
     }
+
+    // PIN RECONSTRUCTION (BUG-0107): story instances without a match queue (815/810 WARCOM, 817, 836, ...)
+    // had no player-facing entry: their "Enter Instance"/"Travel to" row only completes on arrival and the
+    // retail transport data (TeleportInstanceCommandDef) carries no zone ids. The transport is reconstructed
+    // as a short countdown, after which the player is moved into the mission's instance zone.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(ulong PlayerId, uint MissionId), long> _instanceTransports = new();
+
+    private void ScheduleInstanceTransport(INetworkPlayer player, PlayerMissionState state, uint zoneId)
+    {
+        var row = state.Objectives.Values.FirstOrDefault(r => r.Status == 1 && r.Order == state.CurrentStageOrder);
+        if (row == null || !IsInstanceTransportRow(state, row) ||
+            global::GameServer.Controllers.Character.BaseController.GetAvailableQueues().Any(q => q.MissionId == state.MissionId) ||
+            !global::GameServer.Test.DataUtils.IsPlayableZone(zoneId))
+        {
+            return;
+        }
+
+        if (_instanceTransports.TryAdd((player.PlayerId, state.MissionId), (long)_shard.CurrentTimeLong + InstanceTransportDelayMs))
+        {
+            player.SendChat($"[A.E.R.O.] Transport to mission instance in {InstanceTransportDelayMs / 1000} seconds.", global::GameServer.Enums.ChatChannel.SinMessenger);
+            Logger.Information("Instance transport scheduled for Mission {MissionId} -> zone {ZoneId}", state.MissionId, zoneId);
+        }
+    }
+
+    internal const int InstanceTransportDelayMs = 10000;
+
+    private void TickInstanceTransports()
+    {
+        var now = (long)_shard.CurrentTimeLong;
+        foreach (var (key, due) in _instanceTransports)
+        {
+            if (now < due || !_instanceTransports.TryRemove(key, out _))
+            {
+                continue;
+            }
+
+            var player = _shard.Clients.Values.FirstOrDefault(c => c.PlayerId == key.PlayerId);
+            if (player is not global::GameServer.NetworkPlayer np || np.CharacterEntity == null ||
+                !MissionToZoneMap.TryGetValue(key.MissionId, out var zoneId) ||
+                !_playerMissions.TryGetValue(key.PlayerId, out var missions) ||
+                !missions.TryGetValue(key.MissionId, out var state) || state.Status != 2)
+            {
+                continue;
+            }
+
+            var row = state.Objectives.Values.FirstOrDefault(r => r.Status == 1 && r.Order == state.CurrentStageOrder);
+            if (row == null || !IsInstanceTransportRow(state, row))
+            {
+                continue;
+            }
+
+            Logger.Information("Instance transport: moving player to zone {ZoneId} for Mission {MissionId}", zoneId, key.MissionId);
+            global::GameServer.NetworkPlayer.BeginExitZone(np);
+            np.EnterZone(global::GameServer.Test.DataUtils.GetZone(zoneId));
+        }
+    }
+
+    // The entry row itself, or (after a restart outside the instance) any row between a completed entry row and the return row.
+    private static bool IsInstanceTransportRow(PlayerMissionState state, ObjectiveProgress row) =>
+        IsBoundDungeonEntry(state.MissionId, row) ||
+        (!IsBoundDungeonReturn(state.MissionId, row) &&
+         state.Objectives.Values.Any(r => r.Status == 2 && r.Order < row.Order && IsBoundDungeonEntry(state.MissionId, r)));
 }

@@ -132,7 +132,8 @@ public partial class MissionService
     };
 
     private static bool IsBoundDungeonReturn(uint missionId, ObjectiveProgress row) =>
-        missionId is 506 or 502 && ExactDungeonRow(row, 3, "Return to New Eden", "Return to New Eden");
+        (missionId is 506 or 502 && ExactDungeonRow(row, 3, "Return to New Eden", "Return to New Eden")) ||
+        (missionId == 815 && ExactDungeonRow(row, 4, "Return to New Eden", "Return to New Eden after WARCOM Core Mission 01"));
 
     private static bool HasVerifiedReturnVictory(PlayerMissionState mission) =>
         mission.InstanceEncounterWon && mission.InstanceEncounterVictoryVersion == CurrentInstanceEncounterVictoryVersion &&
@@ -147,6 +148,9 @@ public partial class MissionService
             (secondary == 0 || encounter.SecondaryBossEntity?.TypeId == secondary);
         return missionId switch
         {
+            // Round 23 (approximation, BUG-0107): the M01 WARCOM walk-through with Fuller is not scripted;
+            // its configured instance boss (Chosen Shadow Operative 1196) closes the "Follow Fuller" row.
+            815 => ExactDungeonRow(row, 3, "Follow Fuller through WARCOM", "Follow Fuller's Command through WARCOM") && Boss(TitanType.ShadowOperative, 1196),
             862 => ExactDungeonRow(row, 19, "Mission Complete", "Defeat Agrievan") && Boss(TitanType.Agrievan, 2276),
             863 => ExactDungeonRow(row, 3, "Mission Final Victory Objective", "(fka Deliver the Recorder to the Devilhawks)") && Boss(TitanType.AliyanTarantus, 2286, 2287),
             1010 => ExactDungeonRow(row, 4, "Complete Mission", "Complete Mission Inside Instance") && Boss(TitanType.GateKeeper, 1658),

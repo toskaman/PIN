@@ -323,6 +323,11 @@ public partial class MissionService : IMissionService
             AdvanceObjective(player, missionId, firstActiveObj.ObjectiveIdx);
         }
 
+        // A checkpoint restored on an instance-entry row (815 "Travel to WARCOM") must still get its transport.
+        if (checkpointRestored && state.Status == 2 && MissionToZoneMap.TryGetValue(missionId, out var entryZone) && _shard.ZoneId != entryZone)
+        {
+            ScheduleInstanceTransport(player, state, entryZone);
+        }
 
         PersistMissionCheckpoints(player);
         return true;
@@ -2473,6 +2478,7 @@ public partial class MissionService : IMissionService
     {
         // Process time-gated components for this service
         TickDirectedTimers();
+        TickInstanceTransports();
 
         // Defend objectives must progress while the player stands still (movement-driven checks never fire then).
         if (currentTime - _lastDefendTick >= 1000)
