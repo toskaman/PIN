@@ -1373,6 +1373,10 @@ public class BaseController : Base
         if (netPlayer != null && client.AssignedShard?.Fabrication != null)
         {
             client.AssignedShard.Fabrication.HandleExecuteTinkeringPlan(netPlayer, req);
+
+            // 869: augmentation at Crank is a tinkering plan; the weapon selection sends nothing of its own.
+            client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "augment_select");
+            client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "augment");
         }
     }
 
@@ -1617,7 +1621,23 @@ public class BaseController : Base
         var netPlayer = player as INetworkPlayer;
         if (netPlayer != null)
         {
+            static int CountModules(INetworkPlayer p, ulong guid) =>
+                p.Inventory != null && p.Inventory.TryGetItem(guid, out var it) && it.Modules != null ? it.Modules.Count(m => m != 0) : 0;
+            var modulesBefore = CountModules(netPlayer, req.ItemGUID);
             var response = ModuleSocketService.ProcessSlotModuleRequest(netPlayer, req);
+            var modulesAfter = CountModules(netPlayer, req.ItemGUID);
+
+            // 866 "Gearing Up: Equipping Perks": perks are modules slotted on the battleframe. Slotting completes
+            // "Slot the highlighted Perk"/"Slot a Perk of your choice" and then "Lock in your Perk"; removing completes "Unslot the Perk".
+            if (modulesAfter > modulesBefore)
+            {
+                client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "perk_slot");
+                client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "perk_lock");
+            }
+            else if (modulesAfter < modulesBefore)
+            {
+                client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "perk_unslot");
+            }
             if (netPlayer.NetChannels != null && netPlayer.NetChannels.TryGetValue(ChannelType.ReliableGss, out var ch))
             {
                 ch.SendMessage(response, entityId);
@@ -1760,6 +1780,12 @@ public class BaseController : Base
 
         _logger.Information("Player {PlayerId} salvaged {Count} items, awarded {Crystite} CY and {Comps} components",
             player.PlayerId, responses.Count, totalCrystite, componentGrants.Count);
+
+        // 869 "Salvage the trinket Ratchet gave you".
+        if (responses.Count > 0)
+        {
+            client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "salvage");
+        }
     }
 
     [MessageID(GssCharacterCommand.RepairRequest)]
@@ -1780,6 +1806,14 @@ public class BaseController : Base
         };
 
         client.NetChannels[ChannelType.ReliableGss].SendMessage(response, player.CharacterEntity.EntityId);
+
+        // 867 "Gearing Up: Repairing Gear": a repair request means the repair interface was used, then the gear repaired
+        // (the request is the only signal the client sends from the garage repair tab).
+        if (player is INetworkPlayer repairPlayer)
+        {
+            client.AssignedShard.Missions?.HandleClientUIEvent(repairPlayer, "repair_interface");
+            client.AssignedShard.Missions?.HandleClientUIEvent(repairPlayer, "repair");
+        }
     }
 
     [MessageID(GssCharacterCommand.UnslotAllModulesRequest)]

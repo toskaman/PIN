@@ -2178,7 +2178,43 @@ public partial class MissionService : IMissionService
                     }
 
                     bool matches = false;
-                    if (lower == "door_opened")
+                    // 867: repair rows ("Access Repair Interface at Battleframe Garage", "Repair your Gear") need a
+                    // real repair request; opening the garage must not complete them.
+                    var isGearRepairRow = objTitle.Contains("repair interface") || objDesc.Contains("repair interface") ||
+                                          objTitle.Contains("repair your gear") || objDesc.Contains("repair your gear");
+                    if (isGearRepairRow != lower.StartsWith("repair"))
+                    {
+                        continue;
+                    }
+
+                    if (lower.StartsWith("repair"))
+                    {
+                        matches = true;
+                    }
+                    else if (lower == "salvage")
+                    {
+                        matches = objTitle.StartsWith("salvage");
+                    }
+                    else if (lower == "augment_select")
+                    {
+                        matches = objTitle.Contains("for augmentation");
+                    }
+                    else if (lower == "augment")
+                    {
+                        matches = objTitle.StartsWith("augment");
+                    }
+                    else if (lower.StartsWith("perk_"))
+                    {
+                        // 866 perk rows: "Slot the highlighted Perk", "Unslot the Perk", "Slot a Perk of your choice", "Lock in your Perk".
+                        matches = lower switch
+                        {
+                            "perk_slot" => objTitle.StartsWith("slot ") && objTitle.Contains("perk"),
+                            "perk_unslot" => objTitle.StartsWith("unslot") && objTitle.Contains("perk"),
+                            "perk_lock" => objTitle.StartsWith("lock in") && objTitle.Contains("perk"),
+                            _ => false,
+                        };
+                    }
+                    else if (lower == "door_opened")
                     {
                         matches = objTitle.Contains("door") || objDesc.Contains("door");
                     }
@@ -2489,10 +2525,36 @@ public partial class MissionService : IMissionService
                 if (client is { } np && _playerMissions.TryGetValue(np.PlayerId, out var playerMissions))
                 {
                     EvaluateDefendObjectives(np, playerMissions);
+                    EvaluateHubArrivalRows(np, playerMissions);
                 }
             }
         }
     }
 
     private ulong _lastDefendTick;
+
+    // Waypoint-less "Return To Copacabana" rows (867) have nothing for proximity to test; they complete when
+    // the player is inside the Copacabana hub (New Eden 448). Hub center = the Copacabana landing.
+    private static readonly System.Numerics.Vector3 CopacabanaHubCenter = new(-380f, -428f, 428.5f);
+    private const float CopacabanaHubRadius = 150f;
+
+    private void EvaluateHubArrivalRows(INetworkPlayer player, System.Collections.Concurrent.ConcurrentDictionary<uint, PlayerMissionState> missions)
+    {
+        if (_shard.ZoneId != 448 || player.CharacterEntity == null ||
+            System.Numerics.Vector2.Distance(new(player.CharacterEntity.Position.X, player.CharacterEntity.Position.Y),
+                new(CopacabanaHubCenter.X, CopacabanaHubCenter.Y)) > CopacabanaHubRadius)
+        {
+            return;
+        }
+
+        foreach (var mission in missions.Values.Where(m => m.Status == 2).ToList())
+        {
+            var row = mission.Objectives.Values.FirstOrDefault(r => r.Status == 1 && r.Order == mission.CurrentStageOrder &&
+                r.WaypointId == 0 && r.Title.TrimEnd('\0').Equals("Return To Copacabana", StringComparison.OrdinalIgnoreCase));
+            if (row != null)
+            {
+                CompleteObjective(player, mission.MissionId, row.ObjectiveIdx);
+            }
+        }
+    }
 }

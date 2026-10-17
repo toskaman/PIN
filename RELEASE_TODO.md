@@ -13,6 +13,7 @@ Ce point prévaut sur les bilans antérieurs pour les sujets cités. Détails/pr
 - [x] **Tirs / compétence / rechargement** par entrées physiques : traités serveur, 0 ERR/FTL.
 - [x] **Mission 472** débloquée et complète (Strifebringers, étape sans waypoint, cascade du terminal SIN corrigée) — BUG-0102.
 - [x] **Missions 473/474** : défense au site du thumper avec vagues (BUG-0103), source mêlée dirigée (BUG-0104) ; chaîne NPE 470→474 jouable de bout en bout.
+- [x] **Tutoriels équipement 867/866/869** câblés sur les vraies requêtes client (BUG-0108). À FAIRE : test manuel UI garage/perks/augmentation.
 - [x] **Entrée des instances story sans file d'attente** (815/810/817/836/838...) : transport serveur 10 s vers la zone (BUG-0107). 815 validée en jeu. À FAIRE : jouer 817/495 et les autres chaînes avec ce transport.
 - [x] **Chaîne NPE 23 entière** jouable : 508 (Executioner, contrôles de porte), 633 (défense sur site), 851 (dropship → Copacabana), 849 (LGV) — BUG-0105/0106.
 - [x] **Spawn tables** : `ActivateSpawnTable`/`UpdateSpawnTable` câblées ; 8 invocations reconstruites d'après le nom/description SDB, 46 tables sans données restent no-op journalisé.
