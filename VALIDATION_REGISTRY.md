@@ -35,6 +35,10 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Tir / compétence / rechargement par entrées physiques** (souris gauche, touche 1, R via SendInput) | `SelectWeapon` → `FireBurst` → 13× `FireWeaponProjectile` → `FireEnd` ; `ActivateAbility` slot 0 (35366) ; `ReloadWeapon` puis `FireCancel` pendant le rechargement — tous traités côté serveur, 0 ERR/FTL | 16/10 22:49, Round 23 |
 | **Spawn tables (invocations)** | Hisser Queen 1029 + ability 34415 → 3 Hisser Broodling créés (1 → 4 PNJ) ; 8 invocations reconstruites (voir APPROXIMATION_REGISTER), autres tables no-op journalisé | 16/10 22:52, Round 23 (serveur) |
 | **Mission 472 « Retake the SIN Server Core » de bout en bout** | 3 Strifebringers (2102) → 3/3, base 709, 710, terminal SIN 3200 (1 seule étape), sorties 711/613/712/499 une par une, Corporal Platt → mission complétée (BUG-0102) | 17/10 04:05, Round 23 (fixtures téléport/interaction serveur) |
+| **Mission 473 « Assist the Accord Thumper »** | défense 180 s au site 691 avec vagues d'Aranha toutes les 45 s, joueur immobile → complétée (+2000 XP, 200 Crystite, Personal Thumper 75117) (BUG-0103) | 17/10 04:14, Round 23 |
+| **Mission 474 « Investigate the Melding Signature »** | arcporter 613 → groupe mêlé (4) au site 614, tué → LGV de Fuller → complétée (+2500 XP, 250 Crystite) (BUG-0104). Chaîne NPE 470→474 complète en jeu | 17/10 04:18, Round 23 |
+| **Mission 470 « Investigate Verides SIN Relay Station »** | 777 → 2640 (1 étape) → 2742 (1 étape) → 776 → complétée | 17/10 04:46, Round 23 |
+| Suite .NET complète après Round 23 | **1542 PASS / 0 FAIL / 0 SKIP** (5 min 34 s) | 17/10 04:44 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

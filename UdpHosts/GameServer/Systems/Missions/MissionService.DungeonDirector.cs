@@ -58,6 +58,14 @@ public partial class MissionService
             [1] = new(DirectedStepKind.Reach, 709, [], 0),
         },
 
+        // NPE 474 "Investigate the Melding Signature": "Find the Signature Source and Destroy it" has no waypoint and
+        // no named target; any kill anywhere used to complete it. The source is a melded group at the signature
+        // site, next to Fuller's LGV (waypoint 614, the following row). APPROXIMATION: retail script unpublished.
+        [474] = new()
+        {
+            [1] = new(DirectedStepKind.Fight, 614, [270, 538], 4),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
@@ -84,10 +92,21 @@ public partial class MissionService
     /// <summary>Called whenever a stage becomes current (and on zone arrival) for directed dungeons.</summary>
     internal void OnDirectedStageActivated(INetworkPlayer player, PlayerMissionState state)
     {
-        if (player?.CharacterEntity == null || state == null || state.Status != 2 ||
-            !MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId) || _shard.ZoneId != zoneId)
+        if (player?.CharacterEntity == null || state == null || state.Status != 2)
         {
             return;
+        }
+
+        if (MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId))
+        {
+            if (_shard.ZoneId != zoneId)
+            {
+                return;
+            }
+        }
+        else
+        {
+            zoneId = _shard.ZoneId;
         }
 
         var step = GetDirectedStep(state.MissionId, state.CurrentStageOrder);

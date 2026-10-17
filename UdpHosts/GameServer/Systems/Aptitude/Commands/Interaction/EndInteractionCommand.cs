@@ -93,6 +93,7 @@ public class EndInteractionCommand : ICommand
             return;
         }
 
+        using var missionBurst = global::GameServer.Systems.Missions.MissionService.ActionBurst();
         if (character.IsPlayerControlled && character.Player is INetworkPlayer netPlayer)
         {
             shard.Missions?.HandleClientUIEvent(netPlayer, "interact");

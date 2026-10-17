@@ -858,6 +858,7 @@ public partial class MissionService : IMissionService
                         // death advanced ANY kill-ish objective, so "Kill 5 Chosen Soldiers"
                         // progressed by shooting wildlife on the other side of the zone.
                         if ((IsKillObjective(obj.Title) || IsKillObjective(obj.Description)) &&
+                            GetDirectedStep(mission.MissionId, mission.CurrentStageOrder) is not { Kind: DirectedStepKind.Fight } &&
                             (!MissionToZoneMap.ContainsKey(mission.MissionId) || IsVerifiedDungeonKillCounter(obj, victim)) &&
                             KillCreditMatchesObjective(obj.Title, obj.Description, victim))
                         {
@@ -2055,6 +2056,14 @@ public partial class MissionService : IMissionService
             {
                 continue;
             }
+
+            // One player action (a terminal interaction raises a burst of 3-8 UI events) advances a mission by at
+            // most one stage: mission 472's SIN Server Core terminal used to complete five stages at once.
+            if (_actionBurst.Value is { } burst && burst.Contains((player.PlayerId, mission.MissionId)))
+            {
+                continue;
+            }
+
             // These tutorial actions have authoritative server counterparts. UI
             // receipt text alone cannot prove a terminal target or equipment change.
             if (_inClientReceipt && (mission.MissionId == 425 || mission.MissionId == 469 || mission.MissionId == 636))
@@ -2235,6 +2244,7 @@ public partial class MissionService : IMissionService
                     {
                         Logger.Information("Player 0x{PlayerId:X16} advancing objective on UIEvent '{UiEvent}' for Mission {MissionId} Objective {ObjIdx}",
                             player.PlayerId, uiEvent, mission.MissionId, obj.ObjectiveIdx);
+                        _actionBurst.Value?.Add((player.PlayerId, mission.MissionId));
                         AdvanceObjective(player, mission.MissionId, obj.ObjectiveIdx);
 
                         // Special handling for SIN Uplink missions (Mission 636 & Mission 469):
@@ -2258,6 +2268,24 @@ public partial class MissionService : IMissionService
                 }
             }
         }
+    }
+
+    private static readonly System.Threading.AsyncLocal<HashSet<(ulong, uint)>> _actionBurst = new();
+
+    /// <summary>
+    /// Scope for the UI events raised by ONE player action (a terminal interaction raises 3-8 of them): inside it a
+    /// mission advances by at most one stage. Without it, mission 472's SIN Server Core terminal completed five stages.
+    /// </summary>
+    public static IDisposable ActionBurst()
+    {
+        var previous = _actionBurst.Value;
+        _actionBurst.Value = [];
+        return new BurstScope(previous);
+    }
+
+    private sealed class BurstScope(HashSet<(ulong, uint)> previous) : IDisposable
+    {
+        public void Dispose() => _actionBurst.Value = previous;
     }
 
     private void UpdateMissionMapMarker(INetworkPlayer player, PlayerMissionState state)
@@ -2393,5 +2421,20 @@ public partial class MissionService : IMissionService
     {
         // Process time-gated components for this service
         TickDirectedTimers();
+
+        // Defend objectives must progress while the player stands still (movement-driven checks never fire then).
+        if (currentTime - _lastDefendTick >= 1000)
+        {
+            _lastDefendTick = currentTime;
+            foreach (var client in _shard.Clients.Values)
+            {
+                if (client is { } np && _playerMissions.TryGetValue(np.PlayerId, out var playerMissions))
+                {
+                    EvaluateDefendObjectives(np, playerMissions);
+                }
+            }
+        }
     }
+
+    private ulong _lastDefendTick;
 }
