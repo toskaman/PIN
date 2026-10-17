@@ -32,6 +32,7 @@ public partial class MissionService
     private static readonly uint[] RazorwindTurrets = [1063];
     private static readonly uint[] RazorwindAssassins = [1477];
     private static readonly uint[] ChosenAssault = [1196, 543];
+    private static readonly Vector3 BathshebaArena = new(-576f, -932f, 418f); // M02 boss arena (EncounterManager)
     private static readonly Vector3 ThumpDumpLift = new(389f, -1336f, 508f); // M09 boss arena (EncounterManager)
 
     internal static readonly Dictionary<uint, Dictionary<uint, DirectedStep>> DirectedDungeons = new()
@@ -71,6 +72,21 @@ public partial class MissionService
         [508] = new()
         {
             [18] = new(DirectedStepKind.Fight, 690, [2332], 1),
+        },
+
+        // M02 Bathsheba (zone 1104, BUG-0109, APPROXIMATION): no SDB waypoint and no turret-placement script
+        // survive. Briefing/turret rows are timed, the defence and blast-door rows are Chosen assaults around the
+        // player, and the closing kill row is the zone's Siege Walker (543) at its arena.
+        [817] = new()
+        {
+            [3] = new(DirectedStepKind.Timed, 0, [], 0, 6),
+            [4] = new(DirectedStepKind.Timed, 0, [], 0, 8),
+            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
+            [6] = new(DirectedStepKind.Timed, 0, [], 0, 10),
+            [7] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
+            [8] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
+            [9] = new(DirectedStepKind.Fight, 0, [543], 1, 0, BathshebaArena),
+            [10] = new(DirectedStepKind.Timed, 0, [], 0, 3),
         },
 
         [836] = new()

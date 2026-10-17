@@ -44,6 +44,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Chaîne NPE 23 complète** (469, 475, 470, 471, 472, 633, 508, 851, 636, 849) | chaque mission jouée/validée en jeu Round 23 ; 851 ramène à Copacabana, 849 donne le Cobra XLR, enchaîne sur 815 (BUG-0106) | 17/10 05:18, Round 23 |
 | **815 Everything Is Shadow** (WARCOM, zone 1100) | glider → transport 10 s → instance → boss Chosen Shadow Operative → retour → +9000 XP, enchaîne 867 ; ré-entrée après redémarrage OK (BUG-0107) | 17/10 05:55, Round 23 |
 | **867 / 866 / 869** (réparation, perks, salvage/augmentation) | événements serveur réels (RepairRequest, SlotModuleRequest, SalvageRequest, ExecuteTinkeringPlan) → missions complétées, chaîne jusqu’à 817 (BUG-0108). UI garage à confirmer manuellement | 17/10 06:20, Round 23 |
+| **817 Bathsheba** (zone 1104) et **495 Crash Down** (zone 1003, file 2101) | transport/file → contenu dirigé/boss → retour → missions terminées, chaîne vers 743 (BUG-0109) | 17/10 09:18, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
