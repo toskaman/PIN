@@ -1918,5 +1918,2773 @@
       "Y": 0.0,
       "Z": 0.0
     }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 189.7,
+      "Y": 244.7,
+      "Z": 409.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1742,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 192.1,
+      "Y": 228.3,
+      "Z": 409.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (147, 203)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 147.1,
+      "Y": 203.3,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 192.5,
+      "Y": 238.6,
+      "Z": 409.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (147, 203)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 143.4,
+      "Y": 200.6,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 198.0,
+      "Y": 273.8,
+      "Z": 413.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1742,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 193.4,
+      "Y": 273.7,
+      "Z": 413.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (190, 245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 204.5,
+      "Y": 241.0,
+      "Z": 410.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (266, 242)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 266.0,
+      "Y": 241.9,
+      "Z": 414.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (266, 242)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 270.4,
+      "Y": 244.1,
+      "Z": 414.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (266, 242)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 261.4,
+      "Y": 240.0,
+      "Z": 414.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (102, 479)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 102.0,
+      "Y": 479.4,
+      "Z": 404.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (102, 479)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 99.5,
+      "Y": 490.1,
+      "Z": 402.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 584,
+    "CampName": "Retail Neutral Wildlife (-176, 350)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -176.3,
+      "Y": 350.1,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-339, 333)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -338.7,
+      "Y": 333.2,
+      "Z": 402.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2143,
+    "CampName": "Retail Neutral Wildlife (-301, 227)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -301.1,
+      "Y": 227.4,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-300, 472)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -300.4,
+      "Y": 472.0,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-339, 333)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -381.0,
+      "Y": 322.5,
+      "Z": 401.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2345,
+    "CampName": "Retail Wildlife (-279, 674)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -278.7,
+      "Y": 673.8,
+      "Z": 388.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-490, 430)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -490.0,
+      "Y": 429.8,
+      "Z": 398.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-490, 430)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -483.1,
+      "Y": 428.3,
+      "Z": 397.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-490, 430)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -494.6,
+      "Y": 425.2,
+      "Z": 398.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-490, 430)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -498.6,
+      "Y": 430.6,
+      "Z": 399.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-406, 636)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -406.4,
+      "Y": 636.4,
+      "Z": 402.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-496, 661)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -495.5,
+      "Y": 660.8,
+      "Z": 401.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-345, 788)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -344.7,
+      "Y": 788.2,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-131, 715)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -130.8,
+      "Y": 714.7,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-313, 908)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -313.1,
+      "Y": 908.0,
+      "Z": 403.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Retail Wildlife (-402, 756)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -402.2,
+      "Y": 756.3,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-368, 862)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -368.2,
+      "Y": 862.4,
+      "Z": 401.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-368, 862)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -360.8,
+      "Y": 863.4,
+      "Z": 401.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-364, 1138)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -364.0,
+      "Y": 1138.1,
+      "Z": 403.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-56, 900)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -56.4,
+      "Y": 899.5,
+      "Z": 404.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (28, 1353)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 27.5,
+      "Y": 1353.3,
+      "Z": 418.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (155, 1236)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 154.6,
+      "Y": 1235.8,
+      "Z": 408.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (155, 1236)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 162.1,
+      "Y": 1240.0,
+      "Z": 409.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (82, 1077)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 81.5,
+      "Y": 1076.8,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2315,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -155.8,
+      "Y": 1156.1,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -156.7,
+      "Y": 1149.0,
+      "Z": 429.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -181.0,
+      "Y": 1165.0,
+      "Z": 411.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -121.2,
+      "Y": 1046.7,
+      "Z": 406.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -188.9,
+      "Y": 1144.4,
+      "Z": 406.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -170.8,
+      "Y": 1168.8,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2393,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -173.1,
+      "Y": 1171.0,
+      "Z": 412.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -190.4,
+      "Y": 1164.0,
+      "Z": 411.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -190.8,
+      "Y": 1151.6,
+      "Z": 406.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (110, 1006)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 110.1,
+      "Y": 1005.6,
+      "Z": 401.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -167.8,
+      "Y": 1157.2,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -155.4,
+      "Y": 1156.2,
+      "Z": 413.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -186.8,
+      "Y": 1166.7,
+      "Z": 411.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -168.8,
+      "Y": 1126.5,
+      "Z": 401.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -164.6,
+      "Y": 1133.3,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -173.6,
+      "Y": 1152.9,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -183.2,
+      "Y": 1142.5,
+      "Z": 404.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -157.3,
+      "Y": 1138.3,
+      "Z": 403.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2946,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -157.2,
+      "Y": 1138.1,
+      "Z": 403.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -163.4,
+      "Y": 1148.6,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -168.7,
+      "Y": 1152.1,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2315,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -168.8,
+      "Y": 1154.3,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -131.5,
+      "Y": 1083.9,
+      "Z": 403.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -137.9,
+      "Y": 1081.7,
+      "Z": 402.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -135.8,
+      "Y": 1087.1,
+      "Z": 403.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2314,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -185.8,
+      "Y": 1139.2,
+      "Z": 410.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2314,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -166.7,
+      "Y": 1139.2,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -176.4,
+      "Y": 1146.5,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -166.6,
+      "Y": 1139.1,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -185.7,
+      "Y": 1139.1,
+      "Z": 410.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -187.7,
+      "Y": 1158.2,
+      "Z": 425.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -176.4,
+      "Y": 1144.7,
+      "Z": 425.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -173.2,
+      "Y": 1149.9,
+      "Z": 425.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -182.6,
+      "Y": 1170.0,
+      "Z": 412.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2314,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -182.6,
+      "Y": 1170.0,
+      "Z": 411.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2314,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -172.0,
+      "Y": 1172.1,
+      "Z": 414.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2315,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -182.3,
+      "Y": 1172.1,
+      "Z": 412.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -165.7,
+      "Y": 1165.6,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -165.7,
+      "Y": 1170.1,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2315,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -165.7,
+      "Y": 1165.8,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2946,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -165.7,
+      "Y": 1140.3,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -143.3,
+      "Y": 1081.8,
+      "Z": 401.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Retail Black Hills Bandit (-76, 1245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -76.4,
+      "Y": 1245.1,
+      "Z": 402.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1766,
+    "CampName": "Retail Black Hills Bandit (-76, 1245)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -78.5,
+      "Y": 1247.3,
+      "Z": 402.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2393,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -182.6,
+      "Y": 1172.1,
+      "Z": 412.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2946,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -168.8,
+      "Y": 1151.9,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -188.8,
+      "Y": 1171.9,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-121, 1047)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -139.1,
+      "Y": 1075.5,
+      "Z": 401.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -173.1,
+      "Y": 1173.4,
+      "Z": 411.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2393,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -167.3,
+      "Y": 1151.9,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1733,
+    "CampName": "Retail Bandit (-156, 1156)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -163.5,
+      "Y": 1142.4,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-161, 1265)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -161.4,
+      "Y": 1265.4,
+      "Z": 403.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2343,
+    "CampName": "Retail Wildlife (-212, 961)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -212.5,
+      "Y": 961.2,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-212, 961)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -213.4,
+      "Y": 960.0,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1187,
+    "CampName": "Retail Wildlife (-212, 961)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -202.8,
+      "Y": 951.5,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-212, 961)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -203.8,
+      "Y": 954.6,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 584,
+    "CampName": "Retail Neutral Wildlife (-22, 913)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -21.5,
+      "Y": 913.1,
+      "Z": 401.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-212, 961)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -206.0,
+      "Y": 958.9,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-103, 769)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -102.7,
+      "Y": 768.7,
+      "Z": 407.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-313, 908)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -303.5,
+      "Y": 852.8,
+      "Z": 401.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -258.9,
+      "Y": 707.4,
+      "Z": 383.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -257.7,
+      "Y": 693.7,
+      "Z": 373.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-304, 849)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -303.5,
+      "Y": 848.6,
+      "Z": 401.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1179,
+    "CampName": "Retail Wildlife (-313, 908)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -300.4,
+      "Y": 853.9,
+      "Z": 401.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-313, 908)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -299.3,
+      "Y": 850.7,
+      "Z": 402.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -260.6,
+      "Y": 680.7,
+      "Z": 373.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1886,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -261.9,
+      "Y": 676.8,
+      "Z": 373.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -233.9,
+      "Y": 696.8,
+      "Z": 386.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1742,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -229.0,
+      "Y": 675.5,
+      "Z": 374.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -227.5,
+      "Y": 675.5,
+      "Z": 374.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -218.8,
+      "Y": 695.5,
+      "Z": 375.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -278.1,
+      "Y": 673.2,
+      "Z": 377.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -251.3,
+      "Y": 699.6,
+      "Z": 373.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -248.3,
+      "Y": 684.4,
+      "Z": 373.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-279, 674)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -297.6,
+      "Y": 641.4,
+      "Z": 406.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -252.8,
+      "Y": 649.2,
+      "Z": 373.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -251.7,
+      "Y": 653.9,
+      "Z": 372.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1741,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -231.2,
+      "Y": 659.9,
+      "Z": 373.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2384,
+    "CampName": "Retail Melding (-428, 599)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -427.6,
+      "Y": 599.3,
+      "Z": 411.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 587,
+    "CampName": "Retail Neutral Wildlife (-504, 602)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -504.5,
+      "Y": 601.9,
+      "Z": 401.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 970,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -228.9,
+      "Y": 675.4,
+      "Z": 374.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 970,
+    "CampName": "Retail Bandit (-230, 656)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -229.6,
+      "Y": 655.6,
+      "Z": 373.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 970,
+    "CampName": "Retail Bandit (-259, 707)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -212.8,
+      "Y": 676.4,
+      "Z": 374.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2657,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -602.6,
+      "Y": 704.3,
+      "Z": 402.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1767,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -601.6,
+      "Y": 713.9,
+      "Z": 401.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-417, 485)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -417.0,
+      "Y": 484.8,
+      "Z": 401.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 241,
+    "CampName": "Retail Wildlife (-417, 485)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -423.4,
+      "Y": 481.6,
+      "Z": 403.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-406, 636)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -375.7,
+      "Y": 636.4,
+      "Z": 401.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2389,
+    "CampName": "Retail Melding (-428, 599)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -426.1,
+      "Y": 599.3,
+      "Z": 411.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 584,
+    "CampName": "Retail Neutral Wildlife (-559, 458)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -559.2,
+      "Y": 458.3,
+      "Z": 402.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1767,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -601.4,
+      "Y": 723.4,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2413,
+    "CampName": "Retail Wildlife (-528, 482)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -528.4,
+      "Y": 481.6,
+      "Z": 401.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-246, 584)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -246.3,
+      "Y": 584.0,
+      "Z": 407.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-527, 775)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -527.3,
+      "Y": 775.4,
+      "Z": 401.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2343,
+    "CampName": "Retail Wildlife (-472, 513)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -472.2,
+      "Y": 513.4,
+      "Z": 401.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -611.9,
+      "Y": 715.7,
+      "Z": 401.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2657,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -609.2,
+      "Y": 723.6,
+      "Z": 401.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 1304,
+    "CampName": "Retail Black Hills Bandit (-603, 704)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -615.6,
+      "Y": 706.3,
+      "Z": 402.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2343,
+    "CampName": "Retail Wildlife (-642, 382)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -641.9,
+      "Y": 381.9,
+      "Z": 497.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2143,
+    "CampName": "Retail Neutral Wildlife (-364, 44)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -363.8,
+      "Y": 43.7,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-461, 46)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -461.0,
+      "Y": 45.9,
+      "Z": 400.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-424, -47)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -424.5,
+      "Y": -46.6,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-614, 82)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -614.3,
+      "Y": 81.7,
+      "Z": 402.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-788, -56)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -788.3,
+      "Y": -56.1,
+      "Z": 424.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2778,
+    "CampName": "Retail Rebel (-910, -31)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -910.0,
+      "Y": -30.6,
+      "Z": 471.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-552, -28)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -551.7,
+      "Y": -27.5,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-552, -28)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -532.6,
+      "Y": -40.3,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-552, -28)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -512.5,
+      "Y": -39.2,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2343,
+    "CampName": "Retail Wildlife (-552, -28)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -542.2,
+      "Y": -26.5,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-685, -231)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -685.4,
+      "Y": -231.2,
+      "Z": 418.3
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-226, -295)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -226.2,
+      "Y": -295.4,
+      "Z": 475.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-226, -295)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -209.3,
+      "Y": -278.2,
+      "Z": 473.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-440, -164)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -440.0,
+      "Y": -163.9,
+      "Z": 406.2
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 587,
+    "CampName": "Retail Neutral Wildlife (-667, -204)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -666.7,
+      "Y": -204.0,
+      "Z": 418.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-614, 82)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -639.8,
+      "Y": 132.4,
+      "Z": 401.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-643, 137)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -643.0,
+      "Y": 136.9,
+      "Z": 402.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2143,
+    "CampName": "Retail Neutral Wildlife (-336, -54)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -336.4,
+      "Y": -53.8,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-295, 49)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -295.1,
+      "Y": 48.8,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-305, 260)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -304.6,
+      "Y": 259.9,
+      "Z": 401.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-305, 260)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -307.8,
+      "Y": 255.7,
+      "Z": 402.4
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2343,
+    "CampName": "Retail Wildlife (-276, 317)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -276.0,
+      "Y": 317.2,
+      "Z": 401.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-209, 386)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -209.4,
+      "Y": 386.1,
+      "Z": 401.8
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 584,
+    "CampName": "Retail Neutral Wildlife (-95, 377)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -94.6,
+      "Y": 376.6,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (131, -62)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 131.3,
+      "Y": -61.5,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (131, -62)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 128.1,
+      "Y": -41.3,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (131, -62)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 106.4,
+      "Y": -39.7,
+      "Z": 401.6
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-139, -62)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -138.9,
+      "Y": -62.3,
+      "Z": 401.1
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-209, -94)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -209.3,
+      "Y": -94.5,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-209, -94)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -214.1,
+      "Y": -78.4,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (67, -71)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": 66.6,
+      "Y": -71.0,
+      "Z": 401.0
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-139, -62)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -131.7,
+      "Y": -120.9,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-295, 49)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -299.3,
+      "Y": -4.2,
+      "Z": 400.7
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 587,
+    "CampName": "Retail Neutral Wildlife (-142, -192)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -142.0,
+      "Y": -192.3,
+      "Z": 400.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-154, -277)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -154.0,
+      "Y": -276.8,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2323,
+    "CampName": "Retail Wildlife (-154, -277)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -146.6,
+      "Y": -273.6,
+      "Z": 400.9
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
+  },
+  {
+    "MonsterTypeId": 2342,
+    "CampName": "Retail Wildlife (-76, -286)",
+    "RespawnDelaySeconds": 60,
+    "Position": {
+      "X": -75.5,
+      "Y": -286.3,
+      "Z": 400.5
+    },
+    "Orientation": {
+      "W": 1.0,
+      "X": 0.0,
+      "Y": 0.0,
+      "Z": 0.0
+    }
   }
 ]

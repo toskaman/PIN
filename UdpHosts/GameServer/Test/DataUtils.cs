@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Numerics;
 using GameServer.Data;
 
@@ -44,15 +44,15 @@ public static class DataUtils
             AddZone(zones, 1104, "M02_Mission_02_Bathsheba", 1461290412668u, new Vector3(-222.88f, -25.55f, 401.4f));
             AddZone(zones, 1003, "M03EMission_03_Crash_Down", 1461290373898u, new Vector3(2.49f, -139.21f, 93.4f));
             AddZone(zones, 1102, "M04_Mission_04_Razorwind", 1461290409497u, new Vector3(567.44f, -265.96f, 402.2f));
-            AddZone(zones, 1117, "M05_Mission_05_No_Exit", 1461290428811u, new Vector3(-7.04f, 40.15f, 124.1f));
+            AddZone(zones, 1117, "M05_Mission_05_No_Exit", 1461290428811u, new Vector3(135.0f, -18.0f, 401.4f)); // BUG-0127: (-7, 40, 124.1) had no floor in the client (endless fall); moved next to the Rendezvous waypoint 738, floor measured in game
             AddZone(zones, 1113, "M06_Mission_06_Safe_House", 1461290423131u, new Vector3(-55.0f, 14.5f, 124.0f));
             AddZone(zones, 1101, "M07_Mission_07_Trespass", 1461290405806u, new Vector3(56.29f, -4.66f, 71.5f));
             AddZone(zones, 1134, "M08_Mission_08_Catch_Of_The_Day", 1461290437018u, new Vector3(-107.61f, 224.07f, -10.5f));
-            AddZone(zones, 1099, "M09_Mission_09_Taken", 1461290398077u, new Vector3(-142.23f, 8.34f, 491.2f));
-            AddZone(zones, 1106, "M10_Mission_10_Off_The_Grid", 1461290416745u, new Vector3(112.19f, -247.70f, 491.2f));
+            AddZone(zones, 1099, "M09_Mission_09_Taken", 1461290398077u, new Vector3(-142.23f, 8.34f, 491.6f)); // BUG-0127: client floor 491.1 (measured in game)
+            AddZone(zones, 1106, "M10_Mission_10_Off_The_Grid", 1461290416745u, new Vector3(169.1f, -322.0f, 489.1f)); // BUG-0127: (112.2, -247.7, 491.2) had no floor in the client; floor measured in game
             AddZone(zones, 1114, "M11_Mission_11_Consequence", 1461290424543u, new Vector3(4.8f, 134.89f, 48.3f));
             AddZone(zones, 1155, "M12EMission_12_Prison_Break", 1461290446057u, new Vector3(-318.91f, -212.05f, 119.18f));
-            AddZone(zones, 1154, "M13_Mission_13_Accelerate", 1461290444073u, new Vector3(-85.07f, 72.51f, 13.3f));
+            AddZone(zones, 1154, "M13_Mission_13_Accelerate", 1461290444073u, new Vector3(-85.07f, 72.51f, 38.4f)); // BUG-0127: was Z 13.3, under the client floor (37.9, measured in game)
             AddZone(zones, 1008, "M14EMission_14_Icebreaker", 1461290378632u, new Vector3(104.64f, -99.24f, 23.9f));
             AddZone(zones, 803, "M15_Mission_15_Agrievan", 1461290348235u, new Vector3(677.6f, 116.86f, 1008.3f));
             AddZone(zones, 864, "M16EMission_16_Unearthed", 1461290364500u, new Vector3(-308.27f, 349.28f, 1.14f));

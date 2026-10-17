@@ -389,7 +389,8 @@ public class RuntimeBugHuntTests : IDisposable
         spawner.InitializeZoneSpawns(448);
 
         Assert.NotEmpty(spawner.SpawnPoints);
-        foreach (var p in spawner.SpawnPoints)
+        // Retail camps (BUG-0126) use the retail server's own positions, including the canyon bandit camp at Z 374.
+        foreach (var p in spawner.SpawnPoints.Where(p => !p.CampName.StartsWith("Retail ", StringComparison.Ordinal)))
         {
             if (p.CampName.Contains("Thump Dump") || p.CampName.Contains("North-Western Approach"))
             {

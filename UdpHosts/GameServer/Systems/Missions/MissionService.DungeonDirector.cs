@@ -79,13 +79,6 @@ public partial class MissionService
         // player, and the closing kill row is the zone's Siege Walker (543) at its arena.
         [817] = new()
         {
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [4] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [6] = new(DirectedStepKind.Timed, 0, [], 0, 10),
-            [7] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
-            [8] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
-            [9] = new(DirectedStepKind.Fight, 0, [543], 1, 0, BathshebaArena),
             [10] = new(DirectedStepKind.Timed, 0, [], 0, 3),
         },
 
@@ -93,21 +86,7 @@ public partial class MissionService
         // Repulsor/rally/cinematic rows are timed, the turret core and the base assault are Chosen fights.
         [743] = new()
         {
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [4] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
-            [7] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [8] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [9] = new(DirectedStepKind.Timed, 0, [], 0, 3),
-            [10] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [11] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
-            [12] = new(DirectedStepKind.Timed, 0, [], 0, 3),
-            [13] = new(DirectedStepKind.Timed, 0, [], 0, 8),
             [14] = new(DirectedStepKind.Reach, 727, [], 0),
-            [15] = new(DirectedStepKind.Timed, 0, [], 0, 3),
-            [16] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [17] = new(DirectedStepKind.Timed, 0, [], 0, 10),
         },
 
         // M05 No Exit (zone 1117, BUG-0112, APPROXIMATION): only the rendezvous keeps a waypoint (738). The dropship
@@ -115,33 +94,12 @@ public partial class MissionService
         [751] = new()
         {
             [2] = new(DirectedStepKind.Reach, 738, [], 0),
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [4] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [5] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [6] = new(DirectedStepKind.Fight, 738, [543], 2),
-            [7] = new(DirectedStepKind.Fight, 738, ChosenAssault, 4),
-            [8] = new(DirectedStepKind.Fight, 738, [543], 2),
-            [9] = new(DirectedStepKind.Fight, 738, ChosenAssault, 4),
-            [10] = new(DirectedStepKind.Fight, 738, [543], 2),
-            [11] = new(DirectedStepKind.Fight, 738, ChosenAssault, 5),
-            [12] = new(DirectedStepKind.Fight, 738, [543], 3),
-            [13] = new(DirectedStepKind.Fight, 738, ChosenAssault, 6),
         },
 
         // M07 Trespass / WARCOM infiltration (zone 1101, BUG-0114, APPROXIMATION): no waypoint and no stealth script
         // survive. Security/gadget/forcefield/EMP rows are timed, "Find a Way to Distract the Guards" is a guard fight.
         [810] = new()
         {
-            [2] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [4] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [5] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [6] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [7] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [8] = new(DirectedStepKind.Fight, 0, ChosenAssault, 3),
-            [9] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [10] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [11] = new(DirectedStepKind.Timed, 0, [], 0, 10),
         },
 
         // 868 "Defend the Accord Thumper" (open world, BUG-0115, APPROXIMATION): no row has a waypoint and the thumper
@@ -157,30 +115,12 @@ public partial class MissionService
         // the NPC meetings inside the instance (Ol' Man Bill, Fuller) and the turret row are timed.
         [742] = new()
         {
-            [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [4] = new(DirectedStepKind.Fight, 0, ChosenAssault, 4),
-            [5] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
-            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
-            [7] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [8] = new(DirectedStepKind.Timed, 0, [], 0, 5),
         },
 
         // M13 Faulkner / Omnidyne facility (zone 1154, BUG-0119, APPROXIMATION): no waypoint. Rally/defence setup,
         // turret, terminal and charge rows are timed; the two "Defend the ASM" rows are Chosen fights.
         [861] = new()
         {
-            [3] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [4] = new(DirectedStepKind.Timed, 0, [], 0, 5),
-            [5] = new(DirectedStepKind.Timed, 0, [], 0, 8),
-            [6] = new(DirectedStepKind.Fight, 0, ChosenAssault, 5),
-            [7] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [8] = new(DirectedStepKind.Timed, 0, [], 0, 4),
-            [9] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [10] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [11] = new(DirectedStepKind.Fight, 0, ChosenAssault, 6),
-            [12] = new(DirectedStepKind.Timed, 0, [], 0, 6),
-            [13] = new(DirectedStepKind.Timed, 0, [], 0, 4),
         },
 
         // M15 Agrievan's lab (zone 803, BUG-0120, APPROXIMATION): rows 3-18 have no waypoint and no script survives.
@@ -237,6 +177,8 @@ public partial class MissionService
             return;
         }
 
+        PlayStageDialogs(player, state.MissionId, state.CurrentStageOrder);
+
         if (MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId))
         {
             if (_shard.ZoneId != zoneId)
@@ -249,6 +191,8 @@ public partial class MissionService
         {
             zoneId = _shard.ZoneId;
         }
+
+        StartSequence(player, state);
 
         var step = GetDirectedStep(state.MissionId, state.CurrentStageOrder);
         var key = (player.PlayerId, state.MissionId, state.CurrentStageOrder);

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -309,18 +309,23 @@ public partial class MissionService : IMissionService
 
         // Only a successfully restored checkpoint suppresses activation side effects.
         // Rejected checkpoints must follow ordinary activation, including script delays.
-        if (!checkpointRestored && firstActiveObj != null && IsInternalScriptObjective(firstActiveObj, player))
+        if (!checkpointRestored && firstActiveObj != null && IsInternalScriptObjective(firstActiveObj, player) && !HasSequence(missionId, firstActiveObj.Order))
         {
             Logger.Information("Auto-advancing initial internal script objective {ObjIdx} ('{Title}', '{Desc}') for Mission {MissionId}",
                 firstActiveObj.ObjectiveIdx, firstActiveObj.Title, firstActiveObj.Description, missionId);
             AdvanceObjective(player, missionId, firstActiveObj.ObjectiveIdx);
         }
         else if (checkpointRestored && firstActiveObj != null && firstActiveObj.WaypointId == 0 &&
-                 IsInternalScriptObjective(firstActiveObj, player) && state.Status == 2 && state.CurrentStageOrder > 0)
+                 IsInternalScriptObjective(firstActiveObj, player) && state.Status == 2 && state.CurrentStageOrder > 0 && !HasSequence(missionId, firstActiveObj.Order))
         {
             // A checkpoint saved on a target-less closing row (849 "Enjoy Your New Ride!") would otherwise leave
             // the mission stuck after reconnect: nothing else ever completes such a row.
             AdvanceObjective(player, missionId, firstActiveObj.ObjectiveIdx);
+        }
+
+        if (state.Status == 2)
+        {
+            PlayStageDialogs(player, missionId, state.CurrentStageOrder);
         }
 
         // A checkpoint restored on an instance-entry row (815 "Travel to WARCOM") must still get its transport.
@@ -415,7 +420,7 @@ public partial class MissionService : IMissionService
                     }
 
                     // Auto-advance internal script / checkpoint objectives with no interaction target
-                    if (IsInternalScriptObjective(nextObj, player))
+                    if (IsInternalScriptObjective(nextObj, player) && !HasSequence(missionId, nextObj.Order))
                     {
                         Logger.Information("Auto-advancing internal script checkpoint objective {ObjIdx} ('{Title}', '{Desc}') for Mission {MissionId}",
                             nextObj.ObjectiveIdx, nextObj.Title, nextObj.Description, missionId);
@@ -494,6 +499,8 @@ public partial class MissionService : IMissionService
         {
             return true;
         }
+
+        PlayCompletionDialogs(player, missionId);
 
         state.Status = 3;
         var entityTargetId = player.CharacterEntity?.EntityId ?? player.PlayerId;
@@ -1994,6 +2001,13 @@ public partial class MissionService : IMissionService
             return true;
         }
 
+        // 1045 "Landing Beacon | Activate Devil's Tusk Sensor Array Beacon": no waypoint and no beacon placement
+        // survive (BUG-0124, APPROXIMATION); the pre-instance step advances by itself.
+        if (obj.WaypointId == 0 && t.StartsWith("landing beacon") && d.Contains("devil's tusk"))
+        {
+            return true;
+        }
+
         // Script bookkeeping rows (837 "Hidden Mission Complete", no description, no target).
         if (obj.WaypointId == 0 && t.StartsWith("hidden mission complete"))
         {
@@ -2545,6 +2559,8 @@ public partial class MissionService : IMissionService
         // Process time-gated components for this service
         TickDirectedTimers();
         TickInstanceTransports();
+        TickSequences();
+        TickSpawnSettles();
 
         // Defend objectives must progress while the player stands still (movement-driven checks never fire then).
         if (currentTime - _lastDefendTick >= 1000)

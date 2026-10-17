@@ -91,7 +91,7 @@ public class ZoneSpawnersJsonTests
 
         shard.EntityMan.Tick(0.016, shard.CurrentTimeLong, CancellationToken.None);
 
-        Assert.Equal(120, shard.Spawners.SpawnPoints.Count);
+        Assert.Equal(293, shard.Spawners.SpawnPoints.Count);
         Assert.Contains(shard.Spawners.SpawnPoints, point => point.CampName == "North Beach Aranhas");
     }
 
@@ -103,7 +103,7 @@ public class ZoneSpawnersJsonTests
         shard.Spawners = spawnerService;
 
         spawnerService.InitializeZoneSpawns(448);
-        Assert.Equal(120, spawnerService.SpawnPoints.Count);
+        Assert.Equal(293, spawnerService.SpawnPoints.Count);
 
         spawnerService.InitializeZoneSpawns(1030);
         Assert.Equal(58, spawnerService.SpawnPoints.Count);
@@ -111,11 +111,11 @@ public class ZoneSpawnersJsonTests
         Assert.DoesNotContain(spawnerService.SpawnPoints, point => point.CampName == "North Beach Aranhas");
 
         spawnerService.InitializeZoneSpawns(448);
-        Assert.Equal(120, spawnerService.SpawnPoints.Count);
+        Assert.Equal(293, spawnerService.SpawnPoints.Count);
     }
 
     [Theory]
-    [InlineData(448, 120)]
+    [InlineData(448, 293)]
     [InlineData(1030, 58)]
     [InlineData(162, 48)]
     public void AmbientManifest_UsesResolvableCurrentMonsterArchetypes(uint zoneId, int expectedPoints)
@@ -190,7 +190,7 @@ public class ZoneSpawnersJsonTests
     }
 
     [Theory]
-    [InlineData(448, 120)]
+    [InlineData(448, 293)]
     [InlineData(1030, 58)]
     [InlineData(162, 48)]
     public void AmbientSpawner_MissingDiskManifestLoadsCompleteEmbeddedCatalog(uint zoneId, int expectedPoints)
@@ -265,7 +265,7 @@ public class ZoneSpawnersJsonTests
         using var shard = new FakeShard();
         shard.Spawners = new AmbientSpawnerService(shard, shard.EventBus);
         shard.EntityMan.Tick(0.016, shard.CurrentTimeLong, CancellationToken.None);
-        Assert.Equal(120, shard.Spawners.SpawnPoints.Count);
+        Assert.Equal(293, shard.Spawners.SpawnPoints.Count);
 
         shard.ZoneId = 1030;
         shard.EntityMan.ActivateZoneEntities(1030);
@@ -275,7 +275,7 @@ public class ZoneSpawnersJsonTests
         shard.ZoneId = 448;
         shard.EntityMan.ActivateZoneEntities(448);
         shard.EntityMan.Tick(0.016, shard.CurrentTimeLong + 2, CancellationToken.None);
-        Assert.Equal(120, shard.Spawners.SpawnPoints.Count);
+        Assert.Equal(293, shard.Spawners.SpawnPoints.Count);
     }
 
     [Fact]
@@ -398,7 +398,9 @@ public class ZoneSpawnersJsonTests
         var spawners = JsonSerializer.Deserialize<AmbientSpawnPoint[]>(File.ReadAllText(spawnerPath), _jsonOptions);
         Assert.NotNull(spawners);
 
-        foreach (var s in spawners)
+        // Round 24 (BUG-0126): "Retail ..." camps are positions the retail server itself streamed (2016-11-15 capture);
+        // outpost.json radii are territory radii (300-550 m) and retail camps sit inside them, so they are exempt.
+        foreach (var s in spawners.Where(s => !s.CampName.StartsWith("Retail ", StringComparison.Ordinal)))
         {
             foreach (var op in zoneOutposts)
             {

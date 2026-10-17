@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using GameServer.Entities.Character;
@@ -30,6 +30,7 @@ public partial class MissionService
 
     public void OnPlayerReady(INetworkPlayer player)
     {
+        ArmSpawnSettle(player);
         if (player == null || player.Status != IPlayer.PlayerStatus.Playing || player.NetClientStatus != ClientStatus.Connected ||
             !OwnsCheckpointPlayer(player) || player.CurrentZone?.ID != _shard.ZoneId)
         {
