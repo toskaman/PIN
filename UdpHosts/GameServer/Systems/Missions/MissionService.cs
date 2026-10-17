@@ -315,6 +315,13 @@ public partial class MissionService : IMissionService
                 firstActiveObj.ObjectiveIdx, firstActiveObj.Title, firstActiveObj.Description, missionId);
             AdvanceObjective(player, missionId, firstActiveObj.ObjectiveIdx);
         }
+        else if (checkpointRestored && firstActiveObj != null && firstActiveObj.WaypointId == 0 &&
+                 IsInternalScriptObjective(firstActiveObj, player) && state.Status == 2 && state.CurrentStageOrder > 0)
+        {
+            // A checkpoint saved on a target-less closing row (849 "Enjoy Your New Ride!") would otherwise leave
+            // the mission stuck after reconnect: nothing else ever completes such a row.
+            AdvanceObjective(player, missionId, firstActiveObj.ObjectiveIdx);
+        }
 
 
         PersistMissionCheckpoints(player);
@@ -538,14 +545,13 @@ public partial class MissionService : IMissionService
 
         Logger.Information("Player 0x{PlayerId:X16} completed Mission {MissionId} (+{Xp} XP)", player.PlayerId, missionId, missionXp);
 
-        var missionTitle = $"Mission {missionId}";
-        var firstObj = state.Objectives.Values.FirstOrDefault();
-        if (firstObj != null && !string.IsNullOrWhiteSpace(firstObj.Title))
+        // NPE 851 "Take the Dropship to Copacabana": the row's waypoint (805) is the dropship on top of Mushroom Rock;
+        // taking it flies the player to Copacabana. The flight cinematic is not reconstructed: the player is
+        // moved to the Copacabana landing (default spawn) when the row completes.
+        if (missionId == 851 && player.CharacterEntity != null && _shard?.Movement != null && _shard.ZoneId == 448)
         {
-            missionTitle = firstObj.Title;
+            _shard.Movement.TeleportCharacter(player, player.CharacterEntity, new Vector3(-380.0f, -428.0f, 428.5f));
         }
-
-        player.SendChat($"[A.E.R.O.] Directive Completed: {missionTitle}! (+{missionXp} XP)", ChatChannel.SinMessenger);
 
         // Special handling for Mission 636 & 469: Copacabana SIN Uplink Repaired / Fog of War
         if (missionId == 636 || missionId == 469)
@@ -1917,6 +1923,13 @@ public partial class MissionService : IMissionService
         var t = (title ?? string.Empty).ToLowerInvariant();
         var d = (description ?? string.Empty).ToLowerInvariant();
 
+        // 849 "Reputation Reward unlocked: LGV" (wp 778, "Claim your LGV from Supply Officer Cross"): the officer has
+        // no surviving placement, so the claim is made at his waypoint; "unlocked" here is not an unlock action.
+        if (t.StartsWith("reputation reward unlocked"))
+        {
+            return false;
+        }
+
         // Action verbs disqualify proximity completion
         return t.Contains("unlock") || d.Contains("unlock") ||
                t.Contains("equip") || d.Contains("equip") ||
@@ -1961,6 +1974,12 @@ public partial class MissionService : IMissionService
         }
 
         if (string.IsNullOrWhiteSpace(t) && string.IsNullOrWhiteSpace(d) && obj.WaypointId == 0 && obj.HasUiPopup == 0)
+        {
+            return true;
+        }
+
+        // Closing flavour rows without a target (849 "Enjoy Your New Ride!" / "Congratulations!").
+        if (obj.WaypointId == 0 && (d.StartsWith("congratulations") || t.StartsWith("enjoy your")))
         {
             return true;
         }

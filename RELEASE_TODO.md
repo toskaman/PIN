@@ -13,6 +13,7 @@ Ce point prévaut sur les bilans antérieurs pour les sujets cités. Détails/pr
 - [x] **Tirs / compétence / rechargement** par entrées physiques : traités serveur, 0 ERR/FTL.
 - [x] **Mission 472** débloquée et complète (Strifebringers, étape sans waypoint, cascade du terminal SIN corrigée) — BUG-0102.
 - [x] **Missions 473/474** : défense au site du thumper avec vagues (BUG-0103), source mêlée dirigée (BUG-0104) ; chaîne NPE 470→474 jouable de bout en bout.
+- [x] **Chaîne NPE 23 entière** jouable : 508 (Executioner, contrôles de porte), 633 (défense sur site), 851 (dropship → Copacabana), 849 (LGV) — BUG-0105/0106.
 - [x] **Spawn tables** : `ActivateSpawnTable`/`UpdateSpawnTable` câblées ; 8 invocations reconstruites d'après le nom/description SDB, 46 tables sans données restent no-op journalisé.
 - [ ] Restent ouverts (inchangés) : erreurs Broadphase client en transition 803/1114, collisions serveur hors hubs (`LoadMapsCollision=false`), `exhaustive.all_items_used` à reprendre (reporté par le propriétaire), `Firefall:OperatorContact` (donnée propriétaire), outillage MCP.
 

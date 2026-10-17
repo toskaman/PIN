@@ -41,6 +41,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | Suite .NET complète après Round 23 | **1542 PASS / 0 FAIL / 0 SKIP** (5 min 34 s) | 17/10 04:44 |
 | **Missions 469 / 633** | 469 : tour SIN → interface → complétée ; 633 : LGV 716 → défense 718 (vagues au niveau du joueur, survécu) → 691 → complétée (+500 XP) | 17/10 05:00, Round 23 |
 | **Mission 508 « Investigate Chosen Presence »** | 17 waypoints → Executioner (2332) apparu/tué → contrôles de porte (seul le terminal 3492 valide) → complétée (BUG-0105) | 17/10 05:05, Round 23 |
+| **Chaîne NPE 23 complète** (469, 475, 470, 471, 472, 633, 508, 851, 636, 849) | chaque mission jouée/validée en jeu Round 23 ; 851 ramène à Copacabana, 849 donne le Cobra XLR, enchaîne sur 815 (BUG-0106) | 17/10 05:18, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
