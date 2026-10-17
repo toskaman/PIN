@@ -240,6 +240,17 @@ public class EndInteractionCommand : ICommand
                     StartGliderRingCourse(shard, netPlayerGlider, deployable.Position);
                 }
             }
+            else if (deployable.Type == 2102)
+            {
+                // Chosen Strifebringer (dbcharacter::Deployable 2102, interact-completed ability 38635
+                // "Strifebringer Disabled"): mission 472 "Plant Explosives on Chosen Strifebringers (n/3)".
+                // Each strifebringer counts once per player.
+                if (character.Player is INetworkPlayer netPlayerStrife
+                    && StrifebringersPlanted.GetOrAdd(netPlayerStrife.PlayerId, _ => new System.Collections.Concurrent.ConcurrentDictionary<ulong, byte>()).TryAdd(deployable.EntityId, 0))
+                {
+                    shard.Missions?.HandleClientUIEvent(netPlayerStrife, "strifebringer_explosive");
+                }
+            }
             else if (deployable.Type == 156 || deployable.Type == 157)
             {
                 character.SetAuthorizedTerminal(new AuthorizedTerminalData
@@ -410,4 +421,6 @@ public class EndInteractionCommand : ICommand
         var rec = global::GameServer.StaticDB.SDBInterface.GetDeployable(type);
         return rec != null && (rec.InteractString == 499133 || rec.InteractCompletedAbilityid == 39455);
     }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<ulong, System.Collections.Concurrent.ConcurrentDictionary<ulong, byte>> StrifebringersPlanted = new();
 }

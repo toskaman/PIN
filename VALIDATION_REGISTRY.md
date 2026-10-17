@@ -34,6 +34,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **Mission 471 complète** | pad → « Use the Glider Pad » ; course 6 anneaux démarrée par le lancement ; 6/6 anneaux → 471 complétée (+1250 XP, 125 Crystite) | 16/10 22:41, Round 23 (anneaux traversés par téléportation fixture ; positions d'anneaux approximées, voir BUG-0071) |
 | **Tir / compétence / rechargement par entrées physiques** (souris gauche, touche 1, R via SendInput) | `SelectWeapon` → `FireBurst` → 13× `FireWeaponProjectile` → `FireEnd` ; `ActivateAbility` slot 0 (35366) ; `ReloadWeapon` puis `FireCancel` pendant le rechargement — tous traités côté serveur, 0 ERR/FTL | 16/10 22:49, Round 23 |
 | **Spawn tables (invocations)** | Hisser Queen 1029 + ability 34415 → 3 Hisser Broodling créés (1 → 4 PNJ) ; 8 invocations reconstruites (voir APPROXIMATION_REGISTER), autres tables no-op journalisé | 16/10 22:52, Round 23 (serveur) |
+| **Mission 472 « Retake the SIN Server Core » de bout en bout** | 3 Strifebringers (2102) → 3/3, base 709, 710, terminal SIN 3200 (1 seule étape), sorties 711/613/712/499 une par une, Corporal Platt → mission complétée (BUG-0102) | 17/10 04:05, Round 23 (fixtures téléport/interaction serveur) |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

@@ -51,6 +51,13 @@ public partial class MissionService
         },
 
         // M09 Taken: the SDB rows carry no waypoint at all.
+        // NPE 472 "Retake the SIN Server Core": "Investigate Root of Chosen Disturbance" has no waypoint in the
+        // SDB; it completes on reaching the Mountain Base entrance (the next row's waypoint 709).
+        [472] = new()
+        {
+            [1] = new(DirectedStepKind.Reach, 709, [], 0),
+        },
+
         [836] = new()
         {
             [2] = new(DirectedStepKind.Timed, 0, [], 0, 5),
@@ -169,9 +176,22 @@ public partial class MissionService
     internal void CheckDirectedReach(INetworkPlayer player, Vector3 position, PlayerMissionState state)
     {
         var step = GetDirectedStep(state.MissionId, state.CurrentStageOrder);
-        if (step is not { Kind: DirectedStepKind.Reach } || !MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId) || _shard.ZoneId != zoneId)
+        if (step is not { Kind: DirectedStepKind.Reach })
         {
             return;
+        }
+
+        // Instanced story content must be in its own zone; open-world steps (e.g. NPE 472) use the current zone.
+        if (MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId))
+        {
+            if (_shard.ZoneId != zoneId)
+            {
+                return;
+            }
+        }
+        else
+        {
+            zoneId = _shard.ZoneId;
         }
 
         var anchor = ResolveAnchor(step, zoneId, player);

@@ -3,6 +3,18 @@
 > **Avant de tester : consulter `VALIDATION_REGISTRY.md`** (tout ce qui est déjà validé, avec preuves — ne pas retester sans modification du code concerné).
 
 
+## Bilan du 16 octobre — Round 23 (portes, planeur, mission 471, tirs physiques, spawn tables)
+
+Ce point prévaut sur les bilans antérieurs pour les sujets cités. Détails/preuves : `VALIDATION_REGISTRY.md` (lignes Round 23), `research/BUG_DATABASE.md` BUG-0101, `research/APPROXIMATION_REGISTER.md`.
+
+- [x] **Portes** (P0 « portes/monde », lignes « Portes : essais E natifs… », « P0 portes réintégrées ») : mécanisme retail reconstruit depuis la capture 2016 (effet local 11488 sur la porte pour le seul joueur, verrou 3 s, ForcedMovement de l'autre côté). Validé à la **touche E physique** sur la porte intérieure de Verides, permissions rétablies. Le mur de l'encadrement existe aussi en retail : le passage scripté EST le comportement original.
+- [x] **Plateformes planeur** : chaîne retail (proximité client 793655 → ability 37482 → 3418/3417) au lieu de l'auto-lancement serveur ; ForcedMovement Type 5 comme le retail ; `TargetByNPC` garde les joueurs pour les chaînes de dispositifs.
+- [x] **Mission 471** complète en jeu (+1250 XP / 125 Crystite). Positions des 6 anneaux toujours approximées (donnée serveur absente).
+- [x] **Tirs / compétence / rechargement** par entrées physiques : traités serveur, 0 ERR/FTL.
+- [x] **Mission 472** débloquée et complète (Strifebringers, étape sans waypoint, cascade du terminal SIN corrigée) — BUG-0102.
+- [x] **Spawn tables** : `ActivateSpawnTable`/`UpdateSpawnTable` câblées ; 8 invocations reconstruites d'après le nom/description SDB, 46 tables sans données restent no-op journalisé.
+- [ ] Restent ouverts (inchangés) : erreurs Broadphase client en transition 803/1114, collisions serveur hors hubs (`LoadMapsCollision=false`), `exhaustive.all_items_used` à reprendre (reporté par le propriétaire), `Firefall:OperatorContact` (donnée propriétaire), outillage MCP.
+
 ## Bilan du 13 octobre, 23h46 — identités de châssis et oracle MCP
 
 Ce point prévaut sur les suivis antérieurs. **Release NON CERTIFIÉE.** Interruption de disponibilité18h24→23h38, aucune activité continue revendiquée ; reprise sans jeu/serveur résiduel.

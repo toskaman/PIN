@@ -1285,6 +1285,22 @@ public partial class MissionService : IMissionService
                 }
 
                 var key = (player.PlayerId, mission.MissionId, obj.ObjectiveIdx);
+
+                // NPE 473 "Defend the Accord Thumpers": the defence happens at the ARES thumping site north of
+                // Copacabana (waypoint 691, the mission's own glide target). Time only counts while the player is
+                // there; leaving resets it, and Aranha waves attack the site every 45 s.
+                if (mission.MissionId == 473 && player.CharacterEntity != null)
+                {
+                    var site = SDBInterface.GetMissionWaypointPosition(691, _shard.ZoneId);
+                    if (site == Vector3.Zero || Vector3.Distance(player.CharacterEntity.Position, site) > 80f)
+                    {
+                        _defendTimers.TryRemove(key, out _);
+                        continue;
+                    }
+
+                    SpawnThumperSiteWave(player, key, site, now);
+                }
+
                 var startedAt = _defendTimers.GetOrAdd(key, now);
                 var duration = GetDefendDurationMs(obj.Title, obj.Description);
 
@@ -1303,6 +1319,27 @@ public partial class MissionService : IMissionService
                 CompleteObjective(player, mission.MissionId, obj.ObjectiveIdx);
             }
         }
+    }
+
+    private readonly ConcurrentDictionary<(ulong, uint, uint), ulong> _thumperSiteWaves = new();
+
+    private void SpawnThumperSiteWave(INetworkPlayer player, (ulong, uint, uint) key, Vector3 site, ulong now)
+    {
+        if (_thumperSiteWaves.TryGetValue(key, out var last) && now - last < 45_000)
+        {
+            return;
+        }
+
+        _thumperSiteWaves[key] = now;
+        uint[] wave = [245, 384, 245];
+        for (int i = 0; i < wave.Length; i++)
+        {
+            var angle = (2 * Math.PI * i) / wave.Length;
+            var pos = new Vector3(site.X + (float)(Math.Cos(angle) * 25), site.Y + (float)(Math.Sin(angle) * 25), site.Z + 1f);
+            _shard.EntityMan?.SpawnCharacter(wave[i], pos);
+        }
+
+        Logger.Information("Mission 473: Aranha wave at the ARES thumping site for player 0x{PlayerId:X16}", player.PlayerId);
     }
 
     public void CheckWaypointProximity(INetworkPlayer player, System.Numerics.Vector3 playerPosition)
@@ -2068,8 +2105,23 @@ public partial class MissionService : IMissionService
                         continue;
                     }
 
+                    // Location rows ("Enter/Exit/Reach ..." with a waypoint) are owned by proximity: a terminal
+                    // interaction must not complete them (mission 472: one SIN Server Core interaction used to
+                    // cascade through "Enter the SIN Server Core", "Exit the SIN Server Room/Control Room/Core").
+                    if (obj.WaypointId != 0 &&
+                        (objTitle.StartsWith("enter ") || objTitle.StartsWith("exit ") || objTitle.StartsWith("reach ") ||
+                         objTitle.StartsWith("go to ") || objTitle.StartsWith("travel ")))
+                    {
+                        continue;
+                    }
+
                     bool matches = false;
-                    if (lower.Contains("jumpjet") && (objTitle.Contains("jumpjet") || objDesc.Contains("jumpjet") || objTitle.Contains("jump") || objDesc.Contains("jump")))
+                    if (lower == "strifebringer_explosive")
+                    {
+                        // Only the strifebringer objective (mission 472) counts planted explosives.
+                        matches = objTitle.Contains("strifebringer") || objDesc.Contains("strifebringer");
+                    }
+                    else if (lower.Contains("jumpjet") && (objTitle.Contains("jumpjet") || objDesc.Contains("jumpjet") || objTitle.Contains("jump") || objDesc.Contains("jump")))
                     {
                         matches = true;
                     }
