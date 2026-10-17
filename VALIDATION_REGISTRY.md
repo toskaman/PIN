@@ -46,6 +46,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **867 / 866 / 869** (réparation, perks, salvage/augmentation) | événements serveur réels (RepairRequest, SlotModuleRequest, SalvageRequest, ExecuteTinkeringPlan) → missions complétées, chaîne jusqu’à 817 (BUG-0108). UI garage à confirmer manuellement | 17/10 06:20, Round 23 |
 | **817 Bathsheba** (zone 1104) et **495 Crash Down** (zone 1003, file 2101) | transport/file → contenu dirigé/boss → retour → missions terminées, chaîne vers 743 (BUG-0109) | 17/10 09:18, Round 23 |
 | **743 Razorwind** (zone 1102) | Cato → transport → contenu dirigé → wp727 → fin, +11000 XP, enchaîne 1025 (BUG-0110) | 17/10 09:32, Round 23 |
+| **1025 Red Bean Store** | ouverture boutique (pont) + achat glider pad 86514 (5 RB) → mission terminée, enchaîne 751 ; 866/867 via SetPerks/Repair (BUG-0111). UI boutique à confirmer manuellement | 17/10 10:02, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

@@ -73,10 +73,12 @@ public class StoreCatalogTests
     public void Store_Catalog_SellsOnlyRealProducts()
     {
         var products = (_storeController.GetProducts().Result as OkObjectResult)!.Value as List<StoreProduct>;
-        Assert.Equal(11, products!.Count);
+        // 10 frames, the inventory expansion, and the glider pad that mission 1025 "Purchase Glider Pads" requires.
+        Assert.Equal(12, products!.Count);
         foreach (var p in products)
         {
-            Assert.True(p.SdbType == "inventory_expansion" || Shared.Common.Economy.StoreCatalog.IsFrameForSale((uint)p.SdbId), p.Name);
+            Assert.True(p.SdbType == "inventory_expansion" || Shared.Common.Economy.StoreCatalog.IsFrameForSale((uint)p.SdbId) ||
+                        (p.SdbType == "item" && (uint)p.SdbId == Shared.Common.Economy.StoreCatalog.GliderPadItemId), p.Name);
         }
     }
 }

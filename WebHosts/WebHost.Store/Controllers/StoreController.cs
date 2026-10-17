@@ -84,6 +84,16 @@ public class StoreController : ControllerBase
             SdbType = "inventory_expansion",
             OverviewImage = $"http://{host}/icons/store/inventory_expansion.png",
         });
+        products.Add(new StoreProduct
+        {
+            Id = (int)StoreCatalog.GliderPadProductId,
+            Name = "Cherub Glider Pad",
+            Description = "A deployable glider pad: launch yourself into the air and glide.",
+            LowestPrice = (int)StoreCatalog.GliderPadPrice,
+            SdbId = (int)StoreCatalog.GliderPadItemId,
+            SdbType = "item",
+            OverviewImage = $"http://{host}/icons/store/inventory_expansion.png",
+        });
         return Ok(products);
     }
 
@@ -113,6 +123,19 @@ public class StoreController : ControllerBase
         }
 
         owned = owned.Distinct().ToList();
+
+        // Mission 1025 "Access the Red Bean Store": tell the game server the store was opened (ignored when offline).
+        try
+        {
+            if (TransactionBridgeClient.IsGameServerAlive())
+            {
+                TransactionBridgeClient.StoreOpened(id);
+            }
+        }
+        catch (Exception)
+        {
+        }
+
         int expansions = ReadUnlocks(ch, StoreCatalog.InventoryExpansionUnlockGroup).Count;
         return Ok(new
         {
@@ -147,6 +170,10 @@ public class StoreController : ControllerBase
         if (Frames.Any(f => f.ChassisId == productId))
         {
             reply = TransactionBridgeClient.PurchaseFrame(charId, productId, "redbeans");
+        }
+        else if (productId == StoreCatalog.GliderPadProductId)
+        {
+            reply = TransactionBridgeClient.TradePurchase(charId, StoreCatalog.GliderPadProductId, 0);
         }
         else if (productId == InventoryExpansionProductId)
         {
@@ -326,6 +353,11 @@ public class StoreController : ControllerBase
             id = (uint)InventoryExpansionProductId, name = "Inventory Expansion", archetype = "Inventory", description = "Adds 10 slots to your inventory. Expansions are bought in order.",
             price = StoreCatalog.InventoryExpansionPrices[0], image = "/icons/store/inventory_expansion.png", kind = "inventory_expansion",
         });
+        catalog.Add(new
+        {
+            id = StoreCatalog.GliderPadProductId, name = "Cherub Glider Pad", archetype = "Gear", description = "A deployable glider pad: launch yourself into the air and glide.",
+            price = StoreCatalog.GliderPadPrice, image = "/icons/store/inventory_expansion.png", kind = "glider_pad",
+        });
 
         var html = PageTemplate
             .Replace("__CATALOG__", JsonSerializer.Serialize(catalog))
@@ -484,7 +516,7 @@ function render() {
     var price = priceOf(p);
     html += '<div class="card' + (own ? ' owned' : '') + '" data-i="' + i + '">' +
       '<img src="' + p.image + '" alt="" />' +
-      '<div class="ft"><span class="' + p.archetype + '">' + (p.kind === 'battleframe' ? p.archetype : '+10 Slots') + '</span>' +
+      '<div class="ft"><span class="' + p.archetype + '">' + (p.kind === 'battleframe' ? p.archetype : (p.kind === 'glider_pad' ? 'Glider Pad' : '+10 Slots')) + '</span>' +
       (own ? '<span class="tag">Owned</span>' : (price ? '<span class="tag price"><i class="rb"></i>' + fmt(price) + '</span>' : '<span class="tag">Maxed</span>')) + '</div></div>';
   }
   el('main').innerHTML = html;
@@ -507,7 +539,7 @@ function showDetail(p) {
   el('d-img').src = p.image;
   el('d-name').innerHTML = p.name;
   el('d-type').className = 'ty ' + p.archetype;
-  el('d-type').innerHTML = p.kind === 'battleframe' ? p.archetype + ' Battleframe' : 'Inventory Expansion';
+  el('d-type').innerHTML = p.kind === 'battleframe' ? p.archetype + ' Battleframe' : (p.kind === 'glider_pad' ? 'Glider Pad' : 'Inventory Expansion');
   el('d-desc').innerHTML = p.description;
   el('msg').innerHTML = '';
   el('msg').className = '';
@@ -527,7 +559,7 @@ function buy() {
   el('msg').innerHTML = 'Processing...';
   xhr('POST', '/api/v1/characters/' + CHARACTER + '/store/buy', { product_id: p.id }, function (ok, data) {
     el('msg').className = ok ? 'ok' : 'err';
-    el('msg').innerHTML = ok ? 'Purchase complete. ' + p.name + (p.kind === 'battleframe' ? ' is now in your Battleframe Garage.' : ' applied.') : ((data && data.message) || 'Purchase failed.');
+    el('msg').innerHTML = ok ? 'Purchase complete. ' + p.name + (p.kind === 'battleframe' ? ' is now in your Battleframe Garage.' : (p.kind === 'glider_pad' ? ' is in your inventory.' : ' applied.')) : ((data && data.message) || 'Purchase failed.');
     var text = ok ? 'Purchase complete.' : ((data && data.message) || 'Purchase failed.') + (data && data.code ? ' <span style="color:#6b7b84">(' + data.code + ')</span>' : '');
     refresh(function () { showDetail(p); el('msg').className = ok ? 'ok' : 'err'; el('msg').innerHTML = text; });
   });

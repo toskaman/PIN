@@ -2194,6 +2194,14 @@ public partial class MissionService : IMissionService
                     {
                         matches = true;
                     }
+                    else if (lower == "red_bean_store")
+                    {
+                        matches = objTitle.Contains("red bean store");
+                    }
+                    else if (lower == "purchase_glider_pad")
+                    {
+                        matches = objTitle.Contains("purchase glider pad");
+                    }
                     else if (lower == "salvage")
                     {
                         matches = objTitle.StartsWith("salvage");

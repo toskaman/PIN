@@ -63,6 +63,19 @@ public static class StoreCatalog
     public static StoreProduct PerkRespec()
         => new(PerkRespecProductId, "garage_slot_perk_respec", 1, 1, PerkRespecProductId, PerkRespecPrice, "redbeans");
 
+    /// <summary>
+    /// Mission 1025 "Purchase Glider Pads" proves the Red Bean Store sold glider pads. Item 86514 is the packaged
+    /// Cherub Glider Pad (ability 37123 "Open Cherub Glider Pad"). RECONSTRUCTION VALUE: retail price not recovered.
+    /// </summary>
+    public const uint GliderPadProductId = 2002;
+
+    public const uint GliderPadItemId = 86514;
+
+    public const uint GliderPadPrice = 5;
+
+    public static StoreProduct GliderPad()
+        => new(GliderPadProductId, "glider_pad", GliderPadItemId, 1, GliderPadProductId, GliderPadPrice, "redbeans");
+
     public static StoreProduct? ItemProduct(uint itemId)
         => CreditItemPrices.TryGetValue(itemId, out var price) ? new StoreProduct(itemId, "item", itemId, 1, itemId, price, "credit") : null;
 
@@ -71,6 +84,11 @@ public static class StoreCatalog
         if (productId == PerkRespecProductId)
         {
             return PerkRespec();
+        }
+
+        if (productId == GliderPadProductId)
+        {
+            return GliderPad();
         }
 
         var expansion = InventoryExpansions().FirstOrDefault(p => p.Id == productId);

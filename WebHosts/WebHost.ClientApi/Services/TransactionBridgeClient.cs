@@ -34,6 +34,10 @@ public static class TransactionBridgeClient
     public static TransactionBridgeReply PurchaseFrame(ulong characterId, uint chassisId, string currencyType)
         => Send(new TransactionBridgeCall { Action = "purchase_frame", CharacterId = characterId, FrameId = chassisId, Currency = currencyType });
 
+    /// <summary>Mission 1025 "Access the Red Bean Store": the store page was opened by this character.</summary>
+    public static TransactionBridgeReply StoreOpened(ulong characterId)
+        => Send(new TransactionBridgeCall { Action = "store_opened", CharacterId = characterId });
+
     public static TransactionBridgeReply TradePurchase(ulong characterId, uint productId, uint priceId)
         => Send(new TransactionBridgeCall { Action = "trade_purchase", CharacterId = characterId, ProductId = productId, PriceId = priceId });
 

@@ -128,6 +128,7 @@ public static class TransactionBridge
                 "currency" => TransactionService.AdjustCurrency(player, request.Currency ?? string.Empty, request.Amount),
                 "purchase_frame" => TransactionService.PurchaseFrame(player, request.FrameId, request.Currency ?? string.Empty),
                 "trade_purchase" => TransactionService.TradePurchase(player, request.ProductId, request.PriceId),
+                "store_opened" => TransactionService.StoreOpened(player),
                 "grant_item" => TransactionService.GrantItem(player, request.FromSdbId, request.Amount, request.ItemIds is { Length: > 0 } ids ? ids[0] : 0),
                 "consume_item" => TransactionService.ConsumeItem(player, request.FromSdbId, request.Amount),
                 "currency_convert" => TransactionService.ConvertCrystite(player, request.FromSdbId, request.ToSdbId, request.Amount, DateTime.UtcNow),

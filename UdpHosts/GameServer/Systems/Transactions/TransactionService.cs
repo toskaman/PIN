@@ -251,6 +251,11 @@ public static class TransactionService
             case "item":
                 player.Inventory.CreateItem(product.RemoteId);
                 break;
+            case "glider_pad":
+                // 1025 "Purchase Glider Pads" (Red Bean Store tutorial).
+                player.Inventory.CreateItem(product.RemoteId);
+                NotifyMissions(player, "purchase_glider_pad");
+                break;
         }
 
         return TransactionResult.Ok($"Purchased {product.Kind} {product.RemoteId} for {product.Amount} {product.Currency}.");
@@ -362,7 +367,33 @@ public static class TransactionService
         }
 
         player.Inventory.SendFullInventory();
+
+        // 866 "Gearing Up: Equipping Perks": the client slots/unslots perks locally and only the lock-in reaches the
+        // server, so a lock-in proves the whole tutorial sequence (garage, perks tab, slot, unslot, slot, lock).
+        NotifyMissions(player, "terminal_garage", "terminal_garage", "perk_slot", "perk_unslot", "perk_slot", "perk_lock");
         return result;
+    }
+
+    /// <summary>Mission 1025 "Access the Red Bean Store" (the web store reports the page was opened).</summary>
+    public static TransactionResult StoreOpened(INetworkPlayer player)
+    {
+        NotifyMissions(player, "red_bean_store");
+        return TransactionResult.Ok();
+    }
+
+    /// <summary>Raises mission UI events, one advance per event (BUG-0108).</summary>
+    private static void NotifyMissions(INetworkPlayer player, params string[] events)
+    {
+        var missions = player?.AssignedShard?.Missions;
+        if (missions == null)
+        {
+            return;
+        }
+
+        foreach (var e in events)
+        {
+            missions.HandleClientUIEvent(player, e);
+        }
     }
 
     public static TransactionResult UnlockSlot(INetworkPlayer player, uint frameId, uint slotId)
@@ -420,6 +451,8 @@ public static class TransactionService
             player.Inventory.SetItemDurability(guid, RepairRules.MaxDurability);
         }
 
+        // 867 "Gearing Up: Repairing Gear" (garage → repair interface → repair), from the web garage or RepairRequest.
+        NotifyMissions(player, "terminal_garage", "repair_interface", "repair");
         return TransactionResult.Ok($"Repaired {toRepair.Count} item(s) for {total} Crystite.");
     }
 }
