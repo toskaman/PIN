@@ -58,6 +58,7 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **506 Icebreaker** (revalidé) et **862 Agrievan** (zone 803) | 506 → +20000 XP ; 862 niveau 28 → Finch → transport → contenu dirigé → Agrievan → terminée (BUG-0120) | 17/10 11:16, Round 23 |
 | **491 Unearthed** (zone 864, file 2102) | niveau 30 → LeRoy → instance → Colossus → terminée (BUG-0121) | 17/10 11:27, Round 23 |
 | **863** (zone 1151) et **entrée directe Sertão** | 863 Bruce (FOB Sagan) → transport → double boss → +33000 XP, enchaîne 502 ; entrée sans avant-poste → avant-poste d’arrivée, plus de renvoi vers New Eden (BUG-0122) | 17/10 11:31, Round 23 |
+| **502** (revalidé) et **1010** (zone 1171) | 502 → retour Sertão sans renvoi, +22000 XP ; 1010 niveau 38 → Dunai → transport → 2 lignes d’entrée → Gatekeeper → terminée (BUG-0123) | 17/10 11:44, Round 23 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)

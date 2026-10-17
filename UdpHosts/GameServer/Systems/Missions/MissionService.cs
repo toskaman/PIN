@@ -1788,7 +1788,7 @@ public partial class MissionService : IMissionService
 
         // Only the exact return-only compatibility rows may fast-forward. All other
         // entries authorize the currently active transport snapshot, never level/NPC gates.
-        int iterations = missionId is 506 or 502 ? 3 : missionId == 747 ? 2 : 1; // 747: "Enter Black Hills Hideout" then "Entering Hideout..."
+        int iterations = missionId is 506 or 502 ? 3 : missionId is 747 or 1010 ? 2 : 1; // two consecutive entry rows (747 hideout, 1010 dropship + deploy)
         for (int i = 0; i < iterations && mission.Status == 2; i++)
         {
             var snapshot = mission.Objectives.Values.Where(row => row.Status == 1 && row.Order == mission.CurrentStageOrder).ToList();
