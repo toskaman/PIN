@@ -1075,6 +1075,14 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
         PrepareZoneChannels();
 
+        // BUG-0122: a direct open-world entry without an outpost (instance return, leave-instance, admin) used the
+        // zone's default POI, which in Sertao (1030) lies inside the return gateway: the player bounced back to
+        // New Eden on the first movement. Arrive at the zone's arrival hub, as gateway transitions do.
+        if (outpostId == 0 && z.IsOpenWorld && z.DefaultOutpostId != 0)
+        {
+            outpostId = z.DefaultOutpostId;
+        }
+
         SpawnPoint spawnPoint;
         var localChar = LocalCharacterPersistence.LoadCharacter(CharacterId);
         if (localChar != null && (localChar.LastZoneId == z.ID || localChar.LastZoneId == 0) && (localChar.LastPosX != 0 || localChar.LastPosY != 0 || localChar.LastPosZ != 0))
