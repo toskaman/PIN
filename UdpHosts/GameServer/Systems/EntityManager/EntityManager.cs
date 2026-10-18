@@ -2853,6 +2853,34 @@ public class EntityManager
 
     public void OnPlayerLeft(INetworkPlayer player)
     {
+        // Round 24c (BUG-0132): on a zone transfer the client stays connected and keeps every entity of the
+        // old zone it was never told to drop; their bodies then sit outside the new zone's broadphase
+        // ("Rigid Body(n) is outside Broadphase, and will not be added to the new world", hundreds per
+        // transition). Scope them out properly while the client can still receive GSS messages.
+        if (player.CanReceiveGSS)
+        {
+            foreach (var (entityId, scoped) in _scopedPlayersByEntity.ToArray())
+            {
+                bool had;
+                lock (scoped)
+                {
+                    had = scoped.Contains(player);
+                }
+
+                if (had && entityId != (player.CharacterEntity?.EntityId ?? 0) && _shard.Entities.TryGetValue(entityId, out var entity))
+                {
+                    try
+                    {
+                        ScopeOut(player, entity);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.Warning(ex, "Scope-out of {EntityId} on player leave failed", entityId);
+                    }
+                }
+            }
+        }
+
         foreach (var scopedPlayers in _scopedPlayersByEntity.Values)
         {
             lock (scopedPlayers)

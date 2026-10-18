@@ -21,7 +21,7 @@ if(__BOSS__ && boss!=null && p.CharacterEntity!=null && p.CharacterEntity.Alive 
 var rows=m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder).ToList();
 var wp=rows.Where(o=>o.WaypointId>0).Select(o=>GameServer.StaticDB.SDBInterface.GetMissionWaypointPosition(o.WaypointId,S.ZoneId)).FirstOrDefault();
 var gz=S.Physics?.GetGroundHeight(wp,0,3f,30f)??wp.Z; var bgz=boss!=null?(S.Physics?.GetGroundHeight(boss.Position,0,3f,30f)??boss.Position.Z):0f;
-return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,title=string.Join(" / ",rows.Select(o=>o.Title)),desc=string.Join(" / ",rows.Select(o=>o.Description)),hasWp=rows.Any(o=>o.WaypointId>0),x=wp.X,y=wp.Y,z=wp.Z,killed,bx=boss?.Position.X??0,by=boss?.Position.Y??0,bz=boss?.Position.Z??0,hasBoss=boss!=null,alive=p.CharacterEntity?.Alive??false,done=p.CharacterEntity?.CompletedMissions.Contains(mid)??false});
+return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,title=string.Join(" / ",rows.Select(o=>o.Title)),desc=string.Join(" / ",rows.Select(o=>o.Description)),hasWp=rows.Any(o=>o.WaypointId>0),x=wp.X,y=wp.Y,z=wp.Z,killed,bx=boss?.Position.X??0,by=boss?.Position.Y??0,bz=boss?.Position.Z??0,hasBoss=boss!=null,px=p.CharacterEntity?.Position.X??0,py=p.CharacterEntity?.Position.Y??0,pz=p.CharacterEntity?.Position.Z??0,alive=p.CharacterEntity?.Alive??false,done=p.CharacterEntity?.CompletedMissions.Contains(mid)??false});
 '''
 
 PRE = r'''
@@ -109,8 +109,20 @@ def walkthrough(td: Tandem) -> None:
                 last = key
             if s.get("hasWp") and same in (0, 2):
                 td.admin(f"tp {s['x']:.2f} {s['y']:.2f} {s.get('gz', s['z']) + 0.5:.2f}", check=False)
+            elif s.get("hasBoss") and same >= 18 and same % 3 == 0 and same not in (18, 30):
+                td.admin("healme", check=False)  # boss fight: keep the test character alive (balance is not under test)
             elif s.get("hasBoss") and same in (18, 30):
-                td.admin(f"tp {s['bx'] + 8:.2f} {s['by']:.2f} {s.get('bgz', s['bz']) + 0.5:.2f}", check=False)
+                # hop in <= 60 m steps: the client drops long teleports into chunks it has not streamed yet
+                sx, sy, sz = s.get("px", 0), s.get("py", 0), s.get("pz", 0)
+                tx, ty, tz = s["bx"] + 8, s["by"], s.get("bgz", s["bz"]) + 0.5
+                dist = ((tx - sx) ** 2 + (ty - sy) ** 2) ** 0.5
+                hops = max(1, int(dist // 60) + 1)
+                for i in range(1, hops + 1):
+                    f = i / hops
+                    td.admin(f"tp {sx + (tx - sx) * f:.2f} {sy + (ty - sy) * f:.2f} {max(sz, tz) + 1.0 if i < hops else tz:.2f}", check=False)
+                    td.sleep(3)
+                td.admin("healme", check=False)
+                _step(td, mid, zone, True, True)  # engage right away: the arena boss can kill the test character in seconds
             if same >= 120:
                 stuck.append(f"{key}: {s.get('title')} | {s.get('desc')}")
                 _eval(td, FORCE.replace("__MID__", str(mid)))
