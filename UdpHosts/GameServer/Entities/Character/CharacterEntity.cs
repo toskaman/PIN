@@ -86,6 +86,9 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
     }
 
     /// <summary>AUDIT: multiplier of a stat (base x all active modifiers), clamped to a sane non-negative value.</summary>
+    /// <summary>Round 24c (BUG-0134): extra scale on all damage this character deals (instance-boss tuning; 1 = unchanged).</summary>
+    public float OutgoingDamageScale { get; set; } = 1f;
+
     public float GetStatMultiplier(AptitudeStat stat)
     {
         float v = GetCurrentStatModifierValue(stat);

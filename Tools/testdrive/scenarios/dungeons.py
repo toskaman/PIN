@@ -114,12 +114,17 @@ def walkthrough(td: Tandem) -> None:
             elif s.get("hasBoss") and same in (18, 30):
                 # hop in <= 60 m steps: the client drops long teleports into chunks it has not streamed yet
                 sx, sy, sz = s.get("px", 0), s.get("py", 0), s.get("pz", 0)
-                tx, ty, tz = s["bx"] + 8, s["by"], s.get("bgz", s["bz"]) + 0.5
+                bx, by = s["bx"], s["by"]
+                full = ((bx - sx) ** 2 + (by - sy) ** 2) ** 0.5 or 1.0
+                # stop ~40 m short of the boss (kill range is 120 m): the arena floor under the boss itself
+                # rejects the teleport and the client snaps back to the spawn
+                k = max(0.0, (full - 40.0) / full)
+                tx, ty, tz = sx + (bx - sx) * k, sy + (by - sy) * k, sz
                 dist = ((tx - sx) ** 2 + (ty - sy) ** 2) ** 0.5
                 hops = max(1, int(dist // 60) + 1)
                 for i in range(1, hops + 1):
                     f = i / hops
-                    td.admin(f"tp {sx + (tx - sx) * f:.2f} {sy + (ty - sy) * f:.2f} {max(sz, tz) + 1.0 if i < hops else tz:.2f}", check=False)
+                    td.admin(f"tp {sx + (tx - sx) * f:.2f} {sy + (ty - sy) * f:.2f} {max(sz, tz) + 1.0:.2f}", check=False)
                     td.sleep(3)
                 td.admin("healme", check=False)
                 _step(td, mid, zone, True, True)  # engage right away: the arena boss can kill the test character in seconds

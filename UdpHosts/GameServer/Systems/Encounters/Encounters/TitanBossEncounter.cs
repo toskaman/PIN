@@ -74,6 +74,9 @@ public record TitanEncounterConfig
     public int MinionCount { get; init; } = 6;
     public string HazardName { get; init; } = "Toxic Melding Spores";
     public int HazardDamage { get; init; } = 75;
+
+    /// <summary>Round 24c (BUG-0134): scale on the boss's own damage (1 = SDB damage unchanged).</summary>
+    public float BossDamageScale { get; init; } = 1f;
     public ulong HazardIntervalMs { get; init; } = 2000;
     public uint RewardXp { get; init; } = 2000;
     public uint RewardCrystite { get; init; } = 1500;
@@ -466,6 +469,10 @@ public class TitanBossEncounter : BaseEncounter, IDisposable
             MinionCount = 7,
             HazardName = "Subterranean Tremor Pulses",
             HazardDamage = 80,
+            // APPROXIMATION (BUG-0134): SDB monster 22 fires "Terrorclaw Spittle" every 5 s, whose effect 6958 deals 35% of the
+            // victim's max health (+ dealer bonus): 3 hits killed a full-health frame long before a solo player could drain
+            // the 100k boss. No retail number for this fight is available; scaled to ~9% of max health per hit.
+            BossDamageScale = 0.25f,
             RewardXp = 5800,
             RewardCrystite = 2000,
             RewardAmp = 30,
@@ -578,6 +585,7 @@ public class TitanBossEncounter : BaseEncounter, IDisposable
         if (BossEntity != null)
         {
             BossEntity.SetMaxHealth(Config.MaxHealth, true);
+            BossEntity.OutgoingDamageScale = Config.BossDamageScale;
             _view.health_hudProp = BossEntity.AeroEntityId;
             Logger.Information("TitanBossEncounter: Spawned {BossName} (ID {EntityId}) with {Health} HP at {Pos}",
                 Config.BossName, BossEntity.EntityId, Config.MaxHealth, spawnPos);

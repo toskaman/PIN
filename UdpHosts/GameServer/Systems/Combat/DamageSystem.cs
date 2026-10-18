@@ -267,6 +267,7 @@ public class DamageSystem
         if (source is CharacterEntity s)
         {
             mult *= s.GetStatMultiplier(global::GameServer.Enums.AptitudeStat.DamageDealt);
+            mult *= s.OutgoingDamageScale;
         }
 
         if (Math.Abs(mult - 1f) < 0.0001f)
