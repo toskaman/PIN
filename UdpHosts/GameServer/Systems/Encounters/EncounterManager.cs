@@ -102,12 +102,12 @@ public class EncounterManager
         [1154] = [new Vector3(500f, -300f, 40f)],
         [1008] = [new Vector3(-279f, 548f, 217f), new Vector3(-264f, -1625f, 400f)],
         [803]  = [new Vector3(650f, 95f, 1008f)],
-        [864]  = [new Vector3(-308f, 349f, 1f)],
+        [864]  = [new Vector3(-312f, 324f, 0.5f)], // BUG-0131: was exactly on the zone spawn (floor 0.1 measured in game)
         [1151] = [new Vector3(30f, 0f, 78f)],
         [1007] = [new Vector3(341f, -1229f, 112f), new Vector3(175f, 870f, 80f)],
         [1171] = [new Vector3(335f, 290f, 296f), new Vector3(-70f, -294f, 96f)],
         [833]  = [new Vector3(452f, 344f, 261f)],
-        [1181] = [new Vector3(-325f, 54f, 13f)],
+        [1181] = [new Vector3(-325f, 74f, 13f)], // BUG-0131: was exactly on the zone spawn, minions spawned on top of the player
         [1089] = [new Vector3(-486f, -500f, 343f), new Vector3(-180f, -457f, 388f)],
         [1163] = [new Vector3(-131f, 70f, 400f), new Vector3(-226f, 64f, 422f)],
     };

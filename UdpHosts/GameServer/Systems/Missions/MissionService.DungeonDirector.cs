@@ -33,7 +33,7 @@ public partial class MissionService
     private static readonly uint[] RazorwindAssassins = [1477];
     private static readonly uint[] ChosenAssault = [1196, 543];
     private static readonly Vector3 BathshebaArena = new(-576f, -932f, 418f); // M02 boss arena (EncounterManager)
-    private static readonly Vector3 ThumpDumpLift = new(389f, -1336f, 508f); // M09 boss arena (EncounterManager)
+    private static readonly Vector3 ThumpDumpLift = new(-22.2f, 8.3f, 488.9f); // M09 boss arena (EncounterManager); BUG-0131: the old (389, -1336, 508) was off the map, so "Find the Lift" could never complete
 
     internal static readonly Dictionary<uint, Dictionary<uint, DirectedStep>> DirectedDungeons = new()
     {
@@ -178,6 +178,11 @@ public partial class MissionService
         }
 
         PlayStageDialogs(player, state.MissionId, state.CurrentStageOrder);
+        TryCreditEarlyInstanceVictory(player, state);
+        if (state.Status != 2)
+        {
+            return;
+        }
 
         if (MissionToZoneMap.TryGetValue(state.MissionId, out var zoneId))
         {

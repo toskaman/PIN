@@ -36,7 +36,7 @@ public static class DataUtils
             AddZone(zones, 865, "Abyss - Melding Tornado Pocket", 1461290368902u, new Vector3(0.0f, 0.0f, 0.0f));
             AddZone(zones, 868, "Cinerarium", 1461290369176u, new Vector3(54.54f, -129.94f, 356.0f));
             AddZone(zones, 1030, "Sertao", 1461290383710u, new Vector3(524.82f, -1110.16f, 773.0f), 55);
-            AddZone(zones, 1051, "Baneclaw Lair", 1461290384421u, new Vector3(-56.0f, -36.0f, 216.0f));
+            AddZone(zones, 1051, "Baneclaw Lair", 1461290384421u, new Vector3(-56.0f, -32.2f, 193.9f)); // BUG-0131: Z 216 was 22 m in the air (client floor 193.4, spawn audit)
             AddZone(zones, 1069, "OP01_Operation_Miru", 1461290388635u, new Vector3(-253.31f, -238.03f, 60.5f));
             AddZone(zones, 1089, "OP03_Operation_The_ARES_Team", 1461290393342u, new Vector3(819.31f, 148.59f, 75.7f));
             AddZone(zones, 1093, "OP02_Operation_High_Tide", 1461290397267u, new Vector3(-811.53f, -749.51f, 45.4f));

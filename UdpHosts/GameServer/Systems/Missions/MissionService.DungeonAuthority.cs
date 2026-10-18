@@ -179,6 +179,38 @@ public partial class MissionService
         };
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<(ulong PlayerId, uint MissionId), TitanBossEncounter> _earlyInstanceVictories = new();
+
+    /// <summary>Round 24b (BUG-0131): credits an instance boss beaten before its bound row became current.</summary>
+    internal void TryCreditEarlyInstanceVictory(INetworkPlayer player, PlayerMissionState mission)
+    {
+        if (player == null || mission == null || mission.Status != 2 ||
+            !_earlyInstanceVictories.TryGetValue((player.PlayerId, mission.MissionId), out var encounter))
+        {
+            return;
+        }
+
+        var authorized = mission.Objectives.Values
+            .Where(row => row.Status == 1 && row.Order == mission.CurrentStageOrder && IsBoundDungeonVictory(mission.MissionId, row, encounter))
+            .ToList();
+        if (authorized.Count == 0 || !_earlyInstanceVictories.TryRemove((player.PlayerId, mission.MissionId), out _))
+        {
+            return;
+        }
+
+        mission.InstanceEncounterWon = true;
+        mission.InstanceEncounterVictoryVersion = CurrentInstanceEncounterVictoryVersion;
+        foreach (var row in authorized)
+        {
+            if (!IsBoundDungeonReturn(mission.MissionId, row))
+            {
+                CompleteObjective(player, mission.MissionId, row.ObjectiveIdx);
+            }
+        }
+
+        PersistMissionCheckpoints(player);
+    }
+
     public void OnInstanceEncounterWon(INetworkPlayer player, TitanBossEncounter encounter)
     {
         if (player == null || encounter == null || !ReferenceEquals(encounter.Shard, _shard) ||
@@ -195,6 +227,17 @@ public partial class MissionService
         var authorized = snapshot.Where(row => IsBoundDungeonVictory(missionId, row, encounter)).ToList();
         if (authorized.Count == 0)
         {
+            // Round 24b (BUG-0131): the instance boss is alive from the moment the instance loads, so a
+            // player can beat it before the story reaches its bound row (836 stage 10 vs "Kill Executioner"
+            // at 11). Remember the verified victory and credit it when that row becomes current, instead of
+            // leaving the mission soft-locked behind a boss that no longer exists.
+            if (mission.Objectives.Values.Any(row => row.Order > mission.CurrentStageOrder && IsBoundDungeonVictory(missionId, row, encounter)))
+            {
+                _earlyInstanceVictories[(player.PlayerId, missionId)] = encounter;
+                Logger.Information("Encounter {EncounterId} beaten early for mission {MissionId} stage {Stage}; credit deferred to its bound row", encounter.EntityId, missionId, mission.CurrentStageOrder);
+                return;
+            }
+
             Logger.Warning("Encounter {EncounterId} victory has no bound objective for mission {MissionId} stage {Stage}; no progression credited", encounter.EntityId, missionId, mission.CurrentStageOrder);
             return;
         }

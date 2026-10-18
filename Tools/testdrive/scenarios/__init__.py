@@ -21,6 +21,8 @@ MODULES = (
     "robustness",
     "release",
     "exhaustive",
+    "dungeons",
+    "spawns",
 )
 
 DEFAULT_EXCLUDED_TAGS = ("destructive", "slow", "exhaustive")

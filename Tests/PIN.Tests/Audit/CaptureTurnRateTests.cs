@@ -46,10 +46,16 @@ public class CaptureTurnRateTests
         string last = string.Empty;
         int poses = 0;
         var prev = new Dictionary<string, string>();
+        var ownViews = new Dictionary<string, int>();
         foreach (var d in CaptureDecoder.Decode(path, GssVersion.V74, MatrixVersion.V32))
         {
             t0 = t0 == 0 ? d.Time : t0;
             double t = d.Time - t0;
+            if (d.FromServer && (d.EntityId & ~0xFFUL) == 0x7F3CB864AB349200UL && d.Channel is 2 or 3)
+            {
+                var k = $"{d.Name} mid{d.MessageId} tc{d.Typecode}";
+                ownViews[k] = ownViews.GetValueOrDefault(k) + 1;
+            }
             if (d.Message != null && d.Channel is 2 or 3 && (d.Name.EndsWith("ConfirmedPoseUpdate") || d.Name.EndsWith("MovementInput") || d.Name.Contains("ForcedMovement")) && (t < 17 || (t > 93.5 && t < 97)))
             {
                 CaptureDecoder.TryUnpack(d.Message, d.Raw.AsSpan(9));
@@ -156,6 +162,7 @@ public class CaptureTurnRateTests
             }
         }
 
+        foreach (var kv in ownViews.OrderByDescending(k => k.Value)) sb.AppendLine($"OWN {kv.Value} {kv.Key}");
         File.WriteAllText(Path.Combine(CaptureDecodeTests.CaptureDir, "turnrate.txt"), sb.ToString());
     }
 }
