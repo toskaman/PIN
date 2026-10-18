@@ -1296,6 +1296,21 @@ public class EntityManager
         }
     }
 
+    private readonly ConcurrentDictionary<(ulong EntityId, byte Typecode), uint> _lastOwnViewKeyframe = new();
+
+    /// <summary>BUG-0133: true when the owner's view must be keyframed again (first time, or our state changed since).</summary>
+    private bool ShouldResendOwnViewKeyframe(ulong entityId, byte typecode, uint ourChecksum)
+    {
+        var key = (entityId, typecode);
+        if (_lastOwnViewKeyframe.TryGetValue(key, out var last) && last == ourChecksum)
+        {
+            return false;
+        }
+
+        _lastOwnViewKeyframe[key] = ourChecksum;
+        return true;
+    }
+
     public void KeyframeRequest(INetworkClient client, IPlayer player, ulong entityId, byte typecode, uint clientChecksum)
     {
         WireIds.ResolveGssRoute(client.AssignedShard.Settings.GssProtocolVersion, typecode, out var ns, out var ordinal);
@@ -1442,6 +1457,15 @@ public class EntityManager
                             }
                             else
                             {
+                                if (isCharacterController && !ShouldResendOwnViewKeyframe(entity.EntityId, typecode, ourChecksum))
+                                {
+                                    // BUG-0133: the owner's client never reproduces our checksum for its own view, so it re-requested
+                                    // a keyframe every ~7 s forever (retail: 2 keyframes per session). Answer with its own checksum
+                                    // until our state actually changes.
+                                    client.NetChannels[ChannelType.ReliableGss].SendChecksum(entity.EntityId, typecode, clientChecksum);
+                                    break;
+                                }
+
                                 client.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(character.Character_EquipmentView, entity.EntityId);
                             }
                         }
@@ -1457,6 +1481,15 @@ public class EntityManager
                             }
                             else
                             {
+                                if (isCharacterController && !ShouldResendOwnViewKeyframe(entity.EntityId, typecode, ourChecksum))
+                                {
+                                    // BUG-0133: the owner's client never reproduces our checksum for its own view, so it re-requested
+                                    // a keyframe every ~7 s forever (retail: 2 keyframes per session). Answer with its own checksum
+                                    // until our state actually changes.
+                                    client.NetChannels[ChannelType.ReliableGss].SendChecksum(entity.EntityId, typecode, clientChecksum);
+                                    break;
+                                }
+
                                 client.NetChannels[ChannelType.ReliableGss].SendViewKeyframe(character.Character_CombatView, entity.EntityId);
                             }
                         }
