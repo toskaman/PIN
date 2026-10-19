@@ -23,6 +23,19 @@ public class ActivateSpawnTableCommand : Command, ICommand
         [347833] = (692, 3),   // 35288 "Melding Acolyte Summon 2"
         [347837] = (692, 3),   // 35289 "Melding Acolyte Summon 3"
         [483076] = (538, 3),   // 36081 Melding Wyrm "spawns 3 small melded wyrms" -> Melded Spawnling
+        // Round 24f (2026-10-19): abilities whose client name/description states the summon (counts estimated, see APPROXIMATION_REGISTER).
+        [520318] = (2342, 3),  // 35232/35302 "(Small) Aranhas Lair Popped Call" ("activate the spawner") -> Aranha
+        [215177] = (2485, 3),  // 35242 "Toxic Aranhas Lair Popped Call" -> Toxic Aranha
+        [338135] = (241, 3),   // 35239 "Mosquito Lair Popped Call" -> Culex
+        [194227] = (241, 3),   // 36655/34509 "Giant Culex Lair Effects + Spawns" -> Culex
+        [394157] = (2896, 2),  // 35657 "Chosen Tortured Soul Spawner Effect" -> Tortured Soul
+        [923506] = (584, 3),   // 38603 Devils Tusk Wyrm "spawns 3 small wyrms" -> Brinewyrm
+        [779442] = (1514, 3),  // 37747 "Reaper Scavenger Spawn" ("attracts reapers") -> Reaper Raider
+        [784657] = (2740, 3),  // 37748 "Reaper Hacker Spawn" ("attracts reapers") -> Reaper
+        [1315624] = (596, 3),  // 39352 "Nautilus Argonaut Spawns Ability" -> Argonaut
+        [1333298] = (2444, 3), // 40862 "Dr. Gracier Ice Aranhas Ability" -> Icy Aranha
+        [1489642] = (3175, 3), // 41473 "Ophanim Tsar Kamikaze Drones Ability" -> Ophanim Kamikaze Bot
+        [1617678] = (1032, 3), // 40821 "Anzu Multi-Decoy Ability" -> Decoy NPC
     };
 
     // Spawned adds never run a spawn table themselves, and a summoner spawns at most once every 20 s
