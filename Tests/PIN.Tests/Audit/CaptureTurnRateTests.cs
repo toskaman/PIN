@@ -55,6 +55,21 @@ public class CaptureTurnRateTests
             {
                 var k = $"{d.Name} mid{d.MessageId} tc{d.Typecode}";
                 ownViews[k] = ownViews.GetValueOrDefault(k) + 1;
+                if (d.MessageId == 3 && d.Name.Contains(".View."))
+                {
+                    var ov = CaptureDecoder.NewView(d.Typecode);
+                    if (ov != null && CaptureDecoder.TryUnpack(ov, d.Raw.AsSpan(9)))
+                    {
+                        var ob = new StringBuilder($"{t:F3} OWNVIEW {d.Name}\n");
+                        foreach (var pr in ov.GetType().GetProperties())
+                        {
+                            if (!pr.Name.EndsWith("Prop")) continue;
+                            try { ob.AppendLine($"  {pr.Name}={System.Text.Json.JsonSerializer.Serialize(pr.GetValue(ov), new System.Text.Json.JsonSerializerOptions { IncludeFields = true, MaxDepth = 12 })}"); } catch (Exception ex) { ob.AppendLine($"  {pr.Name}=<{ex.GetType().Name}>"); }
+                        }
+
+                        File.AppendAllText(Path.Combine(CaptureDecodeTests.CaptureDir, "own_views.txt"), ob.ToString());
+                    }
+                }
             }
             if (d.Message != null && d.Channel is 2 or 3 && (d.Name.EndsWith("ConfirmedPoseUpdate") || d.Name.EndsWith("MovementInput") || d.Name.Contains("ForcedMovement")) && (t < 17 || (t > 93.5 && t < 97)))
             {
