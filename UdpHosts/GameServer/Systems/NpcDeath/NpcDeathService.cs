@@ -25,6 +25,14 @@ public class NpcDeathService
         eventBus.Subscribe<CharacterDiedEvent>(OnCharacterDied);
     }
 
+    /// <summary>Monster type -> GibVisuals id observed on NPC deaths in the retail capture (2016-11-15).</summary>
+    private static readonly System.Collections.Generic.Dictionary<uint, uint> RetailNpcGibVisuals = new()
+    {
+        [2342] = 134, // Aranha
+        [2323] = 171, // Skiver
+        [1196] = 231, // Chosen Fiend
+    };
+
     private void OnCharacterDied(CharacterDiedEvent evt)
     {
         var character = evt.Target;
@@ -33,7 +41,10 @@ public class NpcDeathService
             return;
         }
 
-        if (character.TryGetGibVisualsId(out var gibVisualsId))
+        // BUG-0135: the chassis GibsetId is NOT a GibVisuals id (Aranha chassis 122767 -> 206 = "HP_B_Dropship02_Gib01..10",
+        // a crashing dropship spawned on every Aranha death). Only the gib visuals seen in the 2016 retail capture are sent;
+        // every other NPC dies with the default death animation (GibVisuals 0).
+        if (RetailNpcGibVisuals.TryGetValue(character.TypeId, out var gibVisualsId))
         {
             character.SetGibVisualsInfo(gibVisualsId, character.Shard.CurrentTime);
         }

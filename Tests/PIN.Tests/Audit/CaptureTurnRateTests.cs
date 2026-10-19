@@ -47,10 +47,36 @@ public class CaptureTurnRateTests
         int poses = 0;
         var prev = new Dictionary<string, string>();
         var ownViews = new Dictionary<string, int>();
+        var gibViews = new Dictionary<(ulong, byte), IAero>();
+        var gibSeen = new SortedSet<string>();
         foreach (var d in CaptureDecoder.Decode(path, GssVersion.V74, MatrixVersion.V32))
         {
             t0 = t0 == 0 ? d.Time : t0;
             double t = d.Time - t0;
+            if (d.FromServer && d.Name == "Character.View.ObserverView" && d.Channel is 2 or 3)
+            {
+                var gk = (d.EntityId, d.Typecode);
+                if (d.MessageId == 3)
+                {
+                    var gv = CaptureDecoder.NewView(d.Typecode);
+                    if (gv != null && CaptureDecoder.TryUnpack(gv, d.Raw.AsSpan(9))) gibViews[gk] = gv;
+                }
+                else if (d.MessageId == 1 && gibViews.TryGetValue(gk, out var gex))
+                {
+                    try { ((IAeroViewInterface)gex).UnpackChanges(d.Raw.AsSpan(9)); } catch { }
+                }
+
+                if (gibViews.TryGetValue(gk, out var gcur))
+                {
+                    var gp = gcur.GetType().GetProperty("GibVisualsIDProp")?.GetValue(gcur);
+                    var gid = gp?.GetType().GetField("Id")?.GetValue(gp)?.ToString();
+                    var st = gcur.GetType().GetProperty("StaticInfoProp")?.GetValue(gcur);
+                    var cti = st?.GetType().GetField("CharacterTypeId")?.GetValue(st)?.ToString();
+                    var nm = st?.GetType().GetField("DisplayName")?.GetValue(st)?.ToString();
+                    if (gid != null && gid != "0") gibSeen.Add($"{gid} type={cti} name={nm}");
+                }
+            }
+
             if (d.FromServer && (d.EntityId & ~0xFFUL) == 0x7F3CB864AB349200UL && d.Channel is 2 or 3)
             {
                 var k = $"{d.Name} mid{d.MessageId} tc{d.Typecode}";
@@ -178,6 +204,7 @@ public class CaptureTurnRateTests
         }
 
         foreach (var kv in ownViews.OrderByDescending(k => k.Value)) sb.AppendLine($"OWN {kv.Value} {kv.Key}");
+        File.WriteAllLines(Path.Combine(CaptureDecodeTests.CaptureDir, "gib_visuals.txt"), gibSeen);
         File.WriteAllText(Path.Combine(CaptureDecodeTests.CaptureDir, "turnrate.txt"), sb.ToString());
     }
 }
