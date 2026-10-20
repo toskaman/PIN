@@ -97,7 +97,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Station de réparation Copacabana : positions issues des captures 2016, interaction serveur présente.
 
 ## À FAIRE (non validé)
-- `exhaustive.all_items` relancé le 19/10 (`Tools/testdrive/runs/release_20261019_2240`) : **FAIL**, 21 700/60 125 objets, client sans réponse vers les ids 99904 et 100104 (timeout agent). À reprendre à partir de 100104 après diagnostic du blocage client (reporté à la demande du propriétaire).
+- **Round 25 (20/10)** : `exhaustive.all_items` **PASS 60 125/60 125** (runs `release_20261019_2240` + `r25_all_items_resume`, client relancé 6× automatiquement). Spawns : 21 entrées d'instance + 21 respawns OK, 173 waypoints audités (BUG-0137), 4 corrigés. Spawn tables 23/77 (205723 et 627073 vérifiés en jeu).
+- (historique) `exhaustive.all_items` relancé le 19/10 (`Tools/testdrive/runs/release_20261019_2240`) : **FAIL**, 21 700/60 125 objets, client sans réponse vers les ids 99904 et 100104 (timeout agent). À reprendre à partir de 100104 après diagnostic du blocage client (reporté à la demande du propriétaire).
 - Round 25 (20/10) : scripts/voix d'origine branchés pour les 12 instances restantes (BUG-0125). Validé en jeu : 836 complète (séquences lignes 2-13, voix Fuller/Aero, vagues Chosen, outro, +17 000 XP) et démarrage de la séquence 1045 (Dr Fong). Les 10 autres : tests unitaires seulement, à jouer ligne par ligne. 495 : textes d'instance absents des données client.
 - Collisions serveur hors hubs : `LoadMapsCollision` reste `false` par défaut (vérifié 20/10).
 - Tirs/skills : validés par entrées physiques (Round 23) ; plusieurs clients simultanés en entrées physiques non faisable sur un seul poste (un seul focus fenêtre).

@@ -1,0 +1,238 @@
+"""Round 25: executes the automatable case families of the dungeon action matrix
+(research/testing/DUNGEON_ACTION_COVERAGE_MATRIX_20261012.md) with the real client, mission by mission.
+
+Per objective row: NATURAL_SUCCESS (row closed by game logic, not by a forced completion), PHYSICAL_ROUTE (reached by
+walking/teleport hops; teleports are reported as ASSISTED), WRONG_ENTITY / WRONG_BOSS_EVENT (a decoy monster killed next
+to the player must not move the row), NO_SWEEP_NEXT (one action never skips a later non-internal row), HUD_PROTOCOL
+(the server sends the client a mission update for the new row). Per mission: RECONNECT (client restarted inside the
+instance keeps the row), FAILURE_RETRY (death + respawn keeps the row and the run still completes), DUPLICATE_EVENT /
+REWARD_BOUNDARY (completing again pays nothing). TWO_PLAYER_RACE, WRONG_INSTANCE, SERVER_RESTART and the multi-client /
+squad / lag mapping cases need more than this runner and are reported NOT_RUN.
+Results: <run>/scenarios/dungeon.matrix.cases.csv (one line per matrix case id).
+"""
+from __future__ import annotations
+
+import csv
+import json
+import time
+from pathlib import Path
+
+from ..scenario import scenario
+from ..session import Tandem
+from .dungeons import FORCE, MISSIONS, PRE, _eval, _step
+
+STATE = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
+var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__); if(m==null) return "{\"err\":\"nomission\"}";
+var rows=m.Objectives.Values.OrderBy(o=>o.Order).Select(o=>new{o.Order,o.ObjectiveIdx,o.Title,o.Description,o.WaypointId,st=(int)o.Status,
+  internalRow=GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p)}).ToList();
+return System.Text.Json.JsonSerializer.Serialize(new{zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,xp=p.CharacterEntity?.ProgressionXp??0,
+  alive=p.CharacterEntity?.Alive??false,rows});
+'''
+
+DECOY = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var c=p.CharacterEntity; if(c==null||!c.Alive) return "dead";
+var npc=S.EntityMan.SpawnCharacter(245u,c.Position+new System.Numerics.Vector3(6f,0f,1f),null,false,(byte)Math.Clamp(c.CurrentLevel,1u,50u));
+if(npc==null) return "nospawn";
+var dm=S.Damage.GetType().GetMethods().First(x=>x.Name=="ApplyDamage"&&x.GetParameters().Length==3);
+for(int i=0;i<40&&npc.Alive;i++) dm.Invoke(S.Damage,new object[]{npc,50000,c});
+return npc.Alive?"alive":"killed";
+'''
+
+AGAIN = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var before=p.CharacterEntity.ProgressionXp;
+S.Missions.CompleteMission(p,__MID__); return (p.CharacterEntity.ProgressionXp-before).ToString();
+'''
+
+ROW_FAMILIES = ("NATURAL_SUCCESS", "PHYSICAL_ROUTE", "WRONG_ENTITY", "WRONG_BOSS_EVENT", "NO_SWEEP_NEXT", "HUD_PROTOCOL")
+NOT_RUN_ROW = ("EARLY_ORDER", "WRONG_INSTANCE", "SERVER_RESTART", "TWO_PLAYER_RACE")
+
+
+def _state(td: Tandem, mid: int) -> dict:
+    out = _eval(td, STATE.replace("__MID__", str(mid)))
+    try:
+        return json.loads(out)
+    except Exception:
+        return {"err": out[:300]}
+
+
+def _case_id(mid: int, zone: int, order: int, ordinal: int, fam: str) -> str:
+    return f"DUN-M{mid}-Z{zone}-O{order}-R{ordinal}-{fam}"
+
+
+@scenario("dungeon.matrix", "Dungeon action matrix: automatable case families with the real client",
+          tags=("dungeon", "slow", "destructive"), timeout=6 * 3600)
+def matrix(td: Tandem) -> None:
+    only = td.param("missions")
+    matrix_csv = Path(td.param("matrix_csv", r"C:\Users\user\Desktop\PIN\research\testing\runs\dungeon-action-matrix-20261012\objective-test-cases.csv"))
+    ordinals: dict[tuple[int, int], int] = {}
+    with open(matrix_csv, encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            ordinals[(int(r["mission_id"]), int(r["order"]))] = int(r["row_ordinal"])
+    results: list[dict] = []
+    service = getattr(td.hub, "service_client", None)
+
+    def put(mid, zone, order, fam, status, detail=""):
+        ordinal = ordinals.get((mid, order), -1)
+        rec = {"case_id": _case_id(mid, zone, order, ordinal, fam), "mission": mid, "order": order,
+               "family": fam, "status": status, "detail": str(detail)[:300]}
+        results.append(rec)
+        td.progress({"case": rec})
+
+    for mid, zone in MISSIONS:
+        if only and str(mid) not in str(only).split(","):
+            continue
+        td.admin("respawn", check=False)
+        td.admin(f"mission {mid}", check=False)
+        td.sleep(2)
+        first = _state(td, mid)
+        if "err" in first:
+            td.note(f"{mid}: {first['err']}")
+            continue
+        all_rows = {r["Order"]: r for r in first["rows"]}
+        entry = int(_eval(td, PRE.replace("__MID__", str(mid))) or 0)
+        for o in range(0, entry):
+            put(mid, zone, o, "NATURAL_SUCCESS", "ASSISTED", "pre-instance row completed by the runner (level gate / NPC)")
+        td.admin(f"zone {zone}", check=False)
+        td.sleep(12)
+        entered = False
+        last = None
+        same = 0
+        forced: set[int] = set()
+        teleported: set[int] = set()
+        reconnect_done = failure_done = False
+        seen_stage: set[int] = set()
+        hud_seq = td.tail.last_seq
+        stuck = []
+        for _ in range(900):
+            s = _step(td, mid, zone, entered, entered and same >= 20)
+            if "err" in s:
+                stuck.append(f"error {s['err']}")
+                break
+            if s.get("status") == 3:
+                break
+            if not entered and s.get("zone") != zone:
+                td.admin(f"zone {zone}", check=False)
+                td.sleep(12)
+                if _step(td, mid, zone, False).get("zone") == zone:
+                    entered = True
+                    continue
+                forced.add(int(s.get("stage", -1)))
+                _eval(td, FORCE.replace("__MID__", str(mid)))
+                continue
+            entered = True
+            stage = int(s.get("stage", -1))
+            if stage not in seen_stage:
+                seen_stage.add(stage)
+                # previous stage closed: did it skip a later non-internal row?
+                if last is not None and last != stage:
+                    skipped = [o for o in range(last + 1, stage) if o in all_rows and not all_rows[o]["internalRow"]]
+                    put(mid, zone, last, "NO_SWEEP_NEXT", "FAIL" if skipped else "PASS", f"skipped {skipped}" if skipped else "")
+                    put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if last in forced else "PASS", "forced by the runner" if last in forced else "")
+                    put(mid, zone, last, "PHYSICAL_ROUTE", "ASSISTED" if last in teleported else "PASS",
+                        "teleport hops" if last in teleported else "")
+                # HUD protocol: the server told the client about the new row
+                try:
+                    hud = bool(td.find(kind="s2c:*ission*", after=hud_seq, char=None))
+                except Exception:  # noqa: BLE001 - wiretap off or timeline API change
+                    hud = None
+                hud_seq = td.tail.last_seq
+                put(mid, zone, stage, "HUD_PROTOCOL", "PASS" if hud else ("NOT_CHECKED" if hud is None else "FAIL"))
+                # decoy kill must not move the row
+                before = _state(td, mid)
+                d = _eval(td, DECOY)
+                td.sleep(3)
+                after = _state(td, mid)
+                moved = after.get("stage") != before.get("stage") and before.get("status") == 2
+                fam_status = "FAIL" if moved else ("PASS" if d == "killed" else "NOT_CHECKED")
+                put(mid, zone, stage, "WRONG_ENTITY", fam_status, f"decoy {d}, stage {before.get('stage')}->{after.get('stage')}")
+                put(mid, zone, stage, "WRONG_BOSS_EVENT", fam_status, f"decoy {d}")
+                if not reconnect_done and service is not None:
+                    reconnect_done = True
+                    why = service(f"dungeon.matrix reconnect check {mid}/{stage}")
+                    td.sleep(15)
+                    r = _state(td, mid)
+                    ok = r.get("stage") == stage or (r.get("stage") or 0) > stage
+                    put(mid, zone, stage, "RECONNECT", "PASS" if ok and r.get("zone") == zone else "FAIL",
+                        f"{why}; after: zone {r.get('zone')} stage {r.get('stage')}")
+                elif not failure_done and len(seen_stage) >= 2:
+                    failure_done = True
+                    td.admin("killme", check=False)
+                    td.sleep(4)
+                    td.admin("respawn", check=False)
+                    td.sleep(8)
+                    r = _state(td, mid)
+                    put(mid, zone, stage, "FAILURE_RETRY", "PASS" if r.get("stage") == stage and r.get("status") == 2 else "FAIL",
+                        f"after death: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}")
+                    if r.get("zone") != zone:
+                        td.admin(f"zone {zone}", check=False)
+                        td.sleep(12)
+            text = (str(s.get("title")) + " " + str(s.get("desc"))).lower()
+            if ("return" in text or "debrief" in text) and not (s.get("hasBoss") and mid in (506, 502)):
+                td.admin("zone 448", check=False)
+                td.sleep(15)
+                break
+            if not s.get("alive"):
+                td.admin("respawn", check=False)
+                td.sleep(5)
+            key = stage
+            if key == last:
+                same += 1
+            else:
+                same = 0
+                last = key
+            if s.get("hasWp") and same in (0, 2):
+                teleported.add(stage)
+                td.admin(f"tp {s['x']:.2f} {s['y']:.2f} {s.get('gz', s['z']) + 0.5:.2f}", check=False)
+            elif s.get("hasBoss") and same >= 18 and same % 3 == 0:
+                teleported.add(stage)
+                td.admin("healme", check=False)
+                if same in (18, 30):
+                    sx, sy, sz = s.get("px", 0), s.get("py", 0), s.get("pz", 0)
+                    bx, by = s["bx"], s["by"]
+                    full = ((bx - sx) ** 2 + (by - sy) ** 2) ** 0.5 or 1.0
+                    k = max(0.0, (full - 40.0) / full)
+                    tx, ty = sx + (bx - sx) * k, sy + (by - sy) * k
+                    hops = max(1, int((((tx - sx) ** 2 + (ty - sy) ** 2) ** 0.5) // 60) + 1)
+                    for i in range(1, hops + 1):
+                        f = i / hops
+                        td.admin(f"tp {sx + (tx - sx) * f:.2f} {sy + (ty - sy) * f:.2f} {sz + 1.0:.2f}", check=False)
+                        td.sleep(3)
+                    _step(td, mid, zone, True, True)
+            if same >= 120:
+                stuck.append(f"{key}: {s.get('title')}")
+                forced.add(stage)
+                _eval(td, FORCE.replace("__MID__", str(mid)))
+                same = 0
+            td.sleep(3)
+        final = _state(td, mid)
+        done = final.get("status") == 3
+        if last is not None:
+            put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if (last in forced or not done) else "PASS",
+                "forced" if last in forced else ("" if done else "mission not completed"))
+            put(mid, zone, last, "PHYSICAL_ROUTE", "ASSISTED" if last in teleported else "PASS")
+        if done:
+            again = _eval(td, AGAIN.replace("__MID__", str(mid)))
+            put(mid, zone, last if last is not None else 0, "DUPLICATE_EVENT", "PASS" if again.strip() == "0" else "FAIL", f"xp delta on repeat {again}")
+            put(mid, zone, last if last is not None else 0, "REWARD_BOUNDARY", "PASS" if again.strip() == "0" else "FAIL", f"xp delta on repeat {again}")
+        td.check(done and not stuck, f"mission {mid} completes in the matrix run", json.dumps(stuck)[:400])
+        td.progress({"mission": mid, "done": done, "stuck": stuck, "cases": sum(1 for r in results if r["mission"] == mid)})
+        td.admin("zone 448", check=False)
+        td.sleep(12)
+        if service is not None:
+            r = service()
+            if r:
+                td.note(f"client recycled after mission {mid}: {r}")
+
+    base = Path(td.progress_file).parent if td.progress_file else Path(".")
+    out = base / "dungeon.matrix.cases.csv"
+    try:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with open(out, "w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=["case_id", "mission", "order", "family", "status", "detail"])
+            w.writeheader()
+            w.writerows(results)
+    except OSError as exc:
+        td.note(f"could not write {out}: {exc}")
+    td.note(json.dumps({"cases": len(results), "by_status": {s: sum(1 for r in results if r["status"] == s) for s in
+                                                            ("PASS", "FAIL", "ASSISTED", "NOT_CHECKED")}}), results=results)

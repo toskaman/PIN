@@ -36,6 +36,11 @@ public class ActivateSpawnTableCommand : Command, ICommand
         [1333298] = (2444, 3), // 40862 "Dr. Gracier Ice Aranhas Ability" -> Icy Aranha
         [1489642] = (3175, 3), // 41473 "Ophanim Tsar Kamikaze Drones Ability" -> Ophanim Kamikaze Bot
         [1617678] = (1032, 3), // 40821 "Anzu Multi-Decoy Ability" -> Decoy NPC
+        // Round 25 (2026-10-20): the summoner's SDB name (Deployable localized name / ability module item name) states the
+        // summon; the client gives these abilities no name of their own.
+        [205723] = (2658, 3),  // 34501/34134 deployable 547 "Marauder Drop Pod" (spawn ability) -> Black Hills Marauder
+        [627073] = (2771, 3),  // 37181 deployable 1904 "Chosen Drop Pod" (spawn ability) -> Chosen Infantry
+        [1633492] = (1767, 2), // 37651 module 96893 "NPC Blackhills K9 Wrangler Pet Spawn" -> Black Hills Hound
     };
 
     // Spawned adds never run a spawn table themselves, and a summoner spawns at most once every 20 s

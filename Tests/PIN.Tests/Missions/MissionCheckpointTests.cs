@@ -245,6 +245,45 @@ public sealed class MissionCheckpointTests : IDisposable
         Assert.Equal(0u, _service.GetPlayerMission(1001, 90001).CurrentStageOrder);
     }
 
+    [Fact]
+    public async Task ReconnectIntoShardWithAnotherActiveMission_StillRestoresTheSavedInstanceMission()
+    {
+        // Round 25 (dungeon.matrix RECONNECT 815/3): the story mission had migrated to its instance shard; the client
+        // reconnected into the open-world shard, which still held the golden-path mission in memory, and the story
+        // mission was never read back from disk.
+        SDBInterface.SetMissionsForTesting(new Dictionary<uint, Mission> { [90001] = new() { Id = 90001 }, [90002] = new() { Id = 90002 } });
+        SDBInterface.SetMissionObjectivesForTesting(new Dictionary<uint, List<MissionObjective>>
+        {
+            [90001] = [new() { MissionId = 90001, Order = 0, Name = "Reach terminal" },
+                       new() { MissionId = 90001, Order = 1, Name = "Kill 5 Chosen" },
+                       new() { MissionId = 90001, Order = 2, Name = "Return to officer" }],
+            [90002] = [new() { MissionId = 90002, Order = 0, Name = "Explore the region" },
+                       new() { MissionId = 90002, Order = 1, Name = "Report back" }],
+        });
+        _service.ActivateMission(_player, 90002);
+        _service.ActivateMission(_player, 90001);
+        _service.CompleteObjective(_player, 90001, 1);
+        await Drain();
+        var durable = File.ReadAllText(_path);
+        Assert.Contains("90001", durable);
+
+        // Open-world shard: only the golden-path mission is in memory.
+        _service = new MissionService(_shard, _shard.EventBus);
+        _shard.Missions = _service;
+        _service.ActivateMission(_player, 90002);
+        await Drain();
+        File.WriteAllText(_path, durable); // the instance shard wrote last
+        _player.CharacterEntity.ActiveMissionId = 90002;
+
+        _service.InitializePlayerMissions(_player);
+
+        var restored = _service.GetPlayerMission(1001, 90001);
+        Assert.NotNull(restored);
+        Assert.Equal((byte)2, restored.Status);
+        Assert.Equal(1u, restored.CurrentStageOrder);
+        Assert.NotNull(_service.GetPlayerMission(1001, 90002));
+    }
+
     public void Dispose()
     {
         Drain().GetAwaiter().GetResult();

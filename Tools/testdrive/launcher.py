@@ -261,6 +261,27 @@ class Stack:
         except (OSError, AttributeError, ValueError):
             return None
 
+    def client_vitals(self) -> dict[str, float | None]:
+        """FPS and memory the client prints in its own window title ("Firefall (v1.7.1962) - fps=19.9[19.9, 20.0],
+        mem=1286/1943MB"), plus the process private memory. Values are None when unknown. An unfocused client is
+        throttled to ~20 fps; a frozen one stops updating its title or drops to a few fps."""
+        out: dict[str, float | None] = {"fps": None, "title_mem_mb": None, "private_mb": self.client_memory_mb()}
+        if os.name != "nt":
+            return out
+        try:
+            import re
+            from .game_capture import _find_windows
+            for _hwnd, title, _rect in _find_windows("FirefallClient.exe"):
+                m = re.search(r"fps=([0-9.]+)", title)
+                if m:
+                    out["fps"] = float(m.group(1))
+                    mm = re.search(r"mem=([0-9]+)/", title)
+                    out["title_mem_mb"] = float(mm.group(1)) if mm else None
+                    break
+        except Exception:  # noqa: BLE001 - vitals are best effort
+            pass
+        return out
+
     def restart_client(self) -> subprocess.Popen:
         """Relaunches a dead, hung or recycled client and lets the run go on. The previous client's log stays where
         it is (Windows keeps it locked a moment after the kill, so it is never renamed): the old one is

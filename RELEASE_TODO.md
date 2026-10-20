@@ -18,11 +18,12 @@ Vérifié dans le code, git et les derniers runs (pas seulement dans les MD). **
 **Vérifié RESTANT**
 - [ ] **Missions : 278/563 `PARTIAL`** dans `MISSION_COMPATIBILITY_MATRIX.md` (285 `WORKING`).
 - [x] **Scripts/voix d'origine (Round 25, 20/10)** : les 12 instances restantes branchées depuis la table de dialogues du client (BUG-0125) ; 836 validée en jeu de bout en bout, 1045 démarrage validé ; build 0 erreur, suite **1557/1557**. Reste : jouer 838, 862, 863, 497, 491, 506, 502, 1010, 507, 1045 ligne par ligne en jeu ; 495 sans texte d'instance dans le client.
-- [ ] Donjons : matrice 2862 cas (23 mappings/188 objectifs) jamais exécutée en entier ; `dungeon.walkthrough` (21 missions) existe (Round 24b).
+- [~] Donjons : scénario `dungeon.matrix` (Round 25) exécute les familles automatisables avec le vrai client ; 1er passage 9 missions (6 complètes, 3 bloquées par BUG-0136, corrigé). Reprise des 12 autres + 815/751/837 à faire (`_scratch/RESUME_R25.md`). TWO_PLAYER_RACE / WRONG_INSTANCE / SERVER_RESTART / multi-clients : NOT_RUN.
+- [x] **Spawns (Round 25)** : audit complet vrai client (BUG-0137) — 21 entrées + 21 respawns d'instance OK, 173 waypoints audités, 4 marqueurs corrigés, 1125 corrigé, 20 waypoints hors cartes (dailies retirées de la rotation).
 - [ ] **Collisions serveur hors hubs** : `LoadMapsCollision` par défaut `false` (`GameServerSettings.cs`) — confirmé. 48 avertissements Havok sur cache vierge.
-- [ ] Spawn tables : 20 reconstruites sur 77 capacités ; ~40 sans texte source restent no-op.
+- [~] Spawn tables : **23**/77 (Round 25 : +Marauder Drop Pod, Chosen Drop Pod, K9 Wrangler ; 2 vérifiées en jeu) ; 38 capacités portées par des déployables/modules sans nom ni source restent no-op (liste dans APPROXIMATION_REGISTER).
 - [ ] Tirs/skills simultanés multi-clients en entrées physiques (impossible sur un seul poste).
-- [ ] **`exhaustive.all_items` (run `Tools/testdrive/runs/release_20261019_2240`) : FAIL** — 21 700/60 125 objets traités, le client ne répond plus vers les ids 99904/100104 (timeout agent). À reprendre à partir de 100104 et diagnostiquer le blocage client.
+- [x] **Round 25 : `exhaustive.all_items` PASS 60 125/60 125** (gel client = FPS effondrés sous le flot d'inventaire ; service de relance en cours de scénario, BUG-0138). ~~(run `Tools/testdrive/runs/release_20261019_2240`) : FAIL** — 21 700/60 125 objets traités, le client ne répond plus vers les ids 99904/100104 (timeout agent). À reprendre à partir de 100104 et diagnostiquer le blocage client.
 - [ ] `Firefall:OperatorContact` vide dans `WebHosts/WebHostManager/config/appsettings.json` → e-mail RGPD à fournir par le propriétaire.
 - [ ] Manuel : boutique (raccourci non lié), garage perks/réparation/augmentation, aperçu personnage/caméra.
 - [ ] Récompense 143125 consommée sans gain + 223 chaînes d'écran récompense ouvertes.

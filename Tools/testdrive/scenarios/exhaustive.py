@@ -68,6 +68,11 @@ def _sweep(td: Tandem, kind: str, default_batch: int) -> None:
     catalog_total = int(catalog.get("total", len(ids) + nulls)) - nulls
     td.require(len(set(ids)) == len(ids) == catalog_total, "catalog contains every unique static DB id",
                f"{len(set(ids))} unique / {len(ids)} returned / {catalog_total} total; truncated catalogs cannot certify completeness")
+    start_id = int(td.param("start_id", 0) or 0)
+    if start_id:
+        ids = [i for i in ids if i >= start_id]
+        td.note(f"RESUMED: only {kind} ids >= {start_id} ({len(ids)}/{catalog_total}); earlier ids come from a previous run",
+                resumed_from=start_id, selected=len(ids), catalog_total=catalog_total)
     limit = int(td.param("limit", 0) or 0)
     if limit:
         ids = ids[:limit]
@@ -92,6 +97,8 @@ def _sweep(td: Tandem, kind: str, default_batch: int) -> None:
     skipped_ids: set[int] = set()
     start = 0
     retried: set[int] = set()
+    batches = 0
+    recycles: list[dict[str, Any]] = []
     while start < len(ids):
         chunk = ids[start:start + batch]
         start += batch
@@ -136,12 +143,29 @@ def _sweep(td: Tandem, kind: str, default_batch: int) -> None:
                 exceptions.append({"id": r["id"], "exception": r["exception"], "at": r.get("at")})
             elif not r.get("ok"):
                 failures.append({"id": r["id"], "outcome": outcome, "spawned": r.get("spawned")})
+        batches += 1
+        service = getattr(td.hub, "service_client", None)
         alive, why = _client_alive(td)
+        if not alive and service is not None:
+            # Round 25: restart a frozen client instead of only waiting for it, then go on with the next batch.
+            restarted = service(f"client stopped answering after {kind} {chunk[0]}..{chunk[-1]}: {why}")
+            alive, why2 = _client_alive(td)
+            td.note(f"client restarted after {kind} {chunk[0]}..{chunk[-1]} ({why}); back: {alive}", restarted=restarted)
+            recycles.append({"ids": [chunk[0], chunk[-1]], "reason": f"not answering: {why}", "back": alive})
+            why = why if alive else why2
         if not alive:
             crashes.append({"ids": [chunk[0], chunk[-1]], "error": f"client stopped answering: {why}"})
             td.note(f"client lost after {kind} {chunk[0]}..{chunk[-1]} (seq {mark}): {why}")
             if not _recover_client(td, f"{kind} {chunk[0]}..{chunk[-1]}"):
                 break
+        elif service is not None and batches % int(td.param("health_every", 5)) == 0:
+            vitals = (getattr(td.hub, "client_vitals", None) or (lambda: {}))()
+            restarted = service()
+            if restarted:
+                recycles.append({"ids": [chunk[0], chunk[-1]], "reason": restarted, "vitals": vitals})
+                td.note(f"client recycled after {kind} {chunk[0]}..{chunk[-1]}: {restarted}", vitals=vitals)
+            elif vitals and batches % (int(td.param("health_every", 5)) * 10) == 0:
+                td.note(f"client vitals after {kind} {chunk[0]}..{chunk[-1]}: {vitals}", vitals=vitals)
         settle = float(td.param("settle_s", SETTLE.get(kind, 0.0)))
         if settle:
             td.sleep(settle)
@@ -158,6 +182,8 @@ def _sweep(td: Tandem, kind: str, default_batch: int) -> None:
              f"{len(expected_ids & (exercised_ids | skipped_ids))}/{total}")
     td.note(f"{len(expected_ids & exercised_ids)}/{total} unique {kind} ids actually exercised; "
             f"{len(expected_ids & skipped_ids)} skipped", exercised_ids=sorted(exercised_ids), skipped_ids=sorted(skipped_ids))
+    if recycles:
+        td.note(f"{len(recycles)} client restarts during the {kind} sweep (frozen, slow or too big)", recycles=recycles)
     td.check(not crashes, f"no client or server crash during the {kind} sweep", str(crashes)[:400], crashes=crashes)
     td.check(not exceptions, f"no server exception for any {kind}",
              f"{len(exceptions)} ids: " + ", ".join(f"{e['id']} ({e['exception'][:60]})" for e in exceptions[:15]),

@@ -458,9 +458,22 @@ public sealed class RestoredReturnReadyCacheTests : IDisposable
             shard.Dispose();
         }
 
+        // Disposing the shards can queue one last checkpoint write (disconnect); let it land before deleting the file.
+        Drain();
         LocalCharacterPersistence.CustomStoragePath = _previousPath;
         _guard.Dispose();
-        File.Delete(_path);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                File.Delete(_path);
+                break;
+            }
+            catch (IOException) when (attempt < 20)
+            {
+                System.Threading.Thread.Sleep(50);
+            }
+        }
     }
 
     private static void Drain() => Assert.True(LocalCharacterPersistence.FlushMissionWritesAsync(2002).GetAwaiter().GetResult());

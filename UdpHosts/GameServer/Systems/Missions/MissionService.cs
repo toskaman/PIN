@@ -1509,7 +1509,10 @@ public partial class MissionService : IMissionService
     public static List<uint> GetDailyChallengeIds(DateTime utcNow)
     {
         var all = SDBInterface.GetMissions()
-            .Where(m => m.IsAchievement == 0 && m.Frequency == 3 && SDBInterface.GetMissionObjectives(m.Id).Count > 0)
+            .Where(m => m.IsAchievement == 0 && m.Frequency == 3 && SDBInterface.GetMissionObjectives(m.Id).Count > 0 &&
+                        // Round 25 (spawn.full_audit): dailies whose waypoints sit in map chunks shipped by no zone of this
+                        // build (753 Tunnel Defense, 787 Muck Raking) cannot be placed or completed: never hand them out.
+                        SDBInterface.GetMissionObjectives(m.Id).All(o => o.WaypointId == 0 || SDBInterface.IsWaypointPlaceable(o.WaypointId)))
             .Select(m => m.Id).OrderBy(id => id).ToList();
         if (all.Count <= DailyChallengeCount)
         {
@@ -1621,6 +1624,17 @@ public partial class MissionService : IMissionService
         if (_missionNpcs.TryGetValue(npc.MonsterId, out var existing) && _shard.Entities.ContainsKey(existing.EntityId))
         {
             return existing;
+        }
+
+        if (npc.RetailPosition is { } retailPos && _shard?.EntityMan != null)
+        {
+            var placed = _shard.EntityMan.SpawnCharacter(npc.MonsterId, retailPos);
+            if (placed != null)
+            {
+                _missionNpcs[npc.MonsterId] = placed;
+            }
+
+            return placed;
         }
 
         if (_shard?.EntityMan == null || _shard.Outposts == null || !_shard.Outposts.TryGetValue(npc.ZoneId, out var outposts) || !outposts.TryGetValue(npc.OutpostId, out var outpost))

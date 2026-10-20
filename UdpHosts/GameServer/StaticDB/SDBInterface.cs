@@ -1048,7 +1048,42 @@ public class SDBInterface
     public static List<MissionGiver> GetMissionGiversByMonster(uint monsterId) => _missionGivers.GetValueOrDefault(monsterId) ?? [];
     public static MissionWaypoint GetMissionWaypoint(uint waypointId) => _missionWaypoints.GetValueOrDefault(waypointId);
 
+    /// <summary>
+    /// Round 25 (spawn.full_audit, real client): SDB waypoints whose position is under the floor or in the air in the
+    /// zone where the mission is played. Key (waypoint, zone) -> corrected height measured by dropping the character
+    /// onto the real floor (x/y unchanged). Filled from Tools/testdrive/runs/r25_spawn_wp*/spawn_full.json.
+    /// </summary>
+    internal static readonly Dictionary<(uint Waypoint, uint Zone), float> WaypointFloorOverrides = new()
+    {
+        [(309, 448)] = 438.5f,  // 161/7 "Reach Waypoint 1": SDB z 404.3 was 34 m under the terrain (character fell to -24)
+        [(310, 448)] = 446.9f,  // 161/8 "Reach Waypoint 2": SDB z 367.4, floor measured at 446.6
+        [(727, 1102)] = 402.5f, // 743/14 "Breach Charges": SDB z 514.6, 112 m above the instance floor (402.2)
+        [(738, 1117)] = 401.1f, // 751/2 "Rendezvous": SDB z 414.5, 14 m above the instance floor (400.8)
+    };
+
+    /// <summary>Round 25: false when the waypoint's map chunk belongs to no zone of this build (its local coordinates
+    /// cannot be turned into a world position).</summary>
+    public static bool IsWaypointPlaceable(uint waypointId)
+    {
+        var waypoint = GetMissionWaypoint(waypointId);
+        if (waypoint == null)
+        {
+            return false;
+        }
+
+        return waypoint.ChunkId == 0 || _chunkOrigins.ContainsKey($"{waypoint.ChunkId}") ||
+               _chunkOrigins.Keys.Any(k => k.EndsWith($"_{waypoint.ChunkId}", StringComparison.Ordinal));
+    }
+
     public static System.Numerics.Vector3 GetMissionWaypointPosition(uint waypointId, uint zoneId = 0)
+    {
+        var resolved = GetMissionWaypointPositionRaw(waypointId, zoneId);
+        return WaypointFloorOverrides.TryGetValue((waypointId, zoneId), out var floorZ)
+            ? new System.Numerics.Vector3(resolved.X, resolved.Y, floorZ)
+            : resolved;
+    }
+
+    private static System.Numerics.Vector3 GetMissionWaypointPositionRaw(uint waypointId, uint zoneId)
     {
         var waypoint = GetMissionWaypoint(waypointId);
         if (waypoint == null)

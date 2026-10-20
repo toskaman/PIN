@@ -127,8 +127,16 @@ public partial class MissionService
     private bool PrepareMissionCheckpointRestore(INetworkPlayer player, CharacterEntity character)
     {
         if (!OwnsCheckpointLifetime(player, character)) return false;
-        if (IsCheckpointPrepared(player) ||
-            (_playerMissions.TryGetValue(player.PlayerId, out var present) && present.Values.Any(m => m.Status == 2 && SDBInterface.GetMission(m.MissionId)?.Frequency != 3))) return true;
+        if (IsCheckpointPrepared(player)) return true;
+
+        // Round 25 (dungeon.matrix RECONNECT 815/3): a shard that already holds an active mission in memory (the golden
+        // path mission of the open world) used to skip the disk entirely, so a story mission that had migrated to an
+        // instance shard was lost when the client reconnected into the open world. Missions already in memory stay
+        // authoritative; active missions saved on disk and missing here are restored next to them.
+        var inMemory = _playerMissions.TryGetValue(player.PlayerId, out var present)
+            ? present.Keys.ToHashSet()
+            : new HashSet<uint>();
+        var hasActiveInMemory = present != null && present.Values.Any(m => m.Status == 2 && SDBInterface.GetMission(m.MissionId)?.Frequency != 3);
 
         // A reconnect can arrive while the old session's asynchronous disk writer is still draining.
         // This one login boundary waits; ordinary gameplay progress never waits on disk I/O.
@@ -139,12 +147,17 @@ public partial class MissionService
         if (!OwnsCheckpointLifetime(player, character)) return false;
         if (saved != null)
         {
-            character.ActiveMissionId = saved.ActiveMissionId;
+            if (!hasActiveInMemory || !inMemory.Contains(saved.ActiveMissionId))
+            {
+                character.ActiveMissionId = saved.ActiveMissionId;
+            }
+
             character.CompletedMissions.UnionWith(saved.CompletedMissions);
         }
         if (saved?.ActiveMissionStates == null || saved.ActiveMissionStates.Count == 0) return true;
-        var candidates = saved.ActiveMissionStates.Where(c => c != null && c.MissionId != 0 &&
-            !saved.CompletedMissions.Contains(c.MissionId) && SDBInterface.GetMission(c.MissionId) is { Frequency: not 3 }).ToList();
+        var candidates = saved.ActiveMissionStates.Where(c => c != null && c.MissionId != 0 && !inMemory.Contains(c.MissionId) &&
+            !character.CompletedMissions.Contains(c.MissionId) && SDBInterface.GetMission(c.MissionId) is { Frequency: not 3 }).ToList();
+        if (candidates.Count == 0) return true;
         _restoringCheckpointBatch = true;
         try
         {

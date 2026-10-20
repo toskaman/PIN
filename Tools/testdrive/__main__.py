@@ -249,6 +249,33 @@ def cmd_run(args: argparse.Namespace) -> int:
             except ScenarioBlocked as exc:
                 raise ScenarioBlocked(f"{failure}; relaunch failed: {exc}") from exc
 
+        low_fps = {"n": 0}
+
+        def service_client(force: str | None = None) -> str | None:
+            """Round 25: health check a long scenario can call between its batches (a 4 h sweep is one scenario, so the
+            between-scenario recycling never ran and the 2026-10-19 item sweep froze the client). Restarts the client
+            when it is gone, hung, too big (--client-memory-mb), too slow (--client-min-fps three checks in a row) or
+            when the scenario asks (force), waits until it is back in the world and returns why; None otherwise."""
+            if stack is None or args.no_client:
+                return None
+            before = getattr(stack, "crashes", 0)
+            if force:
+                hub.recycle_client = force
+            elif args.client_min_fps > 0:
+                fps = stack.client_vitals().get("fps")
+                low_fps["n"] = low_fps["n"] + 1 if fps is not None and fps < args.client_min_fps else 0
+                if low_fps["n"] >= 3:
+                    hub.recycle_client = f"client at {fps:.1f} fps (< {args.client_min_fps})"
+                    low_fps["n"] = 0
+            reason = getattr(hub, "recycle_client", None)
+            precheck()
+            if getattr(stack, "crashes", 0) != before:
+                return reason or "client restarted (crash, hang or memory)"
+            return None
+
+        hub.service_client = service_client
+        hub.client_vitals = (lambda: stack.client_vitals()) if stack is not None else None
+
         if any(d.requires == "world" for d in defs) and args.world_timeout > 0:
             try:
                 target, _player, _guid, name = wait_world_session(hub, args.world_timeout, args.target, args.player,
@@ -375,6 +402,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="with --launch: relaunch a crashed client this many times and go on (0 = block the rest)")
     p.add_argument("--client-hang-s", type=float, default=120,
                    help="with --launch: restart a client whose agent stays silent this long while in the world (0 = never)")
+    p.add_argument("--client-min-fps", type=float, default=4.0,
+                   help="restart the client when its title shows fewer fps three checks in a row (0 disables)")
     p.add_argument("--client-memory-mb", type=int, default=2800,
                    help="with --launch: restart the (32-bit) client between scenarios above this private memory (0 = never)")
     p.add_argument("--keep", action="store_true", help="with --launch: leave the processes running")

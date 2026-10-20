@@ -61,7 +61,7 @@ public static class DataUtils
             AddZone(zones, 1171, "M19_Mission_19_Gatecrasher", 1461290455548u, new Vector3(-69.75f, -297.67f, 67.9f));
             AddZone(zones, 833, "M20EMission_20_Razors_Edge", 1461290358180u, new Vector3(-117.2f, 388.62f, 43.0f));
             AddZone(zones, 1181, "M22_Mission_22_Homecoming", 1461290465151u, new Vector3(-325.26f, 54.31f, 13.0f));
-            AddZone(zones, 1125, "Battlelab_01", 1461290430075u, new Vector3(-63.27f, 4.69f, 217.0f));
+            AddZone(zones, 1125, "Battlelab_01", 1461290430075u, new Vector3(-63.27f, 4.69f, 186.6f)); // Round 25: SDB POI was 31 m above the floor (spawn.audit: landed at 186.12)
             AddZone(zones, 1147, "Refinery: TDM", 1461290437107u, new Vector3(-14.57f, -17.03f, -3.0f));
             AddZone(zones, 1162, "BattleLab The Danger Room", 1461290451458u, new Vector3(82.26f, -21.89f, 197.0f));
             AddZone(zones, 1163, "Holdout: Jericho", 1461290451297u, new Vector3(-10.45f, 260.87f, 386.87f));
