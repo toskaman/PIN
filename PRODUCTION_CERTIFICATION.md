@@ -1,3 +1,5 @@
+> **[OBSOLÈTE — audit du 20/10/2026]** Ce fichier date de septembre et ses statuts « CERTIFIED / VALIDATED / PASS » ont été contredits par les audits d'octobre. **Ne pas s'y fier.** État courant : `RELEASE_TODO.md` (section « Audit de cohérence du 20 octobre »), `VALIDATION_REGISTRY.md`, `research/BUG_DATABASE.md`, `research/APPROXIMATION_REGISTER.md`.
+
 # PRODUCTION CERTIFICATION REPORT — FIREFALL 1.7.1962
 
 **Target Release**: Firefall 1.7.1962 (`prod-1962`)  

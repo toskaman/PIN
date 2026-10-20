@@ -167,6 +167,177 @@ public partial class MissionService
             [12] = Seq(Say(47540, 6), Say(47543, 6), Say(47545, 8), Say(47550, 6)),
             [13] = Seq(Say(47553, 5), Fight(ChosenTroops, 5), Say(47555, 15)),
         },
+
+        // ---- Round 25 (2026-10-20): the twelve remaining story instances, rebuilt from the client's own dialogue
+        // chains (dbdialogdata::DialogScript, research/STORY_DIALOG_CHAINS.md). Chain ranges were assigned from their
+        // text (speakers, places, mission names): 836 Thump Dump 40339-40391/42140-42159/43778-43789, 838 safe house
+        // 42164-42277, 497 Hamerkop 46807-46863, 506 Antarctica 46372-46578, 862 Agrievan 47805-47921, 491 Cognac mine
+        // 46885-46944/49506-49604, 863 WARCOM 50738-50809, 502 FOB Zephyr 47931-48101 (+46246-46266), 1010 Devil's Tusk
+        // 51129-51319, 507 Amazon 50589-50699, 1045 ARES facility 55420-55500. Pauses and enemy groups are reconstructed
+        // (APPROXIMATION_REGISTER); rows bound to an instance boss keep their boss binding (SeqThenBoss).
+
+        // M09 Taken (836): Thump Dump tower, the pulse emitter, the reactor forcefield, the Executioner and Kara.
+        [836] = new()
+        {
+            [2] = Seq(Say(40343, 30), Say(40351, 25)),
+            [3] = Seq(Say(43778, 8), Wait(4)),
+            [4] = Seq(Say(43780, 6), Fight(ChosenTroops, 4), Say(43782, 6), Fight(ChosenTroops, 4), Say(43787, 6), Fight(ChosenTroops, 4), Say(42146, 4)),
+            [5] = Seq(Say(42147, 12), Say(42153, 20)),
+            [6] = Seq(Say(40359, 8)),
+            [7] = Seq(Say(40360, 5), Say(40361, 10)),
+            [8] = Seq(Fight(ChosenTroops, 5), Say(43786, 3), Fight(ChosenTroops, 4)),
+            [9] = Seq(Say(43789, 6), Wait(10)),
+            [12] = Seq(Say(40374, 4), Say(40365, 15), Say(40376, 6)),
+            [13] = Seq(Say(40378, 25), Say(40385, 8)),
+        },
+
+        // M11 Consequence (838): the overrun safe house, GiGi turned Chosen, the four consoles and Ogrix. The fights,
+        // consoles and boss keep their directed/boss content; the sequences only play the retail dialogue on each row.
+        [838] = new()
+        {
+            [3] = SeqThenBoss(Say(42175, 20), Say(42178, 20)),
+            [4] = SeqThenBoss(Say(42183, 4), Say(42185, 4)),
+            [5] = SeqThenBoss(Say(42186, 4), Say(42188, 6)),
+            [6] = SeqThenBoss(Say(42189, 15)),
+            [7] = SeqThenBoss(Say(42193, 10), Say(42195, 6)),
+            [8] = SeqThenBoss(Say(42192, 4)),
+            [9] = SeqThenBoss(Say(42196, 4), Say(42197, 6)),
+            [10] = SeqThenBoss(Say(42199, 5), Say(42200, 6)),
+            [11] = SeqThenBoss(Say(42202, 15)),
+            [12] = SeqThenBoss(Say(42206, 15)),
+            [13] = SeqThenBoss(Say(42211, 6), Say(42212, 15)),
+            [14] = SeqThenBoss(Say(42215, 4)),
+            [16] = SeqThenBoss(Say(42218, 4)),
+            [17] = SeqThenBoss(Say(42220, 4)),
+            [18] = SeqThenBoss(Say(42225, 6)),
+            [19] = SeqThenBoss(Say(46339, 6), Say(42229, 20)),
+            [20] = SeqThenBoss(Say(42238, 25), Say(42247, 6), Say(42252, 10)),
+            [21] = SeqThenBoss(Say(42273, 2), Say(42274, 8)),
+        },
+
+        // M12 Prison Break (497): Hamerkop ADX overrun by Razorwind, Ranok's empty cell, then the warden boss.
+        [497] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(46810, 30), Say(46817, 5), Say(46818, 4), Say(46819, 3), Fight(ChosenTroops, 4), Say(46821, 3),
+                Say(46823, 3), Fight(ChosenTroops, 5), Say(46827, 12), Say(46829, 12), Say(46832, 4), Fight(ChosenTroops, 4),
+                Say(46833, 6), Say(46842, 40), Say(46854, 3), Fight(ChosenTroops, 4), Say(46856, 3), Fight(ChosenTroops, 3),
+                Say(46860, 3), Say(46861, 8), Say(46863, 12)),
+        },
+
+        // M14 Icebreaker (506): Antarctica, the communications tower, the Razorwind mainframe download and the bomb.
+        [506] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(46380, 15), Say(46386, 15), Say(46390, 15), Say(46394, 4), Fight(ChosenTroops, 3), Say(46397, 8),
+                Say(46399, 8), Wait(5), Say(46401, 4), Fight(ChosenTroops, 3), Say(46403, 4), Say(46404, 4), Fight(ChosenTroops, 4),
+                Say(46406, 4), Fight(Aranha, 4), Say(46409, 4), Say(46410, 6), Say(46412, 30), Say(46453, 5), Say(46454, 15),
+                Fight(ChosenTroops, 5), Say(46459, 8), Fight(ChosenTroops, 4), Say(46461, 6), Fight(ChosenTroops, 4), Say(46462, 4),
+                Say(46463, 10), Fight(ChosenTroops, 6), Say(46471, 8), Say(46474, 4), Wait(5), Say(46476, 20), Say(46497, 6),
+                Fight(Aranha, 3), Say(46499, 15), Say(46504, 4), Fight(ChosenTroops, 5), Say(46506, 15), Say(46510, 5),
+                Fight(ChosenTroops, 3), Say(46514, 4), Say(46515, 10), Fight(ChosenTroops, 3), Say(46519, 10), Say(46524, 4),
+                Say(46525, 4), Fight(ChosenTroops, 3), Say(46526, 4), Say(46530, 6), Say(46531, 6), Fight(ChosenTroops, 5),
+                Say(46555, 10), Fight(ChosenTroops, 5), Say(46556, 10), Fight(ChosenTroops, 5), Say(46557, 15), Say(46562, 10),
+                Say(46568, 5), Say(46571, 8), Say(46573, 20), Say(46574, 10), Say(46577, 4)),
+        },
+
+        // M15 Agrievan (862): the mine, the detonator, the energy cores and the two Melding runs. Row 19 stays bound to
+        // the real instance boss.
+        [862] = new()
+        {
+            [3] = Seq(Say(47812, 20)),
+            [4] = Seq(Say(47818, 12)),
+            [5] = Seq(Say(47822, 6), Wait(4), Say(47823, 4)),
+            [6] = Seq(Say(47824, 4), Fight(Aranha, 4), Say(47827, 3), Say(47829, 8), Say(47832, 4), Fight(ChosenTroops, 3)),
+            [7] = Seq(Say(47834, 15), Say(47840, 8), Fight(ChosenTroops, 4)),
+            [8] = Seq(Say(47845, 10), Fight(ChosenTroops, 4)),
+            [9] = Seq(Say(47849, 5)),
+            [10] = Seq(Say(47851, 12)),
+            [11] = Seq(Fight(ChosenTroops, 4), Say(47854, 6)),
+            [12] = Seq(Say(47856, 10), Say(47864, 15), Say(47868, 10)),
+            [13] = Seq(Say(47870, 4), Fight(ChosenTroops, 3), Say(47872, 4), Say(47873, 12)),
+            [14] = Seq(Say(47878, 15), Say(47881, 10), Say(47884, 15)),
+            [15] = Seq(Say(47888, 8), Say(47890, 4)),
+            [16] = Seq(Fight(ChosenTroops, 5), Say(47893, 3), Say(47894, 4)),
+            [17] = Seq(Fight(ChosenTroops, 3), Say(47897, 3), Say(47898, 8)),
+            [18] = Seq(Say(47904, 8), Say(47907, 12), Say(47914, 4), Say(47915, 4), Wait(6)),
+        },
+
+        // M16 Unearthed (491): Cognac's mine with Mason, the locked gates, then the thumper escort to the Chosen elite.
+        [491] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(46898, 10), Fight(ChosenTroops, 4), Say(46901, 15), Fight(ChosenTroops, 4), Say(46903, 8), Fight(ChosenTroops, 4),
+                Say(46913, 15), Fight(ChosenTroops, 4), Say(46914, 6), Say(46918, 10), Fight(ChosenTroops, 4), Say(46924, 6),
+                Say(46928, 12), Say(46930, 4), Fight(ChosenTroops, 4), Say(46933, 6), Say(46934, 20), Fight(ChosenTroops, 4),
+                Say(46940, 15), Say(46942, 4), Say(46943, 8), Say(49506, 6), Say(49510, 8), Fight(ChosenTroops, 4), Say(49530, 5),
+                Say(49531, 10), Say(49545, 8), Say(49554, 4), Say(49555, 4), Say(49556, 10), Fight(ChosenTroops, 4), Say(49563, 4),
+                Say(49564, 4), Say(49565, 10), Fight(ChosenTroops, 4), Say(49570, 10), Say(49576, 10), Fight(ChosenTroops, 5),
+                Say(49581, 6), Say(49582, 8), Fight(ChosenTroops, 5), Say(49586, 8), Fight(ChosenTroops, 4), Say(49594, 10), Say(49601, 6)),
+        },
+
+        // M17 S.O.S. (863): WARCOM under Razorwind's twins, Mason restoring security, the Consul's cell.
+        [863] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(50746, 20), Fight(ChosenTroops, 4), Say(50761, 4), Say(50763, 10), Fight(ChosenTroops, 4), Say(50767, 20),
+                Say(50772, 8), Fight(ChosenTroops, 4), Say(50774, 15), Say(50778, 4), Say(50779, 12), Fight(ChosenTroops, 5),
+                Say(50784, 10), Say(50788, 15), Say(50793, 5), Say(50794, 6), Say(50795, 8), Fight(ChosenTroops, 5), Say(50855, 4),
+                Fight(ChosenTroops, 4), Say(50856, 4), Fight(ChosenTroops, 4), Say(50809, 15)),
+        },
+
+        // M18 Vagrant Dawn (502): FOB Zephyr, the repulsors, the SIN tower, ground control and the last waves.
+        [502] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(47934, 20), Say(47942, 4), Say(47943, 8), Say(47945, 10), Fight(ChosenTroops, 5), Say(47949, 6),
+                Fight(ChosenTroops, 4), Say(47951, 12), Say(47955, 10), Say(47960, 6), Say(47962, 4), Fight(ChosenTroops, 4),
+                Say(47963, 8), Fight(ChosenTroops, 5), Say(47967, 3), Say(47968, 3), Say(47969, 4), Fight(ChosenTroops, 4),
+                Say(47970, 10), Say(47974, 5), Say(47979, 12), Fight(ChosenTroops, 5), Say(47983, 10), Wait(5), Say(47987, 4),
+                Say(46246, 3), Say(46247, 3), Say(46248, 4), Say(46249, 2), Say(46250, 3), Say(46251, 2), Say(46252, 3),
+                Say(46253, 2), Say(46254, 4), Say(46255, 2), Say(46256, 3), Say(46257, 5), Say(46258, 4), Say(46259, 4),
+                Say(46260, 4), Say(46261, 3), Say(46262, 3), Say(46263, 4), Say(46264, 8), Say(46265, 8), Say(46266, 5),
+                Say(48019, 6), Say(48021, 8), Fight(ChosenTroops, 5), Say(48023, 8), Wait(6), Say(48024, 5), Wait(6),
+                Say(48026, 8), Say(48030, 10), Say(48046, 3), Fight(ChosenTroops, 6), Say(48048, 5), Fight(ChosenTroops, 6),
+                Say(48050, 3), Say(48051, 4), Say(48053, 3), Fight(ChosenTroops, 6), Say(48058, 5), Say(48060, 4),
+                Fight(ChosenTroops, 7), Say(48062, 5), Say(48067, 3), Fight(ChosenTroops, 7), Say(48069, 6), Say(48071, 3),
+                Fight(ChosenTroops, 8), Say(48076, 10), Say(48081, 4), Say(48082, 4), Fight(ChosenTroops, 6), Say(48084, 15),
+                Say(48090, 6), Say(48092, 4), Wait(8)),
+        },
+
+        // M19 Gatecrasher (1010): the Devil's Tusk strike team, the containment generators, the conduit charges and
+        // the arcfolder portal.
+        [1010] = new()
+        {
+            [4] = SeqThenBoss(
+                Say(51136, 6), Say(51139, 20), Say(51146, 3), Fight(ChosenTroops, 4), Say(51148, 3), Fight(ChosenTroops, 4),
+                Say(51152, 4), Say(51153, 5), Say(51156, 4), Say(51157, 15), Fight(ChosenTroops, 4), Wait(5), Fight(ChosenTroops, 4),
+                Say(51169, 8), Say(51173, 4), Say(51174, 4), Say(51175, 6), Say(51176, 5), Say(51178, 8), Fight([543], 1),
+                Fight(ChosenTroops, 4), Say(51187, 3), Say(51188, 5), Say(51192, 15), Say(51197, 8), Say(51202, 6),
+                Say(51204, 12), Say(51206, 10), Say(51210, 15), Say(51215, 6), Fight(ChosenTroops, 5), Say(51219, 6),
+                Fight(ChosenTroops, 4), Say(51222, 4), Fight(ChosenTroops, 4), Say(51224, 15), Say(51229, 5), Say(51231, 4),
+                Say(51232, 4), Fight(ChosenTroops, 6), Say(51235, 4), Say(51237, 6), Say(51241, 3), Fight(ChosenTroops, 5),
+                Say(51244, 2), Say(51245, 8), Say(51250, 10), Say(51254, 4), Say(51255, 5), Say(51256, 4), Say(51257, 12),
+                Say(51263, 3), Fight(ChosenTroops, 4), Say(51266, 5), Say(51267, 12), Say(51273, 5), Say(51274, 10),
+                Fight(ChosenTroops, 5), Say(51279, 4), Say(51280, 6), Say(51282, 8), Say(51285, 12), Say(51291, 15),
+                Say(51298, 6), Say(51299, 5), Say(51300, 12), Say(51305, 6), Say(51308, 6), Say(51309, 4), Say(51310, 8),
+                Say(51311, 10), Say(51315, 4), Say(51316, 4)),
+        },
+
+        // M20 Razor's Edge (507): Serkan's Amazon position, Mason the lone survivor, Mendraxus and the Necronus.
+        [507] = new()
+        {
+            [3] = SeqThenBoss(Say(50659, 15), Fight(ChosenTroops, 5), Say(50671, 4), Wait(4), Say(50674, 20)),
+        },
+
+        // M22 Homecoming (1045): the ARES facility in the Amazon, the recruits in the training yard and the gas boss.
+        [1045] = new()
+        {
+            [3] = SeqThenBoss(
+                Say(55426, 5), Say(55427, 20), Say(55433, 15), Fight(ChosenTroops, 5), Say(55449, 10), Say(55466, 10),
+                Say(55468, 10), Fight(ChosenTroops, 6), Say(55472, 10), Fight(ChosenTroops, 5), Say(55476, 15), Say(55488, 15),
+                Say(55490, 8)),
+        },
     };
 
     private sealed class SequenceRun

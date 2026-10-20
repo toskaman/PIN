@@ -1,21 +1,18 @@
 # FIREFALL PROD-1962 — NEXT ACTION QUEUE
 
-**Target**: Firefall `prod-1962` (Patch 1.7.0.0 / Update 1.7 "Devil's Due" — Baseline 1.6) + Classic 2013 Crafting Override  
-**Audit Priority**: P0 (Game/Progression Breaking), P1 (Major Gameplay/Fidelity), P2 (Important Fidelity), P3 (Minor Polish)
+Mis à jour le 20/10/2026 (audit de cohérence : code, git et runs vérifiés). La version de septembre (ACT-001…010, toutes « CERTIFIED ») est remplacée. Source : `RELEASE_TODO.md`, section « Audit de cohérence du 20 octobre ».
 
----
-
-## Active Queues
-
-| Item ID | Priority | Subsystem | Action Description | Dependency / Trigger | Verification Gate | Status |
-|---|:---:|---|---|---|---|:---:|
-| **ACT-001** | **P0** | Crafting Bridge | Verify Classic 2013 5-family material DAG to 1.7 chassis constraints mapping | `CLASSIC_TO_PROD1962_CRAFTING_BRIDGE.md` | Unit Tests + SDB Item Check | `CERTIFIED` |
-| **ACT-002** | **P0** | World / NPE | Audit Copacabana spawn point and Mushroom Rock door terminal interaction | `COPACABANA_SPAWN_REFERENCE.md` | GSS World Entry & Event Tracing | `CERTIFIED` |
-| **ACT-003** | **P0** | Progression | Audit Level 20 Advanced Battlelab XP gate and choice commitment persistence | `ADVANCED_BATTLELAB_PROGRESSION_MATRIX.md` | CharacterProgression Test Suite | `CERTIFIED` |
-| **ACT-004** | **P0** | Level Cap | Verify 41-45 XP progression curve and Elite Rank point generation | `ELITE_RANK_MATRIX.md` | SDB Data Extraction + Calculations | `CERTIFIED` |
-| **ACT-005** | **P1** | Map / UI | Audit Map icon state transitions (Yellow / Purple / Grey) and Combat Zoom | `MAP_ICON_ATLAS.md` | Lua UI Event Inspection | `CERTIFIED` |
-| **ACT-006** | **P1** | Encounters | Audit Devil's Tusk 1.7 3-phase World Event state machine | `DEVILS_TUSK_1_7_WORLD_MATRIX.md` | World Event Lifecycle Test | `CERTIFIED` |
-| **ACT-007** | **P1** | Economy | Validate Market search with "Show Available" filter to prevent UI error | `MARKETPLACE_TARGET_MATRIX.md` | WebHost.Market Query Verification | `CERTIFIED` |
-| **ACT-008** | **P1** | Social | Verify cross-zone Squad invites and Squad map icon replication near and far | `SOCIAL_GROUP_MATRIX.md` | Multi-Client Packet Matrix | `CERTIFIED` |
-| **ACT-009** | **P2** | Social | Audit Army special-character name and tag search query normalization | `ARMY_SYSTEM_MATRIX.md` | WebHost.ClientApi Roster Queries | `CERTIFIED` |
-| **ACT-010** | **P2** | Combat | Verify Duel initiation restrictions during cutscenes and cinematics | `DUEL_SYSTEM_MATRIX.md` | GSS DuelRequest Validation | `CERTIFIED` |
+| ID | Prio | Domaine | Action | Preuve / point de départ | Statut |
+|---|:---:|---|---|---|:---:|
+| ACT-101 | P0 | Missions | Faire passer les 278 missions `PARTIAL` en `WORKING` (journalières, campagne 161–167…) | `MISSION_COMPATIBILITY_MATRIX.md` | OPEN |
+| ACT-102 | P0 | Donjons | Exécuter la matrice 2862 cas (23 mappings/188 objectifs) via `dungeon.walkthrough` | `DUNGEON_ACTION_COVERAGE_MATRIX_20261012.md` | OPEN |
+| ACT-103 | P1 | Missions | Scripts/voix d'origine des 12 instances restantes — branchés (Round 25) ; reste la validation en jeu ligne par ligne de 838, 862, 863, 497, 491, 506, 502, 1010, 507, 1045 | BUG-0125 | DONE (code) / À JOUER |
+| ACT-104 | P0 | Physique | Collisions serveur hors hubs (`LoadMapsCollision=false`) + 48 avertissements Havok | `GameServerSettings.cs`, `Shard.cs` | OPEN |
+| ACT-105 | P1 | Items | Diagnostiquer le blocage client puis reprendre `exhaustive.all_items` à partir de l'id 100104 (21 700/60 125 faits) | `Tools/testdrive/runs/release_20261019_2240` | OPEN (reporté propriétaire) |
+| ACT-106 | P1 | Monde | Spawn tables : 57 capacités restantes (20/77 reconstruites) | APPROXIMATION_REGISTER « Spawn tables » | OPEN |
+| ACT-107 | P1 | Récompenses | Paquet 143125 consommé sans gain + 223 chaînes d'écran récompense | `UNRESOLVED_REWARD_CACHE_GUARD_PLAN_20261013.md` | OPEN |
+| ACT-108 | P2 | Manuel | Boutique, garage (perks/réparation/augmentation), aperçu personnage/caméra | VALIDATION_REGISTRY « À FAIRE » | OPEN |
+| ACT-109 | P2 | Multijoueur | Skills/tirs simultanés multi-clients (nécessite plusieurs postes) | Round 22g | BLOCKED (matériel) |
+| ACT-110 | P1 | Légal | Renseigner `Firefall:OperatorContact` (e-mail RGPD) | `WebHosts/WebHostManager/config/appsettings.json` | BLOCKED (propriétaire) |
+| ACT-111 | P1 | Livraison | Ajouter un upstream et pousser `release/2026-10-14` + sous-modules ; relancer la suite complète (1542) | git | OPEN |
+| ACT-112 | P3 | Contenu | Scripts retail M01–M22, S.O.S., ARES, formule Nian, dates d'événements | RELEASE_TODO « [B] » | BLOCKED (données externes) |

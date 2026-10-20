@@ -59,6 +59,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 | **491 Unearthed** (zone 864, file 2102) | niveau 30 → LeRoy → instance → Colossus → terminée (BUG-0121) | 17/10 11:27, Round 23 |
 | **863** (zone 1151) et **entrée directe Sertão** | 863 Bruce (FOB Sagan) → transport → double boss → +33000 XP, enchaîne 502 ; entrée sans avant-poste → avant-poste d’arrivée, plus de renvoi vers New Eden (BUG-0122) | 17/10 11:31, Round 23 |
 | **502** (revalidé) et **1010** (zone 1171) | 502 → retour Sertão sans renvoi, +22000 XP ; 1010 niveau 38 → Dunai → transport → 2 lignes d’entrée → Gatekeeper → terminée (BUG-0123) | 17/10 11:44, Round 23 |
+| **507, 536, 1045** (fin de campagne Accord) | 507 Rasheed → Razor’s Edge → +25000 XP ; 536 dropship wp703 ; 1045 balise auto → transport 1181 → Septix → terminée (BUG-0124) | 17/10 11:56, Round 23 |
+| **Voix et scripts originaux des missions** (Round 24) | dialogues client joués (portrait + sous-titres) ; 810 et 837 rejouées avec leur script d’origine de bout en bout (BUG-0125) | 17/10 14:39, Round 24 |
 | Téléportation zone 12 | refusée (garde `IsPlayableZone`) | Round 20b |
 
 ## Validé par balayage automatique exhaustif (TestDrive, vrai client)
@@ -95,9 +97,11 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Station de réparation Copacabana : positions issues des captures 2016, interaction serveur présente.
 
 ## À FAIRE (non validé)
-- Reprendre `exhaustive.all_items_used` (à partir de l'id 104649) — reporté à la demande du propriétaire.
+- `exhaustive.all_items` relancé le 19/10 (`Tools/testdrive/runs/release_20261019_2240`) : **FAIL**, 21 700/60 125 objets, client sans réponse vers les ids 99904 et 100104 (timeout agent). À reprendre à partir de 100104 après diagnostic du blocage client (reporté à la demande du propriétaire).
+- Round 25 (20/10) : scripts/voix d'origine branchés pour les 12 instances restantes (BUG-0125). Validé en jeu : 836 complète (séquences lignes 2-13, voix Fuller/Aero, vagues Chosen, outro, +17 000 XP) et démarrage de la séquence 1045 (Dr Fong). Les 10 autres : tests unitaires seulement, à jouer ligne par ligne. 495 : textes d'instance absents des données client.
+- Collisions serveur hors hubs : `LoadMapsCollision` reste `false` par défaut (vérifié 20/10).
 - Tirs/skills : validés par entrées physiques (Round 23) ; plusieurs clients simultanés en entrées physiques non faisable sur un seul poste (un seul focus fenêtre).
-- Contenu donjons (portes/consoles 838…) ; spawn tables : 8 invocations reconstruites (Round 23), 46 autres sans données source.
+- Contenu donjons (portes/consoles 838…) ; spawn tables : 8 invocations reconstruites (Round 23) ; inventaire 19/10 : 77 capacités, 20 tables reconstruites au total (12 ajoutées le 19/10, voir APPROXIMATION_REGISTER), le reste sans texte source.
 - `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
 
 ## Outils / infos de reprise
@@ -106,3 +110,4 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Lag : outils MCP `network_start` (relais 26000→25000 et 26001→25001) + `public_ports.json`.
 - Comptes de test : testdrive@ … testdrive6@pin.local / testdrive (personnages Ares Operative, AresWingman, AresThird…AresSixth).
 - Git : branche `release/2026-10-14`, non poussée (sous-modules à pousser aussi).
+- 2026-10-18 Round 24b: `dungeon.walkthrough` (21 missions) + `spawn.audit` (36 zones, real client) - BUG-0131 fixes; re-verification run `Tools/testdrive/runs/r24b_verify`.
