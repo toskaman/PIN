@@ -1,5 +1,11 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26f — 24 octobre 2026 (nuit)
+- [x] Déchargement des collisions **validé en jeu** (3535 → 2933 Mo au retour au hub). Suite complète **1596/1596**.
+- [x] Pièces Havok dégénérées (39 dans les 12 chunks du hub, « hull with 0 points ») : remplacées par leur boîte englobante au bon endroit au lieu d'un bloc de 1 m à l'origine de la pièce (trou + obstacle parasite). Cache v2, reconstruit et rechargé en jeu.
+- [x] Audit naturel des missions classé : `research/testing/MISSION_NATURAL_AUDIT.md` (208 OK, 21 instances couvertes en jeu, 5 validées en jeu, 6 interactions client manuelles, 29 non distribuées/retirées, 9 contenus [B]).
+
+
 ## Round 26e — 24 octobre 2026 (nuit) — rejeu en jeu
 - [x] **BUG-0140 validé en jeu** : 815 complète, retour crédité (« Return gate … ok », `runs/r26_live3_20261024_2208`). 506 et 502 : sauvegardées au rang de retour avec victoire, restaurées à la reconnexion puis créditées (journal 22:16:42 et 22:21:34).
 - [x] **497 validé en jeu** : complète sans forçage, reconnexion PASS (« Restored mission 497 stage 3 »).
