@@ -37,6 +37,8 @@ public interface IMissionService
     }
 
     /// <summary>Round 8: re-evaluates level-gated objectives after a level-up.</summary>
+    void OnPlayerStat(INetworkPlayer player, MissionStat stat, uint amount = 1);
+
     void OnPlayerLevelChanged(INetworkPlayer player)
     {
     }

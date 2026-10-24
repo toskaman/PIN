@@ -276,7 +276,7 @@ public class DynamicAmbushEncounter : BaseEncounter, ICanTimeout
         // Round 9: feeds bounty/mission objectives naming this encounter.
         foreach (var p in Participants)
         {
-            Shard.Missions?.OnEncounterCompleted(p, Config.Keyword, Config.Name.ToLowerInvariant());
+            Shard.Missions?.OnEncounterCompleted(p, Config.Keyword, Config.Name.ToLowerInvariant(), "wandering encounter");
             if (Config.ArcId != 0)
             {
                 Systems.Missions.ArcJobService.OnJobCompleted(p, Shard, Config.ArcId, EntityId);

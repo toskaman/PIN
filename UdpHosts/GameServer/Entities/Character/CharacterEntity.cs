@@ -786,6 +786,12 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
             }, EntityId);
         }
 
+        // Round 26: reputation gains feed "Earn X reputation for any faction" rows.
+        if (amount > 0 && Player is INetworkPlayer repPlayer)
+        {
+            Shard?.Missions?.OnPlayerStat(repPlayer, Systems.Missions.MissionStat.Reputation, (uint)amount);
+        }
+
         if (Player is NetworkPlayer)
         {
             var guid = Player.CharacterId;
@@ -1526,6 +1532,12 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         }
 
         Shard?.EntityMan?.FlushChanges(this);
+
+        // Round 26: XP income feeds "Earn X experience" mission/bounty rows.
+        if (Player is INetworkPlayer earner)
+        {
+            Shard?.Missions?.OnPlayerStat(earner, Systems.Missions.MissionStat.XpEarned, amount);
+        }
 
         // PIN RECONSTRUCTION FIX (2026-09-19): AddExperience fires on every kill/objective/mission
         // reward, and LocalCharacterPersistence.SaveCharacterProgression does synchronous file I/O

@@ -791,6 +791,12 @@ public class CharacterInventory
         res.Quantity += quantity;
         _resources[sdbId] = res;
         SendResourceUpdate(sdbId);
+
+        // Round 26: crystite income feeds "Earn X Crystite" mission/bounty rows.
+        if (sdbId == 10 && quantity > 0 && _player is INetworkPlayer earner)
+        {
+            _shard?.Missions?.OnPlayerStat(earner, Systems.Missions.MissionStat.CrystiteEarned, quantity);
+        }
     }
 
     public void SetResource(uint sdbId, uint quantity)

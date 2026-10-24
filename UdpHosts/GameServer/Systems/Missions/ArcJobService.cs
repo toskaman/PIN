@@ -236,7 +236,7 @@ public static class ArcJobService
         }
 
         EconomyLedger.Update(player.CharacterId, e => e.AchievementCounters["arc:" + arcId] = e.AchievementCounters.GetValueOrDefault("arc:" + arcId) + 1);
-        shard.Missions?.OnEncounterCompleted(player, "ares job", "featured ares job", "ares jobs");
+        shard.Missions?.OnEncounterCompleted(player, "ares job", "featured ares job", "ares jobs", "ares assistance");
         player.SendChat("[ARES] Job complete. Well done, pilot.", ChatChannel.SinMessenger);
     }
 

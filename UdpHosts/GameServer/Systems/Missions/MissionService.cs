@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -155,6 +155,7 @@ public partial class MissionService : IMissionService
     {
         _shard = shard;
         eventBus.Subscribe<CharacterDiedEvent>(OnCharacterDied);
+        eventBus.Subscribe<CharacterRevivedEvent>(OnCharacterRevived);
         _shard.PlayerDisconnected += OnPlayerDisconnected;
     }
 
@@ -767,7 +768,13 @@ public partial class MissionService : IMissionService
     private void OnCharacterDied(CharacterDiedEvent evt)
     {
         var victim = evt.Target;
-        if (victim == null || victim.IsPlayerControlled)
+        if (victim is { IsPlayerControlled: true })
+        {
+            ResetWithoutDyingRows(victim);
+            return;
+        }
+
+        if (victim == null)
         {
             return;
         }
@@ -2575,6 +2582,7 @@ public partial class MissionService : IMissionService
         TickInstanceTransports();
         TickSequences();
         TickSpawnSettles();
+        TickOnlineMinutes(currentTime);
 
         // Defend objectives must progress while the player stands still (movement-driven checks never fire then).
         if (currentTime - _lastDefendTick >= 1000)

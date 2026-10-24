@@ -609,6 +609,15 @@ public class BaseController : Base
     {
         var query = packet.Unpack<PerformEmote>();
         player.CharacterEntity.SetEmote(new EmoteData { Id = query.EmoteId, Time = query.Time });
+
+        // Round 26: "Party Animal" bounties count the players watching the emote (within 20 m, at once).
+        if (player is INetworkPlayer performer && player.CharacterEntity.Shard is { } emoteShard)
+        {
+            var at = player.CharacterEntity.Position;
+            uint audience = (uint)emoteShard.Clients.Values.Count(c => !ReferenceEquals(c, performer) && c.CharacterEntity is { } other &&
+                System.Numerics.Vector3.Distance(other.Position, at) <= 20f);
+            emoteShard.Missions?.OnPlayerStat(performer, Systems.Missions.MissionStat.EmoteAudience, audience);
+        }
     }
 
     [MessageID(GssCharacterCommand.ClientQueryInteractionStatus)]
@@ -1310,6 +1319,10 @@ public class BaseController : Base
 
         var response = shard.Vendors.ProcessPurchase(player, req);
         client.NetChannels[ChannelType.ReliableGss].SendMessage(response, entityId);
+        if (response.Success == 1 && player is INetworkPlayer buyer)
+        {
+            shard.Missions?.OnPlayerStat(buyer, Systems.Missions.MissionStat.Purchase);
+        }
     }
 
     [MessageID(GssCharacterCommand.VendorTokenMachineRequest)]

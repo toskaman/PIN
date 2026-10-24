@@ -373,6 +373,42 @@ public class MovementRelay
         }
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<ulong, Vector3> _lastVehiclePosition = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<ulong, float> _groupTravelMeters = new();
+
+    /// <summary>
+    /// Round 26: "Group Bounty Globetrotter" (travel N meters in a vehicle with your bounty group) - every squad member
+    /// aboard the vehicle is credited the distance the vehicle covered. Jumps over 200 m (teleports) are ignored.
+    /// </summary>
+    private void TrackGroupVehicleDistance(Entities.Vehicle.VehicleEntity vehicle, Vector3 position)
+    {
+        var previous = _lastVehiclePosition.TryGetValue(vehicle.EntityId, out var last) ? last : position;
+        _lastVehiclePosition[vehicle.EntityId] = position;
+        var meters = Vector3.Distance(previous, position);
+        if (meters <= 0.01f || meters > 200f || _shard.Missions == null)
+        {
+            return;
+        }
+
+        var riders = vehicle.Occupants.Values.Select(seat => seat.Occupant as CharacterEntity)
+            .Append(vehicle.ControllingPlayer?.CharacterEntity).Where(c => c is { SquadId: not 0 }).Distinct();
+        foreach (var rider in riders)
+        {
+            if (rider!.Player is not INetworkPlayer player)
+            {
+                continue;
+            }
+
+            var total = _groupTravelMeters.AddOrUpdate(player.PlayerId, meters, (_, m) => m + meters);
+            if (total >= 1f)
+            {
+                var whole = (uint)total;
+                _groupTravelMeters[player.PlayerId] = total - whole;
+                _shard.Missions.OnPlayerStat(player, Systems.Missions.MissionStat.GroupVehicleDistance, whole);
+            }
+        }
+    }
+
     public void VehicleMovementInput(INetworkClient client, IEntity entity, AeroMessages.GSS.Vehicle.Command.MovementInput input)
     {
         if (entity is not Entities.Vehicle.VehicleEntity vehicle || !vehicle.Alive)
@@ -386,6 +422,7 @@ public class MovementRelay
             return;
         }
 
+        TrackGroupVehicleDistance(vehicle, input.Position);
         vehicle.SetPoseData(input);
 
         // Update with physics

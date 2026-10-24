@@ -450,7 +450,16 @@ def all_machines(td: Tandem) -> None:
             if pos is None:
                 continue
             name = f"{m.get('type')}#{m.get('entity_id')} {m.get('name') or ''}".strip()
-            td.hub.admin(td.player, f"tp {pos[0] + 1.5:.2f} {pos[1]:.2f} {pos[2] + 0.5:.2f}")
+            try:
+                td.hub.admin(td.player, f"tp {pos[0] + 1.5:.2f} {pos[1]:.2f} {pos[2] + 0.5:.2f}")
+            except HubError as exc:
+                # Round 26: the runner may be recycling a slow client; wait for the character to be back, retry once.
+                if "no connected character" not in str(exc):
+                    raise
+                from ..session import wait_world_session
+                td.note(f"character offline at {name} (client recycled); waiting for it to come back")
+                wait_world_session(td.hub, 240, td.client_target, td.player)
+                td.hub.admin(td.player, f"tp {pos[0] + 1.5:.2f} {pos[1]:.2f} {pos[2] + 0.5:.2f}")
             td.sleep(2.0)
             mark = td.mark("machine", entity=m.get("entity_id"))
             used = clientapi.interact(td, m.get("entity_id"))

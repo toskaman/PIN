@@ -1075,6 +1075,20 @@ public class SDBInterface
                _chunkOrigins.Keys.Any(k => k.EndsWith($"_{waypoint.ChunkId}", StringComparison.Ordinal));
     }
 
+    /// <summary>Round 26: zones whose map contains the waypoint's chunk (empty for world-space waypoints).</summary>
+    internal static List<uint> GetWaypointZones(uint waypointId)
+    {
+        var waypoint = GetMissionWaypoint(waypointId);
+        if (waypoint == null || waypoint.ChunkId == 0)
+        {
+            return [];
+        }
+
+        var suffix = $"_{waypoint.ChunkId}";
+        return _chunkOrigins.Keys.Where(k => k.EndsWith(suffix, StringComparison.Ordinal))
+            .Select(k => uint.TryParse(k[..^suffix.Length], out var z) ? z : 0u).Where(z => z != 0).Distinct().ToList();
+    }
+
     public static System.Numerics.Vector3 GetMissionWaypointPosition(uint waypointId, uint zoneId = 0)
     {
         var resolved = GetMissionWaypointPositionRaw(waypointId, zoneId);
