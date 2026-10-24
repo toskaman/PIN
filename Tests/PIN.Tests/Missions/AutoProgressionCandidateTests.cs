@@ -13,6 +13,7 @@ public class AutoProgressionCandidateTests
     [InlineData(503u)]
     [InlineData(744u)]
     [InlineData(809u)]
+    [InlineData(822u)]
     [InlineData(865u)]
     public void ContentlessMissions_AreNeverAutoAssigned(uint id)
         => Assert.False(MissionService.IsAutoProgressionCandidate(new Mission { Id = id, Category = 12, Frequency = 2 }));
