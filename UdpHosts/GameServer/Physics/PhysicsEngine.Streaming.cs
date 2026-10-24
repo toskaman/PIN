@@ -100,8 +100,19 @@ public partial class PhysicsEngine
             // One decode at a time; each decoded chunk owns its own pool.
             _streamDecode = Task.Run(() =>
             {
-                BuildMissingCache(next);
-                return _zoneLoader.DecodeForStreaming(zoneId, next);
+                // Background work must never compete with the shard tick or a client running on the same machine.
+                var thread = System.Threading.Thread.CurrentThread;
+                var priority = thread.Priority;
+                thread.Priority = System.Threading.ThreadPriority.Lowest;
+                try
+                {
+                    BuildMissingCache(next);
+                    return _zoneLoader.DecodeForStreaming(zoneId, next);
+                }
+                finally
+                {
+                    thread.Priority = priority;
+                }
             });
         }
         catch (Exception ex)
