@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Concurrent;
 using System.Linq;
 using GameServer.Entities.Character;
@@ -57,6 +57,7 @@ public partial class MissionService
 
     private void CompleteVerifiedReturnAfterRestore(INetworkPlayer player)
     {
+        LogReturnGate(player);
         // Fresh login announces EnterZone before EnterZoneAck restores checkpoints.
         // Consume only that observed arrival, never replay general zone interactions.
         if (IsReturnRewardDeferred(player) || !_pendingReturnArrivals.TryGetValue(player.PlayerId, out var arrival) ||
@@ -92,6 +93,30 @@ public partial class MissionService
             mission.InstanceEncounterVictoryVersion = 0;
             CompleteObjective(player, mission.MissionId, active[0].ObjectiveIdx);
         }
+    }
+
+    /// <summary>Round 26 (BUG-0140): names the first return-credit condition that fails, for live diagnosis.</summary>
+    private void LogReturnGate(INetworkPlayer player)
+    {
+        if (player == null || !_playerMissions.TryGetValue(player.PlayerId, out var all) ||
+            !all.Values.Any(m => m.Status == 2 && m.Objectives.Values.Any(r => r.Status == 1 && r.Order == m.CurrentStageOrder && IsBoundDungeonReturn(m.MissionId, r))))
+        {
+            return;
+        }
+
+        _pendingReturnArrivals.TryGetValue(player.PlayerId, out var arrival);
+        string reason =
+            IsReturnRewardDeferred(player) ? $"deferred (required={_returnRewardReadinessRequired.ContainsKey(player.PlayerId)}, ready={_returnRewardReadyPlayers.ContainsKey(player.PlayerId)}, status={player.Status}, net={player.NetClientStatus})" :
+            arrival.Player == null ? "no pending arrival" :
+            !ReferenceEquals(arrival.Player, player) ? "arrival from another player object" :
+            !ReferenceEquals(arrival.Character, player.CharacterEntity) ? "arrival from another character object" :
+            !ReferenceEquals(player.AssignedShard, _shard) ? "player assigned to another shard" :
+            !ReferenceEquals(player.CharacterEntity?.Shard, _shard) ? "character on another shard" :
+            !_shard.Clients.Values.Any(c => ReferenceEquals(c, player)) ? "player not in this shard's clients" :
+            player.CurrentZone?.ID != arrival.ZoneId || _shard.ZoneId != arrival.ZoneId ? $"zone mismatch (player {player.CurrentZone?.ID}, shard {_shard.ZoneId}, arrival {arrival.ZoneId})" :
+            !all.Values.Any(m => m.Status == 2 && HasVerifiedReturnVictory(m)) ? "no verified victory" :
+            "ok";
+        Logger.Information("Return gate for player 0x{PlayerId:X16} in zone {Zone}: {Reason}", player.PlayerId, _shard.ZoneId, reason);
     }
 
     private static bool ExactDungeonRow(ObjectiveProgress row, uint order, string title, string description) =>
