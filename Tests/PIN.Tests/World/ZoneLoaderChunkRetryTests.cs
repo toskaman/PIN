@@ -97,10 +97,9 @@ public class ZoneLoaderChunkRetryTests
     {
         using var fixture = new ChunkFixture();
         fixture.WriteCachedBox(10);
-        using var privatePool = new PoolScope();
         var next = fixture.Loader.NextChunkToStream(9999, new[] { new Vector3(100, 100, 0) }, 300);
         Assert.NotNull(next);
-        var decoded = fixture.Loader.DecodeForStreaming(9999, next.Value, privatePool.Pool);
+        var decoded = fixture.Loader.DecodeForStreaming(9999, next.Value);
         Assert.NotNull(decoded);
         Assert.Equal(0, fixture.Simulation.Statics.Count); // decoding never touches the simulation
         Assert.False(fixture.Loader.InsertSlice(decoded, 4));
@@ -112,6 +111,18 @@ public class ZoneLoaderChunkRetryTests
         Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300));
         Assert.Equal(0, fixture.Load(false)); // not inserted again by the hub loader
         Assert.Equal(10, fixture.Simulation.Statics.Count);
+
+        // unloading: nothing near (300 m) keeps it, a far player or another zone drops it, and it can stream back
+        Assert.Null(fixture.Loader.FarStreamedChunk(9999, new[] { new Vector3(100, 100, 0) }, 600));
+        Assert.Equal("1_0000_0000", fixture.Loader.FarStreamedChunk(9999, new[] { new Vector3(5000, 5000, 0) }, 600));
+        Assert.Equal("1_0000_0000", fixture.Loader.FarStreamedChunk(1234, new[] { new Vector3(100, 100, 0) }, 600));
+        Assert.True(fixture.Loader.UnloadStreamedChunk("1_0000_0000"));
+        Assert.Equal(0, fixture.Simulation.Statics.Count);
+        Assert.Equal(0, fixture.Loader.StreamedChunkCount);
+        var again = fixture.Loader.DecodeForStreaming(9999, fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300)!.Value);
+        Assert.True(fixture.Loader.InsertSlice(again!, 100));
+        Assert.Equal(10, fixture.Simulation.Statics.Count);
+        fixture.Loader.ReleaseStreamedChunks();
     }
 
     [Fact]
@@ -120,10 +131,9 @@ public class ZoneLoaderChunkRetryTests
         using var fixture = new ChunkFixture();
         Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { new Vector3(2000, 2000, 0) }, 300));
         File.WriteAllBytes(fixture.ChunkPath, new byte[16]); // chunk file but no cache: needs the simulation, not streamable
-        using var privatePool = new PoolScope();
         var next = fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300);
         Assert.NotNull(next);
-        Assert.Null(fixture.Loader.DecodeForStreaming(9999, next.Value, privatePool.Pool));
+        Assert.Null(fixture.Loader.DecodeForStreaming(9999, next.Value));
         Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300)); // not retried every scan
         Assert.Equal(0, fixture.Simulation.Statics.Count);
     }

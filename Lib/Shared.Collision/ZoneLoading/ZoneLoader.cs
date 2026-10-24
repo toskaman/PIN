@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
 using BepuPhysics;
+using BepuPhysics.Collidables;
 using BepuUtilities;
 using BepuUtilities.Memory;
 using Serilog;
@@ -205,7 +206,107 @@ public class ZoneLoader
         public required uint ZoneId { get; init; }
         public required ZoneChunkRef Ref { get; init; }
         public required (RigidPose Pose, object Shape)[] Items { get; init; }
+
+        /// <summary>Owns every buffer of this chunk's shapes: cleared at once when the chunk is unloaded.</summary>
+        public required BufferPool Pool { get; init; }
+
         public int Inserted { get; set; }
+        public List<StaticHandle> Handles { get; } = [];
+        public List<TypedIndex> Shapes { get; } = [];
+    }
+
+    private readonly Dictionary<string, DecodedChunk> _streamedChunks = [];
+
+    /// <summary>Streamed chunks currently in the simulation.</summary>
+    public int StreamedChunkCount
+    {
+        get
+        {
+            lock (_chunkLoadLock)
+            {
+                return _streamedChunks.Count;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A streamed chunk that belongs to another zone or whose nearest edge is farther than <paramref name="radius"/>
+    /// from every center, or null.
+    /// </summary>
+    public string? FarStreamedChunk(uint zoneId, IReadOnlyList<Vector3> centers, float radius)
+    {
+        var radiusSq = radius * radius;
+        lock (_chunkLoadLock)
+        {
+            foreach (var (name, chunk) in _streamedChunks)
+            {
+                if (chunk.ZoneId != zoneId)
+                {
+                    return name;
+                }
+
+                var c = chunk.Ref;
+                bool near = false;
+                foreach (var p in centers)
+                {
+                    var cx = Math.Clamp(p.X, c.Origin.X, c.Origin.X + 512f);
+                    var cy = Math.Clamp(p.Y, c.Origin.Y, c.Origin.Y + 512f);
+                    if (Vector2.DistanceSquared(new Vector2(p.X, p.Y), new Vector2(cx, cy)) <= radiusSq)
+                    {
+                        near = true;
+                        break;
+                    }
+                }
+
+                if (!near)
+                {
+                    return name;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Frees the memory of every streamed chunk after the simulation itself was disposed (shutdown).</summary>
+    public void ReleaseStreamedChunks()
+    {
+        lock (_chunkLoadLock)
+        {
+            foreach (var chunk in _streamedChunks.Values)
+            {
+                chunk.Pool.Clear();
+            }
+
+            _streamedChunks.Clear();
+        }
+    }
+
+    /// <summary>Removes a streamed chunk from the simulation and frees its memory. Needs exclusive simulation access.</summary>
+    public bool UnloadStreamedChunk(string name)
+    {
+        lock (_chunkLoadLock)
+        {
+            if (!_streamedChunks.Remove(name, out var chunk))
+            {
+                return false;
+            }
+
+            foreach (var handle in chunk.Handles)
+            {
+                _simulation.Statics.Remove(handle);
+            }
+
+            foreach (var shape in chunk.Shapes)
+            {
+                _simulation.Shapes.Remove(shape); // buffers belong to chunk.Pool, freed below
+            }
+
+            chunk.Pool.Clear();
+            _loadedChunkNames.Remove(name);
+            _logger.Information("Collision streaming: chunk {ChunkName} unloaded ({Count} statics, total {Total})", name, chunk.Handles.Count, _simulation.Statics.Count);
+            return true;
+        }
     }
 
     /// <summary>Chunk references of a zone, read once from its .zone file.</summary>
@@ -279,11 +380,13 @@ public class ZoneLoader
     public string CachePath => _cachePath;
 
     /// <summary>Decodes a chunk from its cache file without touching the simulation (background thread).</summary>
-    public DecodedChunk? DecodeForStreaming(uint zoneId, ZoneChunkRef chunkRef, BufferPool privatePool)
+    public DecodedChunk? DecodeForStreaming(uint zoneId, ZoneChunkRef chunkRef)
     {
         var cacheFile = ChunkCache.GetCachePath(_cachePath, chunkRef.Name);
+        var privatePool = new BufferPool();
         if (!ChunkCache.TryDecode(privatePool, cacheFile, out var items) || items.Length == 0)
         {
+            privatePool.Clear();
             lock (_chunkLoadLock)
             {
                 _unstreamableChunks.Add(chunkRef.Name);
@@ -293,7 +396,7 @@ public class ZoneLoader
             return null;
         }
 
-        return new DecodedChunk { ZoneId = zoneId, Ref = chunkRef, Items = items };
+        return new DecodedChunk { ZoneId = zoneId, Ref = chunkRef, Items = items, Pool = privatePool };
     }
 
     /// <summary>
@@ -306,6 +409,7 @@ public class ZoneLoader
         {
             if (_loadedChunkNames.Contains(chunk.Ref.Name) && chunk.Inserted == 0)
             {
+                chunk.Pool.Clear();
                 return true; // loaded meanwhile by a hub/full load
             }
 
@@ -314,7 +418,9 @@ public class ZoneLoader
             {
                 var (pose, shape) = chunk.Items[i];
                 pose.Position += chunk.Ref.Origin;
-                _simulation.Statics.Add(new StaticDescription(pose, ShapeSerializer.AddDecoded(_simulation, shape)));
+                var shapeIndex = ShapeSerializer.AddDecoded(_simulation, shape);
+                chunk.Shapes.Add(shapeIndex);
+                chunk.Handles.Add(_simulation.Statics.Add(new StaticDescription(pose, shapeIndex)));
             }
 
             chunk.Inserted = end;
@@ -324,6 +430,7 @@ public class ZoneLoader
             }
 
             _loadedChunkNames.Add(chunk.Ref.Name);
+            _streamedChunks[chunk.Ref.Name] = chunk;
             _logger.Information("Collision streaming: chunk {ChunkName} loaded ({Count} statics, total {Total})", chunk.Ref.Name, chunk.Items.Length, _simulation.Statics.Count);
             return true;
         }

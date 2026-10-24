@@ -23,7 +23,8 @@ public partial class PhysicsEngine
 
     private const ulong StreamScanIntervalMs = 500;
 
-    private readonly BufferPool _streamPool = new();
+    /// <summary>Streamed chunks farther than this from every player (or in another zone) are unloaded.</summary>
+    public const float UnloadRadius = 600f;
     private Task<ZoneLoader.DecodedChunk?>? _streamDecode;
     private ZoneLoader.DecodedChunk? _streamPending;
     private ulong _streamNextScan;
@@ -54,7 +55,8 @@ public partial class PhysicsEngine
             {
                 if (_streamPending.ZoneId != zoneId)
                 {
-                    _streamPending = null; // zone switched: drop it, it will be decoded again if we come back
+                    _streamPending.Pool.Clear(); // zone switched: drop it, it will be decoded again if we come back
+                    _streamPending = null;
                     return;
                 }
 
@@ -80,16 +82,26 @@ public partial class PhysicsEngine
             }
 
             _streamNextScan = currentTime + StreamScanIntervalMs;
+
+            // memory: drop one far streamed chunk per scan (never the hubs' chunks, which are not streamed)
+            if (_zoneLoader.FarStreamedChunk(zoneId, playerPositions, UnloadRadius) is { } far)
+            {
+                lock (SimulationGate)
+                {
+                    _zoneLoader.UnloadStreamedChunk(far);
+                }
+            }
+
             if (_zoneLoader.NextChunkToStream(zoneId, playerPositions, StreamRadius) is not { } next)
             {
                 return;
             }
 
-            // One decode at a time: the private pool is only ever used by this single background task.
+            // One decode at a time; each decoded chunk owns its own pool.
             _streamDecode = Task.Run(() =>
             {
                 BuildMissingCache(next);
-                return _zoneLoader.DecodeForStreaming(zoneId, next, _streamPool);
+                return _zoneLoader.DecodeForStreaming(zoneId, next);
             });
         }
         catch (Exception ex)
@@ -143,6 +155,7 @@ public partial class PhysicsEngine
             // decode failures are irrelevant at shutdown
         }
 
-        _streamPool.Clear();
+        _streamPending?.Pool.Clear();
+        _zoneLoader.ReleaseStreamedChunks();
     }
 }
