@@ -1,5 +1,14 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26c — 24 octobre 2026 (fin d'après-midi)
+- [x] Streaming collision : déchargement des chunks à plus de 600 m de tout joueur ou d'une autre zone (pool mémoire par chunk). Tests 62/62 ; à valider en jeu (mémoire).
+- [x] 497 « Upgrade to an Advanced Battleframe » : validé d'office si le joueur possède déjà un frame avancé (la boutique refuse de revendre un frame possédé → blocage définitif). Tests 481/481.
+- [x] Harnais : étapes scriptées serveur exclues du contrôle NO_SWEEP_NEXT (faux FAIL 862 rangs 4/16).
+- [x] dungeon.matrix en jeu (`runs/r26_live_20261024_1647`) : complètes 751, 837, 497 (rang 4 forcé, corrigé depuis), 861, 862, 491, 863, 1010, 507, 1045, 836 ; 838 en cours à l'arrêt.
+- [ ] **BUG-0140** : 815, 506 et 502 (les 3 missions à « Return to New Eden ») non créditées au retour en jeu. Non reproduit en tests unitaires (transfert de shard et reconnexion passent). Journal de diagnostic « Return gate » ajouté : relancer un donjon à retour avec le build actuel et lire la raison.
+- [ ] Non rejoués : `exhaustive.all_machines`, `release.worldevent_lgv` (run interrompu à la demande).
+
+
 ## Round 26b — 24 octobre 2026 (après-midi)
 - [x] **Collisions hors hubs (ACT-104)** : streaming des chunks autour des joueurs (décodage + construction de cache en arrière-plan, insertion par tranches de 4000). Vérifié en jeu : rayon serveur au waypoint 453 (Coral Forest, 2 km du hub) sans sol → sol à z 402,1. `LoadMapsCollision` reste false (inutile).
 - [x] **Paquet 143125** : ouverture réelle — set épique niv. 40 (table 8189, 7 pièces) + 1 arme aux (8190). Vérifié en jeu : écran lockbox « Arsenal Compensation Package », inventaire +7/+1, paquet consommé. Reste : clic « Claim » à vérifier à la main (entrée réelle interdite).

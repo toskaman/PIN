@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26c (24/10) — dungeon.matrix en jeu : 11 missions complètes (751, 837, 497, 861, 862, 491, 863, 1010, 507, 1045, 836) ; reconnexions PASS ; échecs restants = BUG-0140 (815/506/502).
+
+
 ## Round 26b (24/10) — validé en jeu
 - Streaming collision : rayon serveur Coral Forest wp 453 hit z 402,1 (avant : aucun sol). Capture `Tools/testdrive/runs/captures/20261024T134240_285042000.png`.
 - 143125 : écran lockbox réel + inventaire (+7 pièces 8189, +1 arme 8190), capture `20261024T134712_483494700.png`.
