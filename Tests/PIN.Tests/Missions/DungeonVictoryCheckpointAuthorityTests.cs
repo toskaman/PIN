@@ -232,6 +232,73 @@ public sealed class DungeonVictoryCheckpointAuthorityTests : IDisposable
         Assert.Empty(LocalCharacterPersistence.LoadCharacter(2002)!.ActiveMissionStates);
     }
 
+    /// <summary>
+    /// Round 26 (BUG-0140): the live return goes through ShardHost.Transfer - the instance shard exports the mission
+    /// state, the New Eden shard imports it, then EnterZone and the client's Ready arrive on the new shard.
+    /// </summary>
+    [Theory]
+    [InlineData(506u, 1008u)]
+    [InlineData(502u, 1007u)]
+    public void VerifiedReturnIsCreditedAfterTheShardTransferBackToNewEden(uint mission, uint zone)
+        => ReturnThroughTransfer(mission, zone, reconnectBeforeVictory: false);
+
+    /// <summary>BUG-0140 live sequence: client restarted inside the instance before the boss, then the return.</summary>
+    [Theory]
+    [InlineData(506u, 1008u)]
+    [InlineData(502u, 1007u)]
+    public void VerifiedReturnIsCreditedAfterAReconnectInsideTheInstance(uint mission, uint zone)
+        => ReturnThroughTransfer(mission, zone, reconnectBeforeVictory: true);
+
+    private void ReturnThroughTransfer(uint mission, uint zone, bool reconnectBeforeVictory)
+    {
+        var state = ArrangeReturn(mission, zone);
+        if (reconnectBeforeVictory)
+        {
+            state = Restart(mission, zone);
+            _service.OnPlayerEnteringZone(_player, zone);
+            _service.OnPlayerEnteredZone(_player, zone);
+            _shard.EntityMan.SendEliteLevelsInitialization(_player, _player.CharacterEntity!);
+            _player.Ready();
+            _service.OnPlayerReady(_player);
+        }
+
+        Win(mission);
+        Assert.True(state.InstanceEncounterWon);
+        var instance = _shard;
+        var instanceService = _service;
+        var player = _player;
+        var character = player.CharacterEntity!;
+
+        var hub = new FakeShard { ZoneId = 448 };
+        _sessions.Add(hub);
+        var hubService = new MissionService(hub, hub.EventBus);
+        hub.Missions = hubService;
+
+        // ShardHost.Transfer, in its order
+        var exported = instanceService.ExportPlayerState(player.PlayerId);
+        instance.Clients.Remove(1001);
+        instance.Entities.Remove(2002);
+        player.ReassignShard(hub);
+        character.RehomeTo(hub);
+        player.Inventory.Rehome(hub);
+        hub.Clients[1001] = player;
+        hub.Entities[2002] = character;
+        hubService.ImportPlayerState(player.PlayerId, exported);
+
+        // NetworkPlayer.EnterZone, then the client's Ready
+        player.CurrentZone = DataUtils.GetZone(448);
+        hubService.OnPlayerEnteringZone(player, 448);
+        hubService.OnPlayerEnteredZone(player, 448);
+        hub.EntityMan.SendEliteLevelsInitialization(player, character);
+        player.Ready();
+        hubService.OnPlayerReady(player);
+
+        var after = hubService.GetPlayerMission(1001, mission);
+        Assert.NotNull(after);
+        Assert.Equal((byte)3, after.Status);
+        Assert.Equal(1, character.CompletedMissions.Count(id => id == mission));
+    }
+
     [Theory]
     [InlineData(506u, 1008u)]
     [InlineData(502u, 1007u)]
