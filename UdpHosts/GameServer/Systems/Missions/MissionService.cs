@@ -1512,11 +1512,20 @@ public partial class MissionService : IMissionService
     [ThreadStatic]
     private static bool _secondaryActivation;
 
+    /// <summary>
+    /// Round 26 (MISSION_NATURAL_AUDIT): dailies no game system can complete in this build, kept out of the rotation:
+    /// 437/440/441 are paid by depositing Crystite Resonators into an outpost's power (client UIQuery layout
+    /// TRANSFER_MERITS, 20 MW per resonator) - outpost power is not implemented; 7 needs Accord chemistry-set props that
+    /// no zone spawns. They were handed out (437/440/441 on 2026-10-24) and could never be finished.
+    /// </summary>
+    internal static readonly HashSet<uint> UncompletableDailies = [7, 437, 440, 441];
+
     /// <summary>Round 9: the day's daily challenges - SDB missions with frequency 3, rotated per UTC day.</summary>
     public static List<uint> GetDailyChallengeIds(DateTime utcNow)
     {
         var all = SDBInterface.GetMissions()
             .Where(m => m.IsAchievement == 0 && m.Frequency == 3 && SDBInterface.GetMissionObjectives(m.Id).Count > 0 &&
+                        !UncompletableDailies.Contains(m.Id) &&
                         // Round 25 (spawn.full_audit): dailies whose waypoints sit in map chunks shipped by no zone of this
                         // build (753 Tunnel Defense, 787 Muck Raking) cannot be placed or completed: never hand them out.
                         SDBInterface.GetMissionObjectives(m.Id).All(o => o.WaypointId == 0 || SDBInterface.IsWaypointPlaceable(o.WaypointId)))
@@ -2353,7 +2362,9 @@ public partial class MissionService : IMissionService
                         matches = true;
                     }
                     else if ((lower.Contains("garage") || lower.Contains("terminal_garage") || lower.Contains("inventory") || lower.Contains("loadout") || lower.Contains("paperdoll")) &&
-                             (objTitle.Contains("garage") || objTitle.Contains("unlock") || objDesc.Contains("garage") || objDesc.Contains("unlock") || objTitle.Contains("equip") || objDesc.Contains("equip")))
+                             (objTitle.Contains("garage") || objTitle.Contains("unlock") || objDesc.Contains("garage") || objDesc.Contains("unlock") || objTitle.Contains("equip") || objDesc.Contains("equip") ||
+                              // Round 26: 635 "Open Loadout Menu / Access the Battleframe Loadout" never matched the garage events
+                              objTitle.Contains("loadout") || objDesc.Contains("loadout")))
                     {
                         matches = true;
                     }

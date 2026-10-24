@@ -27,7 +27,7 @@ namespace PIN.Tests.Missions;
 public class MissionNaturalCompletionAuditTests
 {
     /// <summary>Raise when the audit improves; the test fails if fewer missions complete naturally.</summary>
-    private const int MinimumNaturallyCompletable = 204;
+    private const int MinimumNaturallyCompletable = 205;
 
     private static readonly string[][] EncounterKeywords =
     [
@@ -152,6 +152,12 @@ public class MissionNaturalCompletionAuditTests
 
         shard.ZoneId = MissionService.MissionToZoneMap.TryGetValue(state.MissionId, out var missionZone) ? missionZone : 448u;
         service.OnPlayerEnteredZone(player, shard.ZoneId);
+
+        // stand in the Copacabana hub (hub-arrival rows), which also spawns the zone's mission NPCs
+        var hub = new Vector3(-380f, -428f, 428.5f);
+        character.Position = hub;
+        player.CurrentZone = new GameServer.Data.Zone { ID = shard.ZoneId };
+        service.CheckWaypointProximity(player, hub);
 
         // meet every mission NPC that is standing in the world
         foreach (var npc in MissionNpcs(service))
