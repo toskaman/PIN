@@ -1743,7 +1743,13 @@ public partial class MissionService : IMissionService
     }
 
     /// <summary>Round 8: developer/test missions and repeatables never offered by automatic progression.</summary>
-    internal static readonly HashSet<uint> NonProgressionMissionIds = [8, 13, 14, 500, 501, 504, 590, 813, 814, 857, 859];
+    /// <summary>
+    /// Never handed out by the auto-progression fallback. Round 26 (MISSION_NATURAL_AUDIT): 489 Blackwater Anomaly
+    /// (siphons), 493 Parasite Sample (Nautilus Research Facility), 503 Shake Off the Crash, 744 Open the Vaults (laser
+    /// tubes), 809 Lair Sweep (hisser hives) and 865 Research Parts have no content in this build: no giver, chain,
+    /// golden path, job board or bounty offers them, and no game event can complete them.
+    /// </summary>
+    internal static readonly HashSet<uint> NonProgressionMissionIds = [8, 13, 14, 489, 493, 500, 501, 503, 504, 590, 744, 809, 813, 814, 857, 859, 865];
 
     internal static bool IsAutoProgressionCandidate(StaticDB.Records.clientmissions.Mission m)
         => m.Category != 0 && m.Frequency != 3 && m.Frequency != 5 && !NonProgressionMissionIds.Contains(m.Id);
