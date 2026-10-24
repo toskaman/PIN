@@ -1,5 +1,11 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26e — 24 octobre 2026 (nuit) — rejeu en jeu
+- [x] **BUG-0140 validé en jeu** : 815 complète, retour crédité (« Return gate … ok », `runs/r26_live3_20261024_2208`). 506 et 502 : sauvegardées au rang de retour avec victoire, restaurées à la reconnexion puis créditées (journal 22:16:42 et 22:21:34).
+- [x] **497 validé en jeu** : complète sans forçage, reconnexion PASS (« Restored mission 497 stage 3 »).
+- [ ] Limite du runner : après une reconnexion, 506/502/491/495/497/507 (missions à file de matchmaking) se rejouent via la file, que le runner n'utilise pas ; il lit aussi parfois l'ancienne session restée dans l'instance. Pas un défaut de jeu.
+
+
 ## Round 26d — 24 octobre 2026 (soir)
 - [x] **BUG-0140 cause trouvée** : la restauration à la reconnexion ignorait toute mission déjà terminée ; une mission répétable rejouée (497/506/815, fréquence 2) perdait sa progression. Corrigé (fréquence 2 restaurée), tests 487/487. À rejouer en jeu : dungeon.matrix 506/815/502.
 - [x] 838 rang 18 (4e console GiGi) : plus forcé — **validé en jeu** (`runs/r26_live2_20261024_1811`, 838 done sans forçage).

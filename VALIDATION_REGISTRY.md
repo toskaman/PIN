@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26e (24/10) — en jeu : 815 et 497 complètes après reconnexion ; 506/502 restaurées et retour crédité (runs r26_live3/r26_live4).
+
+
 ## Round 26d (24/10) — en jeu : all_machines 267/267 sans erreur client ; 838 complète sans forçage ; worldevent_lgv PASS.
 
 
