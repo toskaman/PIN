@@ -52,6 +52,52 @@ public static class ChunkCache
         _logger.Information("ChunkCache: Saved {StaticCount} statics to {Path} in {Elapsed}ms", statics.Length, path, stopwatch.ElapsedMilliseconds);
     }
 
+    /// <summary>
+    /// Reads a cached chunk without touching any simulation. Shapes are allocated from <paramref name="pool"/>, which
+    /// must outlive the statics later built from them. Safe on a background thread with a pool used by that thread only.
+    /// </summary>
+    public static bool TryDecode(BufferPool pool, string path, out (RigidPose Pose, object Shape)[] items)
+    {
+        items = [];
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 65536);
+            using var reader = new BinaryReader(fs);
+            var magic = reader.ReadBytes(4);
+            if (magic.Length < 4 || magic[0] != _magic[0] || magic[1] != _magic[1] || magic[2] != _magic[2] || magic[3] != _magic[3]
+                || reader.ReadInt32() != _formatVersion)
+            {
+                return false;
+            }
+
+            var count = reader.ReadInt32();
+            var result = new (RigidPose, object)[count];
+            for (int i = 0; i < count; i++)
+            {
+                var shapeTypeId = reader.ReadInt32();
+                var pose = new RigidPose
+                {
+                    Position = new Vector3(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle()),
+                    Orientation = new Quaternion(reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle(), reader.ReadSingle())
+                };
+                result[i] = (pose, ShapeSerializer.DecodeShape(pool, reader, shapeTypeId));
+            }
+
+            items = result;
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.Error("ChunkCache: Failed to decode {Path}: {Message} ({Type})", path, e.Message, e.GetType().Name);
+            return false;
+        }
+    }
+
     public static bool TryLoad(Simulation simulation, BufferPool pool, ThreadDispatcher dispatcher, string path, out StaticDescription[] statics)
     {
         statics = [];

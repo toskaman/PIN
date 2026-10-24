@@ -92,6 +92,49 @@ public class ZoneLoaderChunkRetryTests
         Assert.Equal(1, fixture.Simulation.Statics.Count);
     }
 
+    [Fact]
+    public void Streaming_DecodesWithoutSimulationThenInsertsInSlicesOnce()
+    {
+        using var fixture = new ChunkFixture();
+        fixture.WriteCachedBox(10);
+        using var privatePool = new PoolScope();
+        var next = fixture.Loader.NextChunkToStream(9999, new[] { new Vector3(100, 100, 0) }, 300);
+        Assert.NotNull(next);
+        var decoded = fixture.Loader.DecodeForStreaming(9999, next.Value, privatePool.Pool);
+        Assert.NotNull(decoded);
+        Assert.Equal(0, fixture.Simulation.Statics.Count); // decoding never touches the simulation
+        Assert.False(fixture.Loader.InsertSlice(decoded, 4));
+        Assert.Equal(4, fixture.Simulation.Statics.Count);
+        Assert.False(fixture.Loader.InsertSlice(decoded, 4));
+        Assert.True(fixture.Loader.InsertSlice(decoded, 4));
+        Assert.Equal(10, fixture.Simulation.Statics.Count);
+        Assert.Equal(new Vector3(36, 0, 0), fixture.Simulation.Statics.GetStaticReference(fixture.Simulation.Statics.IndexToHandle[9]).Pose.Position);
+        Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300));
+        Assert.Equal(0, fixture.Load(false)); // not inserted again by the hub loader
+        Assert.Equal(10, fixture.Simulation.Statics.Count);
+    }
+
+    [Fact]
+    public void Streaming_SkipsFarChunksAndChunksWithoutCache()
+    {
+        using var fixture = new ChunkFixture();
+        Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { new Vector3(2000, 2000, 0) }, 300));
+        File.WriteAllBytes(fixture.ChunkPath, new byte[16]); // chunk file but no cache: needs the simulation, not streamable
+        using var privatePool = new PoolScope();
+        var next = fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300);
+        Assert.NotNull(next);
+        Assert.Null(fixture.Loader.DecodeForStreaming(9999, next.Value, privatePool.Pool));
+        Assert.Null(fixture.Loader.NextChunkToStream(9999, new[] { Vector3.Zero }, 300)); // not retried every scan
+        Assert.Equal(0, fixture.Simulation.Statics.Count);
+    }
+
+    private sealed class PoolScope : IDisposable
+    {
+        public BufferPool Pool { get; } = new();
+
+        public void Dispose() => Pool.Clear();
+    }
+
     private sealed class ChunkFixture : IDisposable
     {
         private readonly string _root = Path.Combine(Path.GetTempPath(), "PIN-ZoneLoaderRetry-" + Guid.NewGuid());
@@ -133,12 +176,18 @@ public class ZoneLoaderChunkRetryTests
 
         public string ChunkPath { get; }
 
-        public void WriteCachedBox()
+        public void WriteCachedBox(int count = 1)
         {
             File.WriteAllBytes(ChunkPath, new byte[16]); // Input exists; cache supplies the geometry.
             var shape = Simulation.Shapes.Add(new Box(2, 2, 2));
-            var description = new StaticDescription(new RigidPose(Vector3.Zero, Quaternion.Identity), shape);
-            ChunkCache.Save(Simulation, _pool, new[] { description }, ChunkCache.GetCachePath(_cachePath, "1_0000_0000"));
+            var descriptions = new StaticDescription[count];
+            for (int i = 0; i < count; i++)
+            {
+                descriptions[i] = new StaticDescription(new RigidPose(new Vector3(i * 4, 0, 0), Quaternion.Identity), shape);
+            }
+
+            ChunkCache.Save(Simulation, _pool, descriptions, ChunkCache.GetCachePath(_cachePath, "1_0000_0000"));
+            Simulation.Shapes.Remove(shape);
         }
 
         public int Load(bool fullZone, bool forceReload = false)

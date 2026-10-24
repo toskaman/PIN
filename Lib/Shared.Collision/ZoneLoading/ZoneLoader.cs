@@ -5,6 +5,7 @@ using BepuPhysics;
 using BepuUtilities;
 using BepuUtilities.Memory;
 using Serilog;
+using Shared.Collision.Cache;
 using Shared.Collision.Layers;
 using Shared.Collision.Zone;
 
@@ -192,4 +193,131 @@ public class ZoneLoader
             return true;
         }
     }
+
+    // ---- Collision streaming (Round 26): chunks around the players, decoded off the tick thread ----
+
+    private readonly Dictionary<uint, ZoneChunkRef[]> _chunkRefsByZone = [];
+    private readonly HashSet<string> _unstreamableChunks = [];
+
+    /// <summary>A cached chunk decoded on a background thread, waiting to be inserted in slices.</summary>
+    public sealed class DecodedChunk
+    {
+        public required uint ZoneId { get; init; }
+        public required ZoneChunkRef Ref { get; init; }
+        public required (RigidPose Pose, object Shape)[] Items { get; init; }
+        public int Inserted { get; set; }
+    }
+
+    /// <summary>Chunk references of a zone, read once from its .zone file.</summary>
+    public ZoneChunkRef[] GetChunkRefs(uint zoneId)
+    {
+        lock (_chunkLoadLock)
+        {
+            if (_chunkRefsByZone.TryGetValue(zoneId, out var cached))
+            {
+                return cached;
+            }
+        }
+
+        ZoneChunkRef[] refs = [];
+        var zoneFilePath = Path.Combine(_mapsPath, $"{zoneId}.zone");
+        if (File.Exists(zoneFilePath) && ZoneFileReader.Read(zoneFilePath).Root is ZoneRootLayer root)
+        {
+            refs = ChunkOriginCalculator.ExtractChunks(root, zoneId);
+        }
+
+        lock (_chunkLoadLock)
+        {
+            _chunkRefsByZone[zoneId] = refs;
+        }
+
+        return refs;
+    }
+
+    /// <summary>
+    /// The not-yet-loaded chunk of <paramref name="zoneId"/> closest to any of <paramref name="centers"/> (2D, within
+    /// <paramref name="radius"/>), or null. Chunks without a cache file are skipped: building one needs the simulation.
+    /// </summary>
+    public ZoneChunkRef? NextChunkToStream(uint zoneId, IReadOnlyList<Vector3> centers, float radius)
+    {
+        var refs = GetChunkRefs(zoneId);
+        ZoneChunkRef? best = null;
+        var bestSq = radius * radius;
+        lock (_chunkLoadLock)
+        {
+            foreach (var c in refs)
+            {
+                if (_loadedChunkNames.Contains(c.Name) || _unstreamableChunks.Contains(c.Name))
+                {
+                    continue;
+                }
+
+                foreach (var p in centers)
+                {
+                    var cx = Math.Clamp(p.X, c.Origin.X, c.Origin.X + 512f);
+                    var cy = Math.Clamp(p.Y, c.Origin.Y, c.Origin.Y + 512f);
+                    var d = Vector2.DistanceSquared(new Vector2(p.X, p.Y), new Vector2(cx, cy));
+                    if (d <= bestSq)
+                    {
+                        bestSq = d;
+                        best = c;
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>Decodes a chunk from its cache file without touching the simulation (background thread).</summary>
+    public DecodedChunk? DecodeForStreaming(uint zoneId, ZoneChunkRef chunkRef, BufferPool privatePool)
+    {
+        var cacheFile = ChunkCache.GetCachePath(_cachePath, chunkRef.Name);
+        if (!ChunkCache.TryDecode(privatePool, cacheFile, out var items) || items.Length == 0)
+        {
+            lock (_chunkLoadLock)
+            {
+                _unstreamableChunks.Add(chunkRef.Name);
+            }
+
+            _logger.Information("Collision streaming: chunk {ChunkName} has no usable cache, skipped", chunkRef.Name);
+            return null;
+        }
+
+        return new DecodedChunk { ZoneId = zoneId, Ref = chunkRef, Items = items };
+    }
+
+    /// <summary>
+    /// Inserts up to <paramref name="maxStatics"/> more statics of <paramref name="chunk"/>. Returns true once the chunk
+    /// is fully in the simulation. Callers must hold exclusive access to the simulation.
+    /// </summary>
+    public bool InsertSlice(DecodedChunk chunk, int maxStatics)
+    {
+        lock (_chunkLoadLock)
+        {
+            if (_loadedChunkNames.Contains(chunk.Ref.Name) && chunk.Inserted == 0)
+            {
+                return true; // loaded meanwhile by a hub/full load
+            }
+
+            var end = Math.Min(chunk.Items.Length, chunk.Inserted + maxStatics);
+            for (var i = chunk.Inserted; i < end; i++)
+            {
+                var (pose, shape) = chunk.Items[i];
+                pose.Position += chunk.Ref.Origin;
+                _simulation.Statics.Add(new StaticDescription(pose, ShapeSerializer.AddDecoded(_simulation, shape)));
+            }
+
+            chunk.Inserted = end;
+            if (end < chunk.Items.Length)
+            {
+                return false;
+            }
+
+            _loadedChunkNames.Add(chunk.Ref.Name);
+            _logger.Information("Collision streaming: chunk {ChunkName} loaded ({Count} statics, total {Total})", chunk.Ref.Name, chunk.Items.Length, _simulation.Statics.Count);
+            return true;
+        }
+    }
+
 }

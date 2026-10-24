@@ -305,6 +305,7 @@ public class Shard : IShard
         if (Clients.Count > 0)
         {
             Physics.Tick(deltaTime, currentTime, ct);
+            Physics.StreamCollision(ZoneId, PlayerPositionsForStreaming(), currentTime);
         }
         else
         {
@@ -333,6 +334,22 @@ public class Shard : IShard
         }
 
         return true;
+    }
+
+    private readonly List<System.Numerics.Vector3> _streamPositions = new();
+
+    private List<System.Numerics.Vector3> PlayerPositionsForStreaming()
+    {
+        _streamPositions.Clear();
+        foreach (var client in Clients.Values)
+        {
+            if (client.CharacterEntity is { } body)
+            {
+                _streamPositions.Add(body.Position);
+            }
+        }
+
+        return _streamPositions;
     }
 
     public bool MigrateOut(INetworkPlayer player)

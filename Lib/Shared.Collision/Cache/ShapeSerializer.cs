@@ -106,13 +106,32 @@ public static class ShapeSerializer
     }
 
     public static TypedIndex ReadShape(Simulation simulation, BufferPool pool, ThreadDispatcher dispatcher, BinaryReader reader, int shapeTypeId)
+        => AddDecoded(simulation, DecodeShape(pool, reader, shapeTypeId));
+
+    /// <summary>Adds a shape produced by <see cref="DecodeShape"/>. Must run with exclusive access to the simulation.</summary>
+    public static TypedIndex AddDecoded(Simulation simulation, object shape) => shape switch
+    {
+        Sphere x => simulation.Shapes.Add(x),
+        Capsule x => simulation.Shapes.Add(x),
+        Box x => simulation.Shapes.Add(x),
+        Cylinder x => simulation.Shapes.Add(x),
+        Mesh x => simulation.Shapes.Add(x),
+        ConvexHull x => simulation.Shapes.Add(x),
+        _ => throw new NotSupportedException($"ShapeSerializer: Unsupported decoded shape {shape?.GetType().Name}")
+    };
+
+    /// <summary>
+    /// Decodes one serialized shape without touching any simulation (memory comes from <paramref name="pool"/>), so it
+    /// can run on a background thread with a pool owned by that thread.
+    /// </summary>
+    public static object DecodeShape(BufferPool pool, BinaryReader reader, int shapeTypeId)
     {
         switch (shapeTypeId)
         {
             case Sphere.Id:
             {
                 var radius = reader.ReadSingle();
-                return simulation.Shapes.Add(new Sphere(radius));
+                return new Sphere(radius);
             }
 
             case Capsule.Id:
@@ -120,7 +139,7 @@ public static class ShapeSerializer
                 var radius = reader.ReadSingle();
                 var halfLength = reader.ReadSingle();
                 var capsule = new Capsule { Radius = radius, HalfLength = halfLength };
-                return simulation.Shapes.Add(capsule);
+                return capsule;
             }
 
             case Box.Id:
@@ -129,7 +148,7 @@ public static class ShapeSerializer
                 var halfHeight = reader.ReadSingle();
                 var halfLength = reader.ReadSingle();
                 var box = new Box { HalfWidth = halfWidth, HalfHeight = halfHeight, HalfLength = halfLength };
-                return simulation.Shapes.Add(box);
+                return box;
             }
 
             case Cylinder.Id:
@@ -137,7 +156,7 @@ public static class ShapeSerializer
                 var radius = reader.ReadSingle();
                 var halfLength = reader.ReadSingle();
                 var cylinder = new Cylinder { Radius = radius, HalfLength = halfLength };
-                return simulation.Shapes.Add(cylinder);
+                return cylinder;
             }
 
             case Mesh.Id:
@@ -145,7 +164,7 @@ public static class ShapeSerializer
                 var byteCount = reader.ReadInt32();
                 var buffer = reader.ReadBytes(byteCount);
                 var mesh = new Mesh(buffer, pool);
-                return simulation.Shapes.Add(mesh);
+                return mesh;
             }
 
             case ConvexHull.Id:
@@ -236,7 +255,7 @@ public static class ShapeSerializer
                     FaceToVertexIndicesStart = faceStarts
                 };
 
-                return simulation.Shapes.Add(hull);
+                return hull;
             }
 
             default:

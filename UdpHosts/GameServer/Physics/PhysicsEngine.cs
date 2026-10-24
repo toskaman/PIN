@@ -118,6 +118,7 @@ public partial class PhysicsEngine : IDisposable
         _disposed = true;
 
         Simulation?.Dispose();
+        DisposeStreaming();
         ThreadDispatcher?.Dispose();
         BufferPool?.Clear();
 
