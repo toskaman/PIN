@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26d (24/10) — en jeu : all_machines 267/267 sans erreur client ; 838 complète sans forçage ; worldevent_lgv PASS.
+
+
 ## Round 26c (24/10) — dungeon.matrix en jeu : 11 missions complètes (751, 837, 497, 861, 862, 491, 863, 1010, 507, 1045, 836) ; reconnexions PASS ; échecs restants = BUG-0140 (815/506/502).
 
 

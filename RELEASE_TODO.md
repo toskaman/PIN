@@ -1,5 +1,15 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26d — 24 octobre 2026 (soir)
+- [x] **BUG-0140 cause trouvée** : la restauration à la reconnexion ignorait toute mission déjà terminée ; une mission répétable rejouée (497/506/815, fréquence 2) perdait sa progression. Corrigé (fréquence 2 restaurée), tests 487/487. À rejouer en jeu : dungeon.matrix 506/815/502.
+- [x] 838 rang 18 (4e console GiGi) : plus forcé — **validé en jeu** (`runs/r26_live2_20261024_1811`, 838 done sans forçage).
+- [x] Étapes « atteindre » revérifiées chaque seconde pour un joueur immobile.
+- [x] 167 Cargo Hunt : rang final validé au centre de commandement du Trans-Hub (approximation). Audit naturel **208/278**.
+- [x] `exhaustive.all_machines` : **267 machines, 0 erreur client** (vs 20/63 en échec quand des appels MCP tournaient en parallèle). Construction des caches de collision en priorité minimale.
+- [x] `release.worldevent_lgv` PASS en jeu (`runs/r26_live_20261024_1647`).
+- [ ] Rejouer 497 en jeu (correctif frame avancé) et 506/815/502 (retour).
+
+
 ## Round 26c — 24 octobre 2026 (fin d'après-midi)
 - [x] Streaming collision : déchargement des chunks à plus de 600 m de tout joueur ou d'une autre zone (pool mémoire par chunk). Tests 62/62 ; à valider en jeu (mémoire).
 - [x] 497 « Upgrade to an Advanced Battleframe » : validé d'office si le joueur possède déjà un frame avancé (la boutique refuse de revendre un frame possédé → blocage définitif). Tests 481/481.
