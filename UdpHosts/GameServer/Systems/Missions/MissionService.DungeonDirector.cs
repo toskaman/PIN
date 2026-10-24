@@ -60,6 +60,15 @@ public partial class MissionService
             [1] = new(DirectedStepKind.Reach, 709, [], 0),
         },
 
+        // Round 26 (MISSION_NATURAL_AUDIT): 167 "Cargo Hunt" ends on "Retrieve the shipment - Bring the cargo safely
+        // home" with no waypoint and no handler, so the mission could never finish (the QA character carried it for
+        // weeks). It is Shanafelt's Trans-Hub chain (161 ends at the Trans-Hub Command Center, waypoint 302):
+        // APPROXIMATION - home is that Command Center.
+        [167] = new()
+        {
+            [2] = new(DirectedStepKind.Reach, 302, [], 0),
+        },
+
         // NPE 474 "Investigate the Melding Signature": "Find the Signature Source and Destroy it" has no waypoint and
         // no named target; any kill anywhere used to complete it. The source is a melded group at the signature
         // site, next to Fuller's LGV (waypoint 614, the following row). APPROXIMATION: retail script unpublished.

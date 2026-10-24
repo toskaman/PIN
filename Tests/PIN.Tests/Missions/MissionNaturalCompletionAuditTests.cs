@@ -27,7 +27,7 @@ namespace PIN.Tests.Missions;
 public class MissionNaturalCompletionAuditTests
 {
     /// <summary>Raise when the audit improves; the test fails if fewer missions complete naturally.</summary>
-    private const int MinimumNaturallyCompletable = 205;
+    private const int MinimumNaturallyCompletable = 208;
 
     private static readonly string[][] EncounterKeywords =
     [
@@ -133,7 +133,13 @@ public class MissionNaturalCompletionAuditTests
         service.OnPlayerLevelChanged(player);
 
         // walk onto every waypoint of the current stage, in every zone that holds its chunk
-        foreach (var row in state.Objectives.Values.Where(o => o.Order == state.CurrentStageOrder && o.Status == 1 && o.WaypointId > 0).ToList())
+        // walk on through the mission's waypoints in order (current stage first, then the next ones): a player heads for
+        // the next marker, which also closes un-waypointed travel rows ("Drive to the destination")
+        var directed = GetDirectedAnchorWaypoint(state.MissionId, state.CurrentStageOrder);
+        foreach (var row in state.Objectives.Values.Where(o => o.Status == 1 || o.Order > state.CurrentStageOrder)
+                     .Where(o => o.WaypointId > 0 || (o.Order == state.CurrentStageOrder && directed > 0))
+                     .OrderBy(o => o.Order).Take(3)
+                     .Select(o => new { o.Order, WaypointId = o.WaypointId > 0 ? o.WaypointId : directed }).ToList())
         {
             var zones = SDBInterface.GetWaypointZones(row.WaypointId);
             if (zones.Count == 0)
@@ -211,6 +217,18 @@ public class MissionNaturalCompletionAuditTests
             shard.CurrentTimeLong += 1000;
             service.Tick(1.0, shard.CurrentTimeLong, default);
         }
+    }
+
+    private static uint GetDirectedAnchorWaypoint(uint missionId, uint stage)
+    {
+        var field = typeof(MissionService).GetField("DirectedDungeons", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+        if (field?.GetValue(null) is not System.Collections.IDictionary all || !all.Contains(missionId) || all[missionId] is not System.Collections.IDictionary steps || !steps.Contains(stage))
+        {
+            return 0;
+        }
+
+        var step = steps[stage]!;
+        return step.GetType().GetProperty("AnchorWaypoint")?.GetValue(step) is uint w ? w : 0;
     }
 
     private static IEnumerable<CharacterEntity> MissionNpcs(MissionService service)
