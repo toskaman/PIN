@@ -1,5 +1,9 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26h — missions sans contenu
+- [x] Le repli « n'importe quelle mission non terminée » ne distribue plus 489, 493, 503, 744, 809, 822, 865 (aucun donneur/chaîne/tableau, aucun événement ne les termine). Tests 495/495.
+
+
 ## Round 26g — outillage reconnexion
 - [x] TestDrive choisit la session vivante après une reconnexion (l'ancienne session restait jusqu'à son timeout et faussait évaluations/états). Contrôle RECONNECT : attend le retour par transport ; missions à file → retour assisté.
 - [x] En jeu : `dungeon.matrix` 506,815 **PASS** (`runs/r26_live5_20261024_2302`), reconnexion 815 PASS (renvoyé seul dans 1100).
