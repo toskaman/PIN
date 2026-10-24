@@ -212,6 +212,12 @@ def matrix(td: Tandem) -> None:
                 same = 0
             td.sleep(3)
         final = _state(td, mid)
+        # a return row completes once the zone transfer and the client's Ready land (can take >15 s)
+        for _ in range(10):
+            if final.get("status") == 3 or td.hub is None:
+                break
+            td.sleep(3)
+            final = _state(td, mid)
         done = final.get("status") == 3
         if last is not None:
             put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if (last in forced or not done) else "PASS",
