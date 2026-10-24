@@ -495,14 +495,26 @@ public class TagfileLoader
             */
             Vector3[] vertices = UnrotateRotatedVertices(obj.RotatedVertices, obj.NumVertices);
             ConvexHullHelper.ComputeHull(vertices, BufferPool, out HullData hullData);
+            if (!IsHullFaceValid(vertices, hullData))
+            {
+                // Round 26: near-duplicate vertices are the usual cause of degenerate hulls; retry without them.
+                var distinct = DistinctVertices(vertices);
+                if (distinct.Length >= 4 && distinct.Length < vertices.Length)
+                {
+                    hullData.Dispose(BufferPool);
+                    vertices = distinct;
+                    ConvexHullHelper.ComputeHull(vertices, BufferPool, out hullData);
+                }
+            }
+
             if (IsHullFaceValid(vertices, hullData))
             {
                 ConvexHullHelper.CreateShape(vertices, hullData, BufferPool, out Vector3 center, out ConvexHull convexHull);
 
                 if (convexHull.Points.Length == 0)
                 {
-                    _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. Produced a hull with 0 points. Had {numUnrotatedVertices} vertices. ", obj.Name, obj.NumVertices, vertices.Length);
-                    return [new StaticDescription(RigidPose.Identity, PlaceholderBox)];
+                    _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. Produced a hull with 0 points. Had {numUnrotatedVertices} vertices; using their bounding box.", obj.Name, obj.NumVertices, vertices.Length);
+                    return [BoundsBox(vertices)];
                 }
 
                 var pose = new RigidPose(center);
@@ -511,8 +523,8 @@ public class TagfileLoader
             }
             else
             {
-                _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. IsHullFaceValid reports false.", obj.Name);
-                return [new StaticDescription(RigidPose.Identity, PlaceholderBox)];
+                _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. IsHullFaceValid reports false; using the bounding box of its vertices.", obj.Name);
+                return [BoundsBox(vertices)];
             }
         }
         catch (Exception ex)
@@ -520,6 +532,45 @@ public class TagfileLoader
             _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. Exception: {exceptionMessage} ({exceptionType}) \n{more}", obj.Name, ex.Message, ex.GetType().Name, ex.StackTrace);
             return [new StaticDescription(RigidPose.Identity, PlaceholderBox)];
         }
+    }
+
+    /// <summary>
+    /// Round 26: fallback for a convex piece Bepu cannot hull - the box bounding its vertices, where the piece is. The
+    /// old fallback was a 1 m placeholder box at the piece origin: a stray block plus a hole where the piece should be.
+    /// </summary>
+    private StaticDescription BoundsBox(Vector3[] vertices)
+    {
+        if (vertices.Length == 0)
+        {
+            return new StaticDescription(RigidPose.Identity, PlaceholderBox);
+        }
+
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        foreach (var v in vertices)
+        {
+            min = Vector3.Min(min, v);
+            max = Vector3.Max(max, v);
+        }
+
+        var size = Vector3.Max(max - min, new Vector3(0.05f));
+        return new StaticDescription(new RigidPose((min + max) * 0.5f), Simulation.Shapes.Add(new Box(size.X, size.Y, size.Z)));
+    }
+
+    private static Vector3[] DistinctVertices(Vector3[] vertices)
+    {
+        const float cell = 1e-3f;
+        var seen = new HashSet<(int, int, int)>();
+        var result = new List<Vector3>(vertices.Length);
+        foreach (var v in vertices)
+        {
+            if (seen.Add(((int)MathF.Round(v.X / cell), (int)MathF.Round(v.Y / cell), (int)MathF.Round(v.Z / cell))))
+            {
+                result.Add(v);
+            }
+        }
+
+        return [.. result];
     }
 
     private Vector3[] UnrotateRotatedVertices(Vector4[][] rotatedVertices, uint numVertices)
