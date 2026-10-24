@@ -27,7 +27,7 @@ var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__); if(m==null) return "{\"er
 var rows=m.Objectives.Values.OrderBy(o=>o.Order).Select(o=>new{o.Order,o.ObjectiveIdx,o.Title,o.Description,o.WaypointId,st=(int)o.Status,
   internalRow=GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p)}).ToList();
 return System.Text.Json.JsonSerializer.Serialize(new{zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,xp=p.CharacterEntity?.ProgressionXp??0,
-  alive=p.CharacterEntity?.Alive??false,rows});
+  alive=p.CharacterEntity?.Alive??false,timed=GameServer.Systems.Missions.MissionService.IsSelfAdvancingStage((uint)__MID__,(uint)m.CurrentStageOrder),rows});
 '''
 
 DECOY = r'''
@@ -138,13 +138,15 @@ def matrix(td: Tandem) -> None:
                     hud = None
                 hud_seq = td.tail.last_seq
                 put(mid, zone, stage, "HUD_PROTOCOL", "PASS" if hud else ("NOT_CHECKED" if hud is None else "FAIL"))
-                # decoy kill must not move the row
+                # decoy kill must not move the row. A stage that ends on a scripted timer (dialogue/wait only) can
+                # legitimately close during the check, so it is reported NOT_APPLICABLE instead of a false FAIL.
                 before = _state(td, mid)
-                d = _eval(td, DECOY)
+                timed = bool(before.get("timed"))
+                d = "skipped (timed row)" if timed else _eval(td, DECOY)
                 td.sleep(3)
                 after = _state(td, mid)
                 moved = after.get("stage") != before.get("stage") and before.get("status") == 2
-                fam_status = "FAIL" if moved else ("PASS" if d == "killed" else "NOT_CHECKED")
+                fam_status = "NOT_APPLICABLE" if timed else ("FAIL" if moved else ("PASS" if d == "killed" else "NOT_CHECKED"))
                 put(mid, zone, stage, "WRONG_ENTITY", fam_status, f"decoy {d}, stage {before.get('stage')}->{after.get('stage')}")
                 put(mid, zone, stage, "WRONG_BOSS_EVENT", fam_status, f"decoy {d}")
                 if not reconnect_done and service is not None:
@@ -155,7 +157,7 @@ def matrix(td: Tandem) -> None:
                     ok = r.get("stage") == stage or (r.get("stage") or 0) > stage
                     put(mid, zone, stage, "RECONNECT", "PASS" if ok and r.get("zone") == zone else "FAIL",
                         f"{why}; after: zone {r.get('zone')} stage {r.get('stage')}")
-                elif not failure_done and len(seen_stage) >= 2:
+                elif not failure_done and len(seen_stage) >= 2 and not timed:
                     failure_done = True
                     td.admin("killme", check=False)
                     td.sleep(4)

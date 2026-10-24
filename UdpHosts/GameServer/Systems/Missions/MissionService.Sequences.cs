@@ -40,6 +40,22 @@ public partial class MissionService
     /// <summary>mission → objective order → scripted beats.</summary>
     internal static readonly Dictionary<uint, Dictionary<uint, Sequence>> Sequences = BuildSequences();
 
+    /// <summary>
+    /// True when the stage completes on its own after a scripted timer (dialogue/wait beats only, or a directed Timed
+    /// step): nothing the player does or suffers is involved. Used by the QA harness so that a row ending during a
+    /// decoy kill or a death/respawn check is not mistaken for a wrong-entity/failure advance.
+    /// </summary>
+    public static bool IsSelfAdvancingStage(uint missionId, uint stageOrder)
+    {
+        if (Sequences.TryGetValue(missionId, out var bySequence) && bySequence.TryGetValue(stageOrder, out var sequence))
+        {
+            return sequence.CompleteStageAtEnd && sequence.Beats.All(b => b.Kind != BeatKind.Fight);
+        }
+
+        return DirectedDungeons.TryGetValue(missionId, out var byStep) && byStep.TryGetValue(stageOrder, out var step)
+            && step.Kind == DirectedStepKind.Timed;
+    }
+
     private static Sequence Seq(params Beat[] beats) => new(beats);
 
     private static Sequence SeqThenBoss(params Beat[] beats) => new(beats, CompleteStageAtEnd: false);
