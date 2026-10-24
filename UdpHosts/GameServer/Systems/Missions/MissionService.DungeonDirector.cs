@@ -45,7 +45,10 @@ public partial class MissionService
             [15] = new(DirectedStepKind.Reach, 758, [], 0),
             [16] = new(DirectedStepKind.Reach, 759, [], 0),
             [17] = new(DirectedStepKind.Reach, 760, [], 0),
-            [18] = new(DirectedStepKind.Reach, 760, [], 0),
+            // Round 26: the final GiGi console has no waypoint in the SDB; it used to reuse the third console's anchor,
+            // where the player already stands, so a player who did not move never completed it. APPROXIMATION: an
+            // 8 s console hack where the player is.
+            [18] = new(DirectedStepKind.Timed, 0, [], 0, 8),
             [21] = new(DirectedStepKind.Reach, 771, [], 0),
         },
 

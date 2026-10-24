@@ -2624,6 +2624,17 @@ public partial class MissionService : IMissionService
                 {
                     EvaluateDefendObjectives(np, playerMissions);
                     EvaluateHubArrivalRows(np, playerMissions);
+
+                    // Round 26: "reach" steps are also checked for a player standing still (movement-driven
+                    // checks never fire then, e.g. when the anchor is where the previous step left the player).
+                    if (np.CharacterEntity is { } body)
+                    {
+                        foreach (var mission in playerMissions.Values.Where(m => m.Status == 2 &&
+                                     GetDirectedStep(m.MissionId, m.CurrentStageOrder) is { Kind: DirectedStepKind.Reach }).ToList())
+                        {
+                            CheckDirectedReach(np, body.Position, mission);
+                        }
+                    }
                 }
             }
         }
