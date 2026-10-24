@@ -420,6 +420,15 @@ public partial class MissionService : IMissionService
                         player.SendDebugChat($"[MISSION] New Objective: {nextObj.Title}");
                     }
 
+                    // Round 26: 497 "Complete Advanced Battlelab / Upgrade to an Advanced Battleframe" is met at once by a
+                    // player who already owns an advanced frame (the store refuses to sell an owned frame, so the
+                    // purchase event that normally closes it could never come).
+                    if (IsAdvancedFrameRow(nextObj) && OwnsAdvancedFrame(player))
+                    {
+                        AdvanceObjective(player, missionId, nextObj.ObjectiveIdx);
+                        continue;
+                    }
+
                     // Auto-advance internal script / checkpoint objectives with no interaction target
                     if (IsInternalScriptObjective(nextObj, player) && !HasSequence(missionId, nextObj.Order))
                     {
@@ -443,6 +452,16 @@ public partial class MissionService : IMissionService
         PersistMissionCheckpoints(player);
         return true;
     }
+
+    internal static bool IsAdvancedFrameRow(ObjectiveProgress row)
+    {
+        var title = (row.Title ?? string.Empty).ToLowerInvariant();
+        var desc = (row.Description ?? string.Empty).ToLowerInvariant();
+        return title.Contains("advanced battlelab") || desc.Contains("advanced battleframe");
+    }
+
+    private static bool OwnsAdvancedFrame(INetworkPlayer player) =>
+        player?.Inventory?.GetLoadoutChassisIds().Any(Shared.Common.Economy.StoreCatalog.IsFrameForSale) == true;
 
     public bool AdvanceObjective(INetworkPlayer player, uint missionId, uint objectiveIdx, uint amount = 1)
     {
