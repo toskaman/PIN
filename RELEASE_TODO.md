@@ -1,5 +1,16 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26b — 24 octobre 2026 (après-midi)
+- [x] **Collisions hors hubs (ACT-104)** : streaming des chunks autour des joueurs (décodage + construction de cache en arrière-plan, insertion par tranches de 4000). Vérifié en jeu : rayon serveur au waypoint 453 (Coral Forest, 2 km du hub) sans sol → sol à z 402,1. `LoadMapsCollision` reste false (inutile).
+- [x] **Paquet 143125** : ouverture réelle — set épique niv. 40 (table 8189, 7 pièces) + 1 arme aux (8190). Vérifié en jeu : écran lockbox « Arsenal Compensation Package », inventaire +7/+1, paquet consommé. Reste : clic « Claim » à vérifier à la main (entrée réelle interdite).
+- [x] **Audit de complétion naturelle des missions** (test `MissionNaturalCompletionAuditTests`) : les « 278 PARTIAL » = toutes les missions jouables (les 285 WORKING sont des hauts faits). 176 → **205/278** terminables par événements réels. Ajouts : statistiques (réanimations, crystite, XP, réputation, achats, temps en ligne, distance en véhicule en groupe, public d'emote), mots-clés rencontres errantes/ARES, 635 « Open Loadout Menu ».
+- [x] Bounties impossibles retirées du pool (881/950, 900/969 conversion crystite inexistante ; 938/995 Skydock inexistant). Journalières impossibles retirées de la rotation (7, 437, 440, 441 — 437/440/441 étaient proposées aujourd'hui).
+- [x] Harnais : étapes chronométrées → NOT_APPLICABLE (faux FAIL 743/810 du 20/10) ; `all_machines` attend un client relancé ; `worldevent_lgv` voit les déployables (PASS en jeu).
+- [x] Matrice donjons en jeu : 751 et 837 se terminent (reconnexion corrigée), reconnexion 815 PASS.
+- [ ] **BUG-0140** : 815 « Return to New Eden » non crédité après une reconnexion dans l'instance (victoire vérifiée présente). À reproduire.
+- [ ] Restent bloquées (audit naturel, 73) : 21 instances (couvertes par dungeon.matrix), tutoriels d'interface (garage/réparation, Red Bean Store, carte), conduite 161/167, anneaux 471, groupe 822/1005/1043, contenu de test/invisible (813/814/857/859/879, 640-643, 734-737).
+
+
 ## Round 26 — 24 octobre 2026
 - [x] Build 0 erreur, suite **1577/1577** ; commit 76e77d3. Refus 143125 expliqué au seul propriétaire (objet conservé) ; 11 boss d'histoire Accord + patrouilles replacés sur la carte (BUG-0128) ; nettoyage de fichiers temporaires des tests fiabilisé.
 - [~] Pipeline release live complet lancé 12:01 (`Tools/testdrive/runs/release_20261024_1201`) — résultats à intégrer.

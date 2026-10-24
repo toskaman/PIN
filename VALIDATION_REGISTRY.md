@@ -1,5 +1,12 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26b (24/10) — validé en jeu
+- Streaming collision : rayon serveur Coral Forest wp 453 hit z 402,1 (avant : aucun sol). Capture `Tools/testdrive/runs/captures/20261024T134240_285042000.png`.
+- 143125 : écran lockbox réel + inventaire (+7 pièces 8189, +1 arme 8190), capture `20261024T134712_483494700.png`.
+- `release.worldevent_lgv` PASS (`runs/mcp_20261024T135255`). dungeon.matrix 751/837 complètes, RECONNECT 815 PASS (`runs/r26_live_20261024_1647`).
+- Tests : 700/700 (Missions/Audit/Vendor/Movement/Bounty), audit naturel 205/278.
+
+
 ## Round 26 (24/10) — build 0 erreur, 1577/1577 ; message de refus 143125 (tests ciblés) ; BUG-0128 positions boss (non encore rejouées en jeu).
 
 
