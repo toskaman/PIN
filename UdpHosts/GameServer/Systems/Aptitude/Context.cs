@@ -58,6 +58,9 @@ public class Context
     /// <summary>Set when a ConsumeItem command in the chain already consumed <see cref="ItemSdbId"/>.</summary>
     public bool ItemConsumed { get; set; }
 
+    /// <summary>Round 26: package rewards rolled by ShowRewardScreen, granted by ConsumeItem when it removes the package.</summary>
+    public List<(uint SdbId, uint Quantity)> PendingPackageRewards { get; set; }
+
     /// <summary>Set by ReplenishEffectDuration: the next effect application refreshes an existing instance instead of stacking.</summary>
     public bool ReplenishNextEffect { get; set; }
 

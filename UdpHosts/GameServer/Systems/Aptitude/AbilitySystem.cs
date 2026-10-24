@@ -365,7 +365,7 @@ public partial class AbilitySystem
             ((Entities.Character.CharacterEntity)initiator).ClientClockOffset = context.ClientClockOffset;
             _logger.Information("Ability {AbilityId} client clock offset {Offset} ms", abilityId, offset);
         }
-        if (abilityId == UnresolvedCompensationAbilityId)
+        if (abilityId == UnresolvedCompensationAbilityId && !Loot.RewardPackages.HasPayout(abilityId, itemSdbId))
         {
             _logger.Warning("Reward package activation refused: Ability {AbilityId}, Chain {ChainId}, Item {ItemSdbId} has no verified payout; inventory is preserved", abilityId, chainId, itemSdbId);
             abilityResult.SetFail(StatusCode.PINUnresolvedReward);

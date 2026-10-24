@@ -14,6 +14,7 @@ using GameServer.Packets;
 using GameServer.Protocol;
 using GameServer.StaticDB;
 using GameServer.Systems.Aptitude;
+using GameServer.Systems.Loot;
 using PIN.Tests.TestHelpers;
 using Serilog;
 using Xunit;
@@ -82,6 +83,21 @@ public sealed class UnresolvedRewardCacheGuardTests
         controller.ActivateConsumable(player, player, player.CharacterId, new GamePacket(default, bytes));
     }
 
+    private static readonly uint[] EpicGear = [129056, 125845, 129202, 126575, 127306, 128036, 128766];
+    private static readonly uint[] EpicAuxWeapons = [130370, 130224, 130078, 129932, 129786];
+
+    /// <summary>Makes the package's payout unresolvable (unknown loot table) for the duration of a refusal test.</summary>
+    private sealed class UnresolvedPayout : IDisposable
+    {
+        private readonly RewardPackages.Policy _original = RewardPackages.Policies[143125];
+
+        public UnresolvedPayout() => RewardPackages.Policies[143125] = _original with { LootTables = [65000] };
+
+        public void Dispose() => RewardPackages.Policies[143125] = _original;
+    }
+
+    private static int Count(TestPlayer player, uint sdbId) => player.Inventory.Items.Values.Count(i => i.SdbId == sdbId);
+
     private static byte[][] Messages<T>(TestPlayer player)
     {
         Assert.True(WireIds.TryGetGssWireIds(typeof(T), player.AssignedShard.Settings.GssProtocolVersion, out var code, out var id));
@@ -89,8 +105,36 @@ public sealed class UnresolvedRewardCacheGuardTests
     }
 
     [Fact]
-    public void ExactPackageController_RejectsWithoutLosingAnyInventoryOrResources()
+    public void ExactPackageController_OpensTheFullEpicSetOnceAndShowsTheLockboxScreen()
     {
+        var player = Player();
+        int packages = player.Inventory.GetItemCount(143125);
+        var resources = player.Inventory.Resources.ToDictionary(x => x.Key, x => x.Value.Quantity);
+        var gearBefore = EpicGear.Select(id => Count(player, id)).ToArray();
+        var auxBefore = EpicAuxWeapons.Sum(id => Count(player, id));
+        Activate(player, 143125, 1000);
+        Assert.Equal(packages - 1, player.Inventory.GetItemCount(143125));
+        Assert.Equal(gearBefore.Select(n => n + 1), EpicGear.Select(id => Count(player, id)));
+        Assert.Equal(auxBefore + 1, EpicAuxWeapons.Sum(id => Count(player, id)));
+        Assert.Equal(resources, player.Inventory.Resources.ToDictionary(x => x.Key, x => x.Value.Quantity));
+        var screen = new DisplayRewards();
+        screen.Unpack(Assert.Single(Messages<DisplayRewards>(player)).AsSpan(13));
+        Assert.Equal(RewardPackages.LockBoxScreenType, screen.ScreenType);
+        Assert.Equal(RewardPackages.EpicQuality, screen.DisplayQuality);
+        Assert.Equal(959592u, screen.TitleTextId);
+        Assert.Equal(8, screen.Rewards1.Length);
+        Assert.Equal(EpicGear.Order(), screen.Rewards1.Select(r => r.SdbId).Where(EpicGear.Contains).Order());
+        Assert.Single(screen.Rewards1, r => EpicAuxWeapons.Contains(r.SdbId));
+        Assert.All(screen.Rewards1, r => Assert.Equal(1, r.Quantity));
+        Assert.Single(Messages<AbilityActivated>(player));
+        Assert.Empty(Messages<AbilityFailed>(player));
+        Assert.Empty(ChatMessages(player));
+    }
+
+    [Fact]
+    public void UnresolvablePayout_RejectsWithoutLosingAnyInventoryOrResources()
+    {
+        using var unresolved = new UnresolvedPayout();
         var player = Player();
         var before = Inventory(player);
         var cooldowns = ProgressionAndCooldowns(player);
@@ -99,16 +143,32 @@ public sealed class UnresolvedRewardCacheGuardTests
         Assert.Equal(cooldowns, ProgressionAndCooldowns(player));
         Assert.Empty(Messages<DisplayRewards>(player));
         Assert.Empty(Messages<AbilityActivated>(player));
-        var packet = Assert.Single(Messages<AbilityFailed>(player));
         var failed = new AbilityFailed();
-        failed.Unpack(packet.AsSpan(13));
+        failed.Unpack(Assert.Single(Messages<AbilityFailed>(player)).AsSpan(13));
         Assert.Equal(41856u, failed.FailedAbilityId);
-        Assert.Equal(0u, failed.Unk2);
+    }
+
+    [Fact]
+    public void Roll_GivesAllSevenGearPiecesAndExactlyOneAuxWeapon()
+    {
+        _ = AuditSdb.Raw;
+        var seen = new System.Collections.Generic.HashSet<uint>();
+        for (int seed = 0; seed < 200; seed++)
+        {
+            Assert.True(RewardPackages.TryRoll(143125, new Random(seed), out var grants));
+            Assert.Equal(8, grants.Count);
+            Assert.Equal(EpicGear.Order(), grants.Select(g => g.SdbId).Where(EpicGear.Contains).Order());
+            seen.Add(Assert.Single(grants, g => EpicAuxWeapons.Contains(g.SdbId)).SdbId);
+        }
+
+        Assert.Equal(EpicAuxWeapons.Order(), seen.Order()); // every variant can drop
+        Assert.False(RewardPackages.TryRoll(56811, new Random(1), out var none));
+        Assert.Empty(none);
     }
 
     [Theory]
     [InlineData(0u, false)]
-    [InlineData(143125u, false)]
+    [InlineData(0u, true)]
     [InlineData(56811u, true)]
     public void DirectExecution_RejectsBeforeCommitRegardlessOfItemOrTargets(uint item, bool target)
     {
@@ -127,16 +187,17 @@ public sealed class UnresolvedRewardCacheGuardTests
     }
 
     [Fact]
-    public void RepeatedControllerActivation_PreservesExactPackageGuidAndNeverConfirmsSuccess()
+    public void RepeatedControllerActivation_PaysOncePerOwnedPackage()
     {
         var player = Player();
-        var before = Inventory(player);
+        while (player.Inventory.GetItemCount(143125) > 1) Assert.True(player.Inventory.ConsumeItemOrResource(143125, 1));
+        var gear = Count(player, EpicGear[0]);
         foreach (uint time in new uint[] { 1000, 1000, 2000 }) Activate(player, 143125, time);
-        Assert.Equal(before, Inventory(player));
-        Assert.Equal(3, Messages<AbilityFailed>(player).Length);
-        Assert.Equal(3, ChatMessages(player).Length);
-        Assert.Empty(Messages<AbilityActivated>(player));
-        Assert.Empty(Messages<DisplayRewards>(player));
+        Assert.Equal(0, player.Inventory.GetItemCount(143125));
+        Assert.Equal(gear + 1, Count(player, EpicGear[0]));
+        Assert.Single(Messages<DisplayRewards>(player));
+        Assert.Single(Messages<AbilityActivated>(player));
+        Assert.Equal(2, Messages<AbilityFailed>(player).Length);
     }
 
     [Fact]
@@ -181,7 +242,7 @@ public sealed class UnresolvedRewardCacheGuardTests
         try
         {
             row.Chain = empty ? 0 : SDBInterface.GetAbilityData(34503).Chain;
-            var execution = player.AssignedShard.Abilities.ExecuteAbility(player.AssignedShard, player.CharacterEntity!, 41856, 1000, new AptitudeTargets(), 143125);
+            var execution = player.AssignedShard.Abilities.ExecuteAbility(player.AssignedShard, player.CharacterEntity!, 41856, 1000, new AptitudeTargets(), 0);
             Assert.True(execution.HasValue);
             Assert.Equal(StatusCode.PINUnresolvedReward, execution.Value.Result.StatusCode);
             Assert.False(execution.Value.Result.Success);
@@ -204,7 +265,7 @@ public sealed class UnresolvedRewardCacheGuardTests
     }
 
     [Fact]
-    public void DeniedPackagePersistsAcrossDurableSnapshotReloadAndRetry()
+    public void OpenedPackageRewardsPersistAcrossDurableSnapshotReload()
     {
         var previous = LocalCharacterPersistence.CustomStoragePath;
         string path = Path.Combine(Path.GetTempPath(), "reward-cache-" + Guid.NewGuid().ToString("N") + ".json");
@@ -213,8 +274,8 @@ public sealed class UnresolvedRewardCacheGuardTests
             var player = Player();
             LocalCharacterPersistence.CustomStoragePath = path;
             File.WriteAllText(path, "[{\"CharacterGuid\":33280,\"FrameSdbId\":76331,\"InventorySchema\":1}]");
-            var before = DurableSnapshot(player.Inventory);
             Activate(player, 143125, 1000);
+            var before = DurableSnapshot(player.Inventory);
             Assert.True(LocalCharacterPersistence.SaveInventorySnapshot(player.CharacterId, player.Inventory.CreateSnapshot()));
             var loaded = LocalCharacterPersistence.LoadCharacter(player.CharacterId);
             Assert.NotNull(loaded);
@@ -222,9 +283,7 @@ public sealed class UnresolvedRewardCacheGuardTests
             replacement.Inventory = new CharacterInventory(replacement.AssignedShard, replacement, replacement.CharacterEntity!);
             replacement.Inventory.LoadCharacterInventory(loaded);
             Assert.Equal(before, DurableSnapshot(replacement.Inventory));
-            var hydrated = Inventory(replacement);
-            Activate(replacement, 143125, 2000);
-            Assert.Equal(hydrated, Inventory(replacement));
+            Assert.All(EpicGear, id => Assert.True(replacement.Inventory.HasItem(id)));
         }
         finally
         {
@@ -264,6 +323,7 @@ public sealed class UnresolvedRewardCacheGuardTests
     [Fact]
     public void OwnedRefusal_ExplainsPreservedItemUsingPrivateExistingChatWire()
     {
+        using var unresolved = new UnresolvedPayout();
         var player = Player();
         var observer = new TestPlayer(player.AssignedShard) { SocketId = 2, PlayerId = 0x8300, CharacterId = 0x8300 };
         player.AssignedShard.Clients[observer.SocketId] = observer;
@@ -292,6 +352,7 @@ public sealed class UnresolvedRewardCacheGuardTests
     [InlineData("other-owner")]
     public void RefusalFeedback_DoesNotNotifyUnownedOrStaleRequests(string invalid)
     {
+        using var unresolved = new UnresolvedPayout();
         var player = Player();
         if (invalid == "unowned") while (player.Inventory.HasItemOrResource(143125)) Assert.True(player.Inventory.ConsumeItemOrResource(143125, 1));
         if (invalid == "cooldown") player.CharacterEntity!.AbilityCooldowns[41856] = 2000;
@@ -329,6 +390,7 @@ public sealed class UnresolvedRewardCacheGuardTests
     [InlineData("member")]
     public void OutcomeFeedback_RejectsEachMismatchedContextOrOwner(string mismatch)
     {
+        using var unresolved = new UnresolvedPayout();
         var player = Player();
         var other = new ChatTestPlayer(player.AssignedShard) { SocketId = 2, CharacterId = 0x8300, PlayerId = 0x8300, Inventory = player.Inventory };
         player.AssignedShard.Clients[other.SocketId] = other;

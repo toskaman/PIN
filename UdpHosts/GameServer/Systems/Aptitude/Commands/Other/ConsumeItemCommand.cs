@@ -35,6 +35,13 @@ public class ConsumeItemCommand : Command, ICommand
 
         context.ItemConsumed = true;
 
+        // Round 26: a package's rolled rewards are granted in the same step that removes it (cooldown already passed).
+        if (context.PendingPackageRewards is { Count: > 0 } packageRewards && ReferenceEquals(caller, context.Initiator))
+        {
+            context.PendingPackageRewards = null;
+            Loot.RewardPackages.Deliver(caller, context.ItemSdbId, packageRewards);
+        }
+
         // Round 9: Heart Candy (Spicy 141809 / Honey 141811 / Valentine 85824 candies buff the targeted player) feeds
         // the "Heart Candy buffed X other players" seasonal bounties.
         if (context.ItemSdbId is 141809 or 141811 or 85824 && caller.Player is INetworkPlayer candyPlayer
