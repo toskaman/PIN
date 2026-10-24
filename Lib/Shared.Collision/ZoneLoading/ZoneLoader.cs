@@ -269,6 +269,15 @@ public class ZoneLoader
         return best;
     }
 
+    /// <summary>Source .gtchunk path of a chunk.</summary>
+    public string ChunkFilePath(string chunkName) => Path.Combine(_mapsPath, "chunks", $"{chunkName}.gtchunk");
+
+    /// <summary>Collision cache path of a chunk.</summary>
+    public string CacheFilePath(string chunkName) => ChunkCache.GetCachePath(_cachePath, chunkName);
+
+    /// <summary>Directory of the chunk caches (for building a missing one).</summary>
+    public string CachePath => _cachePath;
+
     /// <summary>Decodes a chunk from its cache file without touching the simulation (background thread).</summary>
     public DecodedChunk? DecodeForStreaming(uint zoneId, ZoneChunkRef chunkRef, BufferPool privatePool)
     {

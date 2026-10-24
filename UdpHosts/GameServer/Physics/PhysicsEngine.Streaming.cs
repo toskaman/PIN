@@ -86,12 +86,49 @@ public partial class PhysicsEngine
             }
 
             // One decode at a time: the private pool is only ever used by this single background task.
-            _streamDecode = Task.Run(() => _zoneLoader.DecodeForStreaming(zoneId, next, _streamPool));
+            _streamDecode = Task.Run(() =>
+            {
+                BuildMissingCache(next);
+                return _zoneLoader.DecodeForStreaming(zoneId, next, _streamPool);
+            });
         }
         catch (Exception ex)
         {
             _streamPending = null;
             Serilog.Log.Warning(ex, "Collision streaming failed for zone {ZoneId}", zoneId);
+        }
+    }
+
+    /// <summary>
+    /// Only the hubs' chunks were ever cached. A chunk without a cache is converted once from its .gtchunk (Havok
+    /// collision layers) inside a throwaway simulation on this background thread, which writes the cache file; the
+    /// live simulation is never touched.
+    /// </summary>
+    private void BuildMissingCache(ZoneChunkRef chunk)
+    {
+        var chunkPath = _zoneLoader.ChunkFilePath(chunk.Name);
+        if (System.IO.File.Exists(_zoneLoader.CacheFilePath(chunk.Name)) || !System.IO.File.Exists(chunkPath))
+        {
+            return;
+        }
+
+        var pool = new BufferPool();
+        BepuPhysics.Simulation scratch = null;
+        try
+        {
+            scratch = BepuPhysics.Simulation.Create(pool, new NarrowPhaseCallbacks(), new PoseIntegratorCallbacks(Vector3.Zero), new BepuPhysics.SolveDescription(1, 1));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var statics = ChunkProcessor.ProcessChunk(chunkPath, _zoneLoader.CachePath, scratch, pool, null);
+            Serilog.Log.Information("Collision streaming: built cache for chunk {ChunkName} ({Count} statics) in {Ms} ms", chunk.Name, statics.Length, watch.ElapsedMilliseconds);
+        }
+        catch (Exception ex)
+        {
+            Serilog.Log.Warning(ex, "Collision streaming: could not build the cache of chunk {ChunkName}", chunk.Name);
+        }
+        finally
+        {
+            scratch?.Dispose();
+            pool.Clear();
         }
     }
 

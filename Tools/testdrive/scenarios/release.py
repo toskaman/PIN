@@ -200,8 +200,16 @@ def _world_event(td: Tandem, kind: str) -> None:
         td.sleep(float(td.param("observe", 6)))
         spawned = _ids(td.hub.nearby(td.player, 150, 500)) - around
         td.check(bool(spawned), f"{kind}: the server created entities next to the character", f"{len(spawned)} new")
-        streamed = [e for e in td.find("s2c:*", "wire", after=before, char=None)
-                    if number(e.get("entity")) and int(number(e.get("entity"))) & ~0xFF in spawned]
+        def _mentions(e) -> bool:
+            # View messages carry the entity id; deployables only get an ObserverView keyframe, which the wiretap
+            # filters out by default (noise), so also accept messages naming the entity in their fields
+            # (AddOrUpdateInteractives.Entities, ...).
+            if number(e.get("entity")) and int(number(e.get("entity"))) & ~0xFF in spawned:
+                return True
+            ids = e.get("fields.Entities") or []
+            return any(number(i) and int(number(i)) & ~0xFF in spawned for i in (ids if isinstance(ids, list) else []))
+
+        streamed = [e for e in td.find("s2c:*", "wire", after=before, char=None) if _mentions(e)]
         td.check(bool(streamed), f"{kind}: server streams them to the client",
                  ", ".join(sorted({e.kind for e in streamed}))[:200] or "no message for the new entities")
         client = td.find(ENCOUNTER_CLIENT + ["event:ON_UI_ENTITY_AVAILABLE", "event:ON_DEPLOYABLE_STATUS_CHANGED",
