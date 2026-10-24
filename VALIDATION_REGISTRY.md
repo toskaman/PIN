@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26g (24/10) — dungeon.matrix 506+815 PASS en jeu, reconnexion 815 PASS (transport automatique vers 1100).
+
+
 ## Round 26e — suite complète **1596/1596** (Debug, 24/10 22:43), build 0 erreur.
 
 

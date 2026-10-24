@@ -1,5 +1,10 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26g — outillage reconnexion
+- [x] TestDrive choisit la session vivante après une reconnexion (l'ancienne session restait jusqu'à son timeout et faussait évaluations/états). Contrôle RECONNECT : attend le retour par transport ; missions à file → retour assisté.
+- [x] En jeu : `dungeon.matrix` 506,815 **PASS** (`runs/r26_live5_20261024_2302`), reconnexion 815 PASS (renvoyé seul dans 1100).
+
+
 ## Round 26f — 24 octobre 2026 (nuit)
 - [x] Déchargement des collisions **validé en jeu** (3535 → 2933 Mo au retour au hub). Suite complète **1596/1596**.
 - [x] Pièces Havok dégénérées (39 dans les 12 chunks du hub, « hull with 0 points ») : remplacées par leur boîte englobante au bon endroit au lieu d'un bloc de 1 m à l'origine de la pièce (trou + obstacle parasite). Cache v2, reconstruit et rechargé en jeu.
