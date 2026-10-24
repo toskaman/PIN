@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26 (24/10) — build 0 erreur, 1577/1577 ; message de refus 143125 (tests ciblés) ; BUG-0128 positions boss (non encore rejouées en jeu).
+
+
 ## Vérification ciblée du23octobre — paquet143125 (hors validation en jeu actuelle)
 
 12 tests du code actuel .NET10 PASS,0FAIL/0SKIP ; build0erreur/1952warnings.3916 empreintes surveillées inchangées,9DLL enregistrées. Refus anti-perte41856 vérifié, **gains du paquet toujours OPEN**. Rapport : `research/testing/UNRESOLVED_REWARD_CACHE_CURRENT_VERIFICATION_20261023.md` ; TRX : `research/testing/runs/unresolved-reward-cache-current-20261023/cache-current-targeted.trx`.68/full/natif actuels NOT_RUN. Les captures historiques avant/après v2 sont des logos, pas une preuve visuelle d’ouverture/refus. Cette entrée ne requalifie aucune validation Round23–25 et évite un nouveau replay sans changement pertinent.

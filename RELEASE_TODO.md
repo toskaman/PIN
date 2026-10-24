@@ -1,5 +1,11 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26 — 24 octobre 2026
+- [x] Build 0 erreur, suite **1577/1577** ; commit 76e77d3. Refus 143125 expliqué au seul propriétaire (objet conservé) ; 11 boss d'histoire Accord + patrouilles replacés sur la carte (BUG-0128) ; nettoyage de fichiers temporaires des tests fiabilisé.
+- [~] Pipeline release live complet lancé 12:01 (`Tools/testdrive/runs/release_20261024_1201`) — résultats à intégrer.
+- [ ] Toujours ouverts : gains réels du 143125, 278 missions PARTIAL, collisions hors hubs, OperatorContact (propriétaire), upstream git.
+
+
 ## Vérification du 23 octobre — point unique paquet143125
 
 Cette mise à jour concerne uniquement le paquet143125 ; elle ne remplace pas les validations Round23–25 ni l’audit général du20octobre.
