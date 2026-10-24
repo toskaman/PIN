@@ -284,6 +284,34 @@ public sealed class MissionCheckpointTests : IDisposable
         Assert.NotNull(_service.GetPlayerMission(1001, 90002));
     }
 
+    [Theory]
+    [InlineData((byte)2, true)]   // repeatable story instance being replayed: progress kept
+    [InlineData((byte)1, false)]  // one-time mission already completed: stale checkpoint ignored
+    public async Task ReconnectRestoresAReplayedCompletedMissionOnlyWhenRepeatable(byte frequency, bool restored)
+    {
+        // Round 26 (BUG-0140): veterans replaying 497/506/815 lost the replay on every reconnect.
+        SDBInterface.SetMissionsForTesting(new Dictionary<uint, Mission> { [90003] = new() { Id = 90003, Frequency = frequency } });
+        SDBInterface.SetMissionObjectivesForTesting(new Dictionary<uint, List<MissionObjective>>
+        {
+            [90003] = [new() { MissionId = 90003, Order = 0, Name = "Enter the facility" },
+                       new() { MissionId = 90003, Order = 1, Name = "Kill 5 Chosen" },
+                       new() { MissionId = 90003, Order = 2, Name = "Return to officer" }],
+        });
+        _player.CharacterEntity.CompletedMissions.Add(90003);
+        _service.ActivateMission(_player, 90003);
+        _service.CompleteObjective(_player, 90003, 1);
+        await Drain();
+        var durable = File.ReadAllText(_path);
+
+        _service = new MissionService(_shard, _shard.EventBus); // reconnect into a fresh shard
+        _shard.Missions = _service;
+        File.WriteAllText(_path, durable);
+        _service.InitializePlayerMissions(_player);
+
+        var state = _service.GetPlayerMission(1001, 90003);
+        Assert.Equal(restored, state is { Status: 2, CurrentStageOrder: 1 });
+    }
+
     public void Dispose()
     {
         Drain().GetAwaiter().GetResult();

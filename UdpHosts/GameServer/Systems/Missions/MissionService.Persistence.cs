@@ -155,8 +155,11 @@ public partial class MissionService
             character.CompletedMissions.UnionWith(saved.CompletedMissions);
         }
         if (saved?.ActiveMissionStates == null || saved.ActiveMissionStates.Count == 0) return true;
+        // Round 26 (BUG-0140): a completed mission that is being replayed (repeatable story instances, frequency 2) has an
+        // active checkpoint too; skipping every completed mission lost a replay's progress on each reconnect.
         var candidates = saved.ActiveMissionStates.Where(c => c != null && c.MissionId != 0 && !inMemory.Contains(c.MissionId) &&
-            !character.CompletedMissions.Contains(c.MissionId) && SDBInterface.GetMission(c.MissionId) is { Frequency: not 3 }).ToList();
+            SDBInterface.GetMission(c.MissionId) is { Frequency: not 3 } m &&
+            (!character.CompletedMissions.Contains(c.MissionId) || m.Frequency == 2)).ToList();
         if (candidates.Count == 0) return true;
         _restoringCheckpointBatch = true;
         try
