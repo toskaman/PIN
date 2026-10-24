@@ -22,7 +22,7 @@ from ..session import Tandem
 from .dungeons import FORCE, MISSIONS, PRE, _eval, _step
 
 STATE = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
 var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__); if(m==null) return "{\"err\":\"nomission\"}";
 var rows=m.Objectives.Values.OrderBy(o=>o.Order).Select(o=>new{o.Order,o.ObjectiveIdx,o.Title,o.Description,o.WaypointId,st=(int)o.Status,
   internalRow=GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p),
@@ -32,7 +32,7 @@ return System.Text.Json.JsonSerializer.Serialize(new{zone=S.ZoneId,status=(int)m
 '''
 
 DECOY = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var c=p.CharacterEntity; if(c==null||!c.Alive) return "dead";
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var c=p.CharacterEntity; if(c==null||!c.Alive) return "dead";
 var npc=S.EntityMan.SpawnCharacter(245u,c.Position+new System.Numerics.Vector3(6f,0f,1f),null,false,(byte)Math.Clamp(c.CurrentLevel,1u,50u));
 if(npc==null) return "nospawn";
 var dm=S.Damage.GetType().GetMethods().First(x=>x.Name=="ApplyDamage"&&x.GetParameters().Length==3);
@@ -41,7 +41,7 @@ return npc.Alive?"alive":"killed";
 '''
 
 AGAIN = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var before=p.CharacterEntity.ProgressionXp;
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var before=p.CharacterEntity.ProgressionXp;
 S.Missions.CompleteMission(p,__MID__); return (p.CharacterEntity.ProgressionXp-before).ToString();
 '''
 
@@ -159,8 +159,23 @@ def matrix(td: Tandem) -> None:
                     td.sleep(15)
                     r = _state(td, mid)
                     ok = r.get("stage") == stage or (r.get("stage") or 0) > stage
-                    put(mid, zone, stage, "RECONNECT", "PASS" if ok and r.get("zone") == zone else "FAIL",
-                        f"{why}; after: zone {r.get('zone')} stage {r.get('stage')}")
+                    detail = f"{why}; after: zone {r.get('zone')} stage {r.get('stage')}"
+                    status = "PASS" if ok and r.get("zone") == zone else "FAIL"
+                    if ok and r.get("zone") != zone:
+                        # The reconnect lands in the open world with the mission restored; queue missions
+                        # (491/495/497/502/506/507) are re-entered through the queue, the others by the instance
+                        # transport. Give it time, then stand in for the queue.
+                        td.sleep(15)
+                        r = _state(td, mid)
+                        if r.get("zone") != zone:
+                            td.admin(f"zone {zone}", check=False)
+                            td.sleep(15)
+                            r = _state(td, mid)
+                            status = "ASSISTED" if r.get("zone") == zone and (r.get("stage") or 0) >= stage else "FAIL"
+                        else:
+                            status = "PASS"
+                        detail += f"; back in zone {r.get('zone')} stage {r.get('stage')}"
+                    put(mid, zone, stage, "RECONNECT", status, detail)
                 elif not failure_done and len(seen_stage) >= 2 and not timed:
                     failure_done = True
                     td.admin("killme", check=False)

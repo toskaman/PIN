@@ -368,10 +368,12 @@ internal sealed class TestDriveHub : IDisposable
     /// <summary>Selector: <c>*</c> (single/first playing character), decimal guid, <c>name:Foo</c> or a bare name.</summary>
     public INetworkPlayer? FindPlayer(string selector)
     {
-        var players = Players().Where(p => p.CharacterId != 0).ToList();
+        // Round 26: after a client reconnect the previous session lingers (same character) until its timeout; the
+        // live session is the playing one connected last.
+        var players = Ranked(Players().Where(p => p.CharacterId != 0)).ToList();
         if (string.IsNullOrWhiteSpace(selector) || selector == "*")
         {
-            return players.OrderByDescending(p => p.Status == IPlayer.PlayerStatus.Playing).FirstOrDefault();
+            return players.FirstOrDefault();
         }
 
         if (selector.StartsWith("char:", StringComparison.OrdinalIgnoreCase))
@@ -387,6 +389,9 @@ internal sealed class TestDriveHub : IDisposable
         var name = selector.StartsWith("name:", StringComparison.OrdinalIgnoreCase) ? selector[5..] : selector;
         return players.FirstOrDefault(p => p.CharacterEntity != null && string.Equals(p.CharacterEntity.StaticInfo.DisplayName, name, StringComparison.OrdinalIgnoreCase));
     }
+
+    private static IEnumerable<INetworkPlayer> Ranked(IEnumerable<INetworkPlayer> players) =>
+        players.OrderByDescending(p => p.Status == IPlayer.PlayerStatus.Playing).ThenByDescending(p => p.ConnectedAt);
 
     private JsonObject DescribePlayer(INetworkPlayer p) => new()
     {
@@ -533,7 +538,7 @@ internal sealed class TestDriveHub : IDisposable
 
                 case "admin" when seg.Length >= 2 && seg[1] == "commands":
                     {
-                        var shard = Players().Select(p => p.AssignedShard).FirstOrDefault(s => s != null) ?? _shards.Keys.FirstOrDefault();
+                        var shard = Ranked(Players()).Select(p => p.AssignedShard).FirstOrDefault(s => s != null) ?? _shards.Keys.FirstOrDefault();
                         return Ok(new JsonObject { ["text"] = shard?.Admin?.GetCommandList() });
                     }
 
@@ -541,7 +546,7 @@ internal sealed class TestDriveHub : IDisposable
                     {
                         var code = body["code"]?.ToString();
                         if (string.IsNullOrWhiteSpace(code)) return Error(400, "body needs 'code'");
-                        var shard = Players().Select(p => p.AssignedShard).FirstOrDefault(s => s != null) ?? _shards.Keys.FirstOrDefault();
+                        var shard = Ranked(Players()).Select(p => p.AssignedShard).FirstOrDefault(s => s != null) ?? _shards.Keys.FirstOrDefault();
                         
                         try
                         {

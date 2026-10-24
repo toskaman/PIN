@@ -7,7 +7,7 @@ from ..scenario import scenario
 from ..session import Tandem
 
 STEP = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
 uint mid=__MID__; var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,mid);
 if(m==null) return "{\"err\":\"nomission\"}";
 var dm=S.Damage.GetType().GetMethods().First(x=>x.Name=="ApplyDamage"&&x.GetParameters().Length==3);
@@ -25,14 +25,14 @@ return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status
 '''
 
 PRE = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
 var entry=typeof(GameServer.Systems.Missions.MissionService).GetMethod("IsBoundDungeonEntry",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
 for(int g=0; g<30 && m.Status==2; g++){ var rows=m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder&&o.Status==1).ToList(); if(rows.Count==0||rows.Any(o=>(bool)entry.Invoke(null,new object[]{(uint)__MID__,o}))) break; foreach(var o in rows) svc.CompleteObjective(p,__MID__,o.ObjectiveIdx); }
 return m.CurrentStageOrder.ToString();
 '''
 
 FORCE = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
 foreach(var o in m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder&&o.Status==1).ToList()) svc.CompleteObjective(p,__MID__,o.ObjectiveIdx);
 return m.CurrentStageOrder.ToString();
 '''
