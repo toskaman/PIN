@@ -1,5 +1,11 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26e — suite complète **1596/1596** (Debug, 24/10 22:43), build 0 erreur.
+
+
+## Round 26e — déchargement collisions validé en jeu : hub 331 381 statiques / 3050 Mo → Coral Forest 450 014 / 3535 Mo → retour hub : 4 chunks déchargés en 2 s, 331 381 / 2933 Mo, rayon lointain sans sol (libéré).
+
+
 ## Round 26e (24/10) — en jeu : 815 et 497 complètes après reconnexion ; 506/502 restaurées et retour crédité (runs r26_live3/r26_live4).
 
 
