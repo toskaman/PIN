@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using AeroMessages.GSS.Generic;
+using GameServer.Enums;
 using AeroMessages.GSS.Character.Command;
 using AeroMessages.GSS.Character.Event;
 using GameServer;
@@ -27,7 +29,7 @@ public sealed class UnresolvedRewardCacheGuardTests
     {
         _ = AuditSdb.Raw;
         var shard = new FakeShard();
-        var player = new TestPlayer(shard) { CharacterId = 0x8200, PlayerId = 0x8200 };
+        var player = new ChatTestPlayer(shard) { CharacterId = 0x8200, PlayerId = 0x8200 };
         var character = new CharacterEntity(shard, player.CharacterId) { Player = player };
         player.CharacterEntity = character;
         character.Load(new BasicCharacterData());
@@ -41,6 +43,7 @@ public sealed class UnresolvedRewardCacheGuardTests
         player.Inventory.SetResourceQuality(75101, 640);
         Assert.True(player.Inventory.HasItemOrResource(143125));
         player.SequencedMessages.Clear();
+        shard.Clients[player.SocketId] = player;
         return player;
     }
 
@@ -131,6 +134,7 @@ public sealed class UnresolvedRewardCacheGuardTests
         foreach (uint time in new uint[] { 1000, 1000, 2000 }) Activate(player, 143125, time);
         Assert.Equal(before, Inventory(player));
         Assert.Equal(3, Messages<AbilityFailed>(player).Length);
+        Assert.Equal(3, ChatMessages(player).Length);
         Assert.Empty(Messages<AbilityActivated>(player));
         Assert.Empty(Messages<DisplayRewards>(player));
     }
@@ -242,4 +246,116 @@ public sealed class UnresolvedRewardCacheGuardTests
         Assert.Empty(Messages<AbilityActivated>(player));
         Assert.Empty(Messages<DisplayRewards>(player));
     }
+    private sealed class ChatTestPlayer : TestPlayer, INetworkClient
+    {
+        public ChatTestPlayer(IShard shard) : base(shard) { }
+
+        void INetworkClient.SendChat(string message, ChatChannel channel) => AssignedShard.Chat.SendToPlayer(message, channel, this);
+    }
+
+    private static ChatMessageData[] ChatMessages(TestPlayer player)
+    {
+        Assert.True(WireIds.TryGetGssWireIds(typeof(ChatMessageList), player.AssignedShard.Settings.GssProtocolVersion, out var code, out var id));
+        return player.SequencedMessages.Select(x => x.ToArray())
+            .Where(x => x.Length >= 13 && x[4] == code && x[12] == id)
+            .SelectMany(x => { var message = new ChatMessageList(); message.Unpack(x.AsSpan(13)); return message.Messages; }).ToArray();
+    }
+
+    [Fact]
+    public void OwnedRefusal_ExplainsPreservedItemUsingPrivateExistingChatWire()
+    {
+        var player = Player();
+        var observer = new TestPlayer(player.AssignedShard) { SocketId = 2, PlayerId = 0x8300, CharacterId = 0x8300 };
+        player.AssignedShard.Clients[observer.SocketId] = observer;
+        var inventory = Inventory(player);
+        var progress = ProgressionAndCooldowns(player);
+        Activate(player, 143125, 1000);
+        var message = Assert.Single(ChatMessages(player));
+        Assert.Equal("This package cannot be opened right now. Your item has been kept.", message.Message);
+        Assert.Equal((byte)ChatChannel.Encounter, message.Channel);
+        Assert.Equal("Server", message.SenderName);
+        Assert.Equal(0, message.AltData.HaveAltData);
+        Assert.Equal(0, message.HaveAltEntity);
+        Assert.Equal(0, message.HaveAltString);
+        Assert.Empty(observer.SequencedMessages);
+        Assert.Single(Messages<AbilityFailed>(player));
+        Assert.Equal(inventory, Inventory(player));
+        Assert.Equal(progress, ProgressionAndCooldowns(player));
+    }
+
+    [Theory]
+    [InlineData("unowned")]
+    [InlineData("cooldown")]
+    [InlineData("missing-member")]
+    [InlineData("replaced-member")]
+    [InlineData("replaced-body")]
+    [InlineData("other-owner")]
+    public void RefusalFeedback_DoesNotNotifyUnownedOrStaleRequests(string invalid)
+    {
+        var player = Player();
+        if (invalid == "unowned") while (player.Inventory.HasItemOrResource(143125)) Assert.True(player.Inventory.ConsumeItemOrResource(143125, 1));
+        if (invalid == "cooldown") player.CharacterEntity!.AbilityCooldowns[41856] = 2000;
+        if (invalid == "missing-member") player.AssignedShard.Clients.Remove(player.SocketId);
+        if (invalid == "replaced-member") player.AssignedShard.Clients[player.SocketId] = new TestPlayer(player.AssignedShard);
+        if (invalid == "replaced-body") player.CharacterEntity!.Player = new TestPlayer(player.AssignedShard);
+        if (invalid == "other-owner") player.CharacterEntity!.Player = new TestPlayer(player.AssignedShard) { Inventory = player.Inventory };
+        var before = Inventory(player);
+        Activate(player, 143125, 1000);
+        Assert.Empty(ChatMessages(player));
+        Assert.Equal(before, Inventory(player));
+    }
+
+    [Fact]
+    public void SupportedConsumableAndDirectExecutor_DoNotSendRefusalExplanation()
+    {
+        var player = Player();
+        Activate(player, 56811, 1000);
+        Assert.Empty(ChatMessages(player));
+        player.AssignedShard.Abilities.ExecuteAbility(player.AssignedShard, player.CharacterEntity!, 41856, 2000, new AptitudeTargets(), 143125);
+        Assert.Empty(ChatMessages(player));
+    }
+
+    [Theory]
+    [InlineData("status")]
+    [InlineData("ability")]
+    [InlineData("item")]
+    [InlineData("shard")]
+    [InlineData("self")]
+    [InlineData("initiator")]
+    [InlineData("client")]
+    [InlineData("requester")]
+    [InlineData("body")]
+    [InlineData("assigned-shard")]
+    [InlineData("member")]
+    public void OutcomeFeedback_RejectsEachMismatchedContextOrOwner(string mismatch)
+    {
+        var player = Player();
+        var other = new ChatTestPlayer(player.AssignedShard) { SocketId = 2, CharacterId = 0x8300, PlayerId = 0x8300, Inventory = player.Inventory };
+        player.AssignedShard.Clients[other.SocketId] = other;
+        var character = player.CharacterEntity!;
+        var execution = player.AssignedShard.Abilities.ExecuteAbility(player.AssignedShard, character, 41856, 1000, new AptitudeTargets(), 143125)!.Value;
+        INetworkClient client = player;
+        IPlayer requester = player;
+        if (mismatch == "status") execution.Result.SetFail(StatusCode.Status2_CooldownFail);
+        if (mismatch == "ability") execution.Context.AbilityId = 34503;
+        if (mismatch == "item") execution.Context.ItemSdbId = 56811;
+        if (mismatch == "shard") execution.Context.Shard = new FakeShard();
+        if (mismatch == "self") execution.Context.Self = new CharacterEntity(player.AssignedShard, 0x8300);
+        if (mismatch == "initiator") execution.Context.Initiator = new CharacterEntity(player.AssignedShard, 0x8300);
+        if (mismatch == "client") client = other;
+        if (mismatch == "requester") requester = other;
+        if (mismatch == "body") player.CharacterEntity = new CharacterEntity(player.AssignedShard, player.CharacterId) { Player = player };
+        if (mismatch == "assigned-shard") player.AssignedShard = new FakeShard();
+        if (mismatch == "member") character.Shard.Clients[player.SocketId] = other;
+        var before = Inventory(player);
+        var controller = new CombatController();
+        controller.Init(player, player, character.Shard, new LoggerConfiguration().CreateLogger());
+        var report = typeof(CombatController).GetMethod("ReportActivationOutcome", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        Assert.NotNull(report);
+        report.Invoke(controller, [client, requester, character, 41856u, 1000u, execution]);
+        Assert.Empty(ChatMessages(player));
+        Assert.Empty(ChatMessages(other));
+        Assert.Equal(before, Inventory(player));
+    }
+
 }

@@ -30,7 +30,14 @@ public class GameServerOwnershipPersistenceTests
         finally
         {
             LocalCharacterPersistence.CustomStoragePath = previous;
-            File.Delete(path);
+            try
+            {
+                File.Delete(path);
+            }
+            catch (IOException)
+            {
+                // A background persistence flush may still hold the temp file; it lives in %TEMP% anyway.
+            }
         }
     }
 }

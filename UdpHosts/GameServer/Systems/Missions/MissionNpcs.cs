@@ -13,13 +13,17 @@ namespace GameServer.Systems.Missions;
 /// </summary>
 public static class MissionNpcs
 {
-    public sealed record Npc(string Token, uint MonsterId, uint ZoneId, uint OutpostId, string Place);
+    public sealed record Npc(string Token, uint MonsterId, uint ZoneId, uint OutpostId, string Place, System.Numerics.Vector3? RetailPosition = null);
+
+    // Round 24: positions the retail server streamed for these characters (2016-11-15 capture,
+    // research/captures/2016-11-15/NPC_SPAWNS.csv). The others are still placed at their outpost.
+    private static System.Numerics.Vector3 R(float x, float y, float z) => new(x, y, z);
 
     public static readonly Npc[] All =
     [
-        new("draper", 2478, 448, 23, "Copacabana"),
+        new("draper", 2478, 448, 23, "Copacabana", R(-617.7f, -349.8f, 454.7f)),
         new("harrelson", 2480, 448, 39, "Cerrado Plains"),
-        new("cato", 2471, 448, 35, "Northern Shores"),
+        new("cato", 2471, 448, 35, "Northern Shores", R(-337.1f, 744.2f, 429.2f)),
         new("prince", 2787, 448, 27, "Broken Shores"),
         new("finch", 2794, 448, 21, "Stonewall"),
         new("leroy", 2796, 448, 22, "Shanty Town"),
@@ -27,8 +31,8 @@ public static class MissionNpcs
         new("hammer", 787, 448, 30, "Thump Dump"),
         new("platt", 2585, 448, 23, "Copacabana"),
         new("fuller", 1062, 448, 23, "Copacabana"),
-        new("ratchet", 502, 448, 23, "Copacabana"),
-        new("crank", 1429, 448, 23, "Copacabana"),
+        new("ratchet", 502, 448, 23, "Copacabana", R(-547.0f, -427.6f, 455.4f)),
+        new("crank", 1429, 448, 23, "Copacabana", R(-544.5f, -423.7f, 455.3f)),
         new("cortese", 2793, 448, 18, "Trans Hub Command"),
         new("oilspill", 358, 1030, 56, "Andreev Station"),
         new("bruce", 3112, 1030, 55, "Forward Operating Base Sagan"),

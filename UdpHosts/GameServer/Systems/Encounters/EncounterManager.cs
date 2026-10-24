@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
@@ -63,50 +63,50 @@ public class EncounterManager
         [1163] = (TitanType.Siegemaster, new Vector3(-344f, 440f, 578f)),   // Holdout: Jericho
 
         // 20 Accord Story Mission Zones (M01 - M20, M22)
-        [1100] = (TitanType.ShadowOperative, new Vector3(-69f, -28f, 5f)),           // M01 Everything Is Shadow
+        [1100] = (TitanType.ShadowOperative, new Vector3(-65f, -52.5f, 20.2f)), // BUG-0128: was off the map           // M01 Everything Is Shadow
         [1104] = (TitanType.SiegeWalker, new Vector3(-576f, -932f, 418f)),           // M02 Bathsheba
-        [1003] = (TitanType.AmbushCommander, new Vector3(294f, -223f, 186f)),        // M03 Crash Down
-        [1102] = (TitanType.AerodroneSquadron, new Vector3(1301f, -741f, 596f)),     // M04 Razorwind
-        [1117] = (TitanType.BarrierInquisitor, new Vector3(-951f, -316f, 408f)),     // M05 No Exit
+        [1003] = (TitanType.AmbushCommander, new Vector3(106.4f, -79.2f, 87.2f)), // BUG-0128: was off the map        // M03 Crash Down
+        [1102] = (TitanType.AerodroneSquadron, new Vector3(671.4f, -206f, 401.3f)), // BUG-0128: was off the map     // M04 Razorwind
+        [1117] = (TitanType.BarrierInquisitor, new Vector3(15f, -18f, 408f)), // BUG-0128: was off the map     // M05 No Exit
         [1113] = (TitanType.SiegeBattery, new Vector3(-55f, 14.5f, 124f)),           // M06 Safe House
-        [1101] = (TitanType.TankenWarlord, new Vector3(-116f, -127f, 81f)),          // M07 Trespass
+        [1101] = (TitanType.TankenWarlord, new Vector3(76f, -4.7f, 71.5f)), // BUG-0128: was off the map          // M07 Trespass
         [1134] = (TitanType.ThrasherBehemoth, new Vector3(-107f, 224f, -10f)),       // M08 Catch Of The Day
-        [1099] = (TitanType.ExtractionCarrier, new Vector3(389f, -1336f, 508f)),     // M09 Taken
-        [1106] = (TitanType.BanditChief, new Vector3(645f, -1592f, 508f)),           // M10 Off The Grid
+        [1099] = (TitanType.ExtractionCarrier, new Vector3(-22.2f, 8.3f, 488.9f)), // BUG-0128: was off the map     // M09 Taken
+        [1106] = (TitanType.BanditChief, new Vector3(289.1f, -322f, 480.9f)), // BUG-0128: was off the map           // M10 Off The Grid
         [1114] = (TitanType.ChosenHarbinger, new Vector3(4.8f, 134.89f, 48.3f)),     // M11 Consequence
-        [1155] = (TitanType.PrisonWarden, new Vector3(-345f, 374f, 216f)),           // M12 Prison Break
-        [1154] = (TitanType.SpeedsterSquad, new Vector3(1132f, -812f, 79f)),         // M13 Accelerate
+        [1155] = (TitanType.PrisonWarden, new Vector3(-378.9f, -316f, 111.5f)), // BUG-0128: was off the map           // M12 Prison Break
+        [1154] = (TitanType.SpeedsterSquad, new Vector3(-65f, 72.5f, 38.4f)), // BUG-0128: was off the map         // M13 Accelerate
         [1008] = (TitanType.CryoMech, new Vector3(151f, 198f, 21f)),                 // M14 Icebreaker
         [803]  = (TitanType.Agrievan, new Vector3(618f, 75f, 1009f)),                // M15 Agrievan
         [864]  = (TitanType.Colossus, new Vector3(-354f, -12f, -7f)),                // M16 Unearthed
         [1151] = (TitanType.AliyanTarantus, new Vector3(67.18f, -29.68f, 77.99f)),   // M17 SOS
-        [1007] = (TitanType.OphanimOverseer, new Vector3(604f, 532f, 115f)),         // M18 Vagrant Dawn
-        [1171] = (TitanType.GateKeeper, new Vector3(314f, -486f, 89f)),              // M19 Gatecrasher
+        [1007] = (TitanType.OphanimOverseer, new Vector3(397.8f, 344.7f, 15.9f)), // BUG-0128: was off the map         // M18 Vagrant Dawn
+        [1171] = (TitanType.GateKeeper, new Vector3(-129.8f, -193.7f, 65.6f)), // BUG-0128: was off the map              // M19 Gatecrasher
         [1181] = (TitanType.CoreTitan, new Vector3(-325f, 83f, 86f)),                // M22 Homecoming
     };
 
     private static readonly Dictionary<uint, Vector3[]> _dungeonPatrolPoints = new()
     {
-        [1100] = [new Vector3(0f, -10f, 8f)],
-        [1104] = [new Vector3(-867f, -831f, 455f), new Vector3(-1323f, -1480f, 459f)],
-        [1003] = [new Vector3(91f, -63f, 97f), new Vector3(-9f, -81f, 91f)],
-        [1102] = [new Vector3(157f, -1599f, 455f), new Vector3(-379f, -1336f, 508f)],
-        [1117] = [new Vector3(277f, -741f, 596f), new Vector3(-867f, -1599f, 455f)],
+        [1100] = [new Vector3(-51.1f, 7.5f, 20.4f)],
+        [1104] = [new Vector3(-867f, -831f, 455f), new Vector3(-162.9f, -25.5f, 405.2f)],
+        [1003] = [new Vector3(62.5f, -139.2f, 93.7f), new Vector3(92.5f, -139.2f, 96.1f)],
+        [1102] = [new Vector3(619.4f, -236f, 402.1f), new Vector3(657.4f, -266f, 404.6f)],
+        [1117] = [new Vector3(83f, -48f, 406.9f), new Vector3(57.1f, -63f, 407.1f)],
         [1113] = [new Vector3(-35f, 10f, 124f)],
-        [1101] = [new Vector3(0f, -50f, 75f)],
+        [1101] = [new Vector3(66f, -4.7f, 71.5f)],
         [1134] = [new Vector3(-50f, 150f, -5f)],
-        [1099] = [new Vector3(925f, -1599f, 455f), new Vector3(-48f, -749f, 522f)],
-        [1106] = [new Vector3(1181f, -1855f, 455f), new Vector3(112f, -249f, 491f)],
+        [1099] = [new Vector3(-82.2f, 8.3f, 491.7f), new Vector3(-52.2f, 8.3f, 490.3f)],
+        [1106] = [new Vector3(117.1f, -292f, 480.2f), new Vector3(247f, -277f, 483f)],
         [1114] = [new Vector3(20f, 100f, 48f)],
-        [1155] = [new Vector3(-200f, 50f, 150f)],
-        [1154] = [new Vector3(500f, -300f, 40f)],
-        [1008] = [new Vector3(-279f, 548f, 217f), new Vector3(-264f, -1625f, 400f)],
+        [1155] = [new Vector3(-348.9f, -160.1f, 115.9f)],
+        [1154] = [new Vector3(-75f, 72.5f, 38.4f)],
+        [1008] = [new Vector3(164.6f, -99.2f, 21.1f), new Vector3(194.6f, -99.2f, 23.3f)],
         [803]  = [new Vector3(650f, 95f, 1008f)],
         [864]  = [new Vector3(-312f, 324f, 0.5f)], // BUG-0131: was exactly on the zone spawn (floor 0.1 measured in game)
         [1151] = [new Vector3(30f, 0f, 78f)],
-        [1007] = [new Vector3(341f, -1229f, 112f), new Vector3(175f, 870f, 80f)],
-        [1171] = [new Vector3(335f, 290f, 296f), new Vector3(-70f, -294f, 96f)],
-        [833]  = [new Vector3(452f, 344f, 261f)],
+        [1007] = [new Vector3(412.8f, 266.8f, 10.7f), new Vector3(352.8f, 386.8f, -0.4f)],
+        [1171] = [new Vector3(-9.8f, -297.7f, 57.8f), new Vector3(-69.8f, -207.7f, 72.9f)],
+        [833]  = [new Vector3(-97f, 388f, 43.1f)],
         [1181] = [new Vector3(-325f, 74f, 13f)], // BUG-0131: was exactly on the zone spawn, minions spawned on top of the player
         [1089] = [new Vector3(-486f, -500f, 343f), new Vector3(-180f, -457f, 388f)],
         [1163] = [new Vector3(-131f, 70f, 400f), new Vector3(-226f, 64f, 422f)],

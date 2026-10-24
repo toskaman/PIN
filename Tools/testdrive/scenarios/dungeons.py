@@ -55,7 +55,7 @@ def _step(td: Tandem, mid: int, zone: int, kill: bool, boss: bool = False) -> di
         return {"err": out[:300]}
 
 
-@scenario("dungeon.walkthrough", "Every story dungeon can be completed step by step", tags=("dungeon",), timeout=7200)
+@scenario("dungeon.walkthrough", "Every story dungeon can be completed step by step", tags=("dungeon", "slow", "destructive"), timeout=7200)
 def walkthrough(td: Tandem) -> None:
     only = td.param("missions")
     report = []

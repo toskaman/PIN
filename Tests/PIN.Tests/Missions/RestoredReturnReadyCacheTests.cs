@@ -473,6 +473,11 @@ public sealed class RestoredReturnReadyCacheTests : IDisposable
             {
                 System.Threading.Thread.Sleep(50);
             }
+            catch (IOException)
+            {
+                // A late background flush still holds the temp file; it lives in %TEMP%, never fail the test on cleanup.
+                break;
+            }
         }
     }
 

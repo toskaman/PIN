@@ -1,5 +1,15 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Vérification du 23 octobre — point unique paquet143125
+
+Cette mise à jour concerne uniquement le paquet143125 ; elle ne remplace pas les validations Round23–25 ni l’audit général du20octobre.
+
+- Protection contre la perte : refus central de l’aptitude41856 avant engagement de la chaîne. Vérification du code actuel sous .NET10 : **12PASS/0FAIL/0SKIP**, compilation Release0erreur/1952avertissements.3916 empreintes surveillées inchangées ;9DLL enregistrées. Aucun code modifié ni jeu/serveur lancé pour cette vérification. `UNRESOLVED_REWARD_CACHE_CURRENT_VERIFICATION_20261023.md`.
+- Les anciens68PASS et natifs du14octobre restent historiques : AbilitySystem a changé depuis. Aucun nouveau68/full/natif n’est revendiqué. Le run générateur interrompu reste ABORTED et la violation de backup RUNTIME_PASSIVES reste un incident non réparé rétroactivement.
+- Relecture du natif v2 historique :8 contrôles d’état vrais et deux plages réseau de refus41856 décodées ; activation moteur refusée puis invocation administrative, pas clic naturel. Pas de pins source/binaire avant/après permettant d’attester la version exécutée. Les deux captures avant/après ne montrent que le logoFirefall et sont rejetées ; seule la capture reconnectée montre monde/HUD. Aucune validation globale du visuel/refus utilisateur.
+- **Toujours OPEN** : attribution du set épique niveau40 promis, liaison exacte aux tables de gains, texte de refus clair, ouverture naturelle du paquet et autres chaînes de récompense. La sécurité anti-perte ne rend pas cette récompense fonctionnelle. Les statuts cache/portes/donjons/multijoueur des lots plus récents ne sont pas requalifiés par cet audit historique.
+- Contrôle global23octobre : aucun FirefallClient/FirefallProcess/GameServer/MatrixServer/WebHostManager. Preuves courantes : `research/testing/runs/unresolved-reward-cache-current-20261023/` ; revue des anciennes captures : `research/testing/runs/unresolved-reward-cache-20261013/root-native-v2-visual-review-20261023.json`.
+
 > **Avant de tester : consulter `VALIDATION_REGISTRY.md`** (tout ce qui est déjà validé, avec preuves — ne pas retester sans modification du code concerné).
 
 

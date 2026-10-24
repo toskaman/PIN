@@ -247,7 +247,7 @@ public class CombatController : Base
 
         var shard = character.Shard;
         var exec = shard.Abilities.ExecuteAbility(shard, character, abilityId, activationTime, new AptitudeTargets(), query.ItemSdbId);
-        ReportActivationOutcome(character, abilityId, activationTime, exec);
+        ReportActivationOutcome(client, player, character, abilityId, activationTime, exec);
 
         // AUDIT FIX: consume exactly once and only when the activation went through. Chains that contain a
         // ConsumeItem command consume the activating item themselves (Context.ItemConsumed); for the others we keep
@@ -439,7 +439,7 @@ public class CombatController : Base
             }
 
             var exec = shard.Abilities.ExecuteAbility(shard, initiator, abilityId, activationTime, new AptitudeTargets(targets), slottedModuleId);
-            ReportActivationOutcome(character, abilityId, activationTime, exec);
+            ReportActivationOutcome(client, player, character, abilityId, activationTime, exec);
 
             // AUDIT pass 9: the activated item instance's module actions (Medical System prefixes, ability-module bonuses)
             if (exec is { } done && (done.Result.Success || done.Context.ActivationCommitted))
@@ -457,7 +457,7 @@ public class CombatController : Base
     /// AUDIT: answers the client after the ability chain ran: AbilityActivated (with the cooldowns really applied)
     /// when the activation committed, AbilityFailed when a requirement (cooldown, energy, state, ...) rejected it.
     /// </summary>
-    private void ReportActivationOutcome(CharacterEntity character, uint abilityId, uint activationTime, (Context Context, CommandResult Result)? exec)
+    private void ReportActivationOutcome(INetworkClient client, IPlayer player, CharacterEntity character, uint abilityId, uint activationTime, (Context Context, CommandResult Result)? exec)
     {
         if (exec is not { } e)
         {
@@ -478,6 +478,19 @@ public class CombatController : Base
         {
             _logger.Information("Ability {AbilityId} rejected by its chain ({Result})", abilityId, e.Result);
             AbilitySystem.SendAbilityFailed(e.Context, character, abilityId, activationTime);
+
+            // This refusal has no verified payout. Explain the preserved item only to the current owning requester.
+            if (e.Result.StatusCode == StatusCode.PINUnresolvedReward && abilityId == 41856
+                && e.Context.AbilityId == abilityId && e.Context.ItemSdbId == 143125
+                && character.Player is INetworkPlayer owner && ReferenceEquals(owner, client) && ReferenceEquals(owner, player)
+                && ReferenceEquals(owner.CharacterEntity, character) && ReferenceEquals(owner.AssignedShard, character.Shard)
+                && ReferenceEquals(e.Context.Shard, character.Shard) && ReferenceEquals(e.Context.Initiator, character)
+                && ReferenceEquals(e.Context.Self, character)
+                && character.Shard.Clients.TryGetValue(owner.SocketId, out var current) && ReferenceEquals(current, owner)
+                && owner.Inventory?.HasItemOrResource(143125) == true)
+            {
+                owner.SendChat("This package cannot be opened right now. Your item has been kept.", Enums.ChatChannel.Encounter);
+            }
         }
     }
 
