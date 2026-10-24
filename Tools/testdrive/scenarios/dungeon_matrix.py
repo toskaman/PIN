@@ -25,7 +25,8 @@ STATE = r'''
 var S=(GameServer.IShard)Shard; var p=S.Clients.Values.FirstOrDefault(); if(p==null) return "{\"err\":\"noplayer\"}";
 var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__); if(m==null) return "{\"err\":\"nomission\"}";
 var rows=m.Objectives.Values.OrderBy(o=>o.Order).Select(o=>new{o.Order,o.ObjectiveIdx,o.Title,o.Description,o.WaypointId,st=(int)o.Status,
-  internalRow=GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p)}).ToList();
+  internalRow=GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p),
+  scripted=GameServer.Systems.Missions.MissionService.IsScriptedStage((uint)__MID__,(uint)o.Order)}).ToList();
 return System.Text.Json.JsonSerializer.Serialize(new{zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,xp=p.CharacterEntity?.ProgressionXp??0,
   alive=p.CharacterEntity?.Alive??false,timed=GameServer.Systems.Missions.MissionService.IsSelfAdvancingStage((uint)__MID__,(uint)m.CurrentStageOrder),rows});
 '''
@@ -126,7 +127,10 @@ def matrix(td: Tandem) -> None:
                 seen_stage.add(stage)
                 # previous stage closed: did it skip a later non-internal row?
                 if last is not None and last != stage:
-                    skipped = [o for o in range(last + 1, stage) if o in all_rows and not all_rows[o]["internalRow"]]
+                    # rows driven by a server script (dialogue / scripted fights) can open and close between two
+                    # observations of this runner; only rows that wait for a player action count as swept
+                    skipped = [o for o in range(last + 1, stage) if o in all_rows and not all_rows[o]["internalRow"]
+                               and not all_rows[o].get("scripted")]
                     put(mid, zone, last, "NO_SWEEP_NEXT", "FAIL" if skipped else "PASS", f"skipped {skipped}" if skipped else "")
                     put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if last in forced else "PASS", "forced by the runner" if last in forced else "")
                     put(mid, zone, last, "PHYSICAL_ROUTE", "ASSISTED" if last in teleported else "PASS",

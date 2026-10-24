@@ -45,6 +45,11 @@ public partial class MissionService
     /// step): nothing the player does or suffers is involved. Used by the QA harness so that a row ending during a
     /// decoy kill or a death/respawn check is not mistaken for a wrong-entity/failure advance.
     /// </summary>
+    /// <summary>True when a server script (story sequence or directed step) drives the stage.</summary>
+    public static bool IsScriptedStage(uint missionId, uint stageOrder) =>
+        (Sequences.TryGetValue(missionId, out var bySequence) && bySequence.ContainsKey(stageOrder)) ||
+        (DirectedDungeons.TryGetValue(missionId, out var byStep) && byStep.ContainsKey(stageOrder));
+
     public static bool IsSelfAdvancingStage(uint missionId, uint stageOrder)
     {
         if (Sequences.TryGetValue(missionId, out var bySequence) && bySequence.TryGetValue(stageOrder, out var sequence))
