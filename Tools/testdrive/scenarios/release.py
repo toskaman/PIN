@@ -153,6 +153,12 @@ def missions(td: Tandem) -> None:
     if not start:
         td.admin("mission next")
         td.sleep(2)
+        if not active():
+            # Round 26: a character that finished everything gets no "next" mission (contentless missions are no
+            # longer handed out); exercise the flow on a known campaign mission instead.
+            td.note("no next mission for this character (all content done); using campaign mission 166")
+            td.admin("mission 166")
+            td.sleep(2)
     current = active()
     td.require(current not in (None, 0), "the character has an active mission", str(current))
     td.note(f"active mission {current} (was {start})")
