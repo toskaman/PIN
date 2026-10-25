@@ -18,7 +18,7 @@
 ## Round 26e — 24 octobre 2026 (nuit) — rejeu en jeu
 - [x] **BUG-0140 validé en jeu** : 815 complète, retour crédité (« Return gate … ok », `runs/r26_live3_20261024_2208`). 506 et 502 : sauvegardées au rang de retour avec victoire, restaurées à la reconnexion puis créditées (journal 22:16:42 et 22:21:34).
 - [x] **497 validé en jeu** : complète sans forçage, reconnexion PASS (« Restored mission 497 stage 3 »).
-- [ ] Limite du runner : après une reconnexion, 506/502/491/495/497/507 (missions à file de matchmaking) se rejouent via la file, que le runner n'utilise pas ; il lit aussi parfois l'ancienne session restée dans l'instance. Pas un défaut de jeu.
+- [x] (Round 26g : session vivante choisie, retour assisté pour les missions à file) ~~Limite du runner : après une reconnexion, 506/502/491/495/497/507 (missions à file de matchmaking) se rejouent via la file, que le runner n'utilise pas ; il lit aussi parfois l'ancienne session restée dans l'instance. Pas un défaut de jeu.~~
 
 
 ## Round 26d — 24 octobre 2026 (soir)
@@ -28,7 +28,7 @@
 - [x] 167 Cargo Hunt : rang final validé au centre de commandement du Trans-Hub (approximation). Audit naturel **208/278**.
 - [x] `exhaustive.all_machines` : **267 machines, 0 erreur client** (vs 20/63 en échec quand des appels MCP tournaient en parallèle). Construction des caches de collision en priorité minimale.
 - [x] `release.worldevent_lgv` PASS en jeu (`runs/r26_live_20261024_1647`).
-- [ ] Rejouer 497 en jeu (correctif frame avancé) et 506/815/502 (retour).
+- [x] (Round 26e : 497/815 complètes en jeu, 506/502 retour crédité) ~~Rejouer 497 en jeu (correctif frame avancé) et 506/815/502 (retour).~~
 
 
 ## Round 26c — 24 octobre 2026 (fin d'après-midi)
@@ -36,8 +36,8 @@
 - [x] 497 « Upgrade to an Advanced Battleframe » : validé d'office si le joueur possède déjà un frame avancé (la boutique refuse de revendre un frame possédé → blocage définitif). Tests 481/481.
 - [x] Harnais : étapes scriptées serveur exclues du contrôle NO_SWEEP_NEXT (faux FAIL 862 rangs 4/16).
 - [x] dungeon.matrix en jeu (`runs/r26_live_20261024_1647`) : complètes 751, 837, 497 (rang 4 forcé, corrigé depuis), 861, 862, 491, 863, 1010, 507, 1045, 836 ; 838 en cours à l'arrêt.
-- [ ] **BUG-0140** : 815, 506 et 502 (les 3 missions à « Return to New Eden ») non créditées au retour en jeu. Non reproduit en tests unitaires (transfert de shard et reconnexion passent). Journal de diagnostic « Return gate » ajouté : relancer un donjon à retour avec le build actuel et lire la raison.
-- [ ] Non rejoués : `exhaustive.all_machines`, `release.worldevent_lgv` (run interrompu à la demande).
+- [x] (Round 26d/e : cause trouvée — restauration des rejeux — corrigé et validé en jeu) ~~**BUG-0140** : 815, 506 et 502 (les 3 missions à « Return to New Eden ») non créditées au retour en jeu. Non reproduit en tests unitaires (transfert de shard et reconnexion passent). Journal de diagnostic « Return gate » ajouté : relancer un donjon à retour avec le build actuel et lire la raison.~~
+- [x] (Round 26d : all_machines 267/267, worldevent_lgv PASS) ~~Non rejoués : `exhaustive.all_machines`, `release.worldevent_lgv` (run interrompu à la demande).~~
 
 
 ## Round 26b — 24 octobre 2026 (après-midi)
@@ -47,14 +47,14 @@
 - [x] Bounties impossibles retirées du pool (881/950, 900/969 conversion crystite inexistante ; 938/995 Skydock inexistant). Journalières impossibles retirées de la rotation (7, 437, 440, 441 — 437/440/441 étaient proposées aujourd'hui).
 - [x] Harnais : étapes chronométrées → NOT_APPLICABLE (faux FAIL 743/810 du 20/10) ; `all_machines` attend un client relancé ; `worldevent_lgv` voit les déployables (PASS en jeu).
 - [x] Matrice donjons en jeu : 751 et 837 se terminent (reconnexion corrigée), reconnexion 815 PASS.
-- [ ] **BUG-0140** : 815 « Return to New Eden » non crédité après une reconnexion dans l'instance (victoire vérifiée présente). À reproduire.
-- [ ] Restent bloquées (audit naturel, 73) : 21 instances (couvertes par dungeon.matrix), tutoriels d'interface (garage/réparation, Red Bean Store, carte), conduite 161/167, anneaux 471, groupe 822/1005/1043, contenu de test/invisible (813/814/857/859/879, 640-643, 734-737).
+- [x] (Round 26e : corrigé et validé en jeu) ~~**BUG-0140** : 815 « Return to New Eden » non crédité après une reconnexion dans l'instance (victoire vérifiée présente). À reproduire.~~
+- [x] (Round 26h : classées dans research/testing/MISSION_NATURAL_AUDIT.md, 208/278 naturelles) ~~Restent bloquées (audit naturel, 73) : 21 instances (couvertes par dungeon.matrix), tutoriels d'interface (garage/réparation, Red Bean Store, carte), conduite 161/167, anneaux 471, groupe 822/1005/1043, contenu de test/invisible (813/814/857/859/879, 640-643, 734-737).~~
 
 
 ## Round 26 — 24 octobre 2026
 - [x] Build 0 erreur, suite **1577/1577** ; commit 76e77d3. Refus 143125 expliqué au seul propriétaire (objet conservé) ; 11 boss d'histoire Accord + patrouilles replacés sur la carte (BUG-0128) ; nettoyage de fichiers temporaires des tests fiabilisé.
 - [~] Pipeline release live complet lancé 12:01 (`Tools/testdrive/runs/release_20261024_1201`) — résultats à intégrer.
-- [ ] Toujours ouverts : gains réels du 143125, 278 missions PARTIAL, collisions hors hubs, OperatorContact (propriétaire), upstream git.
+- [x] (Round 26 : 143125 ouvre, missions auditées 208/278, collisions hors hubs streamées ; restent OperatorContact et upstream, à la charge du propriétaire) ~~Toujours ouverts : gains réels du 143125, 278 missions PARTIAL, collisions hors hubs, OperatorContact (propriétaire), upstream git.~~
 
 
 ## Vérification du 23 octobre — point unique paquet143125
@@ -83,17 +83,17 @@ Vérifié dans le code, git et les derniers runs (pas seulement dans les MD). **
 - [x] BUG-0131→0135 corrigés ; « double battleframe » = pas un bug.
 
 **Vérifié RESTANT**
-- [ ] **Missions : 278/563 `PARTIAL`** dans `MISSION_COMPATIBILITY_MATRIX.md` (285 `WORKING`).
+- [x] (Round 26 : 278 = toutes les missions jouables ; audit naturel 208/278, reste classé) ~~**Missions : 278/563 `PARTIAL`** dans `MISSION_COMPATIBILITY_MATRIX.md` (285 `WORKING`).~~
 - [x] **Scripts/voix d'origine (Round 25, 20/10)** : les 12 instances restantes branchées depuis la table de dialogues du client (BUG-0125) ; 836 validée en jeu de bout en bout, 1045 démarrage validé ; build 0 erreur, suite **1557/1557**. Reste : jouer 838, 862, 863, 497, 491, 506, 502, 1010, 507, 1045 ligne par ligne en jeu ; 495 sans texte d'instance dans le client.
 - [~] Donjons : scénario `dungeon.matrix` (Round 25) exécute les familles automatisables avec le vrai client ; 1er passage 9 missions (6 complètes, 3 bloquées par BUG-0136, corrigé). Reprise des 12 autres + 815/751/837 à faire (`_scratch/RESUME_R25.md`). TWO_PLAYER_RACE / WRONG_INSTANCE / SERVER_RESTART / multi-clients : NOT_RUN.
 - [x] **Spawns (Round 25)** : audit complet vrai client (BUG-0137) — 21 entrées + 21 respawns d'instance OK, 173 waypoints audités, 4 marqueurs corrigés, 1125 corrigé, 20 waypoints hors cartes (dailies retirées de la rotation).
-- [ ] **Collisions serveur hors hubs** : `LoadMapsCollision` par défaut `false` (`GameServerSettings.cs`) — confirmé. 48 avertissements Havok sur cache vierge.
+- [x] (Round 26 : streaming autour des joueurs + déchargement, validés en jeu ; pièces Havok dégénérées → boîtes englobantes) ~~**Collisions serveur hors hubs** : `LoadMapsCollision` par défaut `false` (`GameServerSettings.cs`) — confirmé. 48 avertissements Havok sur cache vierge.~~
 - [~] Spawn tables : **23**/77 (Round 25 : +Marauder Drop Pod, Chosen Drop Pod, K9 Wrangler ; 2 vérifiées en jeu) ; 38 capacités portées par des déployables/modules sans nom ni source restent no-op (liste dans APPROXIMATION_REGISTER).
 - [ ] Tirs/skills simultanés multi-clients en entrées physiques (impossible sur un seul poste).
 - [x] **Round 25 : `exhaustive.all_items` PASS 60 125/60 125** (gel client = FPS effondrés sous le flot d'inventaire ; service de relance en cours de scénario, BUG-0138). ~~(run `Tools/testdrive/runs/release_20261019_2240`) : FAIL** — 21 700/60 125 objets traités, le client ne répond plus vers les ids 99904/100104 (timeout agent). À reprendre à partir de 100104 et diagnostiquer le blocage client.
 - [ ] `Firefall:OperatorContact` vide dans `WebHosts/WebHostManager/config/appsettings.json` → e-mail RGPD à fournir par le propriétaire.
 - [ ] Manuel : boutique (raccourci non lié), garage perks/réparation/augmentation, aperçu personnage/caméra.
-- [ ] Récompense 143125 consommée sans gain + 223 chaînes d'écran récompense ouvertes.
+- [x] (Round 26 : 143125 ouvre le set épique ; les 222 autres écrans restent sans gain connu) ~~Récompense 143125 consommée sans gain + 223 chaînes d'écran récompense ouvertes.~~
 - [ ] Branche sans upstream : rien n'est poussé (sous-modules inclus).
 - [B] Scripts retail M01–M22, S.O.S., ARES, formule Nian, dates d'événements : données externes absentes.
 
