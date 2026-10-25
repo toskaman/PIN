@@ -1,5 +1,12 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 26i — 25 octobre 2026 — pipeline de release complet VERT
+- [x] Build Release/Debug 0 erreur ; **C# 1604/1604** ; pytest 212 passed / 1 skipped ; préflight OK.
+- [x] En jeu (vrai client) : all_items, all_machines (`runs/release_20261025_1215`) ; all_npcs 3109, all_thumpers, all_vehicles, thumping_full, titan, warfront, worldevent bandits/droppod/lgv/thumper/tornado, death_respawn (`runs/r26_release_rest_20261025_1659`) ; release.missions (`runs/mcp_20261025T171924`) — **tous PASS**.
+- [x] Correctifs d'outillage trouvés par ce run : balayages exhaustifs qui attendent un client relancé et refont le lot ; release.missions sur un personnage sans mission restante.
+- [x] Note : le premier run s'est arrêté net à 12:09 (serveurs, client et runner tués ensemble, run lancé comme enfant du serveur MCP) ; relancé en console détachée.
+
+
 ## Round 26h — missions sans contenu
 - [x] Le repli « n'importe quelle mission non terminée » ne distribue plus 489, 493, 503, 744, 809, 822, 865 (aucun donneur/chaîne/tableau, aucun événement ne les termine). Tests 495/495.
 

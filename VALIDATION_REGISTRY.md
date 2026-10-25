@@ -1,5 +1,8 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 26i (25/10) — PIPELINE RELEASE COMPLET VERT : build 0 erreur, C# 1604/1604, pytest 212, préflight OK, 16 scénarios en jeu PASS (all_items, all_machines, all_npcs 3109, all_thumpers, all_vehicles, thumping_full, missions, titan, warfront, 5 événements du monde, death_respawn).
+
+
 ## Round 26g (24/10) — dungeon.matrix 506+815 PASS en jeu, reconnexion 815 PASS (transport automatique vers 1100).
 
 
