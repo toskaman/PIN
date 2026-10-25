@@ -106,6 +106,18 @@ def _sweep(td: Tandem, kind: str, default_batch: int) -> None:
         try:
             answer = td.hub.sweep(td.player, kind, ids=chunk, allow_hazards=bool(td.param("allow_hazards", False)))
         except HubError as exc:
+            if "no connected character" in str(exc) and chunk[0] not in retried:
+                # Round 26: the runner is recycling a slow client; wait for the character, then redo this batch
+                # (the 2026-10-25 run recorded 2 900 npc ids as crashes while the client restarted).
+                from ..session import wait_world_session
+                td.note(f"character offline at {kind} {chunk[0]}..{chunk[-1]} (client recycled); waiting for it")
+                try:
+                    wait_world_session(td.hub, 240, td.client_target, td.player)
+                    retried.update(chunk)
+                    start -= batch
+                    continue
+                except Exception as wait_exc:  # noqa: BLE001
+                    td.note(f"character did not come back: {wait_exc}")
             crashes.append({"ids": [chunk[0], chunk[-1]], "error": f"server: {exc}"})
             td.note(f"server error on {kind} {chunk[0]}..{chunk[-1]}: {exc}")
             if not td.hub.alive():
