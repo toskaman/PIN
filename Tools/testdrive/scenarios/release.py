@@ -134,8 +134,18 @@ def server_fire(td: Tandem) -> None:
         hit = td.wait(["bus:EntityDamagedEvent", "bus:ProjectileHitEvent", "bus:ImpactHitEvent"], "server", timeout=10,
                       after=before, char=None)
         td.check(True, "server combat produced a hit/damage event", hit.kind)
-        client = td.find(["event:ON_HIT_TARGET_CONFIRM", "event:ON_HIT_TARGET_PREDICT", "event:ON_DAMAGE*", "event:ON_TOOK_HIT"],
-                         "client", after=before)
+        # Round 29: the client's event can land a moment after the server's (checked at once, it failed the first
+        # time a hostile was in range: runs/r29_smoke_20261026_1422)
+        # A server-side "fire" has no client weapon, so no hit marker: a target killed outright shows on the client as
+        # the kill reward (ON_REWARD_INFO XP_REWARD_KILL), which is accepted too (r29_smoke2_20261026_1426)
+        kinds = ["event:ON_HIT_TARGET_CONFIRM", "event:ON_HIT_TARGET_PREDICT", "event:ON_DAMAGE*", "event:ON_TOOK_HIT",
+                 "event:ON_REWARD_INFO"]
+        client = td.find(kinds, "client", after=before)
+        if not client:
+            try:
+                client = [td.wait(kinds, "client", timeout=8, after=before, char=None)]
+            except TimelineTimeout:
+                client = []
         td.check(bool(client), "client reported the hit", ", ".join(sorted({e.kind for e in client})) or "none")
     except TimelineTimeout:
         td.skip("no hostile in range for 'fire' (pass --param release.server_fire.npc=<characterTypeId> to spawn one)")
