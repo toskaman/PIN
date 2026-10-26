@@ -1,5 +1,7 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 29 (26/10) — `dungeon.multi` automatise WRONG_INSTANCE (1010 / boss de 803) et TWO_PLAYER_RACE (2 vrais clients : 1010 boss, 836 « Find the Lift » + Executioner) : 6/6 PASS en jeu, `runs/r29_multi_20261026_1136`. Ne pas rejouer sans changement des missions/encounters/escouades.
+
 ## Round 28 (26/10) — dungeon.matrix EARLY_ORDER PASS en jeu (837, 838, 862, 863, 1010, 836 : étape suivante tentée trop tôt sans effet ; boss tué dès la première étape → mission terminée dans l'ordre). BUG-0143 : boss d'instance tué hors de l'arène crédite le joueur de l'instance (1010 ne bloque plus). `runs/mcp_20261026T073051`. TWO_PLAYER_RACE PASS (2 clients en escouade, 1010 et 836 : boss et étape « atteindre » en course → un seul crédit chacun, `runs/r28_two_player_race/results.md`). WRONG_INSTANCE PASS en jeu (boss de l'instance 803 tué avec 1010 active → aucun crédit ; GateKeeper en 1171 → 1010 terminée).
 
 ## Round 27 (26/10) — dungeon.matrix SERVER_RESTART PASS en jeu : 751 (étape 7) et 836 (étape 8) reprennent dans l'instance à la même étape après arrêt brutal + redémarrage de tous les serveurs et du client ; missions terminées, 0 FAIL / 154 cas (`Tools/testdrive/runs/r27b_restart_20261026_0141`).

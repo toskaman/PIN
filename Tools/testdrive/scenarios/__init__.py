@@ -23,6 +23,7 @@ MODULES = (
     "exhaustive",
     "dungeons",
     "dungeon_matrix",
+    "dungeon_multi",
     "spawn_full",
     "spawns",
 )

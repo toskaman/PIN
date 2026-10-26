@@ -1,5 +1,11 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 29 — 26 octobre 2026 — TWO_PLAYER_RACE et WRONG_INSTANCE automatisés (scénario `dungeon.multi`)
+- [x] Nouveau scénario **`dungeon.multi`** (`Tools/testdrive/scenarios/dungeon_multi.py`) : rejoue sans intervention les cas faits à la main au Round 28. **WRONG_INSTANCE** (1 client) : 1010 en attente à l'étape du boss, boss de l'instance 803 tué dans son arène → 1010 ne bouge pas ; retour en 1171, son boss la termine. **TWO_PLAYER_RACE** : le lanceur démarre un 2ᵉ vrai client (testdrive2 / AresWingman), escouade créée, même instance ; 1010 boss tué à coups alternés → terminée une fois pour chacun, répétition sans gain ; 836 « Find the Lift » vérifiée pour les deux dans le même tick (×2) → une seule étape chacun, puis Executioner en course → mission terminée pour les deux. Paramètres `dungeon.multi.wrong_instance`, `race_boss`, `race_reach`.
+- [x] Lanceur : `start_extra_client` + `stop_extra_client`, le runner expose `hub.add_client` / `hub.stop_client` (avec `--launch`) ; le 2ᵉ client est arrêté à la fin du scénario (les autres scénarios ciblent le dernier client connecté).
+- [x] En jeu (`runs/r29_multi_20261026_1136`) : **6/6 PASS**, serveurs 0 erreur. Premier essai (`r29_multi_20261026_1129`) : faux résultats corrigés dans le harnais (« terminée » lu dans les missions déjà finies des personnages de test → on exige le statut 3 ; mission interrompue reprise à mi-chemin → remise à zéro avant le cas). pytest TestDrive 151 passed (+7 tests `test_dungeon_multi.py`).
+- [ ] Reste : lag dans une instance partagée (relais `network_start` + 2 clients) ; à brancher dans `dungeon.multi`.
+
 ## Round 28 — 26 octobre 2026 — dungeon.matrix EARLY_ORDER, boss d'instance tué hors de l'arène (BUG-0143)
 - [x] `dungeon.matrix` exécute la famille **EARLY_ORDER** : (a) le joueur est posé sur le repère (ou l'ancre dirigée) d'une étape suivante avant la courante → elle ne doit pas se valider ; (b) le boss d'instance est tué dès la première étape qui attend le joueur, d'où qu'il soit → aucune étape sautée, la mission doit se terminer dans l'ordre (victoire différée BUG-0131).
 - [x] **BUG-0143 corrigé** : un boss d'instance tué alors que personne n'était dans le rayon de l'arène (tir à longue portée, boss sorti de son arène) ne créditait personne → l'étape liée restait bloquée pour toujours (trouvé en jeu : 1010 « Complete Mission »). Dans une instance d'histoire, tout joueur présent qui suit la mission de l'instance participe désormais (`TitanBossEncounter.OnSuccess`) ; monde ouvert et raids gardent la règle de l'arène. Tests `InstanceBossKilledWhileNobodyStoodInTheArena_*` (862, 1010).
@@ -8,7 +14,7 @@
 - [x] **TWO_PLAYER_RACE PASS en jeu** (2 vrais clients en escouade, même instance de groupe ; `runs/r28_two_player_race/results.md`) : 1010 boss tué à coups alternés par les deux joueurs hors de l'arène → les deux crédités une seule fois, mission terminée pour chacun ; doublons (CompleteMission ×2, victoire rejouée) sans gain ; 836 « Find the Lift » atteint par les deux dans le même tick (×2) → une seule étape chacun, puis Executioner course → étape 12, mission terminée une fois chacun.
 - Observation (non bloquant) : les étapes dirigées « combat » font apparaître un groupe par joueur ; une escouade de 2 affronte deux groupes.
 - [x] **WRONG_INSTANCE PASS en jeu** : 1010 à l'étape du boss, joueur envoyé dans l'instance 803 (862), Agrievan tué en participant → 1010 reste à l'étape 4 (aucun crédit) ; retour en 1171, GateKeeper tué → 1010 terminée.
-- [ ] Restent : lag en instance à plusieurs ; TWO_PLAYER_RACE / WRONG_INSTANCE à automatiser dans `dungeon.matrix` (faits via MCP, 2 clients).
+- [ ] Restent : lag en instance à plusieurs. (TWO_PLAYER_RACE / WRONG_INSTANCE automatisés au Round 29 : `dungeon.multi`)
 - Note : PrintWindow ne renvoie que le logo Firefall (fenêtre du client non affichée), comme au Round 27 → aucune capture postée (changement non visuel).
 
 ## Round 27 — 26 octobre 2026 — redémarrage serveur dans les donjons (dungeon.matrix SERVER_RESTART)

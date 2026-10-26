@@ -9,8 +9,8 @@ instance keeps the row), FAILURE_RETRY (death + respawn keeps the row and the ru
 REWARD_BOUNDARY (completing again pays nothing). Round 27: SERVER_RESTART (with --launch: mission checkpoints flushed as
 the server's own shutdown does, every server and the client killed and restarted, the row must come back). Round 28:
 EARLY_ORDER (the player is put on the waypoint of a later row before the current one is done: that later row must not
-complete and the mission must not skip ahead). TWO_PLAYER_RACE, WRONG_INSTANCE and the multi-client / squad / lag
-mapping cases need more than this runner and are reported NOT_RUN.
+complete and the mission must not skip ahead). TWO_PLAYER_RACE and WRONG_INSTANCE run in the companion scenario
+dungeon.multi (Round 29, scenarios/dungeon_multi.py); lag inside a shared instance is still NOT_RUN.
 Results: <run>/scenarios/dungeon.matrix.cases.csv (one line per matrix case id).
 """
 from __future__ import annotations

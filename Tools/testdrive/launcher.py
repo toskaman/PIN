@@ -213,6 +213,21 @@ class Stack:
             raise LaunchError(f"{name} is already running")
         return self._spawn(name, self.client_argv(firefall, account, password, character), firefall)
 
+    def stop_extra_client(self, label: str) -> bool:
+        """Round 29: stops ``client-<label>`` (started by start_extra_client); True when one was running."""
+        name = f"client-{label}"
+        stopped = False
+        for n, process in [(n, p) for n, p in self.processes if n == name]:
+            if process.poll() is None:
+                process.kill()
+                stopped = True
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                pass
+        self.processes = [(n, p) for n, p in self.processes if n != name]
+        return stopped
+
     def client_failure(self) -> str | None:
         """Why the client we launched is gone (exit code + last error lines of its log), or None while it runs."""
         for name, process in self.processes:

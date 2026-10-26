@@ -287,6 +287,23 @@ def cmd_run(args: argparse.Namespace) -> int:
             wait_world_session(hub, max(args.world_timeout, 240), args.target, args.player)
             return f"servers and client restarted ({reason})"
 
+        def add_client(label: str, account: str, password: str, character: str) -> str | None:
+            """Round 29 (dungeon.multi TWO_PLAYER_RACE): a second real client on its own account/character; waits until
+            it is in the world. None when it is in, otherwise why not."""
+            if stack is None or args.no_client:
+                return "no launched stack (--launch)"
+            from .accounts import ensure_character
+            try:
+                ensure_character(account, password, character)
+                stack.start_extra_client(label, account, password, character)
+                wait_world_session(hub, max(args.world_timeout, 300), player=character)
+            except Exception as exc:  # noqa: BLE001 - reported as NOT_RUN by the scenario
+                stack.stop_extra_client(label)
+                return str(exc)[:300]
+            return None
+
+        hub.add_client = add_client
+        hub.stop_client = (lambda label: stack.stop_extra_client(label)) if stack is not None else None
         hub.restart_stack = restart_stack
         hub.service_client = service_client
         hub.client_vitals = (lambda: stack.client_vitals()) if stack is not None else None
