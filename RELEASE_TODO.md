@@ -1,9 +1,17 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 28 — 26 octobre 2026 — dungeon.matrix EARLY_ORDER, boss d'instance tué hors de l'arène (BUG-0143)
+- [x] `dungeon.matrix` exécute la famille **EARLY_ORDER** : (a) le joueur est posé sur le repère (ou l'ancre dirigée) d'une étape suivante avant la courante → elle ne doit pas se valider ; (b) le boss d'instance est tué dès la première étape qui attend le joueur, d'où qu'il soit → aucune étape sautée, la mission doit se terminer dans l'ordre (victoire différée BUG-0131).
+- [x] **BUG-0143 corrigé** : un boss d'instance tué alors que personne n'était dans le rayon de l'arène (tir à longue portée, boss sorti de son arène) ne créditait personne → l'étape liée restait bloquée pour toujours (trouvé en jeu : 1010 « Complete Mission »). Dans une instance d'histoire, tout joueur présent qui suit la mission de l'instance participe désormais (`TitanBossEncounter.OnSuccess`) ; monde ouvert et raids gardent la règle de l'arène. Tests `InstanceBossKilledWhileNobodyStoodInTheArena_*` (862, 1010).
+- [x] Harnais : étape « atteindre » sans repère (836 « Find the Lift ») menée jusqu'à son ancre dirigée (avant : bloquée puis forcée selon la position du boss) ; la ligne de boss créditée par une victoire antérieure n'est plus comptée comme un saut (NO_SWEEP_NEXT).
+- [x] En jeu (vrai client, `runs/mcp_20261026T065456` puis `runs/mcp_20261026T073051` avec le correctif) : EARLY_ORDER **PASS** sur 837, 838, 862, 863, 1010, 836 ; **1010 se termine maintenant après un boss tué à distance** (avant : forcée) ; 815, 817, 751, 837, 838, 862, 863, 1010, 836 terminées. Build 0 erreur, tests C# ciblés 603/603, pytest 218 passed.
+- [ ] Restent NOT_RUN : TWO_PLAYER_RACE, WRONG_INSTANCE (test unitaire), multi-clients/escouade/lag.
+- Note : PrintWindow ne renvoie que le logo Firefall (fenêtre du client non affichée), comme au Round 27 → aucune capture postée (changement non visuel).
+
 ## Round 27 — 26 octobre 2026 — redémarrage serveur dans les donjons (dungeon.matrix SERVER_RESTART)
 - [x] `dungeon.matrix` exécute la famille **SERVER_RESTART** (lancement `--launch`) : écriture des checkpoints de mission comme à l'arrêt normal du serveur, puis arrêt brutal de tous les serveurs et du client, redémarrage, l'étape doit revenir. Le suivi du journal repart sur le nouveau serveur (sinon faux résultats HUD après redémarrage).
 - [x] En jeu (vrai client, `runs/r27b_restart_20261026_0141`) : **751 et 836 SERVER_RESTART PASS** (751 étape 7, 836 étape 8 : retour direct dans l'instance à la même étape), missions terminées ; 154 cas : 127 PASS, 5 ASSISTED, 22 NOT_APPLICABLE, **0 FAIL** ; serveurs 0 erreur. pytest 213/213 (+1 test du redémarrage).
-- [ ] Restent NOT_RUN dans la matrice : TWO_PLAYER_RACE, WRONG_INSTANCE (couvert en test unitaire `Exact862_AuthoritativeEncounterInWrongShardZoneCannotCreditVictory`), EARLY_ORDER, multi-clients/escouade/lag.
+- [ ] Restent NOT_RUN dans la matrice : TWO_PLAYER_RACE, WRONG_INSTANCE (couvert en test unitaire `Exact862_AuthoritativeEncounterInWrongShardZoneCannotCreditVictory`), multi-clients/escouade/lag. (EARLY_ORDER : Round 28, PASS en jeu)
 
 ## Round 26i — 25 octobre 2026 — pipeline de release complet VERT
 - [x] Build Release/Debug 0 erreur ; **C# 1604/1604** ; pytest 212 passed / 1 skipped ; préflight OK.

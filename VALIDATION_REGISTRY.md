@@ -1,5 +1,7 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Round 28 (26/10) — dungeon.matrix EARLY_ORDER PASS en jeu (837, 838, 862, 863, 1010, 836 : étape suivante tentée trop tôt sans effet ; boss tué dès la première étape → mission terminée dans l'ordre). BUG-0143 : boss d'instance tué hors de l'arène crédite le joueur de l'instance (1010 ne bloque plus). `runs/mcp_20261026T073051`.
+
 ## Round 27 (26/10) — dungeon.matrix SERVER_RESTART PASS en jeu : 751 (étape 7) et 836 (étape 8) reprennent dans l'instance à la même étape après arrêt brutal + redémarrage de tous les serveurs et du client ; missions terminées, 0 FAIL / 154 cas (`Tools/testdrive/runs/r27b_restart_20261026_0141`).
 
 ## Round 26i (25/10) — PIPELINE RELEASE COMPLET VERT : build 0 erreur, C# 1604/1604, pytest 212, préflight OK, 16 scénarios en jeu PASS (all_items, all_machines, all_npcs 3109, all_thumpers, all_vehicles, thumping_full, missions, titan, warfront, 5 événements du monde, death_respawn).

@@ -260,23 +260,42 @@ public sealed class DungeonObjectiveAuthorityTests : IDisposable
     [InlineData("despawned")]
     [InlineData("missing")]
     [InlineData("failed")]
-    [InlineData("nonparticipant")]
+    [InlineData("nonparticipant-off-mission")]
     [InlineData("not-rostered")]
     public void AuthoritativeEncounter_RejectsNonVictoryAndIneligibleParticipant(string invalidity)
     {
         var state = ArrangeExactStage(862, 803, 19);
         if (invalidity == "missing") _shard.EntityMan = null!;
-        var encounter = new TitanBossEncounter(_shard, 771101, invalidity == "nonparticipant" ? [] : [_player],
+        var encounter = new TitanBossEncounter(_shard, 771101, invalidity == "nonparticipant-off-mission" ? [] : [_player],
             _player.CharacterEntity!.Position, ConfigFor(803));
         _shard.Encounters[encounter.EntityId] = encounter;
-        if (invalidity is "nonparticipant" or "not-rostered" or "failed") encounter.BossEntity!.SetCurrentHealth(0);
+        if (invalidity == "nonparticipant-off-mission") state.Status = 4; // Round 28: only players on the instance's mission join late
+        if (invalidity is "nonparticipant-off-mission" or "not-rostered" or "failed") encounter.BossEntity!.SetCurrentHealth(0);
         if (invalidity == "despawned") _shard.Entities.Remove(encounter.BossEntity!.EntityId);
         if (invalidity == "not-rostered") _shard.Clients.Remove(1001);
         if (invalidity == "failed") encounter.OnFailure();
         encounter.OnSuccess();
-        Assert.Equal((byte)2, state.Status);
+        Assert.Equal(invalidity == "nonparticipant-off-mission" ? (byte)4 : (byte)2, state.Status);
         Assert.False(state.InstanceEncounterWon);
         Assert.DoesNotContain(862u, _player.CharacterEntity.CompletedMissions);
+    }
+
+    [Theory]
+    [InlineData(862u, 803u, 19u)]
+    [InlineData(1010u, 1171u, 4u)]
+    public void InstanceBossKilledWhileNobodyStoodInTheArena_StillCreditsThePlayerOnTheInstanceMission(uint mission, uint zone, uint order)
+    {
+        // Round 28 (dungeon.matrix EARLY_ORDER, 1010 "Complete Mission" soft-lock): the boss died with no arena
+        // enrollment (long-range kill); the player of the private story instance must still get the bound row.
+        var state = ArrangeExactStage(mission, zone, order);
+        var far = _player.CharacterEntity!.Position + new System.Numerics.Vector3(400, 0, 0);
+        var encounter = new TitanBossEncounter(_shard, 771104, [], far, ConfigFor(zone));
+        _shard.Encounters[encounter.EntityId] = encounter;
+        encounter.BossEntity!.SetCurrentHealth(0);
+        encounter.SecondaryBossEntity?.SetCurrentHealth(0);
+        encounter.OnSuccess();
+        Assert.Contains(_player, encounter.Participants);
+        Assert.True(state.InstanceEncounterWon || state.CurrentStageOrder > order || state.Status == 3);
     }
 
     [Fact]

@@ -7,8 +7,10 @@ to the player must not move the row), NO_SWEEP_NEXT (one action never skips a la
 (the server sends the client a mission update for the new row). Per mission: RECONNECT (client restarted inside the
 instance keeps the row), FAILURE_RETRY (death + respawn keeps the row and the run still completes), DUPLICATE_EVENT /
 REWARD_BOUNDARY (completing again pays nothing). Round 27: SERVER_RESTART (with --launch: mission checkpoints flushed as
-the server's own shutdown does, every server and the client killed and restarted, the row must come back). TWO_PLAYER_RACE,
-WRONG_INSTANCE and the multi-client / squad / lag mapping cases need more than this runner and are reported NOT_RUN.
+the server's own shutdown does, every server and the client killed and restarted, the row must come back). Round 28:
+EARLY_ORDER (the player is put on the waypoint of a later row before the current one is done: that later row must not
+complete and the mission must not skip ahead). TWO_PLAYER_RACE, WRONG_INSTANCE and the multi-client / squad / lag
+mapping cases need more than this runner and are reported NOT_RUN.
 Results: <run>/scenarios/dungeon.matrix.cases.csv (one line per matrix case id).
 """
 from __future__ import annotations
@@ -48,7 +50,40 @@ S.Missions.CompleteMission(p,__MID__); return (p.CharacterEntity.ProgressionXp-b
 '''
 
 ROW_FAMILIES = ("NATURAL_SUCCESS", "PHYSICAL_ROUTE", "WRONG_ENTITY", "WRONG_BOSS_EVENT", "NO_SWEEP_NEXT", "HUD_PROTOCOL")
-NOT_RUN_ROW = ("EARLY_ORDER", "WRONG_INSTANCE", "TWO_PLAYER_RACE")
+NOT_RUN_ROW = ("WRONG_INSTANCE", "TWO_PLAYER_RACE")
+
+# Round 28 EARLY_ORDER (directed instances have no row waypoints): the instance boss killed by the player at the first
+# instance row that waits for him (not a timed dialogue row), before the rows that lead to it, from wherever he stands. No row may be skipped, the mission must still complete in order.
+EARLY_BOSS = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var c=p.CharacterEntity; if(c==null||!c.Alive) return "dead";
+var bosses=S.Encounters.Values.OfType<GameServer.Systems.Encounters.Encounters.TitanBossEncounter>().SelectMany(t=>new[]{t.BossEntity,t.SecondaryBossEntity}).Where(b=>b!=null&&b.Alive).ToList();
+if(bosses.Count==0) return "noboss";
+var dm=S.Damage.GetType().GetMethods().First(x=>x.Name=="ApplyDamage"&&x.GetParameters().Length==3);
+foreach(var b in bosses) for(int i=0;i<60&&b.Alive;i++) dm.Invoke(S.Damage,new object[]{b,50000,c});
+return bosses.All(b=>!b.Alive)?"killed "+bosses.Count:"alive";
+'''
+
+# Round 28 EARLY_ORDER: first later row (player action, waypoint or directed reach anchor) at least 40 m away from the current row's waypoint
+# and from the player; returns its ground position so the runner can stand on it early
+EARLY = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var c=p.CharacterEntity;
+var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__); if(m==null||c==null) return "{\"err\":\"nomission\"}";
+var gds=typeof(GameServer.Systems.Missions.MissionService).GetMethod("GetDirectedStep",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+System.Numerics.Vector3 Wp(GameServer.Systems.Missions.ObjectiveProgress o){
+ if(o.WaypointId>0) return GameServer.StaticDB.SDBInterface.GetMissionWaypointPosition(o.WaypointId,S.ZoneId);
+ var ds=gds?.Invoke(null,new object[]{(uint)__MID__,(uint)o.Order}); if(ds==null||ds.GetType().GetProperty("Kind").GetValue(ds).ToString()!="Reach") return System.Numerics.Vector3.Zero;
+ var ap=(System.Numerics.Vector3?)ds.GetType().GetProperty("AnchorPosition").GetValue(ds); var aw=(uint)ds.GetType().GetProperty("AnchorWaypoint").GetValue(ds);
+ return ap ?? (aw>0?GameServer.StaticDB.SDBInterface.GetMissionWaypointPosition(aw,S.ZoneId):System.Numerics.Vector3.Zero); }
+var cur=m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder).Select(Wp).Where(w=>w!=System.Numerics.Vector3.Zero).ToList();
+var later=m.Objectives.Values.Where(o=>o.Order>m.CurrentStageOrder&&o.Status!=2
+  &&!GameServer.Systems.Missions.MissionService.IsInternalScriptObjective(o,p)
+  &&!GameServer.Systems.Missions.MissionService.IsScriptedStage((uint)__MID__,(uint)o.Order)).OrderBy(o=>o.Order)
+  .FirstOrDefault(o=>{var w=Wp(o); return w!=System.Numerics.Vector3.Zero&&System.Numerics.Vector3.Distance(w,c.Position)>40f&&cur.All(x=>System.Numerics.Vector3.Distance(w,x)>40f);});
+if(later==null) return "{\"none\":true}";
+var t=Wp(later); var gz=S.Physics?.GetGroundHeight(t,0,3f,30f)??t.Z;
+return System.Text.Json.JsonSerializer.Serialize(new{order=later.Order,idx=later.ObjectiveIdx,x=t.X,y=t.Y,z=gz,px=c.Position.X,py=c.Position.Y,pz=c.Position.Z});
+'''
+
 
 # Round 27: what GameServer.Shutdown does before a normal stop (a killed process would lose the queued checkpoint)
 FLUSH = r'''
@@ -62,6 +97,48 @@ def _state(td: Tandem, mid: int) -> dict:
         return json.loads(out)
     except Exception:
         return {"err": out[:300]}
+
+
+def _early_boss(td: Tandem, mid: int, zone: int, stage: int, put) -> bool:
+    """Kill the instance boss at the first instance row; True when a boss was killed (completion checked at the end)."""
+    before = _state(td, mid)
+    d = _eval(td, EARLY_BOSS)
+    if not d.startswith("killed"):
+        return False
+    td.sleep(5)
+    after = _state(td, mid)
+    rows = {r["Order"]: r for r in before.get("rows", [])}
+    b, a = before.get("stage") or 0, after.get("stage") or 0
+    skipped = [o for o in range(b + 1, a) if o in rows and not rows[o]["internalRow"]]
+    ended = after.get("status") == 3 and any(not r["internalRow"] and r["Order"] > b for r in before.get("rows", []))
+    put(mid, zone, stage, "EARLY_ORDER", "FAIL" if (skipped or ended) else "PASS",
+        f"boss {d} at stage {b}: stage now {a} status {after.get('status')}" + (f", skipped {skipped}" if skipped else ""))
+    return True
+
+
+def _early_order(td: Tandem, mid: int, zone: int, stage: int, put) -> None:
+    """Stand on a later row's waypoint before the current row is done; nothing may complete out of order."""
+    try:
+        e = json.loads(_eval(td, EARLY.replace("__MID__", str(mid))))
+    except Exception as exc:  # noqa: BLE001
+        put(mid, zone, stage, "EARLY_ORDER", "NOT_CHECKED", f"probe failed: {exc}")
+        return
+    if "err" in e:
+        put(mid, zone, stage, "EARLY_ORDER", "NOT_CHECKED", f"probe: {e['err']}")
+        return
+    if e.get("none"):
+        return  # no later player row far enough away from this one: nothing to try early
+    target = int(e["order"])
+    td.admin(f"tp {e['x']:.2f} {e['y']:.2f} {e['z'] + 0.5:.2f}", check=False)
+    td.sleep(5)
+    after = _state(td, mid)
+    row = next((r for r in after.get("rows", []) if r["Order"] == target and r["ObjectiveIdx"] == e["idx"]), None)
+    early_done = row is not None and row["st"] == 2 and (after.get("stage") or 0) <= target
+    jumped = (after.get("stage") or 0) > target and after.get("status") == 2
+    td.admin(f"tp {e['px']:.2f} {e['py']:.2f} {e['pz'] + 0.5:.2f}", check=False)
+    td.sleep(2)
+    put(mid, zone, target, "EARLY_ORDER", "FAIL" if (early_done or jumped) else "PASS",
+        f"stood on row {target} at stage {stage}: stage now {after.get('stage')}, row status {row and row['st']}")
 
 
 def _case_id(mid: int, zone: int, order: int, ordinal: int, fam: str) -> str:
@@ -110,7 +187,9 @@ def matrix(td: Tandem) -> None:
         same = 0
         forced: set[int] = set()
         teleported: set[int] = set()
-        reconnect_done = failure_done = restart_done = False
+        reconnect_done = failure_done = restart_done = early_boss = early_boss_tried = False
+        boss_alive_seen = boss_down = False
+        deferred_used: set[str] = set()
         seen_stage: set[int] = set()
         hud_seq = td.tail.last_seq
         stuck = []
@@ -132,6 +211,10 @@ def matrix(td: Tandem) -> None:
                 continue
             entered = True
             stage = int(s.get("stage", -1))
+            if s.get("hasBoss"):
+                boss_alive_seen = True
+            elif boss_alive_seen or early_boss:
+                boss_down = True
             if stage not in seen_stage:
                 seen_stage.add(stage)
                 # previous stage closed: did it skip a later non-internal row?
@@ -140,7 +223,14 @@ def matrix(td: Tandem) -> None:
                     # observations of this runner; only rows that wait for a player action count as swept
                     skipped = [o for o in range(last + 1, stage) if o in all_rows and not all_rows[o]["internalRow"]
                                and not all_rows[o].get("scripted")]
-                    put(mid, zone, last, "NO_SWEEP_NEXT", "FAIL" if skipped else "PASS", f"skipped {skipped}" if skipped else "")
+                    # Round 28: a boss beaten before its row (early kill, or by the runner's boss hops) is credited by
+                    # design the moment its row opens (BUG-0131 deferred victory): that one row is not a sweep
+                    deferred = len(skipped) == 1 and boss_down and "boss" not in deferred_used
+                    if deferred:
+                        deferred_used.add("boss")
+                    put(mid, zone, last, "NO_SWEEP_NEXT", "FAIL" if skipped and not deferred else "PASS",
+                        (f"row {skipped[0]} credited by the earlier boss victory (deferred)" if deferred else f"skipped {skipped}")
+                        if skipped else "")
                     put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if last in forced else "PASS", "forced by the runner" if last in forced else "")
                     put(mid, zone, last, "PHYSICAL_ROUTE", "ASSISTED" if last in teleported else "PASS",
                         "teleport hops" if last in teleported else "")
@@ -162,6 +252,12 @@ def matrix(td: Tandem) -> None:
                 fam_status = "NOT_APPLICABLE" if timed else ("FAIL" if moved else ("PASS" if d == "killed" else "NOT_CHECKED"))
                 put(mid, zone, stage, "WRONG_ENTITY", fam_status, f"decoy {d}, stage {before.get('stage')}->{after.get('stage')}")
                 put(mid, zone, stage, "WRONG_BOSS_EVENT", fam_status, f"decoy {d}")
+                if not timed and stage not in forced:
+                    _early_order(td, mid, zone, stage, put)
+                    if not early_boss_tried and td.param("early_boss", "1") not in ("0", "false"):
+                        # first instance row that waits for the player (dialogue rows of 836/862 are timed)
+                        early_boss_tried = True
+                        early_boss = _early_boss(td, mid, zone, stage, put)
                 if not reconnect_done and service is not None:
                     reconnect_done = True
                     why = service(f"dungeon.matrix reconnect check {mid}/{stage}")
@@ -274,6 +370,9 @@ def matrix(td: Tandem) -> None:
             put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if (last in forced or not done) else "PASS",
                 "forced" if last in forced else ("" if done else "mission not completed"))
             put(mid, zone, last, "PHYSICAL_ROUTE", "ASSISTED" if last in teleported else "PASS")
+        if early_boss:
+            put(mid, zone, last if last is not None else 0, "EARLY_ORDER", "PASS" if done and not forced else "FAIL",
+                "mission completed in order after the early boss kill" if done and not forced else f"done={done} forced={sorted(forced)}")
         if done:
             again = _eval(td, AGAIN.replace("__MID__", str(mid)))
             put(mid, zone, last if last is not None else 0, "DUPLICATE_EVENT", "PASS" if again.strip() == "0" else "FAIL", f"xp delta on repeat {again}")

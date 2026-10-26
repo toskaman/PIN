@@ -1,4 +1,5 @@
-"""Round 22l: automated story-dungeon walkthrough. Finds the steps that cannot be completed."""
+"""Round 22l: automated story-dungeon walkthrough. Finds the steps that cannot be completed.
+Round 28: a waypoint-less directed "reach" row (836 "Find the Lift") is walked to its directed anchor."""
 from __future__ import annotations
 
 import json
@@ -20,8 +21,12 @@ var boss=S.Encounters.Values.OfType<GameServer.Systems.Encounters.Encounters.Tit
 if(__BOSS__ && boss!=null && p.CharacterEntity!=null && p.CharacterEntity.Alive && System.Numerics.Vector3.Distance(boss.Position,p.CharacterEntity.Position)<120f){ foreach(var t in S.Encounters.Values.OfType<GameServer.Systems.Encounters.Encounters.TitanBossEncounter>()) foreach(var b in new[]{t.BossEntity,t.SecondaryBossEntity}) for(int i=0;i<60&&b!=null&&b.Alive;i++) dm.Invoke(S.Damage,new object[]{b,50000,p.CharacterEntity}); }
 var rows=m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder).ToList();
 var wp=rows.Where(o=>o.WaypointId>0).Select(o=>GameServer.StaticDB.SDBInterface.GetMissionWaypointPosition(o.WaypointId,S.ZoneId)).FirstOrDefault();
+bool hasWp=rows.Any(o=>o.WaypointId>0);
+if(!hasWp){ var ds=typeof(GameServer.Systems.Missions.MissionService).GetMethod("GetDirectedStep",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static)?.Invoke(null,new object[]{mid,(uint)m.CurrentStageOrder});
+ if(ds!=null&&ds.GetType().GetProperty("Kind").GetValue(ds).ToString()=="Reach"){ var ap=(System.Numerics.Vector3?)ds.GetType().GetProperty("AnchorPosition").GetValue(ds); var aw=(uint)ds.GetType().GetProperty("AnchorWaypoint").GetValue(ds);
+  if(ap.HasValue){wp=ap.Value;hasWp=true;} else if(aw>0){wp=GameServer.StaticDB.SDBInterface.GetMissionWaypointPosition(aw,S.ZoneId);hasWp=wp!=System.Numerics.Vector3.Zero;} } }
 var gz=S.Physics?.GetGroundHeight(wp,0,3f,30f)??wp.Z; var bgz=boss!=null?(S.Physics?.GetGroundHeight(boss.Position,0,3f,30f)??boss.Position.Z):0f;
-return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,title=string.Join(" / ",rows.Select(o=>o.Title)),desc=string.Join(" / ",rows.Select(o=>o.Description)),hasWp=rows.Any(o=>o.WaypointId>0),x=wp.X,y=wp.Y,z=wp.Z,killed,bx=boss?.Position.X??0,by=boss?.Position.Y??0,bz=boss?.Position.Z??0,hasBoss=boss!=null,px=p.CharacterEntity?.Position.X??0,py=p.CharacterEntity?.Position.Y??0,pz=p.CharacterEntity?.Position.Z??0,alive=p.CharacterEntity?.Alive??false,done=p.CharacterEntity?.CompletedMissions.Contains(mid)??false});
+return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status=(int)m.Status,stage=m.CurrentStageOrder,title=string.Join(" / ",rows.Select(o=>o.Title)),desc=string.Join(" / ",rows.Select(o=>o.Description)),hasWp,x=wp.X,y=wp.Y,z=wp.Z,killed,bx=boss?.Position.X??0,by=boss?.Position.Y??0,bz=boss?.Position.Z??0,hasBoss=boss!=null,px=p.CharacterEntity?.Position.X??0,py=p.CharacterEntity?.Position.Y??0,pz=p.CharacterEntity?.Position.Z??0,alive=p.CharacterEntity?.Alive??false,done=p.CharacterEntity?.CompletedMissions.Contains(mid)??false});
 '''
 
 PRE = r'''

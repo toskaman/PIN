@@ -882,6 +882,24 @@ public class TitanBossEncounter : BaseEncounter, IDisposable
 
         _terminalState = 1;
         CurrentPhase = TitanPhase.Victory;
+
+        // Round 28: an instance boss killed while nobody stood inside the arena radius (long-range kill, boss
+        // pulled out of its arena, kill from the corridor before the story reaches the arena) paid nobody and
+        // never reached the mission: the boss was gone and the bound row soft-locked (1010 "Complete Mission",
+        // dungeon.matrix EARLY_ORDER). A story instance belongs to its party: every player inside it who is on
+        // that instance's story mission takes part. Open-world and raid arenas keep the arena-enrollment rule.
+        if (global::GameServer.Systems.Missions.MissionService.ZoneToMissionMap.TryGetValue(Shard.ZoneId, out var instanceMission))
+        {
+            foreach (var client in Shard.Clients.Values)
+            {
+                if (client.CharacterEntity != null && ReferenceEquals(client.CharacterEntity.Shard, Shard) && client.CurrentZone?.ID == Shard.ZoneId &&
+                    Shard.Missions?.GetPlayerMission(client.PlayerId, instanceMission) is { Status: 2 })
+                {
+                    Participants.Add(client);
+                }
+            }
+        }
+
         var recipients = Participants.Where(IsEligibleParticipant).ToList();
         Logger.Information("TitanBossEncounter: VICTORY against {BossName}! Distributing rewards...", Config.BossName);
 
