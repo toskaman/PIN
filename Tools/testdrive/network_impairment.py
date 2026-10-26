@@ -64,7 +64,7 @@ class UdpImpairmentProxy:
     def __init__(self, upstream_host, upstream_port, *, listen_host="127.0.0.1",
                  listen_port=0, client_to_server=None, server_to_client=None,
                  seed=0, max_queue_packets=4096, max_queue_bytes=8 * 1024 * 1024,
-                 max_datagram_bytes=65507):
+                 max_datagram_bytes=65507, multi_client=False, max_clients=16):
         self.upstream = (_loopback(upstream_host), _integer(upstream_port, "upstream_port", 1, 65535))
         self.listen = (_loopback(listen_host), _integer(listen_port, "listen_port", 0, 65535))
         self.profiles = {
@@ -79,6 +79,11 @@ class UdpImpairmentProxy:
         self.max_queue_packets = _integer(max_queue_packets, "max_queue_packets", 1, 100_000)
         self.max_queue_bytes = _integer(max_queue_bytes, "max_queue_bytes", 1, 128 * 1024 * 1024)
         self.max_datagram_bytes = _integer(max_datagram_bytes, "max_datagram_bytes", 1, 65507)
+        # Round 29: several native clients through one relay (a shared-instance lag test): each client endpoint gets
+        # its own upstream socket, so the server still sees one distinct source per client.
+        self.multi_client = bool(multi_client)
+        self.max_clients = _integer(max_clients, "max_clients", 1, 64)
+        self._upstreams = {}
         self._lock = threading.RLock()
         self._stop = threading.Event()
         self._thread = None
@@ -110,13 +115,10 @@ class UdpImpairmentProxy:
                 self._sockets.append(listener)
                 listener.bind(self.listen)
                 listener.setblocking(False)
-                upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-                self._sockets.append(upstream)
-                upstream.bind((self.listen[0], 0))
-                upstream.connect(self.upstream)
-                upstream.setblocking(False)
                 self._selector.register(listener, selectors.EVENT_READ, "client_to_server")
-                self._selector.register(upstream, selectors.EVENT_READ, "server_to_client")
+                if not self.multi_client:
+                    upstream = self._open_upstream()
+                    self._selector.register(upstream, selectors.EVENT_READ, "server_to_client")
                 self._bound = listener.getsockname()
                 self._started = time.monotonic()
                 self._state = "running"
@@ -128,15 +130,34 @@ class UdpImpairmentProxy:
                 raise
         return self.status()
 
+    def _open_upstream(self):
+        upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sockets.append(upstream)
+        upstream.bind((self.listen[0], 0))
+        upstream.connect(self.upstream)
+        upstream.setblocking(False)
+        return upstream
+
+    def set_profiles(self, client_to_server=None, server_to_client=None):
+        """Change the impairment while running (new datagrams only; queued ones keep their schedule)."""
+        with self._lock:
+            for direction, profile in (("client_to_server", client_to_server), ("server_to_client", server_to_client)):
+                if profile is not None:
+                    if not isinstance(profile, ImpairmentProfile):
+                        raise ValueError("Directional profiles must be ImpairmentProfile instances")
+                    self.profiles[direction] = profile
+            return {k: asdict(v) for k, v in self.profiles.items()}
+
     def _close(self):
         for owned in self._sockets:
             owned.close()
         self._sockets.clear()
+        self._upstreams.clear()
         if self._selector is not None:
             self._selector.close()
             self._selector = None
 
-    def _schedule(self, direction, data, received_at):
+    def _schedule(self, direction, data, received_at, client=None):
         """Called under lock; also a pure scheduling seam for offline regressions."""
         profile = self.profiles[direction]
         counts = self._counts[direction]
@@ -150,12 +171,15 @@ class UdpImpairmentProxy:
                 continue
             delay = max(0, profile.delay_ms + self._rng.uniform(-profile.jitter_ms, profile.jitter_ms)) / 1000
             self._sequence += 1
-            heapq.heappush(self._queue, (received_at + delay, self._sequence, direction, data, received_at))
+            heapq.heappush(self._queue, (received_at + delay, self._sequence, direction, data, received_at, client))
             self._queued_bytes += len(data)
             if copy:
                 counts["duplicate_scheduled"] += 1
 
     def _receive(self, source, direction):
+        client = None
+        if isinstance(direction, tuple):  # multi-client upstream socket: ("server_to_client", client endpoint)
+            direction, client = direction
         # Bound each turn so continuous inbound traffic cannot starve delivery/stop.
         for _ in range(128):
             if self._stop.is_set():
@@ -177,7 +201,18 @@ class UdpImpairmentProxy:
                 if len(data) > self.max_datagram_bytes:
                     counts["oversized_dropped"] += 1
                     continue
-                if direction == "client_to_server":
+                if direction == "client_to_server" and self.multi_client:
+                    if address not in self._upstreams:
+                        if len(self._upstreams) >= self.max_clients:
+                            counts["foreign_client_dropped"] += 1
+                            continue
+                        upstream = self._open_upstream()
+                        self._upstreams[address] = upstream
+                        self._selector.register(upstream, selectors.EVENT_READ, ("server_to_client", address))
+                        if self._client is None:
+                            self._client = address
+                    client = address
+                elif direction == "client_to_server":
                     if self._client is None:
                         self._client = address
                     elif self._client != address:
@@ -186,7 +221,7 @@ class UdpImpairmentProxy:
                 elif self._client is None:
                     counts["no_client_dropped"] += 1
                     continue
-                self._schedule(direction, data, now)
+                self._schedule(direction, data, now, client)
 
     def _deliver(self):
         with self._lock:
@@ -194,16 +229,20 @@ class UdpImpairmentProxy:
             for _ in range(128):
                 if not self._queue or self._queue[0][0] > now or self._stop.is_set():
                     break
-                _, _, direction, data, received_at = heapq.heappop(self._queue)
+                _, _, direction, data, received_at, client = heapq.heappop(self._queue)
                 self._queued_bytes -= len(data)
                 counts = self._counts[direction]
                 try:
-                    sent = (self._sockets[1].send(data) if direction == "client_to_server"
-                            else self._sockets[0].sendto(data, self._client))
+                    if self.multi_client:
+                        sent = (self._upstreams[client].send(data) if direction == "client_to_server"
+                                else self._sockets[0].sendto(data, client))
+                    else:
+                        sent = (self._sockets[1].send(data) if direction == "client_to_server"
+                                else self._sockets[0].sendto(data, self._client))
                     if sent != len(data):
                         counts["send_dropped"] += 1
                         continue
-                except OSError:
+                except (OSError, KeyError):
                     counts["send_dropped"] += 1
                     continue
                 elapsed = (time.monotonic() - received_at) * 1000
@@ -226,7 +265,7 @@ class UdpImpairmentProxy:
                 self._state = "failed"
         finally:
             with self._lock:
-                for _, _, direction, _, _ in self._queue:
+                for _, _, direction, _, _, _ in self._queue:
                     self._counts[direction]["shutdown_dropped"] += 1
                 self._queue.clear()
                 self._queued_bytes = 0
@@ -260,7 +299,9 @@ class UdpImpairmentProxy:
                 limits=dict(packets=self.max_queue_packets, bytes=self.max_queue_bytes,
                             datagram_bytes=self.max_datagram_bytes), counters=counts,
                 elapsed_seconds=time.monotonic() - self._started if self._started is not None else None,
-                error=self._error, topology="one pinned client per explicit loopback UDP relay",
+                error=self._error, clients=[list(a) for a in self._upstreams] if self.multi_client else None,
+                topology=("one upstream socket per client endpoint (multi_client)" if self.multi_client
+                          else "one pinned client per explicit loopback UDP relay"),
                 routing_verified=False, gameplay_verified=False,
                 limitations=["Client endpoint configuration and upstream session routing must be verified separately",
                              "Application relay counters do not measure full-path latency or lag compensation",

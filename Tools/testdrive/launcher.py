@@ -90,6 +90,7 @@ class Stack:
     host: str = "127.0.0.1"
     artifacts: Path | None = None
     log: Callable[[str], None] = print
+    extra_env: dict[str, str] = field(default_factory=dict)  # Round 29: e.g. PIN_PUBLIC_*_PORT for the lag relay
     processes: list[tuple[str, subprocess.Popen]] = field(default_factory=list)
     _handles: list = field(default_factory=list)
 
@@ -112,6 +113,7 @@ class Stack:
         # Debug logging of every aptitude command stalls the shard (client "CONNECTION PROBLEMS"); keep Information
         # unless the caller chose a level.
         env.setdefault("PIN_LOG_LEVEL", "Information")
+        env.update(self.extra_env)
         return env
 
     def _spawn(self, name: str, argv: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.Popen:

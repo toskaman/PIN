@@ -142,6 +142,35 @@ public sealed class ShardHostIsolationTests : IDisposable
     }
 
     [Fact]
+    public void ReenteringAnEmptyInstanceAfterItsBossWasBeaten_RespawnsTheBoss_BUG0144()
+    {
+        var newEden = _host.GetOrCreate(448, 0);
+        var a = NewPlayer(newEden, squadId: 7);
+        var b = NewPlayer(newEden, squadId: 7);
+        var instance = _host.Transfer(a, 1069);
+        var first = Assert.Single(instance.Encounters.Values.OfType<TitanBossEncounter>());
+        _host.Transfer(b, 1069);
+
+        // boss beaten while both are inside: a squadmate joining an occupied instance does not bring it back
+        instance.Encounters.Remove(instance.Encounters.First(e => ReferenceEquals(e.Value, first)).Key);
+        _host.Transfer(b, 448);
+        _host.Transfer(b, 1069);
+        Assert.Empty(instance.Encounters.Values.OfType<TitanBossEncounter>());
+
+        // everybody leaves; the party comes back for a new run before the idle release: same shard, new boss
+        _host.Transfer(a, 448);
+        _host.Transfer(b, 448);
+        Assert.Same(instance, _host.Transfer(a, 1069));
+        var second = Assert.Single(instance.Encounters.Values.OfType<TitanBossEncounter>());
+        Assert.NotSame(first, second);
+
+        // a boss still alive is never duplicated by re-entries
+        _host.Transfer(a, 448);
+        _host.Transfer(a, 1069);
+        Assert.Same(second, Assert.Single(instance.Encounters.Values.OfType<TitanBossEncounter>()));
+    }
+
+    [Fact]
     public void IdleInstances_AreReleased_OpenWorldIsKept()
     {
         var newEden = _host.GetOrCreate(448, 0);

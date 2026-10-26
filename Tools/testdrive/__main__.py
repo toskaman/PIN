@@ -160,12 +160,23 @@ def cmd_run(args: argparse.Namespace) -> int:
     params = parse_params(args.param)
     out_dir = Path(args.out) if args.out else RUNS_DIR / datetime.now().strftime("%Y%m%dT%H%M%S")
     stack = None
+    relays: list = []
     try:
+        if args.launch and args.relay:
+            # Round 29: every client (the primary and dungeon.multi's second one) goes through two multi-client UDP
+            # relays (Matrix 26000->25000, game 26001->25001) advertised to the clients by PIN_PUBLIC_*_PORT; they
+            # start without impairment and scenarios set it with hub.set_lag (shared-instance lag).
+            from .network_impairment import UdpImpairmentProxy
+            for listen, upstream in ((26000, 25000), (26001, 25001)):
+                proxy = UdpImpairmentProxy("127.0.0.1", upstream, listen_port=listen, multi_client=True, seed=29)
+                proxy.start()
+                relays.append(proxy)
         if args.launch:
             stack = Stack(ROOT, port=args.port, config=args.config, wiretap=not args.no_wiretap,
                           firefall=Path(args.firefall) if args.firefall else None,
                           queue=None if args.no_queue else args.queue, artifacts=out_dir / "processes",
-                          client_args=tuple(args.client_arg or ()))
+                          client_args=tuple(args.client_arg or ()),
+                          extra_env={"PIN_PUBLIC_MATRIX_PORT": "26000", "PIN_PUBLIC_GAMESERVER_PORT": "26001"} if relays else {})
             hub = stack.start_servers(args.server_timeout)
             if not args.no_client:
                 stack.start_client()
@@ -303,6 +314,17 @@ def cmd_run(args: argparse.Namespace) -> int:
             return None
 
         hub.add_client = add_client
+
+        def set_lag(delay_ms: float = 0, jitter_ms: float = 0, loss: float = 0) -> list | None:
+            """Round 29: impairment of every relayed client, both directions; None without --relay."""
+            if not relays:
+                return None
+            from .network_impairment import ImpairmentProfile
+            prof = ImpairmentProfile(delay_ms=delay_ms, jitter_ms=jitter_ms, loss=loss)
+            return [r.set_profiles(prof, prof) for r in relays]
+
+        hub.set_lag = set_lag
+        hub.relay_status = (lambda: [r.status() for r in relays]) if relays else None
         hub.stop_client = (lambda label: stack.stop_extra_client(label)) if stack is not None else None
         hub.restart_stack = restart_stack
         hub.service_client = service_client
@@ -324,6 +346,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     finally:
         if stack is not None and not args.keep:
             stack.stop()
+        for proxy in relays:
+            try:
+                proxy.stop()
+            except RuntimeError:
+                pass
     if stack is not None and restarts["log"]:
         with (out_dir / "report.md").open("a", encoding="utf-8") as handle:
             handle.write("\n## Client crashes (the client was relaunched and the run went on)\n\n")
@@ -439,6 +466,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--client-memory-mb", type=int, default=2800,
                    help="with --launch: restart the (32-bit) client between scenarios above this private memory (0 = never)")
     p.add_argument("--keep", action="store_true", help="with --launch: leave the processes running")
+    p.add_argument("--relay", action="store_true",
+                   help="with --launch: route every client through multi-client UDP relays (26000/26001) for lag tests")
     p.add_argument("--config", default="auto", choices=("auto", "Release", "Debug"))
     p.add_argument("--port", type=int, default=4499)
     p.add_argument("--no-wiretap", action="store_true")

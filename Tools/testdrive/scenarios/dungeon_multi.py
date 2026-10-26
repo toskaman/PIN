@@ -8,6 +8,9 @@ TWO_PLAYER_RACE (two real clients in one squad, the second launched by the runne
 same party instance; (a) the boss is killed by alternating blows of the two players → each credited exactly once, a
 repeated completion pays nothing; (b) a waypoint-less "reach" row checked for both players in the same tick, twice each
 → each advances exactly one row, then the next boss row is raced the same way and the mission completes once each.
+TWO_PLAYER_RACE_LAG (with --launch --relay: both clients through multi-client UDP relays): the boss race again with
+both players lagged (lag_ms, default 150 ms ± 20 %, lag_loss 1 %), each credited once; LAG_PROFILE checks the relay
+really carried both clients with that latency.
 Completion = mission status 3 (CompletedMissions is not used: the test characters finished these missions before).
 Results: <run>/scenarios/dungeon.multi.cases.csv (same columns as dungeon.matrix)."""
 from __future__ import annotations
@@ -184,21 +187,22 @@ def _enter_together(td: Tandem, names: tuple[str, str], mid: int, zone: int) -> 
     return None
 
 
-def race_boss(td: Tandem, names: tuple[str, str], mid: int, zone: int, boss_stage: int, put) -> None:
+def race_boss(td: Tandem, names: tuple[str, str], mid: int, zone: int, boss_stage: int, put,
+              fam: str = "TWO_PLAYER_RACE") -> None:
     why = _enter_together(td, names, mid, zone)
     if why:
-        put(mid, zone, boss_stage, "TWO_PLAYER_RACE", "NOT_CHECKED", why)
+        put(mid, zone, boss_stage, fam, "NOT_CHECKED", why)
         return
     for n in names:
         _eval(td, _code(ADVANCE, who=n, mid=mid, stage=boss_stage))
     st = [_state(td, n, mid) for n in names]
     if any(s.get("stage") != boss_stage for s in st):
-        put(mid, zone, boss_stage, "TWO_PLAYER_RACE", "NOT_CHECKED", f"boss row not reached: {[s.get('stage') for s in st]}")
+        put(mid, zone, boss_stage, fam, "NOT_CHECKED", f"boss row not reached: {[s.get('stage') for s in st]}")
         return
     killed = _eval(td, _code(RACE_KILL, names=_names(*names)))
     after = _both_done(td, names, mid)
     ok = all(s.get("status") == 3 for s in after)
-    put(mid, zone, boss_stage, "TWO_PLAYER_RACE", "PASS" if ok and killed.startswith("killed") else "FAIL",
+    put(mid, zone, boss_stage, fam, "PASS" if ok and killed.startswith("killed") else "FAIL",
         f"boss {killed}: " + ", ".join(f"{n} status {s.get('status')} done {s.get('done')}" for n, s in zip(names, after)))
     if ok:
         deltas = [_eval(td, _code(AGAIN, who=n, mid=mid)).strip() for n in reversed(names)]
@@ -234,6 +238,36 @@ def race_reach(td: Tandem, names: tuple[str, str], mid: int, zone: int, reach_st
         f"boss {killed}: " + ", ".join(f"{n} status {s.get('status')} stage {s.get('stage')}" for n, s in zip(names, after)))
 
 
+def shared_instance_lag(td: Tandem, names: tuple[str, str], delay: float, put) -> None:
+    """Both relayed clients lagged (delay ± 20 %, 1 % loss, both directions) while they race the same boss."""
+    jitter, loss = delay * 0.2, float(td.param("lag_loss", 0.01))
+    status = getattr(td.hub, "relay_status", None)
+
+    def game_c2s() -> tuple[dict, int]:
+        relays = status() if status else []
+        game = relays[-1] if relays else {}
+        return (game.get("counters") or {}).get("client_to_server", {}), len(game.get("clients") or [])
+
+    before, _ = game_c2s()
+    td.hub.set_lag(delay, jitter, loss)
+    try:
+        td.sleep(5)
+        for mid, zone, stage in _spec(td.param("lag_race", "1010:1171:4")):
+            race_boss(td, names, mid, zone, stage, put, fam="TWO_PLAYER_RACE_LAG")
+        after, clients = game_c2s()
+        # latency of the datagrams relayed while the lag was on only (the counters are cumulative)
+        sent = (after.get("sent") or 0) - (before.get("sent") or 0)
+        mean = ((after.get("latency_ms_sum") or 0) - (before.get("latency_ms_sum") or 0)) / sent if sent > 0 else 0
+        c2s = dict(after, sent=sent, loss_dropped=(after.get("loss_dropped") or 0) - (before.get("loss_dropped") or 0))
+        st = [_state(td, n, 0) for n in names]
+        both_in = all("err" not in x for x in st)
+        put(0, 0, 0, "LAG_PROFILE", "PASS" if clients >= 2 and mean >= delay * 0.5 and both_in else "FAIL",
+            f"game relay: {clients} clients, c2s sent {c2s.get('sent')} mean {mean:.0f} ms max {c2s.get('latency_ms_max', 0):.0f} ms, "
+            f"lost {c2s.get('loss_dropped')}; both players still on the shard: {both_in}")
+    finally:
+        td.hub.set_lag(0, 0, 0)
+
+
 @scenario("dungeon.multi", "Dungeon matrix WRONG_INSTANCE (other instance's boss) and TWO_PLAYER_RACE (2 real clients)",
           tags=("dungeon", "slow", "destructive"), timeout=3 * 3600)
 def multi(td: Tandem) -> None:
@@ -266,6 +300,12 @@ def multi(td: Tandem) -> None:
                     race_boss(td, names, mid, zone, stage, put)
                 for mid, zone, stage in _spec(td.param("race_reach", "836:1099:10")):
                     race_reach(td, names, mid, zone, stage, put)
+                lag = getattr(td.hub, "set_lag", None)
+                delay = float(td.param("lag_ms", 150))
+                if lag is not None and lag() is not None and delay > 0:
+                    shared_instance_lag(td, names, delay, put)
+                elif delay > 0:
+                    put(0, 0, 0, "TWO_PLAYER_RACE_LAG", "NOT_RUN", "no UDP relay (run with --launch --relay)")
                 for n in names:
                     td.hub.admin(n, "zone 448")
             finally:

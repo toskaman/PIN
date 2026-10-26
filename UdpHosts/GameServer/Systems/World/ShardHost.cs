@@ -165,6 +165,15 @@ public sealed class ShardHost : IDisposable
                 return target;
             }
 
+            // BUG-0144: an empty instance shard is kept for InstanceIdleTimeoutSeconds (reconnects find it again). A
+            // party entering it for a new run after its boss was beaten found no boss at all (the shard's zone is
+            // already active, so ActivateZone never respawns it) and the boss row could never complete. The first
+            // player into an empty instance respawns the boss when its encounter is gone (no-op while it lives).
+            if (target.Clients.Count == 0 && IsInstanceZone(target.ZoneId))
+            {
+                target.EncounterMan?.SpawnInstanceBossIfNeeded(target.ZoneId);
+            }
+
             var missionState = source?.Missions?.ExportPlayerState(player.PlayerId);
             source?.DetachPlayer(player);
             player.ReassignShard(target);

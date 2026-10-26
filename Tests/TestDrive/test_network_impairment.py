@@ -83,6 +83,39 @@ class NetworkImpairmentTests(unittest.TestCase):
             client.close()
             foreign.close()
 
+    def test_multi_client_relay_keeps_one_upstream_source_per_client(self):
+        # Round 29: two native clients through one relay (shared-instance lag); the server must see two sources.
+        upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        a = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        b = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            for sock in (upstream, a, b):
+                sock.bind(("127.0.0.1", 0))
+                sock.settimeout(2)
+            with UdpImpairmentProxy("127.0.0.1", upstream.getsockname()[1], multi_client=True) as proxy:
+                endpoint = tuple(proxy.status()["listen"])
+                a.sendto(b"from-a", endpoint)
+                data_a, source_a = upstream.recvfrom(100)
+                b.sendto(b"from-b", endpoint)
+                data_b, source_b = upstream.recvfrom(100)
+                self.assertEqual((data_a, data_b), (b"from-a", b"from-b"))
+                self.assertNotEqual(source_a, source_b)
+                upstream.sendto(b"to-b", source_b)
+                upstream.sendto(b"to-a", source_a)
+                self.assertEqual(b.recvfrom(100)[0], b"to-b")
+                self.assertEqual(a.recvfrom(100)[0], b"to-a")
+                self.assertEqual(len(proxy.status()["clients"]), 2)
+                # impairment changed while running applies to new datagrams
+                proxy.set_profiles(client_to_server=ImpairmentProfile(delay_ms=150))
+                t0 = time.monotonic()
+                a.sendto(b"late", endpoint)
+                self.assertEqual(upstream.recvfrom(100)[0], b"late")
+                self.assertGreaterEqual(time.monotonic() - t0, 0.12)
+            self.assertEqual(proxy.status()["state"], "stopped")
+        finally:
+            for sock in (upstream, a, b):
+                sock.close()
+
     def test_stop_discards_pending_packets(self):
         upstream = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         client = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
