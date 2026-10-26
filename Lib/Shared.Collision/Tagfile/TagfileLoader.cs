@@ -388,6 +388,13 @@ public class TagfileLoader
 
             var stride = tripart.IndexStriding > 0 ? tripart.IndexStriding : 4;
             var numTriangles = indices.Length / stride;
+            if (numTriangles == 0)
+            {
+                // An empty sub-part (fewer indices than one triangle) made Bepu throw and lost the whole tagfile (zone 864).
+                _logger.Debug("HkpStorageExtendedMeshShape {name} meshstorage[{i}] has no complete triangle, skipped", obj.Name, i);
+                continue;
+            }
+
             var triangles = new TriangleContent[numTriangles];
 
             for (uint t = 0; t < numTriangles; t++)
@@ -441,6 +448,12 @@ public class TagfileLoader
             ushort blockIndicator = (ushort)(tripart.UserData & 0xFFFF);
             ref var vertices = ref layer.VertBlocks[blockIndicator].Verts;
             ref var indices = ref layer.IndiceBlocks[blockIndicator].Indices;
+            if (indices.Length == 0)
+            {
+                _logger.Debug("HkpExtendedMeshShape {name} sub-part {block} has no triangle, skipped", obj.Name, blockIndicator);
+                continue;
+            }
+
             var triangles = new TriangleContent[indices.Length];
             for (uint indiceIdx = 0; indiceIdx < indices.Length; indiceIdx++)
             {
