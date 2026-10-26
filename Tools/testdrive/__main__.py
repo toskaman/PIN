@@ -273,6 +273,21 @@ def cmd_run(args: argparse.Namespace) -> int:
                 return reason or "client restarted (crash, hang or memory)"
             return None
 
+        def restart_stack(reason: str = "server restart") -> str | None:
+            """Round 27: full server restart for dungeon.matrix SERVER_RESTART (only with --launch); waits until the
+            relaunched client is back in the world and returns what happened, None when it cannot restart."""
+            if stack is None or args.no_client:
+                return None
+            print(f"restarting the servers: {reason}", file=sys.stderr)
+            try:
+                hub.mark("server:restart", {"reason": reason})
+            except HubError:
+                pass
+            stack.restart_servers()
+            wait_world_session(hub, max(args.world_timeout, 240), args.target, args.player)
+            return f"servers and client restarted ({reason})"
+
+        hub.restart_stack = restart_stack
         hub.service_client = service_client
         hub.client_vitals = (lambda: stack.client_vitals()) if stack is not None else None
 

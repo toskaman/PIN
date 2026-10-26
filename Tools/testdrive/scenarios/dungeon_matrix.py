@@ -6,8 +6,9 @@ walking/teleport hops; teleports are reported as ASSISTED), WRONG_ENTITY / WRONG
 to the player must not move the row), NO_SWEEP_NEXT (one action never skips a later non-internal row), HUD_PROTOCOL
 (the server sends the client a mission update for the new row). Per mission: RECONNECT (client restarted inside the
 instance keeps the row), FAILURE_RETRY (death + respawn keeps the row and the run still completes), DUPLICATE_EVENT /
-REWARD_BOUNDARY (completing again pays nothing). TWO_PLAYER_RACE, WRONG_INSTANCE, SERVER_RESTART and the multi-client /
-squad / lag mapping cases need more than this runner and are reported NOT_RUN.
+REWARD_BOUNDARY (completing again pays nothing). Round 27: SERVER_RESTART (with --launch: mission checkpoints flushed as
+the server's own shutdown does, every server and the client killed and restarted, the row must come back). TWO_PLAYER_RACE,
+WRONG_INSTANCE and the multi-client / squad / lag mapping cases need more than this runner and are reported NOT_RUN.
 Results: <run>/scenarios/dungeon.matrix.cases.csv (one line per matrix case id).
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from ..scenario import scenario
 from ..session import Tandem
+from ..timeline import Tail
 from .dungeons import FORCE, MISSIONS, PRE, _eval, _step
 
 STATE = r'''
@@ -46,7 +48,12 @@ S.Missions.CompleteMission(p,__MID__); return (p.CharacterEntity.ProgressionXp-b
 '''
 
 ROW_FAMILIES = ("NATURAL_SUCCESS", "PHYSICAL_ROUTE", "WRONG_ENTITY", "WRONG_BOSS_EVENT", "NO_SWEEP_NEXT", "HUD_PROTOCOL")
-NOT_RUN_ROW = ("EARLY_ORDER", "WRONG_INSTANCE", "SERVER_RESTART", "TWO_PLAYER_RACE")
+NOT_RUN_ROW = ("EARLY_ORDER", "WRONG_INSTANCE", "TWO_PLAYER_RACE")
+
+# Round 27: what GameServer.Shutdown does before a normal stop (a killed process would lose the queued checkpoint)
+FLUSH = r'''
+return GameServer.Data.LocalCharacterPersistence.FlushAllMissionWritesAsync().GetAwaiter().GetResult() ? "flushed" : "flush failed";
+'''
 
 
 def _state(td: Tandem, mid: int) -> dict:
@@ -72,6 +79,8 @@ def matrix(td: Tandem) -> None:
             ordinals[(int(r["mission_id"]), int(r["order"]))] = int(r["row_ordinal"])
     results: list[dict] = []
     service = getattr(td.hub, "service_client", None)
+    restart = getattr(td.hub, "restart_stack", None)
+    restart_on = str(td.param("server_restart", "1")).lower() not in ("0", "false", "no")
 
     def put(mid, zone, order, fam, status, detail=""):
         ordinal = ordinals.get((mid, order), -1)
@@ -101,7 +110,7 @@ def matrix(td: Tandem) -> None:
         same = 0
         forced: set[int] = set()
         teleported: set[int] = set()
-        reconnect_done = failure_done = False
+        reconnect_done = failure_done = restart_done = False
         seen_stage: set[int] = set()
         hud_seq = td.tail.last_seq
         stuck = []
@@ -188,6 +197,33 @@ def matrix(td: Tandem) -> None:
                     if r.get("zone") != zone:
                         td.admin(f"zone {zone}", check=False)
                         td.sleep(12)
+                elif failure_done and not restart_done and not timed and restart is not None and restart_on:
+                    restart_done = True
+                    flushed = _eval(td, FLUSH)
+                    why = restart(f"dungeon.matrix server restart {mid}/{stage}")
+                    td.sleep(10)
+                    # new server, new timeline (sequence numbers restart): follow it with a fresh tail, otherwise
+                    # the old cursor hides every new entry and old entries answer the HUD check
+                    td.tail = Tail(td.hub, since=0)
+                    hud_seq = 0
+                    r = _state(td, mid)
+                    kept = r.get("status") == 2 and (r.get("stage") or 0) >= stage
+                    detail = f"{flushed}; {why}; after: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}"
+                    status = "PASS" if kept and r.get("zone") == zone else ("FAIL" if not kept else "")
+                    if kept and r.get("zone") != zone:
+                        # instances do not survive a restart: the player comes back in the open world with the
+                        # mission restored, then the instance transport (or the queue, stood in for) brings him back
+                        td.sleep(20)
+                        r = _state(td, mid)
+                        if r.get("zone") != zone:
+                            td.admin(f"zone {zone}", check=False)
+                            td.sleep(15)
+                            r = _state(td, mid)
+                            status = "ASSISTED" if r.get("zone") == zone and (r.get("stage") or 0) >= stage else "FAIL"
+                        else:
+                            status = "PASS"
+                        detail += f"; back in zone {r.get('zone')} stage {r.get('stage')}"
+                    put(mid, zone, stage, "SERVER_RESTART", status, detail)
             text = (str(s.get("title")) + " " + str(s.get("desc"))).lower()
             if ("return" in text or "debrief" in text) and not (s.get("hasBoss") and mid in (506, 502)):
                 td.admin("zone 448", check=False)

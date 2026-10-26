@@ -1,5 +1,10 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 27 — 26 octobre 2026 — redémarrage serveur dans les donjons (dungeon.matrix SERVER_RESTART)
+- [x] `dungeon.matrix` exécute la famille **SERVER_RESTART** (lancement `--launch`) : écriture des checkpoints de mission comme à l'arrêt normal du serveur, puis arrêt brutal de tous les serveurs et du client, redémarrage, l'étape doit revenir. Le suivi du journal repart sur le nouveau serveur (sinon faux résultats HUD après redémarrage).
+- [x] En jeu (vrai client, `runs/r27b_restart_20261026_0141`) : **751 et 836 SERVER_RESTART PASS** (751 étape 7, 836 étape 8 : retour direct dans l'instance à la même étape), missions terminées ; 154 cas : 127 PASS, 5 ASSISTED, 22 NOT_APPLICABLE, **0 FAIL** ; serveurs 0 erreur. pytest 213/213 (+1 test du redémarrage).
+- [ ] Restent NOT_RUN dans la matrice : TWO_PLAYER_RACE, WRONG_INSTANCE (couvert en test unitaire `Exact862_AuthoritativeEncounterInWrongShardZoneCannotCreditVictory`), EARLY_ORDER, multi-clients/escouade/lag.
+
 ## Round 26i — 25 octobre 2026 — pipeline de release complet VERT
 - [x] Build Release/Debug 0 erreur ; **C# 1604/1604** ; pytest 212 passed / 1 skipped ; préflight OK.
 - [x] En jeu (vrai client) : all_items, all_machines (`runs/release_20261025_1215`) ; all_npcs 3109, all_thumpers, all_vehicles, thumping_full, titan, warfront, worldevent bandits/droppod/lgv/thumper/tornado, death_respawn (`runs/r26_release_rest_20261025_1659`) ; release.missions (`runs/mcp_20261025T171924`) — **tous PASS**.
@@ -92,7 +97,7 @@ Vérifié dans le code, git et les derniers runs (pas seulement dans les MD). **
 **Vérifié RESTANT**
 - [x] (Round 26 : 278 = toutes les missions jouables ; audit naturel 208/278, reste classé) ~~**Missions : 278/563 `PARTIAL`** dans `MISSION_COMPATIBILITY_MATRIX.md` (285 `WORKING`).~~
 - [x] **Scripts/voix d'origine (Round 25, 20/10)** : les 12 instances restantes branchées depuis la table de dialogues du client (BUG-0125) ; 836 validée en jeu de bout en bout, 1045 démarrage validé ; build 0 erreur, suite **1557/1557**. Reste : jouer 838, 862, 863, 497, 491, 506, 502, 1010, 507, 1045 ligne par ligne en jeu ; 495 sans texte d'instance dans le client.
-- [~] Donjons : scénario `dungeon.matrix` (Round 25) exécute les familles automatisables avec le vrai client ; 1er passage 9 missions (6 complètes, 3 bloquées par BUG-0136, corrigé). Reprise des 12 autres + 815/751/837 à faire (`_scratch/RESUME_R25.md`). TWO_PLAYER_RACE / WRONG_INSTANCE / SERVER_RESTART / multi-clients : NOT_RUN.
+- [~] Donjons : scénario `dungeon.matrix` (Round 25) exécute les familles automatisables avec le vrai client ; 1er passage 9 missions (6 complètes, 3 bloquées par BUG-0136, corrigé). Reprise des 12 autres + 815/751/837 à faire (`_scratch/RESUME_R25.md`). TWO_PLAYER_RACE / WRONG_INSTANCE / multi-clients : NOT_RUN ; SERVER_RESTART PASS en jeu (Round 27, 751/836).
 - [x] **Spawns (Round 25)** : audit complet vrai client (BUG-0137) — 21 entrées + 21 respawns d'instance OK, 173 waypoints audités, 4 marqueurs corrigés, 1125 corrigé, 20 waypoints hors cartes (dailies retirées de la rotation).
 - [x] (Round 26 : streaming autour des joueurs + déchargement, validés en jeu ; pièces Havok dégénérées → boîtes englobantes) ~~**Collisions serveur hors hubs** : `LoadMapsCollision` par défaut `false` (`GameServerSettings.cs`) — confirmé. 48 avertissements Havok sur cache vierge.~~
 - [~] Spawn tables : **23**/77 (Round 25 : +Marauder Drop Pod, Chosen Drop Pod, K9 Wrangler ; 2 vérifiées en jeu) ; 38 capacités portées par des déployables/modules sans nom ni source restent no-op (liste dans APPROXIMATION_REGISTER).

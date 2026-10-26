@@ -118,7 +118,10 @@ class Stack:
         stdout = subprocess.DEVNULL
         if self.artifacts:
             self.artifacts.mkdir(parents=True, exist_ok=True)
-            log_name = self.client_log_name if name == "client" else f"{name}.stdout.log"
+            # Round 27: after a server restart the new process gets its own log (the first one is kept)
+            restarts = getattr(self, "server_restarts", 0)
+            server_log = f"{name}.stdout.log" if not restarts else f"{name}.restart{restarts}.stdout.log"
+            log_name = self.client_log_name if name == "client" else server_log
             handle = (self.artifacts / log_name).open("wb")
             self._handles.append(handle)
             stdout = handle
@@ -309,6 +312,36 @@ class Stack:
                     self._handles.remove(handle)
         self.client_log_name = f"client.{self.crashes}.stdout.log"
         return self.start_client()
+
+    def restart_servers(self, timeout: float = 120.0) -> Hub:
+        """Round 27 (dungeon matrix SERVER_RESTART): stops the client and every server, starts the servers again on
+        the same TestDrive port/token (the Hub object stays valid) and relaunches the client. Mission checkpoints
+        must be flushed by the caller first: terminate() is a hard kill on Windows, like a crash."""
+        for name, process in reversed(self.processes):
+            if process.poll() is None:
+                self.log(f"stopping {name} (pid {process.pid}) for a server restart")
+                process.kill()
+        for _name, process in self.processes:
+            try:
+                process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                pass
+        self.processes.clear()
+        for handle in self._handles:
+            try:
+                handle.close()
+            except OSError:
+                pass
+        self._handles.clear()
+        self.server_restarts = getattr(self, "server_restarts", 0) + 1
+        self.crashes = getattr(self, "crashes", 0) + 1
+        self.client_log_name = f"client.{self.crashes}.stdout.log"
+        deadline = time.monotonic() + 30
+        while self.hub.alive() and time.monotonic() < deadline:
+            time.sleep(0.5)
+        hub = self.start_servers(timeout)
+        self.start_client()
+        return hub
 
     @property
     def client_log_name(self) -> str:
