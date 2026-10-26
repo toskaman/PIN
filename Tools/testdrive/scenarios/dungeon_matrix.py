@@ -54,6 +54,24 @@ var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.Co
 return S.Missions.GetPlayerMission(p.PlayerId,__MID__)==null ? "none" : (S.Missions.AbortMission(p,__MID__) ? "aborted" : "kept");
 '''
 
+# Round 29: a mission finished while the client was away (747's last row is a scripted sequence that can end during
+# the reconnect) is not restored on reconnect (completed missions never are): it then has no state at all. The XP
+# gained since the start of the run tells it from a mission completed in an earlier session.
+FINISHED = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault(); if(p?.CharacterEntity==null) return "{\"err\":\"noplayer\"}";
+return System.Text.Json.JsonSerializer.Serialize(new{done=p.CharacterEntity.CompletedMissions.Contains(__MID__),xp=p.CharacterEntity.ProgressionXp,
+  active=S.Missions.GetPlayerMission(p.PlayerId,__MID__)!=null});
+'''
+
+
+def _finished_meanwhile(td: Tandem, mid: int, xp_start) -> bool:
+    try:
+        f = json.loads(_eval(td, FINISHED.replace("__MID__", str(mid))))
+    except Exception:  # noqa: BLE001
+        return False
+    return bool(f.get("done")) and not f.get("active") and xp_start is not None and (f.get("xp") or 0) > xp_start
+
+
 ROW_FAMILIES = ("NATURAL_SUCCESS", "PHYSICAL_ROUTE", "WRONG_ENTITY", "WRONG_BOSS_EVENT", "NO_SWEEP_NEXT", "HUD_PROTOCOL")
 NOT_RUN_ROW = ("WRONG_INSTANCE", "TWO_PLAYER_RACE")
 
@@ -115,7 +133,11 @@ def _early_boss(td: Tandem, mid: int, zone: int, stage: int, put) -> bool:
     rows = {r["Order"]: r for r in before.get("rows", [])}
     b, a = before.get("stage") or 0, after.get("stage") or 0
     skipped = [o for o in range(b + 1, a) if o in rows and not rows[o]["internalRow"]]
-    ended = after.get("status") == 3 and any(not r["internalRow"] and r["Order"] > b for r in before.get("rows", []))
+    # Round 29: the row right after the boss's may complete itself when it opens (497 row 4 "Upgrade to an Advanced
+    # Battleframe" for a frame owner, BUG-0142): the mission ending there is normal; it is an out-of-order end only
+    # when player rows further on were still waiting
+    later = [r for r in before.get("rows", []) if not r["internalRow"] and r["Order"] > b + 1]
+    ended = after.get("status") == 3 and bool(later)
     put(mid, zone, stage, "EARLY_ORDER", "FAIL" if (skipped or ended) else "PASS",
         f"boss {d} at stage {b}: stage now {a} status {after.get('status')}" + (f", skipped {skipped}" if skipped else ""))
     return True
@@ -181,6 +203,8 @@ def matrix(td: Tandem) -> None:
         td.admin(f"mission {mid}", check=False)
         td.sleep(2)
         first = _state(td, mid)
+        xp_start = first.get("xp")
+        finished_away = False
         if first.get("status") == 3:
             td.note(f"{mid}: still complete after the restart (stage {first.get('stage')})")
         if "err" in first:
@@ -206,6 +230,9 @@ def matrix(td: Tandem) -> None:
         for _ in range(900):
             s = _step(td, mid, zone, entered, entered and same >= 20)
             if "err" in s:
+                if s["err"] == "nomission" and _finished_meanwhile(td, mid, xp_start):
+                    finished_away = True
+                    break
                 stuck.append(f"error {s['err']}")
                 break
             if s.get("status") == 3:
@@ -262,12 +289,15 @@ def matrix(td: Tandem) -> None:
                 fam_status = "NOT_APPLICABLE" if timed else ("FAIL" if moved else ("PASS" if d == "killed" else "NOT_CHECKED"))
                 put(mid, zone, stage, "WRONG_ENTITY", fam_status, f"decoy {d}, stage {before.get('stage')}->{after.get('stage')}")
                 put(mid, zone, stage, "WRONG_BOSS_EVENT", fam_status, f"decoy {d}")
+                boss_now = False
                 if not timed and stage not in forced:
                     _early_order(td, mid, zone, stage, put)
                     if not early_boss_tried and td.param("early_boss", "1") not in ("0", "false"):
-                        # first instance row that waits for the player (dialogue rows of 836/862 are timed)
+                        # first instance row that waits for the player (dialogue rows of 836/862 are timed); run
+                        # after the reconnect check below (Round 29: killing the boss of a one-row instance first,
+                        # 747/497, ended the mission before the reconnect could test anything)
                         early_boss_tried = True
-                        early_boss = _early_boss(td, mid, zone, stage, put)
+                        boss_now = True
                 if not reconnect_done and service is not None:
                     reconnect_done = True
                     why = service(f"dungeon.matrix reconnect check {mid}/{stage}")
@@ -276,6 +306,9 @@ def matrix(td: Tandem) -> None:
                     ok = r.get("stage") == stage or (r.get("stage") or 0) > stage
                     detail = f"{why}; after: zone {r.get('zone')} stage {r.get('stage')}"
                     status = "PASS" if ok and r.get("zone") == zone else "FAIL"
+                    if r.get("err") == "nomission" and _finished_meanwhile(td, mid, xp_start):
+                        ok, status = False, "PASS"
+                        detail += "; the mission finished while the client was away (completed missions are not restored)"
                     if ok and r.get("zone") != zone:
                         # The reconnect lands in the open world with the mission restored; queue missions
                         # (491/495/497/502/506/507) are re-entered through the queue, the others by the instance
@@ -293,13 +326,17 @@ def matrix(td: Tandem) -> None:
                     put(mid, zone, stage, "RECONNECT", status, detail)
                 elif not failure_done and len(seen_stage) >= 2 and not timed:
                     failure_done = True
+                    # Round 29: the row as it stands right before the death (the EARLY_ORDER boss kill above can
+                    # legitimately have closed this stage's boss row already: 743 row 5)
+                    pre = _state(td, mid)
+                    held = pre.get("stage", stage)
                     td.admin("killme", check=False)
                     td.sleep(4)
                     td.admin("respawn", check=False)
                     td.sleep(8)
                     r = _state(td, mid)
-                    put(mid, zone, stage, "FAILURE_RETRY", "PASS" if r.get("stage") == stage and r.get("status") == 2 else "FAIL",
-                        f"after death: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}")
+                    put(mid, zone, held, "FAILURE_RETRY", "PASS" if r.get("stage") == held and r.get("status") == 2 else "FAIL",
+                        f"before death stage {held}; after death: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}")
                     if r.get("zone") != zone:
                         td.admin(f"zone {zone}", check=False)
                         td.sleep(12)
@@ -330,6 +367,8 @@ def matrix(td: Tandem) -> None:
                             status = "PASS"
                         detail += f"; back in zone {r.get('zone')} stage {r.get('stage')}"
                     put(mid, zone, stage, "SERVER_RESTART", status, detail)
+                if boss_now:
+                    early_boss = _early_boss(td, mid, zone, stage, put)
             text = (str(s.get("title")) + " " + str(s.get("desc"))).lower()
             if ("return" in text or "debrief" in text) and not (s.get("hasBoss") and mid in (506, 502)):
                 td.admin("zone 448", check=False)
@@ -375,7 +414,7 @@ def matrix(td: Tandem) -> None:
                 break
             td.sleep(3)
             final = _state(td, mid)
-        done = final.get("status") == 3
+        done = final.get("status") == 3 or finished_away or (final.get("err") == "nomission" and _finished_meanwhile(td, mid, xp_start))
         if last is not None:
             put(mid, zone, last, "NATURAL_SUCCESS", "FAIL" if (last in forced or not done) else "PASS",
                 "forced" if last in forced else ("" if done else "mission not completed"))

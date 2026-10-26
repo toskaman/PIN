@@ -78,11 +78,13 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
             Logger.Information("[PlayerInit][Character={CharacterId}] Starting login lifecycle for character", CharacterId);
 
             // Seamless reconnect: evict any previous session or orphaned entity for this character
-            var staleClient = AssignedShard.Clients.Values.FirstOrDefault(c => c.CharacterId == CharacterId && c.SocketId != SocketId);
-            if (staleClient != null)
+            // BUG-0145: in every shard, not only the login shard (the old session can be inside an instance)
+            foreach (var staleClient in (AssignedShard.Host?.AllClients ?? AssignedShard.Clients.Values)
+                         .Where(c => c.CharacterId == CharacterId && c.SocketId != SocketId).ToList())
             {
-                Logger.Information("Character {CharacterId} has a stale client session (SocketId: {SocketId}), evicting for reconnect", CharacterId, staleClient.SocketId);
-                AssignedShard.MigrateOut(staleClient);
+                Logger.Information("Character {CharacterId} has a stale client session (SocketId: {SocketId}, zone {ZoneId}), evicting for reconnect",
+                    CharacterId, staleClient.SocketId, staleClient.AssignedShard?.ZoneId ?? 0);
+                (staleClient.AssignedShard ?? AssignedShard).MigrateOut(staleClient);
             }
 
             if (AssignedShard.Entities.TryGetValue(CharacterId, out var existing))

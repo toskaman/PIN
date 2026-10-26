@@ -66,3 +66,35 @@ def test_no_boss_alive_is_not_a_case(monkeypatch):
     out = []
     assert dm._early_boss(_Td([]), 836, 1099, 2, lambda *a: out.append(a)) is False
     assert out == []
+
+
+def test_mission_finished_while_away_is_told_from_an_earlier_completion(monkeypatch):
+    """Round 29 (747): no state after a reconnect + completed + XP gained since the run started = finished now."""
+    answers = iter(['{"done": true, "xp": 1500, "active": false}', '{"done": true, "xp": 1000, "active": false}',
+                    '{"done": true, "xp": 1500, "active": true}'])
+    monkeypatch.setattr(dm, "_eval", lambda _td, _code: next(answers))
+    assert dm._finished_meanwhile(None, 747, 1000) is True
+    assert dm._finished_meanwhile(None, 747, 1000) is False  # completed in an earlier session only
+    assert dm._finished_meanwhile(None, 747, 1000) is False  # still has a state: not this case
+
+
+def _boss(monkeypatch, before, after):
+    states = iter([before, after])
+    monkeypatch.setattr(dm, "_eval", lambda _td, _code: "killed 1")
+    monkeypatch.setattr(dm, "_state", lambda _td, _mid: next(states))
+    out = []
+    dm._early_boss(_Td([]), 497, 1155, 3, lambda *a: out.append(a))
+    return out[0][3:5]
+
+
+def test_boss_row_then_a_self_completing_last_row_is_a_normal_end(monkeypatch):
+    """Round 29 (497): boss at row 3, row 4 completes itself when it opens (frame owner) -> mission done, PASS."""
+    before = {"stage": 3, "status": 2, "rows": _rows((3, 1), (4, 0))}
+    after = {"stage": 4, "status": 3, "rows": _rows((3, 2), (4, 2))}
+    assert _boss(monkeypatch, before, after) == ("EARLY_ORDER", "PASS")
+
+
+def test_mission_ending_with_player_rows_further_on_still_fails(monkeypatch):
+    before = {"stage": 3, "status": 2, "rows": _rows((3, 1), (4, 0), (5, 0))}
+    after = {"stage": 5, "status": 3, "rows": _rows((3, 2), (4, 2), (5, 2))}
+    assert _boss(monkeypatch, before, after) == ("EARLY_ORDER", "FAIL")

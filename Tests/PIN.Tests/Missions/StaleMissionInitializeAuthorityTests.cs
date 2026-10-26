@@ -254,6 +254,35 @@ public sealed class StaleMissionInitializeAuthorityTests : IDisposable
     }
 
     [Fact]
+    public void ActualShardGhostReplacedByANewerSessionLeavesTheLiveCharacterAndItsSaveAlone_BUG0145()
+    {
+        // A client killed/crashed, then logged in again: the old session (ghost) is evicted later, while the new
+        // session of the same character is live in the same shard with an entity under the same id.
+        using var shard = new Shard(60, 884, new GameServerSettings { ZoneId = 448, LoadMapsCollision = false, LoadZoneEntities = false }, new NullSender(), new LoggerConfiguration().CreateLogger());
+        var ghost = NewPlayer(shard);
+        ghost.SocketId = 11;
+        ghost.Status = IPlayer.PlayerStatus.Playing;
+        ghost.Inventory.SetResource(10, 99);
+        var live = NewPlayer(shard);
+        live.SocketId = 12;
+        shard.Clients[ghost.SocketId] = ghost;
+        shard.Clients[live.SocketId] = live;
+        shard.Entities[live.CharacterEntity!.EntityId] = live.CharacterEntity;
+        int departures = 0;
+        shard.PlayerDisconnected += _ => departures++;
+        string before = File.ReadAllText(_path);
+
+        Assert.True(shard.MigrateOut(ghost));
+        Drain();
+
+        Assert.False(shard.Clients.ContainsKey(ghost.SocketId));
+        Assert.Same(live, shard.Clients[live.SocketId]);
+        Assert.Same(live.CharacterEntity, shard.Entities[live.CharacterEntity.EntityId]);
+        Assert.Equal(before, File.ReadAllText(_path)); // no stale session/inventory save over the live character
+        Assert.Equal(1, departures);
+    }
+
+    [Fact]
     public void ActualShardMissingPlayerDoesNotSaveOrSignalDisconnect()
     {
         using var shard = new Shard(60, 882, new GameServerSettings { ZoneId = 448, LoadMapsCollision = false, LoadZoneEntities = false }, new NullSender(), new LoggerConfiguration().CreateLogger());

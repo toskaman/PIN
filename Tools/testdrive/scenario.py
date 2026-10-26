@@ -176,7 +176,7 @@ class Runner:
         (self.out_dir / "scenarios").mkdir(exist_ok=True)
         started = datetime.now(timezone.utc)
         status = self.hub.status()
-        self.tail = Tail(self.hub, since=max(0, int(status.get("timeline_seq", 0))))
+        self.tail = Tail(self.hub, since=max(0, int(status.get("timeline_seq", 0))), spill=self.out_dir / "timeline.spill.jsonl")
         self.session = {
             "hub_url": self.hub.url,
             "hub_version": status.get("version"),
@@ -197,7 +197,12 @@ class Runner:
                 break
         end = self.hub.mark("run:end", {"counts": _counts(results)})
         self.tail.poll()
-        whole = write_jsonl(self.out_dir / "timeline.jsonl", self.tail.entries)
+        whole = write_jsonl(self.out_dir / "timeline.jsonl", self.tail.iter_all())
+        if self.tail.spill is not None and self.tail.spill.is_file():
+            try:
+                self.tail.spill.unlink()  # its entries are in timeline.jsonl now
+            except OSError:
+                pass
         summary = {
             "schema_version": SCHEMA_VERSION,
             "tool": "pin-testdrive",
@@ -272,7 +277,7 @@ class Runner:
                     result.end_seq = self.tail.last_seq
                 if result.start_seq:
                     rel = Path("scenarios") / f"{_safe(d.id)}.timeline.jsonl"
-                    write_jsonl(self.out_dir / rel, self.tail.between(result.start_seq, result.end_seq or self.tail.last_seq))
+                    write_jsonl(self.out_dir / rel, self.tail.iter_between(result.start_seq, result.end_seq or self.tail.last_seq))
                     result.timeline_file = rel.as_posix()
             (self.out_dir / "scenarios" / f"{_safe(d.id)}.json").write_text(
                 json.dumps(result.to_json(), indent=2, ensure_ascii=False, default=str), encoding="utf-8")

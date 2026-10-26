@@ -275,7 +275,11 @@ public class Shard : IShard
 
         Parallel.ForEach(Clients.Values, client =>
         {
-            if (client.NetClientStatus is ClientStatus.Connected or ClientStatus.Idle && (now - client.NetLastActive) > TimeSpan.FromSeconds(60))
+            // BUG-0145: silence is measured on RECEIVED datagrams; NetLastActive also moves on every send, so a
+            // client that crashed or was killed was never timed out (the server kept sending to it) and stayed in
+            // its shard forever as a ghost (story sequences ran for it, instances were never released).
+            var lastHeard = client is NetworkClient heard ? heard.NetLastReceived : client.NetLastActive;
+            if (client.NetClientStatus is ClientStatus.Connected or ClientStatus.Idle && (now - lastHeard) > TimeSpan.FromSeconds(60))
             {
                 timedOut.Add(client);
             }
@@ -357,7 +361,12 @@ public class Shard : IShard
         if (player != null && Clients.TryGetValue(player.SocketId, out var current) && ReferenceEquals(current, player) &&
             ((ICollection<KeyValuePair<uint, INetworkPlayer>>)Clients).Remove(new KeyValuePair<uint, INetworkPlayer>(player.SocketId, player)))
         {
-            if (player.CharacterEntity != null)
+            // BUG-0145: a session already replaced by a newer, loaded session of the same character (the client was
+            // killed or crashed, then logged in again) must not save its stale state over the live one nor remove
+            // the live character entity / weapon state, which share its character id.
+            bool replaced = player.CharacterId != 0 && System.Linq.Enumerable.Any(Host?.AllClients ?? Clients.Values, c =>
+                !ReferenceEquals(c, player) && c.CharacterId == player.CharacterId && c.CharacterEntity != null);
+            if (player.CharacterEntity != null && !replaced)
             {
                 uint zoneId = player.CurrentZone?.ID ?? ZoneId;
                 uint timePlayed = player.ConnectedAt > 0 && CurrentTime > player.ConnectedAt ? (uint)((CurrentTime - player.ConnectedAt) / 1000) : 0;
@@ -391,15 +400,18 @@ public class Shard : IShard
             }
 
             // Release gate 2026-09-28: never lose loot/crafting on disconnect.
-            Systems.Persistence.InventoryAutosave.SaveNow(player);
-            Systems.Persistence.InventoryAutosave.Forget(player.CharacterId);
+            if (!replaced)
+            {
+                Systems.Persistence.InventoryAutosave.SaveNow(player);
+                Systems.Persistence.InventoryAutosave.Forget(player.CharacterId);
+            }
 
-            if (Entities.ContainsKey(player.CharacterId))
+            if (Entities.TryGetValue(player.CharacterId, out var own) && (!replaced || ReferenceEquals(own, player.CharacterEntity)))
             {
                 EntityMan.Remove(player.CharacterId);
             }
 
-            if (player.CharacterEntity != null)
+            if (player.CharacterEntity != null && !replaced)
             {
                 WeaponSim?.ForgetEntity(player.CharacterEntity.EntityId);
             }

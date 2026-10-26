@@ -46,12 +46,16 @@ public class NetworkClient : INetworkClient
         RemoteEndpoint = endPoint;
         NetClientStatus = ClientStatus.Unknown;
         NetLastActive = DateTime.Now;
+        NetLastReceived = DateTime.Now;
     }
 
     public ClientStatus NetClientStatus { get; internal set; }
     public uint SocketId { get; }
     public IPEndPoint RemoteEndpoint { get; }
     public DateTime NetLastActive { get; private set; }
+
+    /// <summary>BUG-0145: last datagram RECEIVED from the client (NetLastActive also moves on sends).</summary>
+    public DateTime NetLastReceived { get; internal set; }
     public ImmutableDictionary<ChannelType, Channel> NetChannels { get; private set; }
     public IShard AssignedShard { get; private set; }
     public ConcurrentQueue<Memory<byte>> SequencedMessages { get; private set; }
@@ -104,6 +108,7 @@ public class NetworkClient : INetworkClient
 
     public void HandlePacket(ReadOnlyMemory<byte> data, Packet packet)
     {
+        NetLastReceived = DateTime.Now;
         if (NetClientStatus == ClientStatus.Connecting)
         {
             NetClientStatus = ClientStatus.Connected; // the connection must have been established in order to receive a packet, so we must now be connected

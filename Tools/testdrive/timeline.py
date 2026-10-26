@@ -157,19 +157,27 @@ class TimelineTimeout(AssertionError):
 
 @dataclass
 class Tail:
-    """Follows the hub timeline from ``since`` and keeps every entry it has read (in order)."""
+    """Follows the hub timeline from ``since`` and keeps every entry it has read (in order).
+
+    Round 29: memory is bounded. Past ``max_entries`` the oldest half leaves memory, appended to ``spill`` (a JSONL
+    file) when one is set; ``iter_between`` / ``iter_all`` read it back as a stream. A 21-mission dungeon.matrix sweep
+    (~500 000 entries) ran the 32-bit runner out of memory (MemoryError, runs/r29_matrix_full_20261026_1218)."""
 
     hub: Hub
     since: int | None = None
     entries: list[Entry] = field(default_factory=list)
     truncated: bool = False
     batch: int = 5000
+    max_entries: int = 150_000
+    spill: Path | None = None
 
     def __post_init__(self) -> None:
         if self.since is None:
             self.since = int(self.hub.status().get("timeline_seq", 0))
         self.cursor = int(self.since)
         self._index: dict[int, int] = {}
+        self._spilled_max: int | None = None
+        self.spilled = 0
 
     def poll(self, wait_ms: int = 0) -> list[Entry]:
         """Reads everything new (looping over pages); waits up to wait_ms when nothing is new yet."""
@@ -182,7 +190,7 @@ class Tail:
                 self.truncated = True
             items = [Entry.from_json(o) for o in page.get("entries", [])]
             for e in items:
-                if e.seq in self._index:
+                if e.seq in self._index or (self._spilled_max is not None and e.seq <= self._spilled_max):
                     continue
                 self._index[e.seq] = len(self.entries)
                 self.entries.append(e)
@@ -191,9 +199,47 @@ class Tail:
             if nxt <= self.cursor and not items:
                 break
             self.cursor = max(self.cursor, nxt)
+            while len(self.entries) > self.max_entries:
+                self._trim()
             if len(items) < self.batch:
                 break
         return fresh
+
+    def _trim(self) -> None:
+        cut = max(1, len(self.entries) - self.max_entries // 2)
+        old, self.entries = self.entries[:cut], self.entries[cut:]
+        if self.spill is not None:
+            self.spill.parent.mkdir(parents=True, exist_ok=True)
+            with self.spill.open("a", encoding="utf-8", newline="\n") as handle:
+                for e in old:
+                    handle.write(json.dumps(e.to_json(), ensure_ascii=False, separators=(",", ":"), default=str))
+                    handle.write("\n")
+        self.spilled += len(old)
+        self._spilled_max = max([e.seq for e in old] + ([self._spilled_max] if self._spilled_max is not None else []))
+        self._index = {e.seq: i for i, e in enumerate(self.entries)}
+
+    def iter_all(self) -> Iterator[Entry]:
+        """Every entry read, spilled ones first (streamed from the spill file)."""
+        if self.spill is not None and self.spill.is_file():
+            with self.spill.open(encoding="utf-8") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if line:
+                        try:
+                            yield Entry.from_json(json.loads(line))
+                        except ValueError:
+                            continue
+        yield from self.entries
+
+    def iter_between(self, start_seq: int, end_seq: int) -> Iterator[Entry]:
+        if self._spilled_max is not None and start_seq <= self._spilled_max:
+            for e in self.iter_all():
+                if start_seq <= e.seq <= end_seq:
+                    yield e
+            return
+        for e in self.entries:
+            if start_seq <= e.seq <= end_seq:
+                yield e
 
     @property
     def last_seq(self) -> int:
