@@ -78,10 +78,10 @@ if(a.CharacterEntity.SquadId!=0&&a.CharacterEntity.SquadId==b.CharacterEntity.Sq
 var q=S.Squads.CreateSquad(a.CharacterEntity); return S.Squads.AddMember(q,b.CharacterEntity)?"squad "+q.SquadId:"addfailed";
 '''
 
-# a run interrupted earlier leaves the mission mid-way: start it fresh
+# a state left by an earlier run (finished or interrupted mid-way): start the mission fresh
 RESET = WHO + r'''
 var p=Who("__WHO__"); if(p==null) return "noplayer"; var m=S.Missions.GetPlayerMission(p.PlayerId,__MID__);
-if(m!=null&&(int)m.Status==2){ S.Missions.AbortMission(p,__MID__); return "aborted at "+m.CurrentStageOrder; } return "fresh";
+if(m!=null){ S.Missions.AbortMission(p,__MID__); return "aborted at "+m.CurrentStageOrder+" status "+(int)m.Status; } return "fresh";
 '''
 
 AGAIN = WHO + r'''

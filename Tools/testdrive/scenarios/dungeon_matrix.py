@@ -49,6 +49,11 @@ var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.Co
 S.Missions.CompleteMission(p,__MID__); return (p.CharacterEntity.ProgressionXp-before).ToString();
 '''
 
+ABORT = r'''
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault(); if(p==null) return "noplayer";
+return S.Missions.GetPlayerMission(p.PlayerId,__MID__)==null ? "none" : (S.Missions.AbortMission(p,__MID__) ? "aborted" : "kept");
+'''
+
 ROW_FAMILIES = ("NATURAL_SUCCESS", "PHYSICAL_ROUTE", "WRONG_ENTITY", "WRONG_BOSS_EVENT", "NO_SWEEP_NEXT", "HUD_PROTOCOL")
 NOT_RUN_ROW = ("WRONG_INSTANCE", "TWO_PLAYER_RACE")
 
@@ -170,9 +175,14 @@ def matrix(td: Tandem) -> None:
         if only and str(mid) not in str(only).split(","):
             continue
         td.admin("respawn", check=False)
+        # Round 29: a state left by an earlier run (finished, or interrupted mid-way) is dropped first; otherwise a
+        # mission finished before (502) was reported complete without a single row played
+        _eval(td, ABORT.replace("__MID__", str(mid)))
         td.admin(f"mission {mid}", check=False)
         td.sleep(2)
         first = _state(td, mid)
+        if first.get("status") == 3:
+            td.note(f"{mid}: still complete after the restart (stage {first.get('stage')})")
         if "err" in first:
             td.note(f"{mid}: {first['err']}")
             continue
