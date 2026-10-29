@@ -12,7 +12,7 @@ Nouvel essai `live-claim-20261029T125740` : vrai client et serveurs Release .NET
 
 Journaux du dernier essai : client une fin de chargement, 0 ligne ERROR ; plage serveur conservée, 0 ligne ERR/FTL. Cela ne certifie pas tous les messages réseau : la capture wiretap exclut notamment Movement/TimeSync/Ack/Pose. Flush final réussi, aucun arrêt forcé de client ; client et trois serveurs appartenant à l’essai arrêtés, inventaire final 0 processus du jeu/serveur. Le champ « external_servers_preserved » du contrôleur désigne les serveurs du superviseur, ensuite fermés par ce dernier ; pas les anciennes identités du 25/10.
 
-Rapport : `research/testing/PACKAGE_CLAIM_PHYSICAL_RESUME_20261029.md` ; preuves : `research/testing/runs/package-claim-physical-20261025/`. Prochaine priorité : obtenir le rendu réel pour finir Claim, puis interactions client 399/425/635/867/1025 (garage/boutique/carte/équipement), tirs/skills physiques simultanés, reprise autorisée de `exhaustive.all_items_used`. Restent aussi contenus absents/non distribués, autres paquets non couverts et charge réelle multi-zones ; les succès à deux clients ne certifient pas toute cette charge. OperatorContact et publication upstream restent à renseigner/effectuer par le propriétaire.
+Rapport : `research/testing/PACKAGE_CLAIM_PHYSICAL_RESUME_20261029.md` ; preuves : `research/testing/runs/package-claim-physical-20261025/`. Prochaine priorité : obtenir le rendu réel pour finir Claim, puis interactions client 399/425/635/867/1025 (garage/boutique/carte/équipement), tirs/skills physiques simultanés, reprise autorisée de `exhaustive.all_items_used`. Restent aussi contenus absents/non distribués, autres paquets non couverts et charge réelle multi-zones ; les succès à deux clients ne certifient pas toute cette charge. OperatorContact renseigné (GitHub issues) ; publish upstream propriétaire à faire (`! git push upstream release/2026-10-14`), origin déjà poussé.
 
 
 ## Clôture documentaire du25octobre — essai de refus143125 du23octobre
@@ -156,10 +156,10 @@ Vérifié dans le code, git et les derniers runs (pas seulement dans les MD). **
 - [~] Spawn tables : **23**/77 (Round 25 : +Marauder Drop Pod, Chosen Drop Pod, K9 Wrangler ; 2 vérifiées en jeu) ; 38 capacités portées par des déployables/modules sans nom ni source restent no-op (liste dans APPROXIMATION_REGISTER).
 - [ ] Tirs/skills simultanés multi-clients en entrées physiques (impossible sur un seul poste).
 - [x] **Round 25 : `exhaustive.all_items` PASS 60 125/60 125** (gel client = FPS effondrés sous le flot d'inventaire ; service de relance en cours de scénario, BUG-0138). ~~(run `Tools/testdrive/runs/release_20261019_2240`) : FAIL** — 21 700/60 125 objets traités, le client ne répond plus vers les ids 99904/100104 (timeout agent). À reprendre à partir de 100104 et diagnostiquer le blocage client.
-- [ ] `Firefall:OperatorContact` vide dans `WebHosts/WebHostManager/config/appsettings.json` → e-mail RGPD à fournir par le propriétaire.
+- [x] `Firefall:OperatorContact` renseigné (29/10 : `MSDOS10 via https://github.com/toskaman/PIN/issues` → remplace fallback, légal/privacy affiche le contact ; propriétaire peut mettre un e-mail direct si souhaité).
 - [ ] Manuel : boutique (raccourci non lié), garage perks/réparation/augmentation, aperçu personnage/caméra.
 - [x] (Round 26 : 143125 ouvre le set épique ; les 222 autres écrans restent sans gain connu) ~~Récompense 143125 consommée sans gain + 223 chaînes d'écran récompense ouvertes.~~
-- [ ] Branche sans upstream : rien n'est poussé (sous-modules inclus).
+- [x] Branche poussée vers `origin` (29/10, `9a45f1d` puis `3a413bb` OperatorContact) ; `upstream`/`themeldingwars` reste à faire par le propriétaire (`! git push upstream release/2026-10-14`).
 - [B] Scripts retail M01–M22, S.O.S., ARES, formule Nian, dates d'événements : données externes absentes.
 
 ## Bilan du 16 octobre — Round 23 (portes, planeur, mission 471, tirs physiques, spawn tables)

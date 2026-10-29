@@ -13,6 +13,6 @@ Mis à jour le 20/10/2026 (audit de cohérence : code, git et runs vérifiés). 
 | ACT-107 | P1 | Récompenses | Paquet 143125 consommé sans gain + 223 chaînes d'écran récompense | `UNRESOLVED_REWARD_CACHE_GUARD_PLAN_20261013.md` | OPEN |
 | ACT-108 | P2 | Manuel | Boutique, garage (perks/réparation/augmentation), aperçu personnage/caméra | VALIDATION_REGISTRY « À FAIRE » | OPEN |
 | ACT-109 | P2 | Multijoueur | Skills/tirs simultanés multi-clients (nécessite plusieurs postes) | Round 22g | BLOCKED (matériel) |
-| ACT-110 | P1 | Légal | Renseigner `Firefall:OperatorContact` (e-mail RGPD) | `WebHosts/WebHostManager/config/appsettings.json` | BLOCKED (propriétaire) |
-| ACT-111 | P1 | Livraison | Ajouter un upstream et pousser `release/2026-10-14` + sous-modules ; relancer la suite complète (1542) | git | OPEN |
+| ACT-110 | P1 | Légal | Renseigner `Firefall:OperatorContact` (e-mail RGPD) | `WebHosts/WebHostManager/config/appsettings.json` | DONE (29/10 GitHub issues contact) |
+| ACT-111 | P1 | Livraison | Ajouter un upstream et pousser `release/2026-10-14` + sous-modules ; relancer la suite complète (1542) | git | PARTIEL (29/10 origin poussé, upstream à faire par propriétaire : `! git push upstream release/2026-10-14`) |
 | ACT-112 | P3 | Contenu | Scripts retail M01–M22, S.O.S., ARES, formule Nian, dates d'événements | RELEASE_TODO « [B] » | BLOCKED (données externes) |

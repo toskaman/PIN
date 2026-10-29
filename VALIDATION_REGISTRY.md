@@ -165,12 +165,12 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 - Collisions serveur hors hubs : `LoadMapsCollision` reste `false` par défaut (vérifié 20/10).
 - Tirs/skills : validés par entrées physiques (Round 23) ; plusieurs clients simultanés en entrées physiques non faisable sur un seul poste (un seul focus fenêtre).
 - Contenu donjons (portes/consoles 838…) ; spawn tables : 8 invocations reconstruites (Round 23) ; inventaire 19/10 : 77 capacités, 20 tables reconstruites au total (12 ajoutées le 19/10, voir APPROXIMATION_REGISTER), le reste sans texte source.
-- `Firefall:OperatorContact` (e-mail de contact RGPD) à renseigner.
+- [x] `Firefall:OperatorContact` renseigné (29/10, `MSDOS10 via https://github.com/toskaman/PIN/issues` ; `/legal/privacy` affiche le contact, `/legal/terms` idem).
 
 ## Outils / infos de reprise
 - Ports publics (NAT, relais de lag) : `ServerData/public_ports.json` (`{ "Matrix": p, "GameServer": p }`) ; le fichier de test a été renommé `public_ports.json.lagtest-disabled`.
 - Balayages longs : `python -m Tools.testdrive run <scénarios> --all --launch --out <dossier>` lancé hors MCP ; ne pas faire d'autres appels MCP pendant ce temps.
 - Lag : outils MCP `network_start` (relais 26000→25000 et 26001→25001) + `public_ports.json`.
 - Comptes de test : testdrive@ … testdrive6@pin.local / testdrive (personnages Ares Operative, AresWingman, AresThird…AresSixth).
-- Git : branche `release/2026-10-14`, non poussée (sous-modules à pousser aussi).
+- Git : branche `release/2026-10-14` poussée vers `origin` (29/10 `3a413bb`), `upstream` à faire par le propriétaire.
 - 2026-10-18 Round 24b: `dungeon.walkthrough` (21 missions) + `spawn.audit` (36 zones, real client) - BUG-0131 fixes; re-verification run `Tools/testdrive/runs/r24b_verify`.
