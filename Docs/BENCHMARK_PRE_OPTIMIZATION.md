@@ -1,6 +1,6 @@
 ﻿# Server Performance Baseline & Pre-Optimization Benchmark
 
-**Date**: 2026-10-25 11:12:35 UTC  
+**Date**: 2026-10-29 16:43:10 UTC  
 **Environment**: Windows (Microsoft Windows NT 10.0.19045.0), .NET 10.0.9  
 **Hardware Cores**: 16 Logical Processors  
 **Target Game Tick Rate**: 60.0 Hz (16.66 ms / tick budget = 16,666 µs)  
@@ -13,23 +13,23 @@
 
 | Category | Benchmark Subsystem | Iterations | Throughput (ops/s) | Avg Latency (µs) | P95 Latency (µs) | Allocations (B/op) | Gen0 / Gen1 / Gen2 |
 |---|---|---|---|---|---|---|---|
-| **Network Ingest** | Inbound Single-Packet Decode & Enqueue | 50 000 | **271 048** | 0,144 µs | 0,200 µs | 1210,8 B | 3/0/0 |
-| **Network Ingest** | Inbound Coalesced Datagram Demux (5pkts/dg) | 50 000 | **278 376** | 0,771 µs | 0,900 µs | 1202,8 B | 3/0/0 |
-| **Network Ingest** | Inbound Resend XOR Deobfuscation | 25 000 | **228 375** | 0,151 µs | 0,200 µs | 1268,4 B | 1/0/0 |
-| **Network Egress** | Channel 0 (Control) Frame & Send | 50 000 | **407 042** | 2,294 µs | 3,400 µs | 744,5 B | 1/0/0 |
-| **Network Egress** | Channel 1 (Matrix) Sequenced Frame & Send | 50 000 | **311 469** | 3,020 µs | 3,900 µs | 982,9 B | 2/0/0 |
-| **Network Egress** | Channel 2 (ReliableGSS) 9-Byte Header + Send | 50 000 | **562 449** | 1,749 µs | 1,300 µs | 737,5 B | 2/1/0 |
-| **Network Egress** | MTU Chunking & Fragmentation Logic | 10 000 | **1 179 899** | 0,820 µs | 1,200 µs | 697,0 B | 0/0/0 |
-| **EventBus** | Single-Threaded Publish & Direct Dispatch | 50 000 | **12 399 871** | 0,054 µs | 0,100 µs | 32,0 B | 0/0/0 |
-| **EventBus** | Multi-Threaded Enqueue (8 Threads) + Concurrent Flush | 50 000 | **7 845 845** | 0,127 µs | 0,191 µs | 5,3 B | 0/0/0 |
-| **Movement** | Character Pose Clamping & State Update | 25 000 | **4 452 360** | 0,184 µs | 0,200 µs | 104,0 B | 0/0/0 |
-| **Movement** | MovementRelay BroadcastCharacterPose (Unicast) | 25 000 | **1 691 177** | 0,566 µs | 0,800 µs | 224,0 B | 0/0/0 |
-| **Entity Scoping** | Spatial DistanceSquared Proximity (50 Entity Cluster) | 50 000 | **2 663 244** | 0,345 µs | 0,500 µs | 8,0 B | 0/0/0 |
-| **Shard Simulation** | World Tick under 10 Simulated Players | 200 | **10 534** | 94,880 µs | 137,600 µs | 56283,5 B | 0/0/0 |
-| **Shard Simulation** | World Tick under 50 Simulated Players | 100 | **414** | 2416,397 µs | 8129,200 µs | 1432725,1 B | 8/2/0 |
-| **Shard Simulation** | World Tick under 100 Simulated Players | 50 | **167** | 5983,716 µs | 14347,000 µs | 4034384,8 B | 11/3/0 |
-| **Shard Simulation** | World Tick under 200 Simulated Players | 25 | **59** | 16965,104 µs | 25394,300 µs | 10047508,5 B | 15/5/0 |
-| **Projectile Simulation** | Tick 5000 projectiles | 150 | **24** | 42465,115 µs | 48060,800 µs | 4654171,7 B | 41/37/0 |
+| **Network Ingest** | Inbound Single-Packet Decode & Enqueue | 50 000 | **186 153** | 0,136 µs | 0,200 µs | 1210,8 B | 3/0/0 |
+| **Network Ingest** | Inbound Coalesced Datagram Demux (5pkts/dg) | 50 000 | **197 406** | 0,859 µs | 1,100 µs | 1202,8 B | 3/0/0 |
+| **Network Ingest** | Inbound Resend XOR Deobfuscation | 25 000 | **186 310** | 0,129 µs | 0,200 µs | 1268,4 B | 1/0/0 |
+| **Network Egress** | Channel 0 (Control) Frame & Send | 50 000 | **347 873** | 2,150 µs | 3,100 µs | 744,5 B | 2/0/0 |
+| **Network Egress** | Channel 1 (Matrix) Sequenced Frame & Send | 50 000 | **214 035** | 4,056 µs | 4,900 µs | 978,7 B | 2/1/0 |
+| **Network Egress** | Channel 2 (ReliableGSS) 9-Byte Header + Send | 50 000 | **536 741** | 1,578 µs | 1,000 µs | 737,5 B | 2/1/0 |
+| **Network Egress** | MTU Chunking & Fragmentation Logic | 10 000 | **485 394** | 0,736 µs | 1,100 µs | 697,0 B | 0/0/0 |
+| **EventBus** | Single-Threaded Publish & Direct Dispatch | 50 000 | **5 324 020** | 0,047 µs | 0,100 µs | 32,0 B | 0/0/0 |
+| **EventBus** | Multi-Threaded Enqueue (8 Threads) + Concurrent Flush | 50 000 | **6 771 581** | 0,148 µs | 0,222 µs | 10,5 B | 0/0/0 |
+| **Movement** | Character Pose Clamping & State Update | 25 000 | **3 872 007** | 0,059 µs | 0,100 µs | 46,4 B | 0/0/0 |
+| **Movement** | MovementRelay BroadcastCharacterPose (Unicast) | 25 000 | **737 391** | 0,735 µs | 1,200 µs | 224,0 B | 0/0/0 |
+| **Entity Scoping** | Spatial DistanceSquared Proximity (50 Entity Cluster) | 50 000 | **8 416 800** | 0,097 µs | 0,100 µs | 8,0 B | 0/0/0 |
+| **Shard Simulation** | World Tick under 10 Simulated Players | 200 | **14 126** | 70,743 µs | 88,700 µs | 56283,5 B | 0/0/0 |
+| **Shard Simulation** | World Tick under 50 Simulated Players | 100 | **371** | 2698,220 µs | 15281,100 µs | 1432725,1 B | 8/2/0 |
+| **Shard Simulation** | World Tick under 100 Simulated Players | 50 | **217** | 4606,114 µs | 16646,700 µs | 4034384,8 B | 11/3/0 |
+| **Shard Simulation** | World Tick under 200 Simulated Players | 25 | **75** | 13289,136 µs | 30343,800 µs | 10047508,5 B | 15/5/0 |
+| **Projectile Simulation** | Tick 5000 projectiles | 150 | **71** | 14149,952 µs | 20037,400 µs | 4654171,7 B | 41/37/0 |
 
 ---
 
@@ -39,53 +39,53 @@
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Inbound Single-Packet Decode & Enqueue | 184,47 ms | 0,100 µs | 0,144 µs | 119,200 µs | 0,200 µs | 0,200 µs | 57,74 MB |
-| Inbound Coalesced Datagram Demux (5pkts/dg) | 179,61 ms | 0,600 µs | 0,771 µs | 113,500 µs | 0,900 µs | 1,100 µs | 57,35 MB |
-| Inbound Resend XOR Deobfuscation | 109,47 ms | 0,100 µs | 0,151 µs | 222,700 µs | 0,200 µs | 0,200 µs | 30,24 MB |
+| Inbound Single-Packet Decode & Enqueue | 268,60 ms | 0,100 µs | 0,136 µs | 123,800 µs | 0,200 µs | 0,200 µs | 57,74 MB |
+| Inbound Coalesced Datagram Demux (5pkts/dg) | 253,28 ms | 0,400 µs | 0,859 µs | 172,200 µs | 1,100 µs | 1,200 µs | 57,35 MB |
+| Inbound Resend XOR Deobfuscation | 134,19 ms | 0,000 µs | 0,129 µs | 56,900 µs | 0,200 µs | 0,200 µs | 30,24 MB |
 
 ### Network Egress
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Channel 0 (Control) Frame & Send | 122,84 ms | 1,500 µs | 2,294 µs | 7040,000 µs | 3,400 µs | 5,000 µs | 35,50 MB |
-| Channel 1 (Matrix) Sequenced Frame & Send | 160,53 ms | 2,100 µs | 3,020 µs | 10680,300 µs | 3,900 µs | 5,000 µs | 46,87 MB |
-| Channel 2 (ReliableGSS) 9-Byte Header + Send | 88,90 ms | 0,500 µs | 1,749 µs | 22023,400 µs | 1,300 µs | 2,700 µs | 35,16 MB |
-| MTU Chunking & Fragmentation Logic | 8,48 ms | 0,500 µs | 0,820 µs | 363,500 µs | 1,200 µs | 1,600 µs | 6,65 MB |
+| Channel 0 (Control) Frame & Send | 143,73 ms | 1,300 µs | 2,150 µs | 6753,500 µs | 3,100 µs | 4,300 µs | 35,50 MB |
+| Channel 1 (Matrix) Sequenced Frame & Send | 233,61 ms | 2,000 µs | 4,056 µs | 20001,800 µs | 4,900 µs | 9,600 µs | 46,67 MB |
+| Channel 2 (ReliableGSS) 9-Byte Header + Send | 93,15 ms | 0,300 µs | 1,578 µs | 25357,400 µs | 1,000 µs | 1,500 µs | 35,16 MB |
+| MTU Chunking & Fragmentation Logic | 20,60 ms | 0,300 µs | 0,736 µs | 1282,800 µs | 1,100 µs | 1,700 µs | 6,65 MB |
 
 ### EventBus
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Single-Threaded Publish & Direct Dispatch | 4,03 ms | 0,000 µs | 0,054 µs | 86,600 µs | 0,100 µs | 0,100 µs | 1,53 MB |
-| Multi-Threaded Enqueue (8 Threads) + Concurrent Flush | 6,37 ms | 0,000 µs | 0,127 µs | 0,000 µs | 0,191 µs | 0,255 µs | 0,25 MB |
+| Single-Threaded Publish & Direct Dispatch | 9,39 ms | 0,000 µs | 0,047 µs | 55,900 µs | 0,100 µs | 0,100 µs | 1,53 MB |
+| Multi-Threaded Enqueue (8 Threads) + Concurrent Flush | 7,38 ms | 0,000 µs | 0,148 µs | 0,000 µs | 0,222 µs | 0,295 µs | 0,50 MB |
 
 ### Movement
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Character Pose Clamping & State Update | 5,62 ms | 0,000 µs | 0,184 µs | 64,400 µs | 0,200 µs | 0,700 µs | 2,48 MB |
-| MovementRelay BroadcastCharacterPose (Unicast) | 14,78 ms | 0,400 µs | 0,566 µs | 29,400 µs | 0,800 µs | 1,200 µs | 5,34 MB |
+| Character Pose Clamping & State Update | 6,46 ms | 0,000 µs | 0,059 µs | 46,700 µs | 0,100 µs | 0,200 µs | 1,11 MB |
+| MovementRelay BroadcastCharacterPose (Unicast) | 33,90 ms | 0,200 µs | 0,735 µs | 122,000 µs | 1,200 µs | 2,100 µs | 5,34 MB |
 
 ### Entity Scoping
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Spatial DistanceSquared Proximity (50 Entity Cluster) | 18,77 ms | 0,200 µs | 0,345 µs | 72,000 µs | 0,500 µs | 0,500 µs | 0,38 MB |
+| Spatial DistanceSquared Proximity (50 Entity Cluster) | 5,94 ms | 0,000 µs | 0,097 µs | 2096,800 µs | 0,100 µs | 0,100 µs | 0,38 MB |
 
 ### Shard Simulation
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| World Tick under 10 Simulated Players | 18,99 ms | 74,200 µs | 94,880 µs | 190,700 µs | 137,600 µs | 169,600 µs | 10,74 MB |
-| World Tick under 50 Simulated Players | 241,66 ms | 1487,400 µs | 2416,397 µs | 16792,400 µs | 8129,200 µs | 16792,400 µs | 136,64 MB |
-| World Tick under 100 Simulated Players | 299,20 ms | 4264,900 µs | 5983,716 µs | 18066,400 µs | 14347,000 µs | 18066,400 µs | 192,37 MB |
-| World Tick under 200 Simulated Players | 424,14 ms | 10844,600 µs | 16965,104 µs | 25639,800 µs | 25394,300 µs | 25639,800 µs | 239,55 MB |
+| World Tick under 10 Simulated Players | 14,16 ms | 49,300 µs | 70,743 µs | 133,000 µs | 88,700 µs | 119,200 µs | 10,74 MB |
+| World Tick under 50 Simulated Players | 269,85 ms | 442,300 µs | 2698,220 µs | 26961,600 µs | 15281,100 µs | 26961,600 µs | 136,64 MB |
+| World Tick under 100 Simulated Players | 230,32 ms | 1243,800 µs | 4606,114 µs | 20021,000 µs | 16646,700 µs | 20021,000 µs | 192,37 MB |
+| World Tick under 200 Simulated Players | 332,24 ms | 3907,300 µs | 13289,136 µs | 35768,300 µs | 30343,800 µs | 35768,300 µs | 239,55 MB |
 
 ### Projectile Simulation
 
 | Test Name | Total Time | Min Latency | Avg Latency | Max Latency | P95 | P99 | Total Allocated |
 |---|---|---|---|---|---|---|---|
-| Tick 5000 projectiles | 6369,86 ms | 38567,700 µs | 42465,115 µs | 52016,500 µs | 48060,800 µs | 51639,900 µs | 665,78 MB |
+| Tick 5000 projectiles | 2122,60 ms | 9388,100 µs | 14149,952 µs | 39564,600 µs | 20037,400 µs | 28083,300 µs | 665,78 MB |
 
 ## 3. Shard Tick Capacity & Scalability Analysis
 
@@ -93,10 +93,10 @@ Analysis of world tick duration vs the 60 Hz budget (16.66 ms = 16,666 µs):
 
 | Simulated Players | Mean Tick (µs) | P95 Tick (µs) | Max Theoretical Tickrate (Hz) | % of 60Hz Tick Budget Consumed |
 |---|---|---|---|---|
-| 10 Simulated Players | 94,88 µs | 137,60 µs | **10 540 Hz** | **0,57%** |
-| 50 Simulated Players | 2416,40 µs | 8129,20 µs | **414 Hz** | **14,50%** |
-| 100 Simulated Players | 5983,72 µs | 14347,00 µs | **167 Hz** | **35,90%** |
-| 200 Simulated Players | 16965,10 µs | 25394,30 µs | **59 Hz** | **101,79%** |
+| 10 Simulated Players | 70,74 µs | 88,70 µs | **14 136 Hz** | **0,42%** |
+| 50 Simulated Players | 2698,22 µs | 15281,10 µs | **371 Hz** | **16,19%** |
+| 100 Simulated Players | 4606,11 µs | 16646,70 µs | **217 Hz** | **27,64%** |
+| 200 Simulated Players | 13289,14 µs | 30343,80 µs | **75 Hz** | **79,74%** |
 
 ## 4. Key Bottlenecks Identified for Future Optimization
 
