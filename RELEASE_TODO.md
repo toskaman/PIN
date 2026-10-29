@@ -1,5 +1,28 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Reprise du 29 octobre 2026 — Claim 143125 : harnais corrigé, validation visuelle bloquée
+
+Les validations plus récentes Round 27–30 priment sur les anciennes listes : 21 donjons terminés, courses entre deux joueurs, mauvaise instance, lag partagé, redémarrage, sessions fantômes et collision 864 ont leurs preuves séparées. Aucun de ces scénarios n’a été rejoué ici ; aucune certification complète de release.
+
+Deux corrections limitées au contrôleur de test : script de métadonnées compilable avec conservation du contrôle MVID ; comparaison exacte des GUID canoniques selon le masque protocolaire `0xffffffffffffff00`, avec nom QA et identité du processus. Aucun changement du gameplay. Le premier essai du 29/10 avait chargé le monde mais attendait à tort l’égalité de GUID typés ; ce n’est pas une panne de chargement du jeu.
+
+Nouvel essai `live-claim-20261029T125740` : vrai client et serveurs Release .NET10, MVID chargé égal au disque, fixture dédiée ; ouverture administrative réelle de 143125, exactement 7 pièces + 1 arme auxiliaire et paquet consommé (322 entrées dont le paquet → 329, paquet absent). État nommé runtime/sauvegarde concordant avant Claim. **L’ouverture naturelle par l’inventaire n’est pas testée.**
+
+**Claim physique BLOCKED / NOT_RUN** : capture desktop plein format soumise à deux inspections indépendantes, logo Firefall seul, aucun titre ni bouton visible. Le recentrage MCP avec attente avait été exécuté avant cette capture. Aucun clic Claim autorisé/envoyé ; fermeture du panneau, retour des contrôles et absence de double gain après Claim restent non vérifiés. Le timeout est conservé comme échec de la validation visuelle, sans faux PASS. Un ACK historique ne remplace pas cette preuve.
+
+Journaux du dernier essai : client une fin de chargement, 0 ligne ERROR ; plage serveur conservée, 0 ligne ERR/FTL. Cela ne certifie pas tous les messages réseau : la capture wiretap exclut notamment Movement/TimeSync/Ack/Pose. Flush final réussi, aucun arrêt forcé de client ; client et trois serveurs appartenant à l’essai arrêtés, inventaire final 0 processus du jeu/serveur. Le champ « external_servers_preserved » du contrôleur désigne les serveurs du superviseur, ensuite fermés par ce dernier ; pas les anciennes identités du 25/10.
+
+Rapport : `research/testing/PACKAGE_CLAIM_PHYSICAL_RESUME_20261029.md` ; preuves : `research/testing/runs/package-claim-physical-20261025/`. Prochaine priorité : obtenir le rendu réel pour finir Claim, puis interactions client 399/425/635/867/1025 (garage/boutique/carte/équipement), tirs/skills physiques simultanés, reprise autorisée de `exhaustive.all_items_used`. Restent aussi contenus absents/non distribués, autres paquets non couverts et charge réelle multi-zones ; les succès à deux clients ne certifient pas toute cette charge. OperatorContact et publication upstream restent à renseigner/effectuer par le propriétaire.
+
+
+## Clôture documentaire du25octobre — essai de refus143125 du23octobre
+
+Portée historique uniquement : **31 tests ciblés PASS et9 contrôles natifs PASS** sur le gel du23octobre. Le message privé « This package cannot be opened right now. Your item has been kept. » est lisible dans la capture réelle `Tools/testdrive/runs/captures/20261023T162536_758922400_after-package-refusal-chat.png`, inspectée par le parent. Plage réseau complète :3212–3263, AbilityFailed41856/Unk2=0 puis ChatMessageList Encounter privé ; aucun succès/gain.323 objets,144 ressources, cooldowns/progression/loadout et sauvegarde conservés. Pins source/binaires/client/SDB avant/après identiques ; assembly .NET10 réelle contrôlée. Flushtrue, arrêt normal,0killforcé/0identité propre restante. Erreur cache client1 avant refus et11 lignesERROR au total conservées ; aucune certification de cache propre. Activation moteur refusée puis invocation administrative : aucun clic naturel d’ouverture attesté.
+
+**Ne pas réappliquer ce refus comme état actuel : Round26b a depuis implémenté l’ouverture avec8objets et écran lockbox.** Les résultats Round26i (1604C#,212pytest,16scénarios) restent séparés. Les anciens rapports de recherche décrivent l’absence de liaison retail prouvée ; la politique de reconstruction actuelle est documentée dans APPROXIMATION_REGISTER.
+
+Reste pour ce point actuel : clic physique sur **Claim**, fermeture du panneau/restitution des contrôles et absence de double attribution. Un ACK0 historique seul ne prouve pas le clic. Étude : `research/testing/COMPENSATION_CLAIM_REMAINING_SURVEY_20261025.md`. Les serveurs actifs d’une autre session ne sont pas attribués à l’essai fermé du23octobre ni arrêtés par cette clôture.
+
 ## Round 30 — 26 octobre 2026 — erreur Havok de la zone 864 (BUG-0146)
 - [x] **BUG-0146 corrigé** : l'erreur `ProcessTagfileBytes Failed Initial leaf capacity must be positive` (à chaque entrée en 864, depuis le 14/10) venait d'un sous-maillage de collision vide (moins d'indices qu'un triangle) ; l'exception faisait perdre **toutes** les collisions serveur de ce fichier. Le sous-maillage vide est maintenant ignoré, le reste est chargé. Test `TagfileEmptyMeshSubpartTests` ; build 0 erreur, tests ciblés collision/donjons/instances **260/260**.
 - [x] En jeu : entrée en 864 **sans aucune erreur serveur** (0 ERR/FTL) ; `spawn.audit` 448/1003/864 PASS (`runs/mcp_20261026T163534`, 864 posé au sol, 1,4 m) ; **491 Unearthed terminée** dans `dungeon.matrix`, 12 cas 0 FAIL (`runs/mcp_20261026T163915`).
