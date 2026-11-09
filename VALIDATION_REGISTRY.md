@@ -1,5 +1,11 @@
 # Registre de validation — ce qui est déjà testé (ne pas retester sans modification du code concerné)
 
+## Mission 635 — tutoriel NPE_LOADOUT_TUTORIAL branché, 9 novembre 2026
+
+Cause trouvée : le serveur n'envoyait jamais le message d'encounter `TUTORIAL_EVENT` / `NPE_LOADOUT_TUTORIAL` qui arme le tutoriel côté client (TutorialEventManager.lua → `ON_NPE_LOADOUT_TUTORIAL_START` → Loadout.lua/PaperdollSlotting.lua `OnTutorialStart`). Sans lui, ouvrir le loadout n'envoie rien. Correctif `MissionService.LoadoutTutorial.cs` : envoi tant que 635 attend ses lignes 0/1 (réessai 60 s après le timeout client de 30 s), `OpenedLoadout` reçu via `UIToEncounterMessage` → ligne 0 ; ligne 1 fermée par l'équipement réel côté serveur (SlotGear accepté et sauvegardé dans le loadout actif, arme de même famille de niveau supérieur), jamais par le message UI `ItemEquipped` seul. Tests `LoadoutTutorialTests` 4/4, `NativeMissionUiRouteTests` 22/22.
+
+**En jeu (client réel, 09/11 17:01)** : `mission 635` → s2c `EncounterToUIMessage` `TUTORIAL_EVENT` `{"Event":"NPE_LOADOUT_TUTORIAL","ItemSDBID":131708,"Slot":1}` → client `ON_UI_ENCOUNTER_MESSAGE` puis **`ON_NPE_LOADOUT_TUTORIAL_START` (ItemSDBID 131708, Slot 1)**. Le lien manquant est prouvé. L'ouverture du loadout elle-même demande une action joueur (l'événement UI injecté par l'agent n'ouvre pas le panneau ; pas d'entrée physique) → reste ACT-108 manuel : ouvrir le loadout (ligne 0), poser l'arme surlignée en slot principal (ligne 1), récompense, persistance. Statut 635 : **PARTIAL (lien serveur→client validé)**. Captures `Tools/testdrive/runs/captures/20261109T170150_*_r31_m635_tutorial_start.png`.
+
 ## Round 31 — 9 novembre 2026 (sans client)
 
 - Collisions : précalcul des 281 chunks de toutes les zones, 0 échec, 3 118 171 statiques ; pièces plates → dalles 5 cm, 400 → 15 approximations (BUG-0147). Preuves `research/testing/COLLISION_CACHE_PREBUILD_20261109*.txt`. Tests `FlatConvexPieceTests` 3/3.

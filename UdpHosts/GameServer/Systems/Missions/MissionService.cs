@@ -2131,6 +2131,7 @@ public partial class MissionService : IMissionService
 
     public void HandleGearEquipped(INetworkPlayer player, int loadoutId, global::GameServer.Data.LoadoutSlotType slot, ulong itemGuid)
     {
+        EvaluateLoadoutTutorialEquip(player, loadoutId, slot, itemGuid);
         var loadout = player?.CharacterEntity?.CurrentLoadout;
         // A primary/ability change, unequip, or edit to an inactive loadout does not
         // satisfy prod-1962 ScriptedTutorial's weapon slotIndex == 2 condition.
@@ -2631,6 +2632,7 @@ public partial class MissionService : IMissionService
                 {
                     EvaluateDefendObjectives(np, playerMissions);
                     EvaluateHubArrivalRows(np, playerMissions);
+                    EvaluateLoadoutTutorial(np, playerMissions, currentTime);
 
                     // Round 26: "reach" steps are also checked for a player standing still (movement-driven
                     // checks never fire then, e.g. when the anchor is where the previous step left the player).

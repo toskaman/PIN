@@ -7,7 +7,8 @@
 - [B] **ACT-106 spawn tables** : les 54 tables restantes n'ont ni nom ni description ni contenu côté client ; reclassées bloquées (données externes), pas d'invention.
 - [x] Streaming de collision vérifié en jeu hors hub (5 chunks, sol serveur = client).
 - [x] Matrice donjons live : 21/21 missions, 786 cas, 638 PASS / 96 N/A / 51 ASSISTED / 1 FAIL harnais (corrigé). Restent les familles multi-clients (6 clients, lag partagé) — ACT-109.
-- [ ] Reste avec client : 635 chemin naturel, ACT-107/108/109.
+- [~] **635** : tutoriel `NPE_LOADOUT_TUTORIAL` désormais envoyé par le serveur ; vérifié en jeu jusqu'à `ON_NPE_LOADOUT_TUTORIAL_START` côté client. Reste l'ouverture du loadout et la pose de l'arme par un joueur (ACT-108).
+- [ ] Reste : ACT-107/108 (manuel), ACT-109 (multi-postes).
 
 ## Mission635 — diagnostic du composant chargé, 30 octobre 2026
 

@@ -40,7 +40,14 @@ public class GenericShard : Base
         if (!player.FirstUpdateRequested)
         {
             player.FirstUpdateRequested = true;
-            player.Respawn();
+            if (player is NetworkPlayer networkPlayer)
+            {
+                networkPlayer.InitializeSpawn();
+            }
+            else
+            {
+                player.Respawn();
+            }
         }
     }
 
@@ -51,6 +58,13 @@ public class GenericShard : Base
         var msg = packet.Unpack<UIToEncounterMessage>();
         if (player is INetworkPlayer netPlayer && client.AssignedShard != null)
         {
+            // Round 31: mission 635 loadout tutorial receipts ("OpenedLoadout", "ItemEquipped", "timeout").
+            if (client.AssignedShard.Missions is Systems.Missions.MissionService missions &&
+                missions.HandleLoadoutTutorialMessage(netPlayer, msg.Key1 ?? string.Empty, msg.Key2 ?? string.Empty, msg.JSON ?? string.Empty))
+            {
+                return;
+            }
+
             Systems.Missions.ArcJobService.HandleUiMessage(netPlayer, client.AssignedShard, msg.Key1 ?? string.Empty, msg.Key2 ?? string.Empty, msg.JSON ?? string.Empty);
         }
     }
