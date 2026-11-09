@@ -220,6 +220,7 @@ public class RefProbeTests
             sb.Append('\n');
         }
 
+        Directory.CreateDirectory(Path.Combine(root, "_scratch", "audit"));
         File.WriteAllText(Path.Combine(root, "_scratch", "audit", "_ref_probe.txt"), sb.ToString());
     }
 }

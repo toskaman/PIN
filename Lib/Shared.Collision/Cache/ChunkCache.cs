@@ -9,7 +9,7 @@ namespace Shared.Collision.Cache;
 
 public static class ChunkCache
 {
-    private const int _formatVersion = 2; // Round 26: v2 = degenerate convex pieces cached as bounding boxes, not 1 m placeholders
+    private const int _formatVersion = 4; // Round 26: v2 = degenerate convex pieces as bounding boxes; Round 31: v4 = flat pieces as 5 cm slabs along their plane
     private static readonly byte[] _magic = "PCCK"u8.ToArray();
     private static readonly ILogger _logger = Log.ForContext(typeof(ChunkCache));
 

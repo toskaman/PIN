@@ -1,5 +1,67 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 31 — 9 novembre 2026 — travail sans client (collisions, audit missions, MCP)
+- [x] **ACT-104 collisions** : précalcul complet des caches de collision de **toutes** les zones (281 chunks, 3 118 171 statiques, 0 échec ; avant : 12 caches). Les pièces convexes plates (sols/panneaux) devenaient des boîtes en diagonale : extrusion de 5 cm le long de leur normale (BUG-0147). **400 → 15** pièces approximées (15 vrais volumes en boîte englobante). Cache v4.
+- [x] **Audit missions naturel** : le harnais fait apparaître les PNJ placés aux avant-postes comme un vrai shard (Platt, Oilspill, Harrelson…). **208 → 210/278** (472, 496 complètes) ; les missions Accord avancent jusqu'à leurs étapes d'instance (couvertes par `dungeon.matrix` en live).
+- [x] **MCP** : les payloads de timeline > 4096 caractères sont conservés en entier sur disque (`testdrive_spill/`, 2000 derniers fichiers) et l'entrée porte le chemin `full`.
+- [B] **ACT-106 spawn tables** : les 54 tables restantes n'ont ni nom ni description ni contenu côté client ; reclassées bloquées (données externes), pas d'invention.
+- [ ] Reste avec client : 635 chemin naturel, streaming de collision vérifié en marchant hors hub, matrice donjons live, ACT-107/108/109.
+
+## Mission635 — diagnostic du composant chargé, 30 octobre 2026
+
+**Nouvelle preuve : la copie installée de PaperdollSlotting.lua est réellement chargée.** Dans `live-20261030T132325`, un marqueur constant via la fonction native log dans OnComponentLoad apparaît dans le journal client. Debug.Log ne convenait pas : le composant appelle Debug.EnableLogging(false). Ce diagnostic exclut l'hypothèse du fichier totalement ignoré au démarrage ; il ne prouve pas encore le chemin panel_open lors d'une ouverture physique.
+
+Monde/HUD réellement inspectés. L'autorisation P est arrivée à45,82s pour une limite45s : refus correct du harnais, **aucun P envoyé**, pas de validation d'objectif. Un nouvel essai identique a été interrompu : le contrôle Windows a de nouveau signalé l'arrêt par Échap. Aucune autre entrée UI après ce signal. Marqueurs natifs temporaires retirés des copies dépôt/installée, restaurées octet pour octet au gel pré-instrumentation ; sauvegarde de retrait `D:/DevBackups/PIN/PIN_2026-10-30_13-30-28.zip`, ces deux fichiers uniquement. Contrôle global parent final :0 processus jeu/serveur.
+
+Mission635 demeure PARTIAL au rang0 ; panel_open après ouverture physique, rang1, complétion, récompenses, acquisition naturelle et persistance restent non validés. Aucun relais de progression expérimental conservé. Prochaine reprise : vérifier le gestionnaire réellement exécuté lors de P avec une nouvelle autorisation fraîche, après réactivation du contrôle Windows. Rapport : `research/testing/MISSION635_LOADED_COMPONENT_20261030.md`. Les validations Claim, donjons et export paginé restent distinctes.
+
+
+## Mission635 — suite du 30 octobre : trace réparée, relais retiré, arrêt demandé
+
+**Mission toujours PARTIAL, aucun nouveau PASS de progression.** Extraction MCP corrigée : export local paginé au lieu du gros agrégat ; preuve native complète 30 pages/1911 événements/566230 octets, puis 29 pages/1845 événements/548801 octets, sans trou de ring signalé (filtres configurés toujours applicables). Les tests ciblés Python/Lua ont passé16 cas avant rollback ; C#16/16PASS dont répétition loadout incapable de terminer l'amélioration d'arme. Les deux cas C# restent présents.
+
+Tentative de relais fixe Game.SendMissionUiMessage('loadout') dans PaperdollSlotting : revue ciblée sans défaut bloquant et tests de composant verts, mais **pas validée en jeu**. Run123449 après P : pas de panneau visible ; run124351 avec activation Windows Raise sur la fenêtre propre : panneau réellement visible après P0,3s, fonction native présente dans la liste API, mission toujours rang0 et aucun ClientUIEvent observé dans la trace configurée complète. Cela ne prouve pas quel fichier/composant était effectivement exécuté ; cause ouverte, aucune correction de mission déclarée.
+
+Plusieurs essais de diagnostic ont été refusés avant activation/entrée par les contrôles de premier plan ou la sandbox. Sonde client_eval non supportée remplacée par client_op.api en lecture seule. Dernier essai124742 fermé avant activation. Le contrôle Windows a ensuite signalé un arrêt utilisateur par Échap : essais interrompus, aucune nouvelle entrée UI. Marqueurs temporaires retirés puis relais non validé retiré des copies dépôt/installée, restauration octet pour octet des originaux pré-relais. Régression Lua prévue conservée hors découverte normale en attente d'implémentation ; pas de faux test vert après rollback. Extraction paginée et tests C# conservés. Client et trois serveurs propres fermés, flush final réussi ; contrôle global parent : zéro processus jeu/serveur.
+
+Rapport : `research/testing/MISSION635_RECEIPT_REMEDIATION_20261030.md` ; retrait : `research/testing/runs/mission635-client-20261030/live-20261030T124742/stop-and-rollback.json`. Prochain point : prouver quel fichier/composant Lua est chargé et son chemin réel d'ouverture avant nouveau relais ; puis tester rang1, complétion, récompenses et persistance. Aperçu coloré et erreurs client restent non résolus. Claim143125 conserve son PASS distinct. Aucun processus n'est laissé actif.
+
+
+## Mission 635 — essai client du 30 octobre 2026 : PARTIAL
+
+`live-20261030T122209` : monde/HUD et captures fraîches inspectés ; activation administrative de 635, étape 0 inchangée pendant une attente négative. Appui physique P (binding runtime CharacterSheet, keycode80) : écran Character Overview/équipement réellement ouvert, mais mission toujours au rang0 « Open Loadout Menu ». Les fichiers client relient cet écran à loadout ; `OpenedLoadout` dépend du contexte tutoriel. **Crédit non obtenu dans cette fixture, cause non établie ; acquisition naturelle et contexte tutoriel non testés.** Ne pas déclarer la mission fonctionnelle ni conclure à un bug du parcours naturel. Étape1 « Slot Weapon Upgrade / Upgrade Primary Weapon », complétion, récompenses et reconnexion restent NOT_RUN.
+
+23 contrôles préalables PASS, mais essai global en erreur : extraction timeline MCP >200000 caractères, donc trace complète indisponible, aucune conclusion d'absence/présence de receipt réseau. Aperçu personnage en texture colorée visible, cause inconnue. Journal client : 17 lignes ERROR ; journaux des trois serveurs : 0 ERR/FTL. Six empreintes source/client/SDB/binaire inchangées ; métadonnées chargées/disque concordantes. Flush final true ; client et trois serveurs propres fermés, inventaire global final 0. Corrections limitées au nouveau harnais (capture pleine taille et recherche exacte du joueur), aucun gameplay changé. Essais antérieurs refusés par les garde-fous conservés dans le rapport.
+
+Rapport : `research/testing/MISSION635_CLIENT_VALIDATION_20261030.md`. Capture réelle : `Tools/testdrive/runs/captures/20261030T122347_430061700_mission635-after-menu.png`.
+
+**Prochain point unique : liaison de l'activation naturelle/tutoriel635 avec le signal OpenedLoadout ; paginer la trace avant tout nouveau test.** Le visuel de l'aperçu et les erreurs client demandent un diagnostic séparé. Les cinq missions d'interactions manuelles restent ouvertes, dont635 partiellement testée. Claim143125 conserve son PASS ciblé ; pas de certification globale de release.
+
+
+## Test réel du 30 octobre 2026 — Claim 143125 fonctionnel sur cet essai
+
+**PASS fonctionnel ciblé** — `live-claim-20261030T003359`, personnage dédié ClaimQA3dfe : monde/HUD inspectés, titre Arsenal Compensation Package et bouton Claim inspectés sur capture fraîche, puis un seul clic physique MCP au centre observé (798,666). Capture après clic inspectée : panneau fermé, monde/HUD visibles. Entrée physique W pendant 0,25 s : déplacement de 1,7677 m, positions client/serveur concordantes ; retour du déplacement validé.
+
+39 contrôles du harnais PASS, aucun échec. Ouverture administrative préalable : paquet consommé, 7 pièces et 1 arme auxiliaire attribuées (322 → 329 entrées). Après Claim : 329 entrées, empreintes objets/ressources, XP, élite et version inchangés ; schéma nommé durable identique avant/après et concordant avec le runtime. Aucun second gain dans la fenêtre testée. Trace configurée complète sans trou de ring : un `AcceptRewards` traité pour le bon personnage, séquence 5263, message 225, longueur 4. **Payload/valeur Index non décodés dans cette preuve**, et filtres wiretap toujours applicables ; ne pas revendiquer capture de tous les paquets. Aucun ACK artificiel ni appel Lua direct de Claim.
+
+Binaire chargé/disque concordants (MVID `eaa48f54-5ace-4796-aa36-ebb77eb4cf73`, .NET 10.0.9) ; empreintes source/runtime avant/après inchangées. Client : une fin de chargement et 0 ligne ERROR ; plage GameServer conservée : 0 ERR/FTL. Flush final réussi, zéro arrêt forcé du client, client et trois serveurs propres fermés ; inventaire global final : zéro processus jeu/serveur. Aucun code modifié. Revue des preuves par le parent, sans revue indépendante supplémentaire.
+
+Preuves : `research/testing/runs/package-claim-physical-20261025/live-claim-20261030T003359/root-evidence-review-20261030.json`, `claims.json`, captures avant/après et timeline associées. **L'ouverture naturelle depuis l'inventaire reste NOT_RUN**. Le blocage du clic décrit dans les entrées historiques est désormais levé pour ce scénario uniquement, sans certification globale de release.
+
+Prochain point unique : interaction client de mission 635 (Open Loadout Menu), puis 399/425/867/1025 ; ensuite tirs/skills physiques simultanés et charge réelle multi-zones. Les neuf missions sans contenu, autres paquets non couverts et balayage all_items_used en pause restent distincts.
+
+
+## Vérification du 30 octobre 2026 — rendu Claim visible ; clic restant
+
+Relecture des preuves de `live-claim-20261029T131117` (essai du 29/10). Le harnais attend désormais une inspection du monde/HUD avant ouverture : première capture encore au logo, seconde réellement en jeu. La capture `Tools/testdrive/runs/captures/20261029T131252_758608600_claim-button-before-click.png`, inspectée visuellement le 30/10, montre **Arsenal Compensation Package** et le bouton **Claim**. Le blocage « logo seul » des essais précédents ne décrit donc plus ce dernier résultat. Aucun changement du gameplay ou du moteur de rendu.
+
+**Claim physique toujours NOT_RUN** : aucune coordonnée autorisée avant expiration (`No inspected Claim click coordinates`), aucun clic envoyé. L'image historique ne peut pas autoriser un clic maintenant. Restent fermeture du panneau, retour des contrôles et absence de seconde attribution après Claim. L'ouverture administrative a consommé le paquet (322 entrées → 329, paquet 1 → 0), état nommé sauvegardé/runtime concordant avant Claim ; ouverture naturelle via inventaire non testée. Client : une fin de chargement, zéro ligne ERROR. Flush réussi, zéro arrêt forcé du client, superviseur fermé sans erreur et zéro serveur propre restant ; contrôle des processus le 30/10 : aucun processus du jeu/serveur actif.
+
+Ordre de reprise : **1. nouvel essai borné Claim physique avec capture fraîche et contrôle après clic ; 2. interactions client 399/425/635/867/1025 ; 3. tirs/skills physiques simultanés ; 4. charge réelle multi-zones.** Autres lacunes : neuf missions sans contenu distribué, systèmes retirés/non distribués, autres paquets de récompenses non couverts. `exhaustive.all_items_used` reste en pause : ne pas confondre avec un test achevé. Préserver les validations Round 27–30 sans les rejouer inutilement. Release complète non certifiée.
+
+Rapport : `research/testing/RENDER_READINESS_REMEDIATION_20261029.md`. Aucun nouveau test en jeu lancé le 30/10 pour cette clôture documentaire.
+
+
 ## Reprise du 29 octobre 2026 — Claim 143125 : harnais corrigé, validation visuelle bloquée
 
 Les validations plus récentes Round 27–30 priment sur les anciennes listes : 21 donjons terminés, courses entre deux joueurs, mauvaise instance, lag partagé, redémarrage, sessions fantômes et collision 864 ont leurs preuves séparées. Aucun de ces scénarios n’a été rejoué ici ; aucune certification complète de release.

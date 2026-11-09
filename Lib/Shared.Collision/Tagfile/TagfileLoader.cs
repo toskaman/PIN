@@ -507,44 +507,136 @@ public class TagfileLoader
             We work with the helper directly so that we can use our own validation function.
             */
             Vector3[] vertices = UnrotateRotatedVertices(obj.RotatedVertices, obj.NumVertices);
-            ConvexHullHelper.ComputeHull(vertices, BufferPool, out HullData hullData);
-            if (!IsHullFaceValid(vertices, hullData))
+
+            // Round 31 (ACT-104): the vertices are in world space, often thousands of metres from the origin; the hull
+            // is built around their own centre (float precision), then put back in place.
+            var origin = Vector3.Zero;
+            foreach (var v in vertices)
             {
-                // Round 26: near-duplicate vertices are the usual cause of degenerate hulls; retry without them.
-                var distinct = DistinctVertices(vertices);
-                if (distinct.Length >= 4 && distinct.Length < vertices.Length)
-                {
-                    hullData.Dispose(BufferPool);
-                    vertices = distinct;
-                    ConvexHullHelper.ComputeHull(vertices, BufferPool, out hullData);
-                }
+                origin += v;
             }
 
-            if (IsHullFaceValid(vertices, hullData))
+            origin = vertices.Length > 0 ? origin / vertices.Length : Vector3.Zero;
+            var worldVertices = vertices;
+            vertices = new Vector3[worldVertices.Length];
+            for (int i = 0; i < vertices.Length; i++)
             {
-                ConvexHullHelper.CreateShape(vertices, hullData, BufferPool, out Vector3 center, out ConvexHull convexHull);
-
-                if (convexHull.Points.Length == 0)
-                {
-                    _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. Produced a hull with 0 points. Had {numUnrotatedVertices} vertices; using their bounding box.", obj.Name, obj.NumVertices, vertices.Length);
-                    return [BoundsBox(vertices)];
-                }
-
-                var pose = new RigidPose(center);
-                var stat = new StaticDescription(pose, Simulation.Shapes.Add(convexHull));
-                return [stat];
+                vertices[i] = worldVertices[i] - origin;
             }
-            else
+
+            // Round 26: near-duplicate vertices are a usual cause of degenerate hulls; retry without them.
+            // Round 31: flat pieces (floors, panels, 4-316 coplanar vertices) are not volumes, which the hull builder
+            // cannot handle; a box bounding a tilted flat piece filled the space across its diagonal. Such a piece is
+            // given a 5 cm thickness along its own normal, which keeps its exact outline and orientation.
+            var distinct = DistinctVertices(vertices);
+            if (TryHull(vertices, origin, out var built) ||
+                (distinct.Length >= 4 && distinct.Length < vertices.Length && TryHull(distinct, origin, out built)) ||
+                (ExtrudeFlat(distinct) is { } slab && TryHull(slab, origin, out built)))
             {
-                _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. IsHullFaceValid reports false; using the bounding box of its vertices.", obj.Name);
-                return [BoundsBox(vertices)];
+                return [built];
             }
+
+            _logger.Warning("Failed to process hkpConvexVerticesShape {pointer} ({count} vertices, not flat): using the bounding box of its vertices.", obj.Name, obj.NumVertices);
+            return [BoundsBox(worldVertices)];
         }
         catch (Exception ex)
         {
             _logger.Warning("Failed to process hkpConvexVerticesShape {pointer}. Exception: {exceptionMessage} ({exceptionType}) \n{more}", obj.Name, ex.Message, ex.GetType().Name, ex.StackTrace);
             return [new StaticDescription(RigidPose.Identity, PlaceholderBox)];
         }
+    }
+
+    /// <summary>Builds the Bepu hull of <paramref name="local"/> (vertices relative to <paramref name="origin"/>).</summary>
+    private bool TryHull(Vector3[] local, Vector3 origin, out StaticDescription description)
+    {
+        description = default;
+        if (local.Length < 4)
+        {
+            return false;
+        }
+
+        ConvexHullHelper.ComputeHull(local, BufferPool, out HullData hullData);
+        if (!IsHullFaceValid(local, hullData))
+        {
+            hullData.Dispose(BufferPool);
+            return false;
+        }
+
+        ConvexHullHelper.CreateShape(local, hullData, BufferPool, out Vector3 center, out ConvexHull convexHull);
+        if (convexHull.Points.Length == 0)
+        {
+            return false;
+        }
+
+        description = new StaticDescription(new RigidPose(center + origin), Simulation.Shapes.Add(convexHull));
+        return true;
+    }
+
+    /// <summary>Thickness given to flat convex pieces.</summary>
+    public const float FlatPieceThickness = 0.05f;
+
+    /// <summary>
+    /// The vertices plus a copy pushed <see cref="FlatPieceThickness"/> below their plane, or null when they are not
+    /// flat (or are a line/point, which has no plane).
+    /// </summary>
+    public static Vector3[]? ExtrudeFlat(Vector3[] vertices)
+    {
+        if (vertices.Length < 3)
+        {
+            return null;
+        }
+
+        var p0 = vertices[0];
+        var p1 = p0;
+        foreach (var v in vertices)
+        {
+            if (Vector3.DistanceSquared(v, p0) > Vector3.DistanceSquared(p1, p0))
+            {
+                p1 = v;
+            }
+        }
+
+        var axis = p1 - p0;
+        if (axis.LengthSquared() < 1e-8f)
+        {
+            return null;
+        }
+
+        var normal = Vector3.Zero;
+        foreach (var v in vertices)
+        {
+            var n = Vector3.Cross(axis, v - p0);
+            if (n.LengthSquared() > normal.LengthSquared())
+            {
+                normal = n;
+            }
+        }
+
+        if (normal.LengthSquared() < 1e-10f)
+        {
+            return null;
+        }
+
+        normal = Vector3.Normalize(normal);
+        float extent = 0f;
+        foreach (var v in vertices)
+        {
+            extent = MathF.Max(extent, MathF.Abs(Vector3.Dot(v - p0, normal)));
+        }
+
+        if (extent > FlatPieceThickness * 0.5f)
+        {
+            return null; // a real volume: the hull failure has another cause
+        }
+
+        var result = new Vector3[vertices.Length * 2];
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            result[i] = vertices[i];
+            result[vertices.Length + i] = vertices[i] - (normal * FlatPieceThickness);
+        }
+
+        return result;
     }
 
     /// <summary>

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
@@ -55,10 +56,17 @@ internal sealed class TimelineEntry
             return text;
         }
 
+        var full = Spill(text);
+
         // Keep the scalar fields (kind, entity, op, ...) and replace the bulky ones by their size.
         if (value is JsonObject obj)
         {
             var slim = new JsonObject();
+            if (full != null)
+            {
+                slim["full"] = full;
+            }
+
             foreach (var (key, node) in obj)
             {
                 var part = node?.ToJsonString() ?? "null";
@@ -73,7 +81,67 @@ internal sealed class TimelineEntry
             }
         }
 
-        return new JsonObject { ["truncated"] = text.Length, ["head"] = text[..1024] }.ToJsonString();
+        var head = new JsonObject { ["truncated"] = text.Length, ["head"] = text[..1024] };
+        if (full != null)
+        {
+            head["full"] = full;
+        }
+
+        return head.ToJsonString();
+    }
+
+    /// <summary>Full payloads kept on disk (newest first deleted last).</summary>
+    public const int MaxSpillFiles = 2000;
+
+    private static readonly object SpillGate = new();
+    private static readonly System.Collections.Generic.Queue<string> SpillFiles = new();
+    private static long _spillSeq;
+
+    /// <summary>
+    /// Round 31: the ring keeps at most <see cref="MaxDataChars"/> per entry (memory), which made large payloads
+    /// (inventory, mission state) unrecoverable. The full text is written to <c>testdrive_spill/</c> next to the
+    /// server, the newest <see cref="MaxSpillFiles"/> files are kept, and the entry carries the path in <c>full</c>.
+    /// Never throws: on any I/O failure the entry is simply truncated as before.
+    /// </summary>
+    private static string? Spill(string text)
+    {
+        try
+        {
+            var dir = System.IO.Path.Combine(AppContext.BaseDirectory, "testdrive_spill");
+            lock (SpillGate)
+            {
+                if (_spillSeq == 0 && System.IO.Directory.Exists(dir))
+                {
+                    // files left by earlier runs count towards the cap
+                    foreach (var old in System.IO.Directory.GetFiles(dir, "*.json").OrderBy(f => f, StringComparer.Ordinal))
+                    {
+                        SpillFiles.Enqueue(old);
+                    }
+                }
+
+                System.IO.Directory.CreateDirectory(dir);
+                var path = System.IO.Path.Combine(dir, $"{DateTime.UtcNow:yyyyMMddTHHmmss}_{++_spillSeq:D8}.json");
+                System.IO.File.WriteAllText(path, text);
+                SpillFiles.Enqueue(path);
+                while (SpillFiles.Count > MaxSpillFiles)
+                {
+                    try
+                    {
+                        System.IO.File.Delete(SpillFiles.Dequeue());
+                    }
+                    catch (System.IO.IOException)
+                    {
+                        // a reader holds it; it is left behind
+                    }
+                }
+
+                return path;
+            }
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     public JsonObject ToJson()

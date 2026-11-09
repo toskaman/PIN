@@ -27,7 +27,7 @@ namespace PIN.Tests.Missions;
 public class MissionNaturalCompletionAuditTests
 {
     /// <summary>Raise when the audit improves; the test fails if fewer missions complete naturally.</summary>
-    private const int MinimumNaturallyCompletable = 208;
+    private const int MinimumNaturallyCompletable = 210;
 
     private static readonly string[][] EncounterKeywords =
     [
@@ -172,6 +172,24 @@ public class MissionNaturalCompletionAuditTests
             service.CheckWaypointProximity(player, npc.Position);
         }
 
+        // Round 31: the story NPCs placed at an outpost (Platt, Oilspill, Harrelson...) only appear in the zone they
+        // stand in, like on a real shard; visit each such zone, let the NPC spawn, then walk up to it.
+        foreach (var zone in GameServer.Systems.Missions.MissionNpcs.All.Select(n => n.ZoneId).Distinct())
+        {
+            EnsureOutposts(shard, zone);
+            shard.ZoneId = zone;
+            player.CurrentZone = new GameServer.Data.Zone { ID = zone };
+            service.CheckWaypointProximity(player, character.Position);
+            foreach (var npc in MissionNpcs(service))
+            {
+                character.Position = npc.Position;
+                service.CheckWaypointProximity(player, npc.Position);
+            }
+        }
+
+        shard.ZoneId = missionZone;
+        player.CurrentZone = new GameServer.Data.Zone { ID = missionZone };
+
         // kills of every enemy group
         foreach (var faction in FactionPerGroup)
         {
@@ -216,6 +234,19 @@ public class MissionNaturalCompletionAuditTests
         {
             shard.CurrentTimeLong += 1000;
             service.Tick(1.0, shard.CurrentTimeLong, default);
+        }
+    }
+
+    private static void EnsureOutposts(FakeShard shard, uint zone)
+    {
+        if (shard.Outposts.ContainsKey(zone))
+        {
+            return;
+        }
+
+        foreach (var entry in GameServer.StaticDB.CustomDBInterface.GetZoneOutposts(zone))
+        {
+            shard.EntityMan.SpawnOutpost(entry.Value);
         }
     }
 

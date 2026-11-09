@@ -69,6 +69,7 @@ public class LevelSyncAnalysisTests
             sb.Append($"- {g.Key}: {string.Join(" ", g.OrderBy(s => s.Level).Select(s => $"{s.Level}={s.Scalar:0.####}"))}\n");
         }
 
+        Directory.CreateDirectory(Path.Combine(root, "_scratch", "audit"));
         File.WriteAllText(Path.Combine(root, "_scratch", "audit", "_level_sync.txt"), sb.ToString());
     }
 }

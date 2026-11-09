@@ -81,6 +81,7 @@ public class AbilityGraphDumpTests
                 }
             }
 
+            Directory.CreateDirectory(Path.Combine(root, "_scratch", "audit"));
             File.WriteAllText(Path.Combine(root, "_scratch", "audit", "_effect_graphs.txt"), all.ToString());
         }
     }

@@ -126,6 +126,7 @@ public class IdProbeTests
             }
         }
 
+        Directory.CreateDirectory(Path.Combine(root, "_scratch", "audit"));
         File.WriteAllText(Path.Combine(root, "_scratch", "audit", "_id_probe.txt"), sb.ToString());
     }
 
