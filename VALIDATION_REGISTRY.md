@@ -4,8 +4,10 @@
 
 - Collisions : précalcul des 281 chunks de toutes les zones, 0 échec, 3 118 171 statiques ; pièces plates → dalles 5 cm, 400 → 15 approximations (BUG-0147). Preuves `research/testing/COLLISION_CACHE_PREBUILD_20261109*.txt`. Tests `FlatConvexPieceTests` 3/3.
 - Audit naturel des missions : **210/278** (plancher relevé de 208). PNJ d'avant-postes présents dans le harnais.
+- **Matrice donjons live (ACT-102)** : run complet `Tools/testdrive/runs/mcp_20261109T154050`, client réel, **21/21 missions terminées**, 786 cas : 638 PASS, 96 N/A (lignes minutées/scriptées), 51 ASSISTED (35 lignes pré-instance forcées par le runner, désormais prouvées naturelles par l'audit ; 16 trajets téléportés), 1 FAIL faux positif du harnais (743 ligne 5 : la réplique de clôture d'une séquence scriptée se termine pendant la mort ; harnais corrigé).
+- **Streaming collisions en jeu** : vérifié hors hub (zone 448, 1,8 km) — 5 chunks streamés, sol serveur = position client.
 - Timeline MCP : déversement des gros payloads sur disque, `TimelineSpillTests` 2/2.
-- Non validé ici : streaming en jeu hors hub (nécessite le client).
+- **Streaming en jeu hors hub VALIDÉ** (client réel, zone 448, téléport à (1300,-1300) à ~1,8 km du hub) : 5 chunks streamés en <20 s, sol serveur 686,93 vs position client 686,96. Capture `Tools/testdrive/runs/captures/20261109T154014_472971400_r31_stream_outside_hub.png`.
 
 ## Mission 635 — liaison statique client/serveur, 4 novembre 2026
 

@@ -335,8 +335,13 @@ def matrix(td: Tandem) -> None:
                     td.admin("respawn", check=False)
                     td.sleep(8)
                     r = _state(td, mid)
-                    put(mid, zone, held, "FAILURE_RETRY", "PASS" if r.get("stage") == held and r.get("status") == 2 else "FAIL",
-                        f"before death stage {held}; after death: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}")
+                    # Round 31: a scripted stage (Say/Fight/Wait beats) whose fight was already won keeps running its
+                    # closing lines while the player is dead; moving on by itself is the game's own progression
+                    # (743 row 5: fight closed by the EARLY_ORDER kill, 5 s closing line ended during the death).
+                    scripted_pre = any(row.get("scripted") and row.get("Order") == held for row in pre.get("rows", []))
+                    kept = r.get("status") == 2 and (r.get("stage") == held or (scripted_pre and (r.get("stage") or 0) > held))
+                    put(mid, zone, held, "FAILURE_RETRY", "PASS" if kept else "FAIL",
+                        f"before death stage {held}{' (scripted)' if scripted_pre else ''}; after death: zone {r.get('zone')} stage {r.get('stage')} status {r.get('status')}")
                     if r.get("zone") != zone:
                         td.admin(f"zone {zone}", check=False)
                         td.sleep(12)

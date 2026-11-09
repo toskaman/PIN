@@ -5,7 +5,9 @@
 - [x] **Audit missions naturel** : le harnais fait apparaître les PNJ placés aux avant-postes comme un vrai shard (Platt, Oilspill, Harrelson…). **208 → 210/278** (472, 496 complètes) ; les missions Accord avancent jusqu'à leurs étapes d'instance (couvertes par `dungeon.matrix` en live).
 - [x] **MCP** : les payloads de timeline > 4096 caractères sont conservés en entier sur disque (`testdrive_spill/`, 2000 derniers fichiers) et l'entrée porte le chemin `full`.
 - [B] **ACT-106 spawn tables** : les 54 tables restantes n'ont ni nom ni description ni contenu côté client ; reclassées bloquées (données externes), pas d'invention.
-- [ ] Reste avec client : 635 chemin naturel, streaming de collision vérifié en marchant hors hub, matrice donjons live, ACT-107/108/109.
+- [x] Streaming de collision vérifié en jeu hors hub (5 chunks, sol serveur = client).
+- [x] Matrice donjons live : 21/21 missions, 786 cas, 638 PASS / 96 N/A / 51 ASSISTED / 1 FAIL harnais (corrigé). Restent les familles multi-clients (6 clients, lag partagé) — ACT-109.
+- [ ] Reste avec client : 635 chemin naturel, ACT-107/108/109.
 
 ## Mission635 — diagnostic du composant chargé, 30 octobre 2026
 
