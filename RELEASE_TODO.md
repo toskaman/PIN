@@ -1,5 +1,13 @@
 # RELEASE_TODO — PIN (Firefall prod-1962)
 
+## Round 32 — 11 novembre 2026 — loadout 635, garage, suite complète
+- [x] **Suite .NET complète : 1771/1771 PASS** (build Release OK) ; pytest TestDrive 179 PASS/2 SKIP ; harnais Lua ClientPanel 7 PASS/2 SKIP (extraction native `_scratch/gui_lua` absente → skip explicite) ; pack live par défaut 19 PASS/0 FAIL.
+- [x] **Mission 635 complète en jeu par entrées physiques** : touche P → `OpenedLoadout` (rang 0), glisser-déposer du RC-01 Wendigo dans le slot Primaire → rang 1, mission complétée (+500 XP, récompense, enchaîne 167). Persistance vérifiée après redémarrage complet serveurs+client (635 non relancée).
+- [x] **BUG-0149 loadout vide** : l'écran Character Overview affichait « Drop to equip » sur tous les slots (le rafraîchissement à l'ouverture dépendait du widget LoadoutToggle absent de ce build). `PaperdollSlotting.lua` rafraîchit les slots sur `panel_open` ; copie installée + zip du patch client mis à jour ; test `test_paperdoll_panel_open_refresh.py`. L'aperçu 3D du personnage s'affiche (plus de texture à damier).
+- [x] **Garage (équipement)** : secondaire et réacteur équipés par glisser-déposer physique, score d'équipement mis à jour, loadout conservé après redémarrage (primaire, secondaire, module châssis). 0 ERR serveur.
+- [x] Test MPU `run_mpu_queue_tick_test.py` aligné sur l'URL multijoueur `?cid=`.
+- [ ] Reste : boutique (raccourci), réparation/augmentation au garage (ACT-108) ; ACT-109 (multi-postes), ACT-106/112 (données externes), push upstream (propriétaire).
+
 ## Round 31 — 9 novembre 2026 — travail sans client (collisions, audit missions, MCP)
 - [x] **ACT-104 collisions** : précalcul complet des caches de collision de **toutes** les zones (281 chunks, 3 118 171 statiques, 0 échec ; avant : 12 caches). Les pièces convexes plates (sols/panneaux) devenaient des boîtes en diagonale : extrusion de 5 cm le long de leur normale (BUG-0147). **400 → 15** pièces approximées (15 vrais volumes en boîte englobante). Cache v4.
 - [x] **Audit missions naturel** : le harnais fait apparaître les PNJ placés aux avant-postes comme un vrai shard (Platt, Oilspill, Harrelson…). **208 → 210/278** (472, 496 complètes) ; les missions Accord avancent jusqu'à leurs étapes d'instance (couvertes par `dungeon.matrix` en live).

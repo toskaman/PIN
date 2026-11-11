@@ -169,7 +169,7 @@ def main() -> int:
     check("exactly one claim request was sent", len(posts) == 1)
     if posts:
         url, params = posts[0]
-        check("it posted to the action endpoint", url.endswith("/nanoprinter/action"))
+        check("it posted to the action endpoint", url.split("?", 1)[0].endswith("/nanoprinter/action"))
         check("it claimed the right instance id", params.get("id") == "555")
         check("it used the Claim tab", params.get("tab") == "Claim")
     check("the row shows Claiming while the request is in flight", row_text(0, "Timer") == "Claiming...")

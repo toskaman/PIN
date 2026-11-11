@@ -3,11 +3,17 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[2]
 RADIO = ROOT / 'client_patch/Firefall_Game_Files/system/gui/components/MainUI/HUD/Radio/Radio.xml'
 SOURCE = ROOT / '_scratch/gui_lua/components/MainUI/HUD/Radio'
 NS = {'r5': 'http://www.red5studios.com/'}
+
+# The native Lua is a local extraction of the retail client (not versioned); skip when absent.
+pytestmark = pytest.mark.skipif(not (SOURCE / 'Radio.lua').is_file(),
+                                reason='native gui_lua extraction absent (_scratch/gui_lua)')
 
 
 def test_radio_events_have_real_native_callbacks():

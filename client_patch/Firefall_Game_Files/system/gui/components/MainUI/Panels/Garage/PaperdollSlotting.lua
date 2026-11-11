@@ -682,6 +682,9 @@ function OnMessage(args)
 		if LOADOUT_TOGGLE then
 			LOADOUT_TOGGLE:SetSelection(g_CurLoadoutType)
 		end
+		-- PIN: OnLoadoutToggled returns early when the loadout type is unchanged (the LoadoutToggle widget
+		-- is absent from this build), so the gear slots were never refreshed on open and all read "Drop to equip".
+		PRIVATE.DoSlotsUpdate()
 	elseif args.type == "panel_close" and g_IsRepairTutorial == false and g_IsTutorial == false then
 		ChangeMode(MODE_OFF)
 		g_TerminalId = nil;

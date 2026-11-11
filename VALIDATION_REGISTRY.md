@@ -142,6 +142,9 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## Validé en jeu (vrai client prod-1962 + serveurs)
 | Système | Résultat | Date / preuve |
 | --- | --- | --- |
+| **Mission 635 « Battleframe Loadout » (entrées physiques)** | P → OpenedLoadout ; glisser l'arme dans Primaire → complétée (+500 XP), persistante après redémarrage | 11/11 14:08, Round 32 |
+| **Loadout / garage (BUG-0149)** | slots remplis à l'ouverture, aperçu 3D visible ; secondaire + réacteur équipés par glisser-déposer, conservés après redémarrage | 11/11 14:13, Round 32 |
+| Suite .NET complète Round 32 | **1771 PASS / 0 FAIL** ; pack live 19 PASS | 11/11 14:05 |
 | Transfert multizone 448→1030→448 | Chargement 13,7 s / 5,9 s, PlayerReady, Playing | 14/10, Round 21, `live_20261014T125828` |
 | Mission 425 (garage) | SIN/interact/terminal_sin n'avancent plus ; étape 2 conservée après reconnexion | 14/10, Round 22 |
 | Reroll Elite | `EliteLevels_RerollCompleted` reçu (3 cartes) | 14/10, Round 22 |
