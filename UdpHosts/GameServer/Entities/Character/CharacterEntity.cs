@@ -2409,8 +2409,22 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
         }
     }
 
+    private long _authorizedTerminalAt = long.MinValue / 2;
+
     public void SetAuthorizedTerminal(AuthorizedTerminalData value)
     {
+        // PIN (BUG-0151): the terminal ability (AuthorizeTerminal) and EndInteraction both authorize the same garage.
+        // Each property write reached the client as another ON_TERMINAL_AUTHORIZED, and the garage UI toggled its
+        // window/panel on every one of them (Character Overview opened empty). The same terminal re-authorized within
+        // the same interaction (2 s) is a no-op; a later use of the same terminal still reopens its UI.
+        var now = Environment.TickCount64;
+        if (value.TerminalType != 0 && AuthorizedTerminal.TerminalType == value.TerminalType && AuthorizedTerminal.TerminalId == value.TerminalId &&
+            AuthorizedTerminal.TerminalEntityId == value.TerminalEntityId && now - _authorizedTerminalAt < 2000)
+        {
+            return;
+        }
+
+        _authorizedTerminalAt = now;
         AuthorizedTerminal = value;
 
         if (Character_BaseController != null)

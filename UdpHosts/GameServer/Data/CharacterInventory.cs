@@ -1077,7 +1077,12 @@ public class CharacterInventory
             _logger.Warning("Too many loadouts in inventory ({Count}), clamping to maximum supported loadouts for full inventory packet", _loadouts.Count);
         }
 
-        var allItems = _items.Values.Take((255 * 3) - 1).ToArray();
+        // PIN (BUG-0150): the full packet holds at most 764 items. A plain Take() could drop the equipped chassis and
+        // gear of a big inventory, and the client then had no frame item (blank paperdoll, "Requires <frame>" in red).
+        // Equipped items and chassis go first; the rest follows in partial updates so the client still gets everything.
+        var ordered = OrderItemsForFullInventory();
+        var allItems = ordered.Take((255 * 3) - 1).ToArray();
+        var overflow = ordered.Skip((255 * 3) - 1).ToArray();
         var resourcesList = _resources.Values.Take(254).ToArray();
         var loadoutsList = _loadouts.Values.Take(254).ToArray();
 
@@ -1124,10 +1129,65 @@ public class CharacterInventory
         if (_player?.NetChannels != null && _player.NetChannels.ContainsKey(ChannelType.ReliableGss))
         {
             _player.NetChannels[ChannelType.ReliableGss].SendMessage(update, _character.EntityId);
+            for (int i = 0; i < overflow.Length; i += FullInventoryOverflowChunk)
+            {
+                var chunk = overflow[i..Math.Min(overflow.Length, i + FullInventoryOverflowChunk)];
+                _player.NetChannels[ChannelType.ReliableGss].SendMessage(new InventoryUpdate
+                {
+                    ClearExistingData = 0,
+                    ItemsPart1Length = (byte)chunk.Length,
+                    ItemsPart1 = chunk,
+                    ItemsPart2Length = 0,
+                    ItemsPart2 = [],
+                    ItemsPart3Length = 0,
+                    ItemsPart3 = [],
+                    Resources = [],
+                    Loadouts = [],
+                    Unk = 1,
+                    SecondItems = [],
+                    SecondResources = []
+                }, _character.EntityId);
+            }
         }
 
         RefreshWeight();
     }
+
+    /// <summary>Items in full-inventory order: equipped gear and every chassis first, then the bag.</summary>
+    internal Item[] OrderItemsForFullInventory()
+    {
+        var equipped = new HashSet<ulong>();
+        var chassis = new HashSet<uint>();
+        foreach (var loadout in _loadouts.Values)
+        {
+            chassis.Add(loadout.ChassisID);
+            foreach (var config in loadout.LoadoutConfigs ?? [])
+            {
+                foreach (var slotted in config.Items ?? [])
+                {
+                    equipped.Add(slotted.ItemGUID);
+                }
+            }
+        }
+
+        // BUG-0152: gear restored from the save is slotted in its loadout but was never flagged IsEquipped, so the
+        // client listed it as unequipped (dynamic_flags.is_equipped=false) after every login.
+        foreach (var guid in equipped)
+        {
+            if (_items.TryGetValue(guid, out var item) && (item.DynamicFlags & (byte)ItemDynamicFlags.IsEquipped) == 0)
+            {
+                item.DynamicFlags = (byte)(item.DynamicFlags | (byte)ItemDynamicFlags.IsEquipped);
+                _items[guid] = item;
+            }
+        }
+
+        return _items.Values
+            .OrderBy(i => equipped.Contains(i.GUID) || chassis.Contains(i.SdbId) ? 0 : 1)
+            .ToArray();
+    }
+
+    /// <summary>Items per partial packet after a full inventory (ItemsPart1Length 255 switches to the fixed-size layout).</summary>
+    internal const int FullInventoryOverflowChunk = 254;
 
     public void SendItemUpdate(ulong guid)
     {

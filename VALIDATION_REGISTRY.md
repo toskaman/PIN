@@ -142,6 +142,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## Validé en jeu (vrai client prod-1962 + serveurs)
 | Système | Résultat | Date / preuve |
 | --- | --- | --- |
+| **Garage par terminal (E physique)** | Character Overview complet, Réparer actif → Repair Shop ouvert ; Battleframe Station ouverte (BUG-0151) | 11/11 15:01, Round 32 |
+| **Inventaire complet au login (3417 objets)** | tout l'équipement et le châssis reçus, `is_equipped` correct (BUG-0150/0152) ; suite 1773/1773 | 11/11 15:12, Round 32 |
 | **Mission 635 « Battleframe Loadout » (entrées physiques)** | P → OpenedLoadout ; glisser l'arme dans Primaire → complétée (+500 XP), persistante après redémarrage | 11/11 14:08, Round 32 |
 | **Loadout / garage (BUG-0149)** | slots remplis à l'ouverture, aperçu 3D visible ; secondaire + réacteur équipés par glisser-déposer, conservés après redémarrage | 11/11 14:13, Round 32 |
 | Suite .NET complète Round 32 | **1771 PASS / 0 FAIL** ; pack live 19 PASS | 11/11 14:05 |
