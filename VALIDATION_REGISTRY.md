@@ -142,6 +142,8 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## Validé en jeu (vrai client prod-1962 + serveurs)
 | Système | Résultat | Date / preuve |
 | --- | --- | --- |
+| **Boutique Red Beans (UI)** | icône HUD → achat Firecat 100 RB, OWNED, solde 171 persistant | 11/11 16:17, Round 32 |
+| **Récompenses de connexion / temps de jeu** | série réelle (1), calendrier 10005 Check In → 98172, Claim jour 1 ; playtime Claim → Field Report + statusfx 6917, reprise après reconnexion (BUG-0153/0154/0155) | 11/11 16:16, Round 32 |
 | **Garage par terminal (E physique)** | Character Overview complet, Réparer actif → Repair Shop ouvert ; Battleframe Station ouverte (BUG-0151) | 11/11 15:01, Round 32 |
 | **Inventaire complet au login (3417 objets)** | tout l'équipement et le châssis reçus, `is_equipped` correct (BUG-0150/0152) ; suite 1773/1773 | 11/11 15:12, Round 32 |
 | **Mission 635 « Battleframe Loadout » (entrées physiques)** | P → OpenedLoadout ; glisser l'arme dans Primaire → complétée (+500 XP), persistante après redémarrage | 11/11 14:08, Round 32 |

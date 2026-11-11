@@ -440,8 +440,10 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
             // CalendarId 10001 is the production calendar in the SDB (Febâ€“May 2015, RepeatMode=1).
             // The client uses RepeatMode to cycle through its entries based on the date sent.
             // CalendarId=1 does NOT exist in the SDB â€” sending it caused empty item data (black screen).
-            CalendarId = 10001,
-            StreakLength = 7,
+            CalendarId = Systems.Economy.DailyLoginCalendar.CalendarId,
+            // PIN (BUG-0153): the real streak, not a constant 7 (the panel showed "7 consecutive logins" and offered
+            // Claim on days the server then refused).
+            StreakLength = (uint)Math.Clamp(ConsecutiveLoginDays, 1, 7),
             StreakBuybackPrice = 10,
             LoginData = loginDataEntries,
             StreakData =
@@ -634,7 +636,7 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
         CharacterEntity.SetSpawnPose();
         baseController.RespawnTimesProp = new RespawnTimesData(); 
         baseController.RespawnTimesProp = null; // Make the field dirty so we send clear because we probably should send clear. At some point investigaste if this is neccessary.
-        baseController.TimedDailyRewardProp = new TimedDailyRewardData { State = TimedDailyRewardData.TimedDailyRewardState.ROLLED, MaxRolls = 1, CountdownToTime = AssignedShard.CurrentTime };
+        baseController.TimedDailyRewardProp = Systems.Economy.PlaytimeReward.OnSpawn(baseController.TimedDailyRewardProp, AssignedShard.CurrentTime, CharacterId, DateTime.UtcNow);
         NetChannels[ChannelType.ReliableGss].SendChanges(baseController, CharacterEntity.EntityId);
 
         // Update 2
@@ -759,7 +761,7 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
                 baseController.CurrentHealthProp = currentHp;
                 baseController.MaxHealthProp = new MaxVital { Value = HardcodedCharacterData.MaxHealth, Time = AssignedShard.CurrentTime };
                 baseController.CurrentShieldsProp = Math.Max(0, CharacterEntity.CurrentShields);
-                baseController.TimedDailyRewardProp = new TimedDailyRewardData { State = TimedDailyRewardData.TimedDailyRewardState.ROLLED, MaxRolls = 1, CountdownToTime = AssignedShard.CurrentTime };
+                baseController.TimedDailyRewardProp = Systems.Economy.PlaytimeReward.OnSpawn(baseController.TimedDailyRewardProp, AssignedShard.CurrentTime, CharacterId, DateTime.UtcNow);
 
                 var respawnZoneUnlockBits = Systems.World.MapUnlocks.ZoneBitsForZone(AssignedShard?.ZoneId ?? 448);
                 var respawnRegionUnlockBits = Systems.World.MapUnlocks.RegionMaskForZone(AssignedShard?.ZoneId ?? 448);

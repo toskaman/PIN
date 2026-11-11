@@ -388,9 +388,11 @@ public class ResourceSurveyAndVeinTests : System.IDisposable
             Request = TimedDailyRewardRequest.RequestType.ROLL
         };
 
+        var baseController = _character.Character_BaseController;
+        // BUG-0154: a roll needs a started, due timer (what a fresh spawn sends)
+        baseController.TimedDailyRewardProp = GameServer.Systems.Economy.PlaytimeReward.OnSpawn(default, 0);
         _controller.TimedDailyRewardRequest(_player, _player, _character.EntityId, PackAero(rollReq));
 
-        var baseController = _character.Character_BaseController;
         Assert.Equal(TimedDailyRewardData.TimedDailyRewardState.ROLLED, baseController.TimedDailyRewardProp.State);
         Assert.NotNull(baseController.TimedDailyRewardResultProp);
 
@@ -406,7 +408,11 @@ public class ResourceSurveyAndVeinTests : System.IDisposable
         _controller.TimedDailyRewardRequest(_player, _player, _character.EntityId, PackAero(commitReq));
 
         Assert.True(_character.HasUnlock("statusfx", 6917), "Stage 0 reward must grant the +10% crystite zone boost (statusfx 6917)");
-        Assert.Equal(TimedDailyRewardData.TimedDailyRewardState.IDLE, baseController.TimedDailyRewardProp.State);
+        // BUG-0154: the next stage starts its countdown; a second commit/roll before it is due is refused
+        Assert.Equal(TimedDailyRewardData.TimedDailyRewardState.STARTED, baseController.TimedDailyRewardProp.State);
+        Assert.Equal(1, baseController.TimedDailyRewardProp.Stage);
+        _controller.TimedDailyRewardRequest(_player, _player, _character.EntityId, PackAero(rollReq));
+        Assert.Equal(TimedDailyRewardData.TimedDailyRewardState.STARTED, baseController.TimedDailyRewardProp.State);
     }
 
     [Fact]

@@ -105,6 +105,10 @@ public class StaticDBLoader : ISDBLoader
             .ToList();
     }
 
+    public Calendar[] LoadCalendars() => LoadStaticDB<Calendar>("dbcharacter::Calendar");
+
+    public CalendarSchedule[] LoadCalendarSchedules() => LoadStaticDB<CalendarSchedule>("dbcharacter::CalendarSchedule");
+
     public Dictionary<uint, List<FactionReputations>> LoadFactionReputations()
     {
         return LoadStaticDB<FactionReputations>("dbcharacter::FactionReputations")

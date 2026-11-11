@@ -396,6 +396,7 @@ public class SDBInterface
         _faction = loader.LoadFaction();
         _factionRelations = loader.LoadFactionRelations();
         _factionReputations = loader.LoadFactionReputations();
+        Systems.Economy.DailyLoginCalendar.Load(loader.LoadCalendars(), loader.LoadCalendarSchedules());
         _monster = loader.LoadMonster();
         _monsterScaling = loader.LoadMonsterScaling();
         _turret = loader.LoadTurret();

@@ -937,8 +937,18 @@ public class BaseController : Base
             return;
         }
 
-        player.Inventory?.AddItemOrResource(10, 500);
-        player.Inventory?.AddItemOrResource(93675, 1);
+        // BUG-0155: pay today's item of the calendar the client displays (was a fixed 500 Crystite + 93675).
+        var todaysLoot = Systems.Economy.DailyLoginCalendar.LootFor(DateTime.UtcNow);
+        if (todaysLoot.Count == 0)
+        {
+            player.Inventory?.AddItemOrResource(10, 500);
+        }
+
+        foreach (var (item, quantity) in todaysLoot)
+        {
+            player.Inventory?.AddItemOrResource(item, (uint)quantity);
+            _logger.Information("Daily login item for player {PlayerId}: {Item} x{Quantity}", player.PlayerId, item, quantity);
+        }
         if (player is INetworkPlayer dailyPlayer)
         {
             // Round 7 (owner decision): the daily login reward also pays Red Beans.
@@ -1995,6 +2005,14 @@ public class BaseController : Base
         if (req.Request == AeroMessages.GSS.Character.Command.TimedDailyRewardRequest.RequestType.ROLL ||
             req.Request == AeroMessages.GSS.Character.Command.TimedDailyRewardRequest.RequestType.REROLL)
         {
+            // BUG-0154: only a started, due timer can be rolled (no free re-rolls of an already paid stage).
+            uint nowTime = client.AssignedShard?.CurrentTime ?? 0;
+            if (currentTimed.State != TimedDailyRewardData.TimedDailyRewardState.STARTED || unchecked((int)(nowTime - currentTimed.CountdownToTime)) < 0)
+            {
+                _logger.Warning("Player {PlayerId} TimedDailyReward roll refused (state {State}, stage {Stage})", player.PlayerId, currentTimed.State, currentStage);
+                return;
+            }
+
             baseController.TimedDailyRewardProp = new TimedDailyRewardData
             {
                 Stage = currentStage,
@@ -2022,6 +2040,12 @@ public class BaseController : Base
         }
         else if (req.Request == AeroMessages.GSS.Character.Command.TimedDailyRewardRequest.RequestType.COMMIT)
         {
+            if (currentTimed.State != TimedDailyRewardData.TimedDailyRewardState.ROLLED || baseController.TimedDailyRewardResultProp == null)
+            {
+                _logger.Warning("Player {PlayerId} TimedDailyReward commit refused (state {State})", player.PlayerId, currentTimed.State);
+                return;
+            }
+
             uint rolledItem = baseController.TimedDailyRewardResultProp?.Unk1?.FirstOrDefault() ?? 0u;
             var reward = DailyRewardPool.Items.FirstOrDefault(e => e.ItemId == rolledItem);
             if (reward != null && player.CharacterEntity.Shard?.Abilities != null)
@@ -2034,15 +2058,8 @@ public class BaseController : Base
                 netPlayer.Inventory.AddResource(10, crystiteReward);
             }
 
-            byte nextStage = (byte)Math.Min(3, currentStage + 1);
-            baseController.TimedDailyRewardProp = new TimedDailyRewardData
-            {
-                Stage = nextStage,
-                State = TimedDailyRewardData.TimedDailyRewardState.IDLE,
-                RollNumber = 0,
-                MaxRolls = 1,
-                CountdownToTime = (uint)((client.AssignedShard?.CurrentTime ?? 0) + 300)
-            };
+            baseController.TimedDailyRewardProp = Systems.Economy.PlaytimeReward.AfterCommit(currentStage, client.AssignedShard?.CurrentTime ?? 0);
+            Systems.Economy.PlaytimeReward.Remember(player.CharacterId, currentStage, DateTime.UtcNow);
             baseController.TimedDailyRewardResultProp = null;
 
             if (client.NetChannels != null && client.NetChannels.TryGetValue(ChannelType.ReliableGss, out var ch))
