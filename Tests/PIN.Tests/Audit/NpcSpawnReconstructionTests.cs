@@ -68,6 +68,7 @@ public class NpcSpawnReconstructionTests
         bare = Regex.Replace(bare, @"^(PvP\s+)?(Pet\s+)", "$1", RegexOptions.IgnoreCase);
         bare = CreatorSuffix.Replace(bare, string.Empty);
         yield return Norm(bare);
+        yield return Norm(Regex.Replace(bare, @"\b(Spawn|Summon)\b", " ", RegexOptions.IgnoreCase));
     }
 
     [Fact]
@@ -486,6 +487,91 @@ public class NpcSpawnReconstructionTests
             Described(1511021, parrot, 0, "ability 39716 'Gadget - Summon Parrot'; the only friendly parrot");
         }
 
+        // The invasion artillery ability names its turret gunner. Its spawn command is the only faction-2 turret
+        // controller carrying the weapon whose SDB description identifies it as the Chosen artillery cannon.
+        const uint chosenArtilleryWeaponId = 77723;
+        var artillerySpawnCandidates = Find(m => monName[m] == "Turret Controller - Artillery Turret"
+            && monsters[m].FactionId == 2 && monsters[m].Weapon1Id == chosenArtilleryWeaponId);
+        if (artillerySpawnCandidates.Count == 1 && names.TryGetValue(881827, out var artilleryCreators)
+            && artilleryCreators.Any(x => x.Source == "ability 35514") && !result.ContainsKey(881827))
+        {
+            var weaponDescription = AuditSdb.Text(GameServer.StaticDB.SDBInterface.GetRootItem(chosenArtilleryWeaponId)?.DescriptionId ?? 0).Trim();
+            Accept(881827, artillerySpawnCandidates[0], "ability-weapon",
+                $"ability 35514 '{AuditSdb.AbilityName(35514)}' reaches this NPCSpawn; the unique faction-2 artillery turret controller carries weapon {chosenArtilleryWeaponId} '{AuditSdb.ItemName(chosenArtilleryWeaponId)}' ({weaponDescription})");
+        }
+
+        // The hacked-turret deployable invokes the named Accord guard gunner ability. The only friendly Monster explicitly
+        // named as a turret defender carries the Accord Guard rifle, tying the spawn role to one combat model.
+        const uint accordGuardRifleId = 137167;
+        var accordGuardTurretCandidates = Find(m => monName[m] == "Accord Soldier - Turret Defender"
+            && monsters[m].FactionId == 1 && monsters[m].Weapon1Id == accordGuardRifleId);
+        if (accordGuardTurretCandidates.Count == 1 && names.TryGetValue(909225, out var accordGuardTurretCreators)
+            && accordGuardTurretCreators.Any(x => x.Source == "ability 38517")
+            && accordGuardTurretCreators.Any(x => x.Source == "deployable 2718") && !result.ContainsKey(909225))
+        {
+            Accept(909225, accordGuardTurretCandidates[0], "ability-role-weapon",
+                $"ability 38517 '{AuditSdb.AbilityName(38517)}' reaches this NPCSpawn from deployable 2718 'Hacked Chosen Turret'; the unique faction-1 turret defender carries weapon {accordGuardRifleId} '{AuditSdb.ItemName(accordGuardRifleId)}'");
+        }
+
+        // Guard and thumper turret abilities share one command. Their deployables point to the unique Chosen Turret Bot
+        // model, whose battleframe and machine-gun weapon both identify the turret-specific NPC.
+        const uint chosenTurretBotWeaponId = 120560;
+        var chosenTurretBotCandidates = Find(m => monName[m] == "Chosen Turret Bot" && monsters[m].FactionId == 2
+            && monsters[m].Weapon1Id == chosenTurretBotWeaponId && chassisName[m] == "Chosen Turret Bot Battleframe No Special Loot Drop");
+        if (chosenTurretBotCandidates.Count == 1 && names.TryGetValue(1558462, out var chosenTurretBotCreators)
+            && chosenTurretBotCreators.Any(x => x.Source == "ability 35021")
+            && chosenTurretBotCreators.Any(x => x.Source == "ability 38019")
+            && chosenTurretBotCreators.Any(x => x.Source == "deployable 517")
+            && chosenTurretBotCreators.Any(x => x.Source == "deployable 2345") && !result.ContainsKey(1558462))
+        {
+            Accept(1558462, chosenTurretBotCandidates[0], "ability-role-weapon",
+                $"abilities 35021 '{AuditSdb.AbilityName(35021)}' and 38019 '{AuditSdb.AbilityName(38019)}' reach this shared NPCSpawn from Chosen turret deployables 517 and 2345; the unique faction-2 Chosen Turret Bot wears its named chassis and carries weapon {chosenTurretBotWeaponId} '{AuditSdb.ItemName(chosenTurretBotWeaponId)}'");
+        }
+
+        // The NPE Mushroom Rock turret powers on through this deployable. Only the friendly Engineer Turret Gunner
+        // carries the matching Multi Turret Rifle.
+        const uint multiTurretRifleId = 75622;
+        var mushroomRockTurretCandidates = Find(m => monName[m] == "Engineer Turret Gunner" && monsters[m].FactionId == 1
+            && monsters[m].Weapon1Id == multiTurretRifleId);
+        if (mushroomRockTurretCandidates.Count == 1 && names.TryGetValue(1107979, out var mushroomRockTurretCreators)
+            && mushroomRockTurretCreators.Any(x => x.Source == "ability 39518")
+            && mushroomRockTurretCreators.Any(x => x.Source == "deployable 3347") && !result.ContainsKey(1107979))
+        {
+            Accept(1107979, mushroomRockTurretCandidates[0], "ability-role-weapon",
+                $"ability 39518 '{AuditSdb.AbilityName(39518)}' is invoked by deployable 3347 'Turret Powered On'; the unique faction-1 Engineer Turret Gunner carries weapon {multiTurretRifleId} '{AuditSdb.ItemName(multiTurretRifleId)}'");
+        }
+
+        // Spawn Melding Puker Minion (ability 30303): the faction-2 Puker wears the uniquely named
+        // "NPC Melding Puker - Battleframe" chassis. A second internal monster shares the chassis but is unnamed/faction 6.
+        var puker = Find(m => monName[m] == "Puker" && monsters[m].FactionId == 2 && chassisName[m] == "NPC Melding Puker - Battleframe");
+        if (puker.Count == 1 && names.ContainsKey(452170) && !result.ContainsKey(452170))
+        {
+            Accept(452170, puker[0], "chassis-name", $"ability 30303 '{AuditSdb.AbilityName(30303)}' ↔ the only faction-2 'Puker' wearing chassis {monsters[puker[0]].ChassisId} '{chassisName[puker[0]]}'");
+        }
+
+        // Twin 02's decoy ability has three consecutive NPCSpawn commands; the client has one dedicated decoy-only Tarantus chassis.
+        var twin2DecoyIds = Find(m => monName[m] == "Tarantus" && monsters[m].FactionId == 2
+            && chassisName[m] == "NPC - Razorwind Assassin Twin 02 - Battleframe DECOY ONLY - melee version");
+        if (twin2DecoyIds.Count == 1)
+        {
+            foreach (var cmdId in new uint[] { 1604720, 1604721, 1604722 })
+            {
+                if (names.ContainsKey(cmdId) && !result.ContainsKey(cmdId))
+                {
+                    Accept(cmdId, twin2DecoyIds[0], "chassis-name", $"ability 39195 '{AuditSdb.AbilityName(39195)}' has three identical NPCSpawn commands; the unique faction-2 Tarantus wears decoy-only chassis {monsters[twin2DecoyIds[0]].ChassisId} '{chassisName[twin2DecoyIds[0]]}'");
+                }
+            }
+        }
+
+        // Twin 01's Teleport Beacon says two of its three grenades spawn decoys; item 125259 says "For aliyan".
+        // Its only faction-2 Aliyan wears the Mission 17 decoy-only chassis.
+        var twin1DecoyIds = Find(m => monName[m] == "Aliyan" && monsters[m].FactionId == 2
+            && chassisName[m] == "NPC - Razorwind Assassin Twins - Battleframe - DECOY ONLY melee version");
+        if (twin1DecoyIds.Count == 1 && names.ContainsKey(1361082) && !result.ContainsKey(1361082))
+        {
+            Accept(1361082, twin1DecoyIds[0], "chassis-name", $"ability 40011 '{AuditSdb.AbilityName(40011)}' says two grenades spawn decoys; item 125259 says 'For aliyan'; the unique faction-2 Aliyan wears decoy-only chassis {monsters[twin1DecoyIds[0]].ChassisId} '{chassisName[twin1DecoyIds[0]]}'");
+        }
+
         // rule 2: follow-up effect (the chain applies, right after the spawn, an effect that only chains of one monster apply)
         var anchors =known.ToDictionary(kv => kv.Key, kv => kv.Value);
         foreach (var e in result.Values)
@@ -531,6 +617,75 @@ public class NpcSpawnReconstructionTests
                 result[cmdId] = new Entry { Id = cmdId, MonsterId = m, Rule = "follow-up-effect", Evidence = $"cmd {cmdId}: after the spawn its chain applies effect {string.Join("/", decisive)}, which only the spawn of monster {m} '{monName[m]}' (cmd {src.Key}) applies among the anchored spawns ({string.Join(", ", decisive.Select(fx => $"{fx}: {effectUsers[fx]} spawn commands"))})" };
             }
         }
+
+        var aranhaCrystal = monsters.Values.Where(m => monName[m.Id] == "Crystite Aranha Crystal").ToList();
+        Assert.Single(aranhaCrystal);
+        Assert.True(result.TryGetValue(439601, out var aranhaCrystalSpawn), "Crystite Aranha Spawn Crystal must resolve to its named NPC.");
+        Assert.Equal(aranhaCrystal[0].Id, aranhaCrystalSpawn!.MonsterId);
+
+        var meldingPuker = monsters.Values.Where(m => monName[m.Id] == "Puker" && m.FactionId == 2
+            && AuditSdb.ItemName(m.ChassisId) == "NPC Melding Puker - Battleframe").ToList();
+        Assert.Single(meldingPuker);
+        Assert.True(result.TryGetValue(452170, out var meldingPukerSpawn), "Spawn Melding Puker Minion must resolve to the monster wearing its named chassis.");
+        Assert.Equal(meldingPuker[0].Id, meldingPukerSpawn!.MonsterId);
+
+        var twin2DecoyMonsters = monsters.Values.Where(m => monName[m.Id] == "Tarantus" && m.FactionId == 2
+            && AuditSdb.ItemName(m.ChassisId) == "NPC - Razorwind Assassin Twin 02 - Battleframe DECOY ONLY - melee version").ToList();
+        Assert.Single(twin2DecoyMonsters);
+        foreach (var commandId in new uint[] { 1604720, 1604721, 1604722 })
+        {
+            Assert.True(result.TryGetValue(commandId, out var twin2DecoySpawn), $"Twin 02 decoy spawn {commandId} must resolve to the decoy-only chassis.");
+            Assert.Equal(twin2DecoyMonsters[0].Id, twin2DecoySpawn!.MonsterId);
+        }
+
+        var twin1DecoyMonsters = monsters.Values.Where(m => monName[m.Id] == "Aliyan" && m.FactionId == 2
+            && AuditSdb.ItemName(m.ChassisId) == "NPC - Razorwind Assassin Twins - Battleframe - DECOY ONLY melee version").ToList();
+        Assert.Single(twin1DecoyMonsters);
+        Assert.True(result.TryGetValue(1361082, out var twin1DecoySpawn), "Twin 01's Decoy Beacon must resolve to the decoy-only Aliyan.");
+        Assert.Equal(twin1DecoyMonsters[0].Id, twin1DecoySpawn!.MonsterId);
+
+        var decoyMonsters = monsters.Values.Where(m => monName[m.Id] == "Decoy NPC" && m.FactionId == 1).ToList();
+        Assert.Single(decoyMonsters);
+        foreach (var commandId in new uint[] { 1520091, 1520092, 1520093 })
+        {
+            Assert.True(result.TryGetValue(commandId, out var cloneDecoySpawn), $"Clone-burst NPCSpawn {commandId} must resolve to the Decoy NPC.");
+            Assert.Equal(decoyMonsters[0].Id, cloneDecoySpawn!.MonsterId);
+        }
+
+        var artilleryGunners = Find(m => monName[m] == "Turret Controller - Artillery Turret"
+            && monsters[m].FactionId == 2 && monsters[m].Weapon1Id == 77723);
+        Assert.Single(artilleryGunners);
+        Assert.True(names.TryGetValue(881827, out var artilleryNameSources), "The Chosen artillery turret NPCSpawn must be reachable from the SDB ability graph.");
+        Assert.Contains(artilleryNameSources!, x => x.Source == "ability 35514");
+        Assert.True(result.TryGetValue(881827, out var artilleryGunnerSpawn), $"The Chosen artillery turret chain must resolve its unique cannon-armed gunner; creators: {string.Join(" / ", artilleryNameSources!.Select(x => $"{x.Source}:{x.Name}"))}; known={known.ContainsKey(881827)}.");
+        Assert.Equal(artilleryGunners[0], artilleryGunnerSpawn!.MonsterId);
+
+        var accordGuardTurretDefenders = Find(m => monName[m] == "Accord Soldier - Turret Defender"
+            && monsters[m].FactionId == 1 && monsters[m].Weapon1Id == 137167);
+        Assert.Single(accordGuardTurretDefenders);
+        Assert.True(names.TryGetValue(909225, out var accordGuardTurretSources), "The Accord guard turret NPCSpawn must be reachable from the SDB ability graph.");
+        Assert.Contains(accordGuardTurretSources!, x => x.Source == "ability 38517");
+        Assert.Contains(accordGuardTurretSources!, x => x.Source == "deployable 2718");
+        Assert.True(result.TryGetValue(909225, out var accordGuardTurretSpawn), $"The Accord guard turret chain must resolve its unique friendly turret defender; creators: {string.Join(" / ", accordGuardTurretSources!.Select(x => $"{x.Source}:{x.Name}"))}; known={known.ContainsKey(909225)}.");
+        Assert.Equal(accordGuardTurretDefenders[0], accordGuardTurretSpawn!.MonsterId);
+
+        var chosenTurretBots = Find(m => monName[m] == "Chosen Turret Bot" && monsters[m].FactionId == 2
+            && monsters[m].Weapon1Id == 120560 && chassisName[m] == "Chosen Turret Bot Battleframe No Special Loot Drop");
+        Assert.Single(chosenTurretBots);
+        Assert.True(names.TryGetValue(1558462, out var chosenTurretBotSources), "The Chosen turret gunner NPCSpawn must be reachable from the SDB ability graph.");
+        Assert.Contains(chosenTurretBotSources!, x => x.Source == "ability 35021");
+        Assert.Contains(chosenTurretBotSources!, x => x.Source == "ability 38019");
+        Assert.True(result.TryGetValue(1558462, out var chosenTurretBotSpawn), $"The Chosen guard/thumper turret chain must resolve its unique Chosen Turret Bot; creators: {string.Join(" / ", chosenTurretBotSources!.Select(x => $"{x.Source}:{x.Name}"))}; known={known.ContainsKey(1558462)}.");
+        Assert.Equal(chosenTurretBots[0], chosenTurretBotSpawn!.MonsterId);
+
+        var mushroomRockTurretGunners = Find(m => monName[m] == "Engineer Turret Gunner" && monsters[m].FactionId == 1
+            && monsters[m].Weapon1Id == 75622);
+        Assert.Single(mushroomRockTurretGunners);
+        Assert.True(names.TryGetValue(1107979, out var mushroomRockTurretSources), "The Mushroom Rock turret NPCSpawn must be reachable from its SDB ability graph.");
+        Assert.Contains(mushroomRockTurretSources!, x => x.Source == "ability 39518");
+        Assert.Contains(mushroomRockTurretSources!, x => x.Source == "deployable 3347");
+        Assert.True(result.TryGetValue(1107979, out var mushroomRockTurretSpawn), $"The NPE turret chain must resolve its unique friendly engineer gunner; creators: {string.Join(" / ", mushroomRockTurretSources!.Select(x => $"{x.Source}:{x.Name}"))}; known={known.ContainsKey(1107979)}.");
+        Assert.Equal(mushroomRockTurretGunners[0], mushroomRockTurretSpawn!.MonsterId);
 
         File.WriteAllText(Path.Combine(repoRoot, "UdpHosts", "GameServer", "StaticDB", "CustomData", "Reconstructed", "npc_spawn.json"),
             JsonSerializer.Serialize(result.Values.OrderBy(e => e.Id), new JsonSerializerOptions { WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower }));

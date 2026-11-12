@@ -37,6 +37,6 @@ if exist "%ICONS_CACHE%" (
 )
 
 echo Lancement en cours...
-start "" "%CLIENT_EXE%" --host %TARGET_HOST% %2 %3 %4 %5 %6 %7 %8 %9
+start "" "%CLIENT_EXE%" --host=%TARGET_HOST% %2 %3 %4 %5 %6 %7 %8 %9
 echo Client demarre avec succes !
 timeout /t 3 >nul

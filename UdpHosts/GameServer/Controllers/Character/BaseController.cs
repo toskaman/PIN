@@ -1685,6 +1685,16 @@ public class BaseController : Base
         foreach (var itemReq in req.SalvageRequests)
         {
             uint qty = itemReq.Quantity > 0 ? itemReq.Quantity : 1;
+            if (itemReq.GUID != 0)
+            {
+                if (!netPlayer.Inventory.TryGetItem(itemReq.GUID, out var ownedItem) || ownedItem.SdbId != itemReq.SdbId)
+                {
+                    continue;
+                }
+
+                qty = 1;
+            }
+
             var rootItem = SDBInterface.GetRootItem(itemReq.SdbId);
             byte rarity = rootItem?.Quality ?? 0;
 
@@ -1707,7 +1717,7 @@ public class BaseController : Base
             uint compCount = (uint)Math.Max(1, (int)rarity);
 
             bool consumed = false;
-            if (itemReq.GUID != 0 && netPlayer.Inventory.TryGetItem(itemReq.GUID, out _))
+            if (itemReq.GUID != 0)
             {
                 consumed = netPlayer.Inventory.RemoveItem(itemReq.GUID);
             }

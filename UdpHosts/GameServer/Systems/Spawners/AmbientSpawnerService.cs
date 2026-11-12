@@ -209,7 +209,7 @@ public class AmbientSpawnerService
 
     public void Tick(double deltaTime, ulong currentTime, CancellationToken ct)
     {
-        if (!_initialized || _shard.Clients.Count == 0)
+        if (!_initialized || (_shard.Clients.Count == 0 && (!DynamicStreamingEnabled || _spawnedEntityToPoint.IsEmpty)))
         {
             return;
         }
@@ -294,7 +294,7 @@ public class AmbientSpawnerService
             if (!nearPlayer)
             {
                 bool inCombat = (_shard.AI?.HasActiveCombatTarget(mobId) == true)
-                                || (mob.CurrentHealth < mob.MaxHealth.Value);
+                                || (_shard.Clients.Count > 0 && mob.CurrentHealth < mob.MaxHealth.Value);
 
                 if (!inCombat)
                 {

@@ -33,7 +33,7 @@ public static class DataUtils
             zones[448].POIs["jacuzzi"] = new Vector3(-532.0f, -469.0f, 473.0f);
             AddZone(zones, 805, "Epicenter Melding Tornado Pocket", 1461290355101u, new Vector3(-112.39f, 60.02f, 536.0f));
             AddZone(zones, 844, "Omnidyne-M Prototype Stadium", 1461290362014u, new Vector3(-2.26f, -44.72f, 130.17f));
-            AddZone(zones, 865, "Abyss - Melding Tornado Pocket", 1461290368902u, new Vector3(0.0f, 0.0f, 0.0f));
+            AddZone(zones, 865, "Abyss - Melding Tornado Pocket", 1461290368902u, new Vector3(0.0f, 0.0f, -35.3f)); // Live client floor is Z -35.8; avoid the 35.8 m fall from the origin.
             AddZone(zones, 868, "Cinerarium", 1461290369176u, new Vector3(54.54f, -129.94f, 356.0f));
             AddZone(zones, 1030, "Sertao", 1461290383710u, new Vector3(524.82f, -1110.16f, 773.0f), 55);
             AddZone(zones, 1051, "Baneclaw Lair", 1461290384421u, new Vector3(-56.0f, -32.2f, 193.9f)); // BUG-0131: Z 216 was 22 m in the air (client floor 193.4, spawn audit)
@@ -46,7 +46,7 @@ public static class DataUtils
             AddZone(zones, 1102, "M04_Mission_04_Razorwind", 1461290409497u, new Vector3(567.44f, -265.96f, 402.2f));
             AddZone(zones, 1117, "M05_Mission_05_No_Exit", 1461290428811u, new Vector3(135.0f, -18.0f, 401.4f)); // BUG-0127: (-7, 40, 124.1) had no floor in the client (endless fall); moved next to the Rendezvous waypoint 738, floor measured in game
             AddZone(zones, 1113, "M06_Mission_06_Safe_House", 1461290423131u, new Vector3(-55.0f, 14.5f, 124.0f));
-            AddZone(zones, 1101, "M07_Mission_07_Trespass", 1461290405806u, new Vector3(56.29f, -4.66f, 71.5f));
+            AddZone(zones, 1101, "M07_Mission_07_Trespass", 1461290405806u, new Vector3(56.29f, -4.66f, 75.5f)); // Live client settles on the upper collision floor at Z 75.16 (surface Z 75.2).
             AddZone(zones, 1134, "M08_Mission_08_Catch_Of_The_Day", 1461290437018u, new Vector3(-107.61f, 224.07f, -10.5f));
             AddZone(zones, 1099, "M09_Mission_09_Taken", 1461290398077u, new Vector3(-142.23f, 8.34f, 491.6f)); // BUG-0127: client floor 491.1 (measured in game)
             AddZone(zones, 1106, "M10_Mission_10_Off_The_Grid", 1461290416745u, new Vector3(169.1f, -322.0f, 489.1f)); // BUG-0127: (112.2, -247.7, 491.2) had no floor in the client; floor measured in game

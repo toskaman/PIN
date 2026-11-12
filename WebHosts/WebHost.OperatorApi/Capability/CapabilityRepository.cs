@@ -5,7 +5,7 @@ namespace WebHost.OperatorApi.Capability;
 
 public class CapabilityRepository : ICapabilityRepository
 {
-    public async Task<HostInformation> GetHostInformationAsync(string environment, int build, string host = "localhost")
+    public async Task<HostInformation> GetHostInformationAsync(string environment, int build, string host = "localhost", string scheme = "http")
     {
         if (string.IsNullOrWhiteSpace(host))
         {
@@ -14,17 +14,17 @@ public class CapabilityRepository : ICapabilityRepository
 
         return await Task.FromResult(new HostInformation
                                       {
-                                          FrontendHost = $"http://{host}:4405",
-                                          StoreHost = $"http://{host}:4406",
-                                          ChatServer = $"http://{host}:4407",
-                                          ReplayHost = $"http://{host}:4408/{environment}-{build}",
-                                          WebHost = $"http://{host}:4409",
-                                          MarketHost = $"http://{host}:4410",
-                                          IngameHost = $"http://{host}:4403",
-                                          ClientapiHost = $"http://{host}:4402",
-                                          WebAssetHost = $"http://{host}:4401",
-                                          WebAccountsHost = $"http://{host}:4404",
-                                          RhsigscanHost = $"http://{host}:4411"
+                                          FrontendHost = $"{scheme}://{host}:4405",
+                                          StoreHost = $"{scheme}://{host}:4406",
+                                          ChatServer = $"{scheme}://{host}:4407",
+                                          ReplayHost = $"{scheme}://{host}:4408/{environment}-{build}",
+                                          WebHost = $"{scheme}://{host}:4409",
+                                          MarketHost = $"{scheme}://{host}:4410",
+                                          IngameHost = $"{scheme}://{host}:4403",
+                                          ClientapiHost = $"{scheme}://{host}:4402",
+                                          WebAssetHost = $"{scheme}://{host}:4401",
+                                          WebAccountsHost = $"{scheme}://{host}:4404",
+                                          RhsigscanHost = $"{scheme}://{host}:4411"
                                       });
     }
 

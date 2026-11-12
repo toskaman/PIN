@@ -191,8 +191,10 @@ public class ResourceSurveyAndVeinTests : System.IDisposable
         Assert.NotEmpty(_player.SequencedMessages);
     }
 
-    [Fact]
-    public void BaseController_SalvageRequest_DismantlesItemAndAwardsCrystiteAndScrap()
+    [Theory]
+    [InlineData(1u)]
+    [InlineData(50u)]
+    public void BaseController_SalvageRequest_DismantlesItemAndAwardsCrystiteAndScrap(uint quantity)
     {
         // Create an item in player's inventory
         ulong itemGuid = _player.Inventory.CreateItem(5000);
@@ -209,7 +211,7 @@ public class ResourceSurveyAndVeinTests : System.IDisposable
                 {
                     GUID = itemGuid,
                     SdbId = 5000,
-                    Quantity = 1
+                    Quantity = quantity
                 }
             ]
         };
@@ -220,11 +222,36 @@ public class ResourceSurveyAndVeinTests : System.IDisposable
         Assert.False(_player.Inventory.TryGetItem(itemGuid, out _));
 
         // Crystite and Salvaged Metal should be awarded
-        Assert.True(_player.Inventory.GetResourceQuantity(10) > initialCrystite);
-        Assert.True(_player.Inventory.GetResourceQuantity(75101) > initialMetal);
+        Assert.Equal(initialCrystite + 10u, _player.Inventory.GetResourceQuantity(10));
+        Assert.Equal(initialMetal + 1u, _player.Inventory.GetResourceQuantity(75101));
 
         // Response packet sent
         Assert.NotEmpty(_player.SequencedMessages);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SalvageRejectsMissingGuidOrMismatchedItemType(bool missingGuid)
+    {
+        var owned = _player.Inventory.CreateItem(5000);
+        var crystite = _player.Inventory.GetResourceQuantity(10);
+        var metal = _player.Inventory.GetResourceQuantity(75101);
+        var request = new SalvageRequest
+        {
+            SalvageRequests = [new ItemSalvageRequest
+            {
+                GUID = missingGuid ? ulong.MaxValue : owned,
+                SdbId = missingGuid ? 5000u : 5001u,
+                Quantity = 1
+            }]
+        };
+
+        _controller.SalvageRequest(_player, _player, _character.EntityId, PackAero(request));
+
+        Assert.True(_player.Inventory.TryGetItem(owned, out _));
+        Assert.Equal(crystite, _player.Inventory.GetResourceQuantity(10));
+        Assert.Equal(metal, _player.Inventory.GetResourceQuantity(75101));
     }
 
     [Fact]

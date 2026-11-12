@@ -20,6 +20,7 @@ PANEL = os.path.join(ROOT, "client", "Addons", "MPU", "MPU.lua")
 
 BUILD_ENTRIES = 1348
 POLLS = 60
+HARNESS_CHARACTER_ID = "1234567890123456"
 
 
 def main() -> int:
@@ -68,6 +69,15 @@ def main() -> int:
     env["OnComponentLoad"]()
     env["OnPlayerReady"]()
 
+    subscriptions = stubs["subscriptions"]
+    subscription_urls = [str(subscriptions[i]["url"]) for i in range(1, len(subscriptions) + 1)]
+    expected_routes = ("/nanoprinter/state", "/nanoprinter/catalog", "/nanoprinter/action")
+    if len(subscription_urls) != len(expected_routes) or any(
+        not any(route in url and "cid=" + HARNESS_CHARACTER_ID in url for url in subscription_urls)
+        for route in expected_routes
+    ):
+        raise SystemExit("MPU subscriptions must route all three requests to the active character")
+
     catalog = lua.eval("({ build = {}, research = {} })")
     categories = ["Frames", "Weapons", "Abilities", "Equipment", "Consumables", "Resources"]
     for i in range(1, BUILD_ENTRIES + 1):
@@ -93,6 +103,11 @@ def main() -> int:
         state = lua.eval("({ refine = {}, holdings = {}, jobs = {} })")
         state["crystite"] = crystite
         state["redbeans"] = 0
+        for k in range(1, 4):
+            state["holdings"][str(90000 + k)] = lua.eval("({ quantity = 10, quality = 1 })")
+        state["jobs"][1] = lua.eval(
+            "({ instance_id = 777, started_at = 0, duration_seconds = 1, ready = true, name = 'Harness job' })"
+        )
         return state
 
     env["OnCatalogResponse"](catalog, None)
@@ -100,6 +115,8 @@ def main() -> int:
     marks = []
     for poll in range(POLLS):
         env["OnStateResponse"](make_state(1000 + poll), None)
+        if poll == 0:
+            env["OnQueueRow1Click"]()
         # Open every category, the worst case a player can produce, by clicking the rows
         # the way the game does: through the handler the RowScroller binds on each row.
         if poll == 2:
@@ -132,6 +149,9 @@ def main() -> int:
                     rows[i]["handlers"]["OnMouseDown"]()
                     break
 
+        if poll == 0:
+            env["OnBuildClick"]()
+
         if poll in (10, 25, 40):
             marks.append(stubs["live"])
 
@@ -160,6 +180,14 @@ def main() -> int:
     ceiling = 4 * (rows + 32) + 200
     if final > ceiling:
         failures.append("%d live widgets, above the %d the render budget allows" % (final, ceiling))
+
+    posts = stubs["posts"]
+    posted_actions = [posts[i] for i in range(1, len(posts) + 1)]
+    posted_tabs = {str(action["body"]["tab"]) for action in posted_actions}
+    if not {"Build", "Claim"}.issubset(posted_tabs):
+        failures.append("harness did not exercise both build and claim actions")
+    if any(str(action["body"]["cid"]) != HARNESS_CHARACTER_ID for action in posted_actions):
+        failures.append("MPU action POST omitted or changed the active character id")
 
     if failures:
         for f in failures:

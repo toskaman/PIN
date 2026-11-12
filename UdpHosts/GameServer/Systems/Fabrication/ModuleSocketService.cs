@@ -28,11 +28,6 @@ public static class ModuleSocketService
             return true; // Emptying a slot is always valid
         }
 
-        if (slotColor == 0)
-        {
-            return true; // Omnislot / Colorless slot accepts anything
-        }
-
         var module = SDBInterface.GetItemModule(moduleSdbId);
         if (module == null)
         {
@@ -46,9 +41,9 @@ public static class ModuleSocketService
         }
 
         byte moduleColor = moduleType.Color;
-        if (moduleColor == 0 || moduleColor == 7)
+        if (slotColor == 0 || moduleColor == 0 || moduleColor == 7)
         {
-            return true; // Colorless or White/Omni module fits any slot
+            return true; // A real module fits an omnislot; Colorless or White/Omni modules fit any slot.
         }
 
         return (moduleColor & slotColor) != 0;
@@ -78,11 +73,6 @@ public static class ModuleSocketService
         // Current slotted modules on the target item
         var currentModules = targetItem.Modules != null ? targetItem.Modules.ToArray() : [];
         int maxSlot = availableSlots.Count > 0 ? availableSlots.Max(s => (int)s.SlotIndex) : -1;
-        if (request.Modules != null && request.Modules.Length > 0)
-        {
-            maxSlot = Math.Max(maxSlot, request.Modules.Max(m => (int)m.SlotIdx));
-        }
-
         if (maxSlot < 0)
         {
             Logger.Warning("SlotModuleRequest: item {SdbId} has no module slots", targetItem.SdbId);
@@ -94,19 +84,30 @@ public static class ModuleSocketService
             };
         }
 
-        var updatedModules = new uint[maxSlot + 1];
+        // Preserve stored modules, but never allocate new slots from client-supplied indices.
+        var updatedModules = new uint[Math.Max(maxSlot + 1, currentModules.Length)];
         for (int i = 0; i < updatedModules.Length; i++)
         {
             updatedModules[i] = i < currentModules.Length ? currentModules[i] : 0;
         }
 
         bool allSuccess = true;
+        bool anyAccepted = false;
+        var requestedSlots = new HashSet<byte>();
         if (request.Modules != null)
         {
             foreach (var reqMod in request.Modules)
             {
                 var slotDef = availableSlots.FirstOrDefault(s => s.SlotIndex == reqMod.SlotIdx);
-                byte slotColor = slotDef != null ? slotDef.SlotColor : (byte)0;
+                if (slotDef == null || !requestedSlots.Add(reqMod.SlotIdx))
+                {
+                    Logger.Warning("SlotModuleRequest: undefined or repeated slot {SlotIdx} on item {ItemSdbId}", reqMod.SlotIdx, targetItem.SdbId);
+                    allSuccess = false;
+                    responseData.Add(new SlotModuleResponseData { Unk1 = reqMod.SdbId, Unk2 = 0 });
+                    continue;
+                }
+
+                byte slotColor = slotDef.SlotColor;
 
                 if (!CanSocketModule(reqMod.SdbId, slotColor))
                 {
@@ -154,6 +155,7 @@ public static class ModuleSocketService
                 }
 
                 updatedModules[reqMod.SlotIdx] = reqMod.SdbId;
+                anyAccepted = true;
                 responseData.Add(new SlotModuleResponseData
                 {
                     Unk1 = reqMod.SdbId,
@@ -162,8 +164,31 @@ public static class ModuleSocketService
             }
         }
 
-        inv.UpdateItemModules(request.ItemGUID, updatedModules);
-        inv.SendFullInventory();
+        if (anyAccepted)
+        {
+            inv.UpdateItemModules(request.ItemGUID, updatedModules);
+            inv.SendFullInventory();
+
+            // Credit only an actual nonempty module change on the active primary weapon.
+            var activeLoadout = player.CharacterEntity?.CurrentLoadout;
+            var changedModule = updatedModules.Where((module, index) => module != 0 &&
+                module != (index < currentModules.Length ? currentModules[index] : 0)).Any();
+            if (changedModule && activeLoadout != null &&
+                inv.IsEquippedItem(activeLoadout.LoadoutID, LoadoutSlotType.Primary, request.ItemGUID))
+            {
+                var missions = player.AssignedShard?.Missions;
+                var mission = missions?.GetPlayerMission(player.PlayerId, 635);
+                if (mission?.Status == 2)
+                {
+                    var objective = mission.GetCurrentStageObjectives().FirstOrDefault(o => o.Status == 1 &&
+                        o.Title == "Slot Weapon Upgrade" && o.Description == "Upgrade Primary Weapon");
+                    if (objective != null)
+                    {
+                        missions.CompleteObjective(player, 635, objective.ObjectiveIdx);
+                    }
+                }
+            }
+        }
 
         Logger.Information(
             "SlotModuleRequest: player {PlayerId} updated item {ItemGuid} with {Count} module updates (success={Success})",

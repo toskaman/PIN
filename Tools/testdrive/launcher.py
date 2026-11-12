@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 
 from .hub import Hub
+from .resources import cpu_percent_of_machine
 
 CLIENT_CANDIDATES = (
     r"E:\SteamLibrary\steamapps\common\Firefall",
@@ -86,6 +87,7 @@ class Stack:
     wiretap: bool = True
     firefall: Path | None = None
     client_args: tuple[str, ...] = ()
+    client_background: bool = field(default=False, kw_only=True)
     queue: str | None = "Open World"
     host: str = "127.0.0.1"
     artifacts: Path | None = None
@@ -93,6 +95,7 @@ class Stack:
     extra_env: dict[str, str] = field(default_factory=dict)  # Round 29: e.g. PIN_PUBLIC_*_PORT for the lag relay
     processes: list[tuple[str, subprocess.Popen]] = field(default_factory=list)
     _handles: list = field(default_factory=list)
+    _cpu_samples: dict[int, tuple[float, float]] = field(default_factory=dict)
 
     @property
     def hub(self) -> Hub:
@@ -128,8 +131,16 @@ class Stack:
             self._handles.append(handle)
             stdout = handle
         flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        startup = {}
+        if self.client_background and os.name == "nt" and (name == "client" or name.startswith("client-")):
+            # Request a nonactivating initial window; the application may override this later.
+            # Keep rendering available: minimizing a legacy client can suspend its Lua agent.
+            info = subprocess.STARTUPINFO()
+            info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            info.wShowWindow = 4  # SW_SHOWNOACTIVATE; no focus or input calls.
+            startup["startupinfo"] = info
         process = subprocess.Popen(argv, cwd=str(cwd), env=env, stdout=stdout, stderr=subprocess.STDOUT,
-                                   stdin=subprocess.DEVNULL, creationflags=flags)
+                                   stdin=subprocess.DEVNULL, creationflags=flags, **startup)
         self.processes.append((name, process))
         self.log(f"started {name} (pid {process.pid})")
         return process
@@ -280,6 +291,58 @@ class Stack:
                 kernel32.CloseHandle(handle)
         except (OSError, AttributeError, ValueError):
             return None
+
+    @staticmethod
+    def _process_cpu_seconds(pid: int) -> float | None:
+        if os.name != "nt":
+            return None
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+            kernel32.OpenProcess.restype = wintypes.HANDLE
+            kernel32.GetProcessTimes.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME),
+                                                 ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),
+                                                 ctypes.POINTER(wintypes.FILETIME)]
+            kernel32.GetProcessTimes.restype = wintypes.BOOL
+            kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+            kernel32.CloseHandle.restype = wintypes.BOOL
+            handle = kernel32.OpenProcess(0x0400, False, pid)  # PROCESS_QUERY_INFORMATION
+            if not handle:
+                return None
+            try:
+                created, exited, kernel, user = (wintypes.FILETIME() for _ in range(4))
+                if not kernel32.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                                ctypes.byref(kernel), ctypes.byref(user)):
+                    return None
+
+                def ticks(value) -> int:
+                    return (value.dwHighDateTime << 32) | value.dwLowDateTime
+
+                return (ticks(kernel) + ticks(user)) / 10_000_000
+            finally:
+                kernel32.CloseHandle(handle)
+        except (OSError, AttributeError, ValueError):
+            return None
+
+    def client_cpu_percent(self) -> float | None:
+        """Sample the running client as a percentage of all logical-CPU capacity."""
+        if os.name != "nt":
+            return None
+        process = next((p for name, p in self.processes if name == "client" and p.poll() is None), None)
+        if process is None:
+            self._cpu_samples.clear()
+            return None
+
+        cpu_seconds = self._process_cpu_seconds(process.pid)
+        now = time.monotonic()
+        previous = self._cpu_samples.get(process.pid)
+        self._cpu_samples = {process.pid: (now, cpu_seconds)} if cpu_seconds is not None else {}
+        if cpu_seconds is None or previous is None:
+            return None
+        return cpu_percent_of_machine(cpu_seconds - previous[1], now - previous[0], os.cpu_count() or 1)
 
     def client_vitals(self) -> dict[str, float | None]:
         """FPS and memory the client prints in its own window title ("Firefall (v1.7.1962) - fps=19.9[19.9, 20.0],

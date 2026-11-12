@@ -81,6 +81,13 @@ public class DynamicStreamingAndOptimizationTests
 
         Assert.Equal(reSpawnedId, spawnPoint.CurrentEntityId);
         Assert.True(shard.Entities.ContainsKey(reSpawnedId));
+
+        // A wound alone must not retain a mob after the last client leaves.
+        shard.Clients.Clear();
+        spawner.Tick(100, 4000, CancellationToken.None);
+        Assert.Equal(0UL, spawnPoint.CurrentEntityId);
+        Assert.False(shard.Entities.ContainsKey(reSpawnedId));
+        Assert.False(spawnPoint.PendingRespawn);
     }
 
     [Fact]

@@ -372,6 +372,14 @@ public class CharacterInventory
                         continue;
                     }
 
+                    // BUG-0156: saves written before the fix hold resource-flagged items as instances; fold them back
+                    // into their resource stack (one unit each).
+                    if (IsResourceFlagged(b.ItemSdbId))
+                    {
+                        SetResource(b.ItemSdbId, GetResourceQuantity(b.ItemSdbId) + 1);
+                        continue;
+                    }
+
                     RegisterItem(bagGuid, b.ItemSdbId, b.Durability ?? 1000, b.Modules?.ToArray());
                 }
             }
@@ -549,6 +557,13 @@ public class CharacterInventory
         }
 
         return [];
+    }
+
+    internal bool IsEquippedItem(int loadoutId, LoadoutSlotType slot, ulong guid)
+    {
+        return guid != 0 && _loadouts.TryGetValue(loadoutId, out var loadout) &&
+            loadout.LoadoutConfigs is { Length: > 0 } &&
+            loadout.LoadoutConfigs[0].Items?.Any(item => item.SlotIndex == (byte)slot && item.ItemGUID == guid) == true;
     }
 
     public void SetLoadoutPerks(int loadoutId, IEnumerable<uint> perks, uint? bandwidth = null)
@@ -850,7 +865,8 @@ public class CharacterInventory
                           sdbId == 75101 || sdbId == 75102 || sdbId == 75104 || // Salvaged Metal/Electronics/Alloys
                           sdbId == 30404 || sdbId == 30405 || sdbId == 30406 || sdbId == 30409 || // Minerals
                           sdbId == 86668 || sdbId == 86670 || sdbId == 86671 || sdbId == 86674 || // Ores
-                          (itemInfo != null && (itemInfo.Type == (byte)ItemType.ResourceItem || itemInfo.StackSize > 1));
+                          (itemInfo != null && (itemInfo.Type == (byte)ItemType.ResourceItem || itemInfo.StackSize > 1)) ||
+                          IsResourceFlagged(sdbId);
 
         if (isResource)
         {
@@ -863,6 +879,20 @@ public class CharacterInventory
                 CreateItem(sdbId);
             }
         }
+    }
+
+    /// <summary>
+    /// BUG-0156: a basic item the SDB flags as a resource (flag 0x10, e.g. Accord Merit Points 80404: type 0,
+    /// stack 1) is a currency/token, not an object. Stored as item instances, every point became its own inventory
+    /// entry: the client logged "Found resource item in the items pile", and the hundreds of entries sent at login
+    /// flooded the UI components that listen to inventory changes (the loadout screen then no longer received its
+    /// open message: blank 3D preview). Limited to basic items: flagged consumables and modules keep their
+    /// existing item handling.
+    /// </summary>
+    internal static bool IsResourceFlagged(uint sdbId)
+    {
+        var itemInfo = SDBInterface.GetRootItem(sdbId);
+        return itemInfo != null && itemInfo.Type == (byte)ItemType.Basic && ((ItemFlags)itemInfo.Flags).HasFlag(ItemFlags.Resource);
     }
 
     public uint GetResourceQuantity(uint sdbId)

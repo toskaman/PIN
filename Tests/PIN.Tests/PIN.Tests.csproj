@@ -26,6 +26,7 @@
         <ProjectReference Include="..\..\UdpHosts\MatrixServer\MatrixServer.csproj" />
         <ProjectReference Include="..\..\UdpHosts\GameServer\GameServer.csproj" />
         <ProjectReference Include="..\..\WebHosts\WebHost.ClientApi\WebHost.ClientApi.csproj" />
+        <ProjectReference Include="..\..\WebHosts\WebHost.OperatorApi\WebHost.OperatorApi.csproj" />
         <ProjectReference Include="..\..\WebHosts\WebHost.Chat\WebHost.Chat.csproj" />
         <ProjectReference Include="..\..\WebHosts\WebHost.InGameApi\WebHost.InGameApi.csproj" />
         <ProjectReference Include="..\..\WebHosts\WebHost.Market\WebHost.Market.csproj" />

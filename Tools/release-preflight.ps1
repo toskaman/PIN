@@ -167,6 +167,9 @@ $logDirs = @(
     (Join-Path $Root 'UdpHosts/GameServer/bin/Release/net10.0/logs'),
     (Join-Path $Root 'UdpHosts/GameServer/bin/Release/net9.0/logs')
 )
+if ($Package) {
+    $logDirs += (Join-Path $Root 'GameServer/logs')
+}
 $latestLog = $logDirs | ForEach-Object {
     Get-ChildItem -LiteralPath $_ -Filter 'master_*.log' -File -ErrorAction SilentlyContinue
 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1

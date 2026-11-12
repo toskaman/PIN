@@ -663,8 +663,19 @@ function OnDragDropEnd(args)
 	PRIVATE.RestoreDropTargetsToEligible();
 end
 
+-- PIN (BUG-0156): ON_INVENTORY_ENTRY_CHANGED is no longer bound in PaperdollSlotting.xml. A large inventory raises
+-- several hundred of these events in one burst at login; a component that receives such a burst stops receiving
+-- messages from other components for the rest of the session (measured: 234 events fine, 301 fatal), so the first
+-- "panel_open" never arrived: blank 3D preview, no Power Rating, no garage terminal id. The event is bound on the
+-- first open instead; panel_open refreshes every slot anyway.
+local g_PinInventoryEventBound = false
+
 function OnMessage(args)
 	if args.type == "panel_open" then
+		if not g_PinInventoryEventBound then
+			g_PinInventoryEventBound = true
+			Component.BindEvent("ON_INVENTORY_ENTRY_CHANGED", "OnInventoryEntryChanged")
+		end
 		g_CurrentLoadout = Player.GetCurrentLoadoutFromWorld()
 		ChangeMode(MODE_ON)
 		local data = jsontotable(args.data);

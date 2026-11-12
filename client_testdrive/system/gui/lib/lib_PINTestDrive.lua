@@ -697,9 +697,23 @@ end
 
 -- {category, action, keycode, alt=false, index=1}
 OPS.bind_key = function(a)
-	System.BindKey(a.category, a.action, tonumber(a.keycode), a.alt and true or false, tonumber(a.index) or 1)
+	-- An unknown action or a nil keycode made the client create an empty binding instead of binding anything.
+	if type(a) ~= "table" or type(a.category) ~= "string" or type(a.action) ~= "string" then
+		return fail("bind_key requires category and action strings")
+	end
+	local keycode = tonumber(a.keycode or a.key)
+	if not keycode or keycode < 0 or keycode ~= math.floor(keycode) then
+		return fail("bind_key requires a numeric keycode (0 unbinds)")
+	end
+	local index = tonumber(a.index) or 1
+	local ok, binds = try(System.GetKeyBindings, a.category, false)
+	if not ok or type(binds) ~= "table" then return fail("unknown keybinding category " .. a.category) end
+	if type(binds[a.action]) ~= "table" then return fail("unknown action " .. a.action .. " in category " .. a.category) end
+	if binds[a.action][index] == nil then return fail("action " .. a.action .. " has no binding slot " .. index) end
+	System.BindKey(a.category, a.action, keycode, a.alt and true or false, index)
 	System.ApplyKeyBindings()
-	return safe_get(System.GetKeyBindings, a.category, false)
+	local after = safe_get(System.GetKeyBindings, a.category, false)
+	return {category = a.category, action = a.action, index = index, binding = type(after) == "table" and after[a.action] or after}
 end
 
 OPS.slash = function(a) Game.SlashCommand(a.text); return true end

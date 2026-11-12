@@ -117,6 +117,7 @@ public class EncounterManager
     // second boss, mirroring EntityManager's own _activatedZoneIds idempotency pattern.
     private readonly HashSet<uint> _spawnedTitanZones = [];
     private readonly Dictionary<uint, ulong> _instanceBossGuids = [];
+    private readonly Dictionary<uint, List<ulong>> _instancePatrolGuids = [];
 
     public EncounterManager(IShard shard)
     {
@@ -224,6 +225,15 @@ public class EncounterManager
             return;
         }
 
+        // A new run replaces only this manager's previous patrols. Live-instance reentry returns above.
+        if (_instancePatrolGuids.Remove(zoneId, out var previousPatrols))
+        {
+            foreach (var patrolGuid in previousPatrols)
+            {
+                _shard.EntityMan?.Remove(patrolGuid);
+            }
+        }
+
         if (zoneId == 1163)
         {
             // Round 9: Holdout: Jericho is a wave-survival around a Melding repulsor, not a boss fight.
@@ -245,10 +255,17 @@ public class EncounterManager
 
         if (_dungeonPatrolPoints.TryGetValue(zoneId, out var patrolPoints) && _shard.EntityMan != null)
         {
+            var patrolGuids = new List<ulong>(patrolPoints.Length);
+            _instancePatrolGuids[zoneId] = patrolGuids;
             foreach (var point in patrolPoints)
             {
                 var minionId = config.MinionMonsterIds.Length > 0 ? config.MinionMonsterIds[0] : 1196u;
                 var enemy = _shard.EntityMan.SpawnCharacter(minionId, point);
+                if (enemy != null)
+                {
+                    patrolGuids.Add(enemy.EntityId);
+                }
+
                 if (enemy != null && _shard.AI != null)
                 {
                     _shard.AI.IssueOrder(enemy.EntityId, new DefendPointOrder(point, 20f));

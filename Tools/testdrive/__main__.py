@@ -13,6 +13,7 @@ from . import coverage as cov
 from .hub import ClientCommandError, Hub, HubError
 from .launcher import LaunchError, Stack, default_root
 from .scenario import REGISTRY, Runner, load_builtin, load_file, select
+from .resources import CpuLoadGuard
 from .scenarios import DEFAULT_EXCLUDED_TAGS
 from .session import ScenarioBlocked, wait_world_session
 
@@ -176,6 +177,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                           firefall=Path(args.firefall) if args.firefall else None,
                           queue=None if args.no_queue else args.queue, artifacts=out_dir / "processes",
                           client_args=tuple(args.client_arg or ()),
+                          client_background=args.client_background,
                           extra_env={"PIN_PUBLIC_MATRIX_PORT": "26000", "PIN_PUBLIC_GAMESERVER_PORT": "26001"} if relays else {})
             hub = stack.start_servers(args.server_timeout)
             if not args.no_client:
@@ -261,6 +263,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 raise ScenarioBlocked(f"{failure}; relaunch failed: {exc}") from exc
 
         low_fps = {"n": 0}
+        cpu_guard = CpuLoadGuard(args.client_cpu_percent, args.client_cpu_seconds)
 
         def service_client(force: str | None = None) -> str | None:
             """Round 25: health check a long scenario can call between its batches (a 4 h sweep is one scenario, so the
@@ -272,12 +275,18 @@ def cmd_run(args: argparse.Namespace) -> int:
             before = getattr(stack, "crashes", 0)
             if force:
                 hub.recycle_client = force
-            elif args.client_min_fps > 0:
-                fps = stack.client_vitals().get("fps")
-                low_fps["n"] = low_fps["n"] + 1 if fps is not None and fps < args.client_min_fps else 0
-                if low_fps["n"] >= 3:
-                    hub.recycle_client = f"client at {fps:.1f} fps (< {args.client_min_fps})"
-                    low_fps["n"] = 0
+            else:
+                if args.client_min_fps > 0:
+                    fps = stack.client_vitals().get("fps")
+                    low_fps["n"] = low_fps["n"] + 1 if fps is not None and fps < args.client_min_fps else 0
+                    if low_fps["n"] >= 3:
+                        hub.recycle_client = f"client at {fps:.1f} fps (< {args.client_min_fps})"
+                        low_fps["n"] = 0
+                if args.client_cpu_percent > 0 and args.client_cpu_seconds > 0:
+                    cpu_percent = stack.client_cpu_percent()
+                    if cpu_guard.observe(cpu_percent):
+                        hub.recycle_client = (f"client CPU at {cpu_percent:.1f}% of machine capacity for "
+                                              f">= {args.client_cpu_seconds:.0f}s")
             reason = getattr(hub, "recycle_client", None)
             precheck()
             if getattr(stack, "crashes", 0) != before:
@@ -457,14 +466,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--coverage", action="store_true", help="also write coverage.md for this run")
     p.add_argument("--launch", action="store_true", help="start WebHostManager, MatrixServer, GameServer and the client")
     p.add_argument("--no-client", action="store_true", help="with --launch: start the servers only")
+    p.add_argument("--client-background", action="store_true",
+                   help="with --launch: request a nonactivating initial client window (Windows; not headless)")
     p.add_argument("--client-restarts", type=int, default=3,
                    help="with --launch: relaunch a crashed client this many times and go on (0 = block the rest)")
     p.add_argument("--client-hang-s", type=float, default=120,
                    help="with --launch: restart a client whose agent stays silent this long while in the world (0 = never)")
     p.add_argument("--client-min-fps", type=float, default=4.0,
                    help="restart the client when its title shows fewer fps three checks in a row (0 disables)")
-    p.add_argument("--client-memory-mb", type=int, default=2800,
-                   help="with --launch: restart the (32-bit) client between scenarios above this private memory (0 = never)")
+    p.add_argument("--client-memory-mb", type=int, default=2200,
+                   help="with --launch: restart the (32-bit) client at scenario/batch boundaries above this private memory (0 = never)")
+    p.add_argument("--client-cpu-percent", type=float, default=80.0,
+                   help="with --launch: restart the client after it exceeds this percentage of total machine CPU capacity (0 = never)")
+    p.add_argument("--client-cpu-seconds", type=float, default=60.0,
+                   help="with --launch: CPU must remain over the limit this long before restarting the client")
     p.add_argument("--keep", action="store_true", help="with --launch: leave the processes running")
     p.add_argument("--relay", action="store_true",
                    help="with --launch: route every client through multi-client UDP relays (26000/26001) for lag tests")

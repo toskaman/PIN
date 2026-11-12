@@ -108,6 +108,41 @@ public sealed class NativeMissionUiRouteTests : IDisposable
         Assert.DoesNotContain(_sink.Events, e => e.MessageTemplate.Text.StartsWith("ClientUIEvent received"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LoadoutReceipt_AdvancesOpeningOnlyAndCannotCompleteWeaponUpgrade(bool native)
+    {
+        var state = Activate(635, "Open Loadout Menu");
+        state.Objectives[2].Title = "Slot Weapon Upgrade";
+        state.Objectives[2].Description = "Upgrade Primary Weapon";
+        Dispatch(native, Receipt("loadout"));
+        Assert.Equal((byte)2, state.Objectives[1].Status);
+        Assert.Equal((byte)1, state.Objectives[2].Status);
+        Dispatch(native, Receipt("loadout"));
+        Assert.Equal((byte)1, state.Objectives[2].Status);
+        Assert.DoesNotContain(635u, _player.CharacterEntity!.CompletedMissions);
+    }
+
+    [Theory]
+    [InlineData(true, "slot_gear")]
+    [InlineData(false, "slot_gear")]
+    [InlineData(true, "equip_weapon")]
+    [InlineData(false, "equip_weapon")]
+    [InlineData(true, "upgrade_primary_weapon")]
+    [InlineData(false, "upgrade_primary_weapon")]
+    public void WeaponUpgradeCannotBeClaimedByUntrustedUiReceipt(bool native, string receipt)
+    {
+        var state = Activate(635, "Open Loadout Menu");
+        state.Objectives[2].Title = "Slot Weapon Upgrade";
+        state.Objectives[2].Description = "Upgrade Primary Weapon";
+        Dispatch(native, Receipt("loadout"));
+        Assert.Equal((byte)2, state.Objectives[1].Status);
+        Dispatch(native, Receipt(receipt));
+        Assert.Equal((byte)1, state.Objectives[2].Status);
+        Assert.DoesNotContain(635u, _player.CharacterEntity!.CompletedMissions);
+    }
+
     private PlayerMissionState Activate(uint missionId, string title)
     {
         SDBInterface.SetMissionsForTesting(new Dictionary<uint, Mission> { [missionId] = new() { Id = missionId } });

@@ -15,7 +15,7 @@ public class DailyLoginCalendarTests
     public void LootFor_WrapsIntoTheCalendar_AndReadsQuantityRows()
     {
         var cal = new Calendar { Id = DailyLoginCalendar.CalendarId, SecondsStart = Day(2015, 2, 1), SecondsEnd = Day(2015, 2, 11), RepeatMode = 1 };
-        DailyLoginCalendar.Load([cal],
+        using var restore = DailyLoginCalendar.Override([cal],
         [
             new CalendarSchedule { CalendarId = cal.Id, Keyname = "daily_loot", Value = "98350", Amount = 1, SecondsStart = Day(2015, 2, 2), SecondsEnd = Day(2015, 2, 3) },
             new CalendarSchedule { CalendarId = cal.Id, Keyname = "daily_loot_quantity", Value = "3", Amount = 1, SecondsStart = Day(2015, 2, 2), SecondsEnd = Day(2015, 2, 3) },

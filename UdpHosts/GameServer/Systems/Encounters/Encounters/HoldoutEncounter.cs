@@ -158,6 +158,12 @@ public class HoldoutEncounter : BaseEncounter
             }
 
             RemoveDropship();
+            if (_repulsorId != 0)
+            {
+                Shard.EntityMan?.Remove(_repulsorId);
+                _repulsorId = 0;
+            }
+
             OnFailure();
         }
     }

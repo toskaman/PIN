@@ -1,16 +1,16 @@
 ﻿# PATCH CLIENT FIREFALL (prod-1962) — SERVEUR PIN
 
-Ce dossier / archive contient **l'intégralité des fichiers modifiés et requis** pour transformer une installation de base Firefall téléchargée depuis Steam (`steam://install/227700`) en un client 100% fonctionnel et connecté au serveur local ou distant **PIN (Pirate Intelligence Network)**.
+Ce dossier / archive contient le patch PIN à appliquer à une installation Firefall prod-1962 déjà présente sur le PC. **Il ne contient pas le jeu de base ni toutes ses données** : le testeur doit disposer d'un dossier client Firefall compatible avant l'installation du patch. Le patch configure ensuite le client pour joindre le serveur local ou distant **PIN (Pirate Intelligence Network)**.
 
 ---
 
 ## 🚀 INSTALLATION RAPIDE (1-CLIC)
 
 ### Option 1 : Installation Automatique (Recommandée)
-1. Téléchargez et décompressez l'archive du patch.
+1. Décompressez l'archive du patch et vérifiez qu'une installation Firefall compatible prod-1962 est déjà présente sur le PC.
 2. Double-cliquez sur `Install-ClientPatch.bat` (ou faites un clic-droit sur `Install-ClientPatch.ps1` -> *Exécuter avec PowerShell*).
 3. Le script :
-   - Détecte automatiquement votre répertoire Firefall Steam (`E:\SteamLibrary\...`, `D:\...`, `C:\...`).
+   - Repère automatiquement votre répertoire Firefall (`E:\SteamLibrary\...`, `D:\...`, `C:\...`).
    - Effectue une sauvegarde de sécurité de vos fichiers d'origine dans `_backups\`.
    - Copie tous les fichiers de jeu patchés.
    - Installe les Addons requis (`CraftPin` et `MPU`) dans votre dossier `Documents\Firefall\Addons\`.
@@ -35,7 +35,7 @@ Si vous préférez installer manuellement sans exécuter de script :
 ### 1. Racine du Jeu (`Firefall/`)
 | Fichier | Rôle & Nécessité |
 |---|---|
-| `firefall.ini` | Redirige `OperatorHost` vers `http://localhost:4400` et `AssetStreamPath` vers `http://localhost:4401`. |
+| `firefall.ini` | Redirige `OperatorHost`, `AssetStreamPath` et `VTRemotePath` vers les services PIN sur `localhost`; l'installation distante réécrit ces trois adresses. |
 | `dxvk.conf` | Configuration DXVK pour la stabilité moderne DirectX 9 -> Vulkan sous Windows 10/11. |
 | `steam_appid.txt` | Définit l'identifiant Steam AppID 227700 pour éviter toute erreur de lancement Steam. |
 | `LaunchClient.bat` | Lanceur batch rapide exécutant `FirefallClient.exe --host 127.0.0.1` avec nettoyage préventif du cache d'icônes. |
@@ -66,6 +66,8 @@ Tous les correctifs d'interface nécessaires pour le fonctionnement avec le serv
 | `components\MainUI\HUD\MissionManager\MissionManager.lua` | Synchronisation de la piste SIN (`ShowSINTrail`) et de la progression des objectifs de quête. |
 | `components\MainUI\Panels\Dashboard\Activities\Activities.lua` | Gestion des trackers d'activités sur le tableau de bord joueur. |
 | `components\MainUI\Panels\EndOfMatch\EOMStats.lua` | Calcul et affichage des statistiques de fin de match. |
+| `components\MainUI\Panels\Garage\Garage.lua` | Terminal de garage : identifiant du terminal reconnu, bouton Réparer actif. |
+| `components\MainUI\Panels\Garage\PaperdollSlotting.lua` + `.xml` | Écran Character Overview : emplacements rafraîchis à l'ouverture ; aperçu 3D et Power Rating affichés dès la première ouverture, y compris avec un gros inventaire. |
 | `components\MainUI\Panels\Garage\RepairShop.lua` | Calcul et regroupement d'articles pour les réparations d'équipement à l'atelier. |
 | `components\MainUI\Panels\GroupLoot\GroupLoot.lua` | Correction du dimensionnement des icônes de butin de groupe. |
 | `components\MainUI\Panels\Options\OptionSection.lua` | Initialisation robuste des valeurs d'options par défaut. |
@@ -101,6 +103,7 @@ Méthode manuelle, pour rejoindre un serveur hébergé sur une autre machine :
    
    [FilePaths]
    AssetStreamPath = "http://IP_DE_VOTRE_SERVEUR:4401/AssetStream/%ENVMNEMONIC%-%BUILDNUM%/"
+   VTRemotePath = "http://IP_DE_VOTRE_SERVEUR:4401/vtex/%ENVMNEMONIC%-%BUILDNUM%/static.vtex"
 
    [AutoLogin]
    DevMatrixAddress = "IP_DE_VOTRE_SERVEUR:25000"

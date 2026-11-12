@@ -250,7 +250,7 @@ public class CharactersPersistenceTests : IDisposable
     }
 
     [Fact]
-    public void CharactersController_UpdateCharacterSession_UpdatesRepoAndReturnsSuccess()
+    public void CharactersController_UpdateCharacterSession_RejectsClientGameplayWrites()
     {
         var repo = new CharactersRepository(_testDbPath);
         var created = repo.CreateCharacter(new CharacterCreate
@@ -276,17 +276,17 @@ public class CharactersPersistenceTests : IDisposable
         };
 
         var result = controller.UpdateCharacterSession(created.CharacterGuid, update);
-        Assert.NotNull(result);
+        Assert.Equal(403, Assert.IsType<Microsoft.AspNetCore.Mvc.ObjectResult>(result).StatusCode);
 
         var character = repo.GetCharacter(created.CharacterGuid);
         Assert.NotNull(character);
-        Assert.Equal(150, character.TimePlayedSecs);
-        Assert.Equal(500f, character.LastPosX);
-        Assert.Equal(600f, character.LastPosY);
-        Assert.Equal(700f, character.LastPosZ);
+        Assert.Equal(0, character.TimePlayedSecs);
+        Assert.Equal(-380f, character.LastPosX);
+        Assert.Equal(-428f, character.LastPosY);
+        Assert.Equal(428.5f, character.LastPosZ);
         Assert.Equal(448u, character.LastZoneId);
-        Assert.Equal(9999u, character.CurrentHealth);
-        Assert.Equal(25000u, character.Experience);
+        Assert.Equal(0u, character.CurrentHealth);
+        Assert.Equal(0u, character.Experience);
     }
 
     [Fact]

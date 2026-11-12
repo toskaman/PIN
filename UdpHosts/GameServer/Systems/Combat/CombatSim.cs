@@ -146,6 +146,16 @@ public class CombatSim
             return false;
         }
 
+        // Neutral-fauna Monster records can take player weapon damage without becoming aggressive.
+        // Keep allied NPCs protected, and keep attack selection/aggression in HostilityResolver.
+        if (source is CharacterEntity { IsPlayerControlled: true } &&
+            target is CharacterEntity { IsPlayerControlled: false } monster &&
+            SDBInterface.GetMonster(monster.TypeId) != null &&
+            FactionHostility.GetFactionGroup(monster.HostilityInfo.FactionId) == FactionHostility.FactionGroup.Neutral)
+        {
+            return true;
+        }
+
         uint sourceFaction = GetFactionId(source);
         uint targetFaction = GetFactionId(target);
 

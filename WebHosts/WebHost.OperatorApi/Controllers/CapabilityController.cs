@@ -23,7 +23,8 @@ public class CapabilityController : ControllerBase
     public async Task<HostInformation> CheckAsync(string environment, int build)
     {
         var host = (Request != null && !string.IsNullOrWhiteSpace(Request.Host.Host)) ? Request.Host.Host : "localhost";
-        return await _capabilityRepository.GetHostInformationAsync(environment, build, host);
+        var scheme = Request?.Scheme == "https" ? "https" : "http";
+        return await _capabilityRepository.GetHostInformationAsync(environment, build, host, scheme);
     }
 
     [HttpGet]

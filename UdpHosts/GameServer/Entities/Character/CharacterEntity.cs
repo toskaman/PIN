@@ -811,7 +811,7 @@ public sealed partial class CharacterEntity : BaseAptitudeEntity, IAptitudeTarge
 
     /// <summary>AUDIT: ability physics objects (AddPhysics / RequireAbilityPhysics), by the command that created them.</summary>
     public Dictionary<uint, int> AbilityPhysics { get; } = new();
-    public Dictionary<ulong, uint> DamageContributors { get; } = new();
+    public Dictionary<ulong, long> DamageContributors { get; } = new();
 
     public void RecordDamageContributor(IEntity source, uint amount)
     {

@@ -357,6 +357,7 @@ public class CharactersRepository : ICharactersRepository
             },
             Gear = GetDefaultStartingGear(frameSdbId),
             BagItems = GetDefaultStartingBag(newGuid),
+            InventorySchema = 1,
             Resources = GetDefaultStartingResources(newGuid, 10000),
             Crystite = 10000,
             RedBeans = 100,
@@ -409,12 +410,12 @@ public class CharactersRepository : ICharactersRepository
             return new InventoriesBag { Items = Array.Empty<Items>(), Resources = Array.Empty<Resources>() };
         }
 
-        if (character.BagItems == null || character.BagItems.Count == 0)
+        if (character.InventorySchema < 1 && (character.BagItems == null || character.BagItems.Count == 0))
         {
             character.BagItems = GetDefaultStartingBag(characterGuid);
         }
 
-        if (character.Resources == null || character.Resources.Count == 0)
+        if (character.InventorySchema < 1 && (character.Resources == null || character.Resources.Count == 0))
         {
             character.Resources = GetDefaultStartingResources(characterGuid, character.Crystite > 0 ? character.Crystite : 10000);
         }
@@ -434,7 +435,7 @@ public class CharactersRepository : ICharactersRepository
             return [];
         }
 
-        if (character.Gear == null || !character.Gear.Any() || (character.FrameSdbId != 75773 && character.Gear.Any(g => g.SlotTypeId == 1 && g.SdbId == 86969)))
+        if (character.InventorySchema < 1 && (character.Gear == null || !character.Gear.Any() || (character.FrameSdbId != 75773 && character.Gear.Any(g => g.SlotTypeId == 1 && g.SdbId == 86969))))
         {
             character.Gear = GetDefaultStartingGear(character.FrameSdbId);
         }
@@ -780,18 +781,22 @@ public class CharactersRepository : ICharactersRepository
         }
 
         c.Migrations ??= [];
-        if (c.Gear == null || !c.Gear.Any() || (c.FrameSdbId != 75773 && c.Gear.Any(g => g.SlotTypeId == 1 && g.SdbId == 86969)))
+        if (c.InventorySchema < 1 && (c.Gear == null || !c.Gear.Any() || (c.FrameSdbId != 75773 && c.Gear.Any(g => g.SlotTypeId == 1 && g.SdbId == 86969))))
         {
             c.Gear = GetDefaultStartingGear(c.FrameSdbId);
         }
-        if (c.BagItems == null || c.BagItems.Count == 0)
+        if (c.InventorySchema < 1 && (c.BagItems == null || c.BagItems.Count == 0))
         {
             c.BagItems = GetDefaultStartingBag(c.CharacterGuid);
         }
-        if (c.Resources == null || c.Resources.Count == 0)
+        if (c.InventorySchema < 1 && (c.Resources == null || c.Resources.Count == 0))
         {
             c.Resources = GetDefaultStartingResources(c.CharacterGuid, c.Crystite > 0 ? c.Crystite : 10000);
         }
+        // An empty authoritative snapshot is valid (sold/consumed/unequipped), not a request for starter grants.
+        c.Gear ??= [];
+        c.BagItems ??= [];
+        c.Resources ??= [];
         c.FramePerks ??= new();
 
         c.Visuals ??= new Visuals();

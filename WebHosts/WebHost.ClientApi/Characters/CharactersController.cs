@@ -233,17 +233,9 @@ public class CharactersController : ControllerBase
             return BadRequest();
         }
 
-        bool success = _charactersRepository.SaveCharacterSession(
-            characterGuid,
-            update.AdditionalTimePlayedSecs,
-            update.PosX,
-            update.PosY,
-            update.PosZ,
-            update.ZoneId,
-            update.Health,
-            update.Experience);
-
-        return new { success };
+        // Ownership permits selecting a character, not rewriting its game-server state.
+        // Session persistence uses the trusted game-server path, never this public endpoint.
+        return StatusCode(403, new { code = "ERR_SERVER_AUTHORITATIVE_SESSION", message = "Session state is written by the game server." });
     }
 
     [Route("api/v2/characters/{characterId}/visual_loadouts")]

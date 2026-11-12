@@ -13,8 +13,14 @@ using Xunit;
 
 namespace PIN.Tests.Progression;
 
-public class DailyStreakTests
+[Collection("StaticDB")]
+public sealed class DailyStreakTests : IDisposable
 {
+    // The claim tests assert the fallback reward (500 Crystite): no calendar may be left loaded by another test.
+    private readonly IDisposable _noCalendar = GameServer.Systems.Economy.DailyLoginCalendar.Override([], []);
+
+    public void Dispose() => _noCalendar.Dispose();
+
     [Fact]
     public void CalculateLoginStreak_FirstLogin_ReturnsDayOne()
     {

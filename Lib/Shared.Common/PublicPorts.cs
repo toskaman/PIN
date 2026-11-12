@@ -29,7 +29,10 @@ public static class PublicPorts
             if (file != null)
             {
                 using var doc = JsonDocument.Parse(File.ReadAllText(file));
-                if (doc.RootElement.TryGetProperty(key, out var value) && value.TryGetUInt16(out var port) && port != 0)
+                if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                    doc.RootElement.TryGetProperty(key, out var value) &&
+                    value.ValueKind == JsonValueKind.Number &&
+                    value.TryGetUInt16(out var port) && port != 0)
                 {
                     return port;
                 }

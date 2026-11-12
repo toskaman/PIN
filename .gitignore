@@ -31,6 +31,16 @@ mono_crash.*
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
+# Portable server release sources are not build outputs.
+!/Tools/release/
+!/Tools/release/Start-Release.ps1
+!/Tools/release/Initialize-Release.ps1
+!/Tools/release/Smoke-Release.ps1
+!/Tools/release/RELEASE.md
+!/Tools/release/Remove-Account.ps1
+!/Tools/release/Start.cmd
+Tools/release/PRIVACY.md
+Tools/release/probe-fresh-player-api.py
 x64/
 x86/
 [Ww][Ii][Nn]32/

@@ -580,6 +580,16 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
     public void Respawn()
     {
+        RespawnCore(null);
+    }
+
+    public void InitializeSpawn()
+    {
+        RespawnCore(CurrentSpawnPoint);
+    }
+
+    private void RespawnCore(SpawnPoint initialSpawn)
+    {
         CharacterEntity.ClearAllActiveEffects();
         CharacterEntity.ClearAllCombatFlags();
         CharacterEntity.ClearAllStatModifiers();
@@ -592,7 +602,11 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
         var outpostId = FindClosestAvailableOutpost(CurrentZone, CurrentOutpostId);
         SpawnPoint spawnPoint;
-        if (outpostId != 0 && CurrentZone != null && AssignedShard.Outposts.TryGetValue(CurrentZone.ID, out var zoneOutposts) && zoneOutposts.TryGetValue(outpostId, out var op))
+        if (initialSpawn != null)
+        {
+            spawnPoint = initialSpawn;
+        }
+        else if (outpostId != 0 && CurrentZone != null && AssignedShard.Outposts.TryGetValue(CurrentZone.ID, out var zoneOutposts) && zoneOutposts.TryGetValue(outpostId, out var op))
         {
             spawnPoint = op.RandomSpawnPoint;
         }

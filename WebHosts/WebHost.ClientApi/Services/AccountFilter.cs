@@ -34,6 +34,14 @@ public sealed class AccountFilter : IAsyncResourceFilter
             return;
         }
 
+        // Store HTML and its static, non-player-specific resources are loaded by the embedded WebKit without
+        // account headers. Keep the exception read-only and path-scoped; character state and purchases still sign.
+        if (IsPublicStoreContentRead(http.Request))
+        {
+            await next();
+            return;
+        }
+
         var store = AccountStore.Shared;
         var (account, failure) = await AuthenticateAsync(http.Request, store);
 
@@ -71,6 +79,44 @@ public sealed class AccountFilter : IAsyncResourceFilter
         }
 
         await next();
+    }
+
+    private static bool IsPublicStoreContentRead(HttpRequest request)
+    {
+        if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method))
+        {
+            return false;
+        }
+
+        var path = request.Path.Value?.TrimEnd('/') ?? string.Empty;
+        if (path.Length == 0 || path.Equals("/index", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/store", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/store/index", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/billing/packages", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/vip", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/product_overview", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/products.json", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/store/products.json", StringComparison.OrdinalIgnoreCase) ||
+            path.Equals("/api/v1/products.json", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        const string iconPrefix = "/icons/store/";
+        if (path.StartsWith(iconPrefix, StringComparison.OrdinalIgnoreCase))
+        {
+            var name = path[iconPrefix.Length..];
+            return name.Length > 0 && !name.Contains('/') && name.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
+        }
+
+        const string fontPrefix = "/fonts/EurostileLTStd-";
+        if (path.StartsWith(fontPrefix, StringComparison.Ordinal))
+        {
+            var name = path["/fonts/".Length..];
+            return name.Length > "EurostileLTStd-.otf".Length && !name.Contains('/') && name.EndsWith(".otf", StringComparison.Ordinal);
+        }
+
+        return false;
     }
 
     public static async Task<(Account? Account, string? Failure)> AuthenticateAsync(HttpRequest request, AccountStore store)

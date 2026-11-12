@@ -45,5 +45,5 @@ if exist "%ICONS_CACHE%" (
 )
 
 cd /d "!GAME_DIR!"
-start "" "!CLIENT_PATH!" --host %TARGET_HOST% %2 %3 %4 %5 %6 %7 %8 %9
+start "" "!CLIENT_PATH!" --host=%TARGET_HOST% %2 %3 %4 %5 %6 %7 %8 %9
 echo Client lance avec succes.

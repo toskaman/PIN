@@ -60,10 +60,10 @@ public class NpcDeathService
         uint totalXp = CalculateMonsterXp(character, monster);
         var killer = character.LastAttacker != null ? ResolvePlayerCharacter(character.LastAttacker) : null;
 
-        if (character.DamageContributors.Count > 0)
+        if (character.DamageContributors.Count > 0 && totalXp > 0)
         {
             long totalDmg = 0;
-            var playerContributions = new System.Collections.Generic.Dictionary<CharacterEntity, uint>();
+            var playerContributions = new System.Collections.Generic.Dictionary<CharacterEntity, long>();
 
             foreach (var (entityId, dmg) in character.DamageContributors)
             {
@@ -93,7 +93,7 @@ public class NpcDeathService
                 Logger.Information("Awarded {Xp} XP (Kill) to killer {Killer} for defeating {MonsterType}", totalXp, killer, character.TypeId);
             }
         }
-        else if (killer != null)
+        else if (killer != null && totalXp > 0)
         {
             killer.AddExperience(totalXp, character.EntityId, 1);
             Logger.Information("Awarded {Xp} XP (Kill) to killer {Killer} for defeating {MonsterType}", totalXp, killer, character.TypeId);
@@ -187,7 +187,7 @@ public class NpcDeathService
         if (monster != null && monster.XprewardType > 0)
         {
             var xpReward = SDBInterface.GetXPRewardType(monster.XprewardType);
-            if (xpReward != null && xpReward.BaseXp > 0)
+            if (xpReward != null)
             {
                 baseXp = xpReward.BaseXp;
             }
@@ -236,7 +236,7 @@ public class NpcDeathService
         }
 
         uint level = character.Character_BaseController?.EffectiveLevelProp ?? character.CurrentLevel;
-        if (level > 1)
+        if (level > 1 && baseXp > 0)
         {
             var scalarRecord = SDBInterface.GetLevelCategoryScalar(10003, level);
             float levelMult = scalarRecord != null

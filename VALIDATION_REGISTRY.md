@@ -142,12 +142,14 @@ du système concerné change. Les éléments « À FAIRE » sont listés en bas.
 ## Validé en jeu (vrai client prod-1962 + serveurs)
 | Système | Résultat | Date / preuve |
 | --- | --- | --- |
+| **Aperçu 3D / Power Rating à la 1re ouverture (BUG-0156)** | 1re pression de P après connexion, gros inventaire : aperçu, Power Rating 399, Equipment Score 42 893 ; plus d'avertissement 80404 ; pack live 19 PASS | 11/11 17:32, Round 33 |
 | **Boutique Red Beans (UI)** | icône HUD → achat Firecat 100 RB, OWNED, solde 171 persistant | 11/11 16:17, Round 32 |
 | **Récompenses de connexion / temps de jeu** | série réelle (1), calendrier 10005 Check In → 98172, Claim jour 1 ; playtime Claim → Field Report + statusfx 6917, reprise après reconnexion (BUG-0153/0154/0155) | 11/11 16:16, Round 32 |
 | **Garage par terminal (E physique)** | Character Overview complet, Réparer actif → Repair Shop ouvert ; Battleframe Station ouverte (BUG-0151) | 11/11 15:01, Round 32 |
 | **Inventaire complet au login (3417 objets)** | tout l'équipement et le châssis reçus, `is_equipped` correct (BUG-0150/0152) ; suite 1773/1773 | 11/11 15:12, Round 32 |
 | **Mission 635 « Battleframe Loadout » (entrées physiques)** | P → OpenedLoadout ; glisser l'arme dans Primaire → complétée (+500 XP), persistante après redémarrage | 11/11 14:08, Round 32 |
 | **Loadout / garage (BUG-0149)** | slots remplis à l'ouverture, aperçu 3D visible ; secondaire + réacteur équipés par glisser-déposer, conservés après redémarrage | 11/11 14:13, Round 32 |
+| **Glisser-déposer garage avec liaison d'événement différée (BUG-0156)** | 1re ouverture après connexion : aperçu 3D, Power Rating 399, score 42 893 ; arme secondaire échangée par glisser-déposer physique puis remise ; 0 ERR serveur ; pack live 19 PASS | 12/11 14:21, Round 34 |
 | Suite .NET complète Round 32 | **1771 PASS / 0 FAIL** ; pack live 19 PASS | 11/11 14:05 |
 | Transfert multizone 448→1030→448 | Chargement 13,7 s / 5,9 s, PlayerReady, Playing | 14/10, Round 21, `live_20261014T125828` |
 | Mission 425 (garage) | SIN/interact/terminal_sin n'avancent plus ; étape 2 conservée après reconnexion | 14/10, Round 22 |

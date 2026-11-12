@@ -109,6 +109,7 @@ local c_PlateTheme = {
 -- VARIABLES
 -- ------------------------------------------------------------------
 local g_Url                         -- PIN state endpoint (small, polled)
+local g_CharacterId = ""             -- this client's character (multiplayer)
 local g_CatalogUrl                  -- PIN catalogue endpoint (large, fetched once)
 local g_ActionUrl                   -- PIN action endpoint
 local g_Catalog                     -- the catalogue, once it has arrived
@@ -279,9 +280,12 @@ function OnPlayerReady()
 	if not host or host == "" then
 		host = "http://127.0.0.1:4403"
 	end
-	g_Url        = host .. "/nanoprinter/state"
-	g_CatalogUrl = host .. "/nanoprinter/catalog"
-	g_ActionUrl  = host .. "/nanoprinter/action"
+	-- PIN (2026-10-06): name the character, the web host cannot otherwise tell two players apart
+	g_CharacterId = tostring(Player.GetCharacterId() or "")
+	local q = "?cid=" .. g_CharacterId
+	g_Url        = host .. "/nanoprinter/state" .. q
+	g_CatalogUrl = host .. "/nanoprinter/catalog" .. q
+	g_ActionUrl  = host .. "/nanoprinter/action" .. q
 	WebCache.Subscribe(g_Url, OnStateResponse, false)
 	WebCache.Subscribe(g_CatalogUrl, OnCatalogResponse, false)
 	WebCache.Subscribe(g_ActionUrl, OnActionResponse, false)
@@ -453,7 +457,7 @@ function OnBuildClick()
 	end
 	lf.PlaySound("button_press")
 	W.StatusLine:SetText("Working...")
-	WebCache.Post(g_ActionUrl, { tab = g_Selected.__mode, id = tostring(g_Selected.id) })
+	WebCache.Post(g_ActionUrl, { tab = g_Selected.__mode, id = tostring(g_Selected.id), cid = g_CharacterId })
 	-- OnActionResponse shows the real result (queued / not enough resources / etc.) and
 	-- refreshes state as soon as it arrives; this is just a safety net if that response is
 	-- ever lost.
@@ -1241,7 +1245,7 @@ function lf.OnQueueRowClick(i)
 	g_Claiming[info.instanceId] = true
 	lf.TickQueue()
 	W.StatusLine:SetText("Claiming...")
-	WebCache.Post(g_ActionUrl, { tab = "Claim", id = tostring(info.instanceId) })
+	WebCache.Post(g_ActionUrl, { tab = "Claim", id = tostring(info.instanceId), cid = g_CharacterId })
 end
 
 -- Response to both the MANUFACTURE button and a queue row claim: both post to g_ActionUrl, and

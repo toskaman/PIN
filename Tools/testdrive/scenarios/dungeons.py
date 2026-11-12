@@ -1,4 +1,4 @@
-"""Round 22l: automated story-dungeon walkthrough. Finds the steps that cannot be completed.
+"""Admin-assisted story-dungeon state-machine coverage; not a natural player walkthrough.
 Round 28: a waypoint-less directed "reach" row (836 "Find the Lift") is walked to its directed anchor."""
 from __future__ import annotations
 
@@ -30,14 +30,21 @@ return System.Text.Json.JsonSerializer.Serialize(new{gz,bgz,zone=S.ZoneId,status
 '''
 
 PRE = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault();
+if(p==null) return "{\"err\":\"noplayer\"}";
+var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+if(m==null) return "{\"err\":\"nomission\"}";
 var entry=typeof(GameServer.Systems.Missions.MissionService).GetMethod("IsBoundDungeonEntry",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+if(entry==null) return "{\"err\":\"entrycheckunavailable\"}";
 for(int g=0; g<30 && m.Status==2; g++){ var rows=m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder&&o.Status==1).ToList(); if(rows.Count==0||rows.Any(o=>(bool)entry.Invoke(null,new object[]{(uint)__MID__,o}))) break; foreach(var o in rows) svc.CompleteObjective(p,__MID__,o.ObjectiveIdx); }
 return m.CurrentStageOrder.ToString();
 '''
 
 FORCE = r'''
-var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).First(); var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+var S=(GameServer.IShard)Shard; var p=S.Clients.Values.OrderByDescending(c=>c.ConnectedAt).FirstOrDefault();
+if(p==null) return "{\"err\":\"noplayer\"}";
+var svc=S.Missions; var m=svc.GetPlayerMission(p.PlayerId,__MID__);
+if(m==null) return "{\"err\":\"nomission\"}";
 foreach(var o in m.Objectives.Values.Where(o=>o.Order==m.CurrentStageOrder&&o.Status==1).ToList()) svc.CompleteObjective(p,__MID__,o.ObjectiveIdx);
 return m.CurrentStageOrder.ToString();
 '''
@@ -60,7 +67,7 @@ def _step(td: Tandem, mid: int, zone: int, kill: bool, boss: bool = False) -> di
         return {"err": out[:300]}
 
 
-@scenario("dungeon.walkthrough", "Every story dungeon can be completed step by step", tags=("dungeon", "slow", "destructive"), timeout=7200)
+@scenario("dungeon.walkthrough", "Admin-assisted story-dungeon progression coverage (not a natural route)", tags=("dungeon", "slow", "destructive"), timeout=7200)
 def walkthrough(td: Tandem) -> None:
     only = td.param("missions")
     report = []
@@ -144,7 +151,7 @@ def walkthrough(td: Tandem) -> None:
         rec = {"mission": mid, "zone": zone, "completed": ok, "stuck_steps": stuck}
         report.append(rec)
         td.progress(rec)
-        td.check(ok and not stuck, f"mission {mid} completes naturally", json.dumps(stuck)[:600])
+        td.check(ok and not stuck, f"mission {mid} completes with admin-assisted progression", json.dumps(stuck)[:600])
         td.admin("zone 448", check=False)
         td.sleep(12)
     td.note(json.dumps(report))

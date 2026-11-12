@@ -179,6 +179,60 @@ def test_launchers_and_packager_keep_testdrive_off():
     default_config = (REPO / "UdpHosts" / "GameServer" / "App.Default.config").read_text(encoding="utf-8-sig")
     assert '<add key="EnableTestDrive" value="false"/>' in default_config
 
+
+def test_release_launcher_requires_the_runtime_used_by_the_package():
+    framework = (REPO / "Directory.Build.props").read_text(encoding="utf-8")
+    packager = (REPO / "Tools" / "package-release.ps1").read_text(encoding="utf-8")
+    launcher = (REPO / "Tools" / "release" / "Start-Release.ps1").read_text(encoding="utf-8")
+
+    assert "<TargetFramework>net10.0</TargetFramework>" in framework
+    assert "& dotnet publish " in packager
+    assert "Microsoft.NETCore.App 10" in launcher
+    assert "Microsoft.AspNetCore.App 10" in launcher
+    assert ".NET 10 and ASP.NET Core 10 runtimes are both required." in launcher
+
+
+def test_package_preflight_finds_the_published_game_server_log(tmp_path):
+    root = make_tree(tmp_path / "pkg", package=True)
+    for app in ("GameServer", "MatrixServer", "WebHostManager"):
+        app_dir = root / app
+        app_dir.mkdir(exist_ok=True)
+        for suffix in (".dll", ".runtimeconfig.json", ".deps.json"):
+            (app_dir / f"{app}{suffix}").write_text("{}", encoding="utf-8")
+    (root / "GameServer" / "StaticDB" / "CustomData").mkdir(parents=True)
+    web_config = root / "WebHostManager" / "config"
+    web_config.mkdir(parents=True)
+    (web_config / "appsettings.json").write_text("{}", encoding="utf-8")
+    log = root / "GameServer" / "logs" / "master_20261104.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("server started", encoding="utf-8")
+
+    code, out = run(root, package=True)
+
+    line = finding(out, "Server log")
+    assert "REVIEW" in line and "master_20261104.log" in line, out
+    assert "No master_*.log found" not in line, out
+    assert code == 0, out
+
+
+def test_required_release_tooling_is_not_hidden_by_build_ignore_rule():
+    release_files = (
+        "Tools/release/Start-Release.ps1",
+        "Tools/release/Initialize-Release.ps1",
+        "Tools/release/Smoke-Release.ps1",
+        "Tools/release/RELEASE.md",
+        "Tools/release/Remove-Account.ps1",
+        "Tools/release/Start.cmd",
+    )
+    for path in release_files:
+        result = subprocess.run(["git", "check-ignore", "--quiet", path], cwd=REPO)
+        assert result.returncode == 1, f"Required release file is ignored: {path}"
+
+    local_probe = subprocess.run(
+        ["git", "check-ignore", "--quiet", "Tools/release/probe-fresh-player-api.py"], cwd=REPO)
+    assert local_probe.returncode == 0, "The local-only probe should remain ignored"
+
+
 @pytest.mark.parametrize("package", [False, True])
 def test_mcp_server_in_player_files_blocks(tmp_path, package):
     root = make_tree(tmp_path / "tree", package=package)

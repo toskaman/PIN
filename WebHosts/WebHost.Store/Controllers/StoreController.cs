@@ -64,6 +64,7 @@ public class StoreController : ControllerBase
     public ActionResult<List<StoreProduct>> GetProducts()
     {
         var host = (Request != null && !string.IsNullOrWhiteSpace(Request.Host.Value)) ? Request.Host.Value : "localhost:4406";
+        var scheme = Request?.Scheme == "https" ? "https" : "http";
         var products = Frames.Select(f => new StoreProduct
         {
             Id = (int)f.ChassisId,
@@ -72,7 +73,7 @@ public class StoreController : ControllerBase
             LowestPrice = (int)StoreCatalog.FrameRedBeanPrice,
             SdbId = (int)f.ChassisId,
             SdbType = "battleframe",
-            OverviewImage = $"http://{host}/icons/store/frame_{f.ChassisId}.png",
+            OverviewImage = $"{scheme}://{host}/icons/store/frame_{f.ChassisId}.png",
         }).ToList();
         products.Add(new StoreProduct
         {
@@ -82,7 +83,7 @@ public class StoreController : ControllerBase
             LowestPrice = (int)StoreCatalog.InventoryExpansionPrices[0],
             SdbId = InventoryExpansionProductId,
             SdbType = "inventory_expansion",
-            OverviewImage = $"http://{host}/icons/store/inventory_expansion.png",
+            OverviewImage = $"{scheme}://{host}/icons/store/inventory_expansion.png",
         });
         products.Add(new StoreProduct
         {
@@ -92,7 +93,7 @@ public class StoreController : ControllerBase
             LowestPrice = (int)StoreCatalog.GliderPadPrice,
             SdbId = (int)StoreCatalog.GliderPadItemId,
             SdbType = "item",
-            OverviewImage = $"http://{host}/icons/store/inventory_expansion.png",
+            OverviewImage = $"{scheme}://{host}/icons/store/inventory_expansion.png",
         });
         return Ok(products);
     }

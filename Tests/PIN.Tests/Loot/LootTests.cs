@@ -72,6 +72,77 @@ public class LootTests : IDisposable
     }
 
     [Fact]
+    public void RollNpcLoot_AppliesLevelRangeToKilledMonsterLevel()
+    {
+        Assert.True(PIN.Tests.Audit.AuditSdb.Available);
+        _ = PIN.Tests.Audit.AuditSdb.Raw;
+        SDBInterface.SetMonstersForTesting(new Dictionary<uint, Monster>
+        {
+            [700] = new Monster { Id = 700, LootTableId = 500 }
+        });
+        SDBInterface.SetLootTablesForTesting(
+            new Dictionary<uint, LootTable> { [500] = new LootTable { Id = 500, RollMode = 2 } },
+            new Dictionary<ushort, List<LootTableItemDist>>
+            {
+                [500] =
+                [
+                    new LootTableItemDist { LootTableId = 500, ItemdropId = 101, Probability = 10000, MinQuantity = 1, MaxQuantity = 1, LevelRange = 10003 },
+                    new LootTableItemDist { LootTableId = 500, ItemdropId = 102, Probability = 10000, MinQuantity = 1, MaxQuantity = 1, LevelRange = 10004 }
+                ]
+            });
+
+        var npc = new CharacterEntity(_shard, 2003, null) { TypeId = 700 };
+        npc.SetLevel(15);
+
+        var drops = _shard.Loot.RollNpcLoot(npc);
+
+        var drop = Assert.Single(drops);
+        Assert.Equal(102u, drop.SdbId);
+        Assert.Equal(1u, drop.Quantity);
+    }
+
+    [Fact]
+    public void RollNpcLoot_AppliesLevelRangeToNestedSubTables()
+    {
+        Assert.True(PIN.Tests.Audit.AuditSdb.Available);
+        _ = PIN.Tests.Audit.AuditSdb.Raw;
+        SDBInterface.SetMonstersForTesting(new Dictionary<uint, Monster>
+        {
+            [700] = new Monster { Id = 700, LootTableId = 500 }
+        });
+        SDBInterface.SetLootTablesForTesting(
+            new Dictionary<uint, LootTable>
+            {
+                [500] = new LootTable { Id = 500, RollMode = 2 },
+                [501] = new LootTable { Id = 501, RollMode = 2 },
+                [601] = new LootTable { Id = 601, RollMode = 2 },
+                [602] = new LootTable { Id = 602, RollMode = 2 }
+            },
+            new Dictionary<ushort, List<LootTableItemDist>>
+            {
+                [601] = [new LootTableItemDist { LootTableId = 601, ItemdropId = 103, Probability = 10000, MinQuantity = 1, MaxQuantity = 1 }],
+                [602] = [new LootTableItemDist { LootTableId = 602, ItemdropId = 104, Probability = 10000, MinQuantity = 1, MaxQuantity = 1 }]
+            },
+            new Dictionary<ushort, List<LootTableSubTableDist>>
+            {
+                [500] =
+                [
+                    new LootTableSubTableDist { LootTableId = 500, SubtableId = 601, Probability = 10000, LevelRange = 10003 },
+                    new LootTableSubTableDist { LootTableId = 500, SubtableId = 602, Probability = 10000, LevelRange = 10004 }
+                ]
+            });
+
+        var npc = new CharacterEntity(_shard, 2004, null) { TypeId = 700 };
+        npc.SetLevel(15);
+
+        var drops = _shard.Loot.RollNpcLoot(npc);
+
+        var drop = Assert.Single(drops);
+        Assert.Equal(104u, drop.SdbId);
+        Assert.Equal(1u, drop.Quantity);
+    }
+
+    [Fact]
     public void RollLootTable_WithItemDist_ReturnsConfiguredItems()
     {
         var lootTables = new Dictionary<uint, LootTable>
@@ -153,6 +224,60 @@ public class LootTests : IDisposable
         Assert.Single(drops);
         Assert.Equal(9999u, drops[0].SdbId);
         Assert.Equal(5u, drops[0].Quantity);
+    }
+
+    [Theory]
+    [InlineData(6, true)]
+    [InlineData(8, true)]
+    [InlineData(9, false)]
+    public void RollLootTable_RespectsMaximumDepth(int depth, bool shouldResolve)
+    {
+        const int firstTableId = 600;
+        int lastTableId = firstTableId + depth;
+        var lootTables = Enumerable.Range(firstTableId, depth + 1)
+            .Select(id => (uint)id)
+            .ToDictionary(id => id, id => new LootTable { Id = id, Name = $"Depth{id}" });
+        var subDists = Enumerable.Range(firstTableId, depth)
+            .ToDictionary(
+                id => (ushort)id,
+                id => new List<LootTableSubTableDist>
+                {
+                    new()
+                    {
+                        LootTableId = (ushort)id,
+                        SubtableId = (ushort)(id + 1),
+                        Probability = 10000
+                    }
+                });
+        var itemDists = new Dictionary<ushort, List<LootTableItemDist>>
+        {
+            [(ushort)lastTableId] =
+            [
+                new LootTableItemDist
+                {
+                    LootTableId = (ushort)lastTableId,
+                    ItemdropId = 42000,
+                    Probability = 10000,
+                    MinQuantity = 1,
+                    MaxQuantity = 1
+                }
+            ]
+        };
+
+        SDBInterface.SetLootTablesForTesting(lootTables, itemDists, subDists);
+
+        var drops = _shard.Loot.RollLootTable(firstTableId);
+
+        if (shouldResolve)
+        {
+            var drop = Assert.Single(drops);
+            Assert.Equal(42000u, drop.SdbId);
+            Assert.Equal(1u, drop.Quantity);
+        }
+        else
+        {
+            Assert.Empty(drops);
+        }
     }
 
     [Fact]

@@ -25,6 +25,14 @@ public static class DailyLoginCalendar
         _rows = schedules.Where(s => s.CalendarId == CalendarId).ToList();
     }
 
+    /// <summary>Replaces the loaded calendar until the returned scope is disposed (tests share this static state).</summary>
+    public static IDisposable Override(IEnumerable<Calendar> calendars, IEnumerable<CalendarSchedule> schedules)
+    {
+        var scope = new RestoreScope(_calendar, _rows);
+        Load(calendars, schedules);
+        return scope;
+    }
+
     public static bool Loaded => _calendar != null && _rows.Count > 0;
 
     /// <summary>Calendar time for a real date: RepeatMode 1 wraps the date into the calendar window.</summary>
@@ -56,5 +64,14 @@ public static class DailyLoginCalendar
         return day.Where(r => r.Keyname == "daily_loot" && uint.TryParse(r.Value, out _))
             .Select(r => (uint.Parse(r.Value), quantity != null && int.TryParse(quantity.Value, out var q) && q > 0 ? q : Math.Max(1, r.Amount)))
             .ToList();
+    }
+
+    private sealed class RestoreScope(Calendar? calendar, List<CalendarSchedule> rows) : IDisposable
+    {
+        public void Dispose()
+        {
+            _calendar = calendar;
+            _rows = rows;
+        }
     }
 }

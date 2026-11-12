@@ -60,7 +60,8 @@ public class ModuleSocketTests : System.IDisposable
                 new ItemModuleSlots { ItemId = 5000, SlotIndex = 0, SlotColor = 1 },
                 new ItemModuleSlots { ItemId = 5000, SlotIndex = 1, SlotColor = 2 },
                 new ItemModuleSlots { ItemId = 5000, SlotIndex = 2, SlotColor = 4 }
-            ]
+            ],
+            [5001] = [new ItemModuleSlots { ItemId = 5001, SlotIndex = 0, SlotColor = 0 }]
         };
 
         SDBInterface.SetItemModulesForTesting(slots, modules, moduleTypes);
@@ -77,6 +78,197 @@ public class ModuleSocketTests : System.IDisposable
         player.CharacterEntity = character;
         player.Inventory = inventory;
         return (player, inventory);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(255)]
+    public void UndefinedSlot_RejectsWithoutExpandingModulesOrConsumingInventory(byte index)
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2100);
+        var guid = inventory.CreateItem(5000);
+        inventory.UpdateItemModules(guid, [101, 0, 0]);
+        inventory.AddItemOrResource(102, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = index, SdbId = 102 }]
+        });
+        Assert.Equal(0, response.Unk2);
+        Assert.Equal((byte)0, Assert.Single(response.Unk1).Unk2);
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Equal(new uint[] { 101, 0, 0 }, item.Modules);
+        Assert.True(inventory.HasItem(102));
+    }
+
+    [Fact]
+    public void NonSocketableItem_RejectsOwnedModuleWithoutMutation()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2101);
+        var guid = inventory.CreateItem(9000);
+        inventory.UpdateItemModules(guid, []);
+        inventory.AddItemOrResource(101, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = 0, SdbId = 101 }]
+        });
+        Assert.NotEqual(1, response.Unk2);
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Empty(item.Modules);
+        Assert.True(inventory.HasItem(101));
+    }
+
+    [Fact]
+    public void OmniSlot_RejectsOwnedNonModuleAndPreservesPreviousModule()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2102);
+        var guid = inventory.CreateItem(5001);
+        inventory.UpdateItemModules(guid, [101]);
+        inventory.AddItemOrResource(9000, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = 0, SdbId = 9000 }]
+        });
+        Assert.Equal(0, response.Unk2);
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Equal(new uint[] { 101 }, item.Modules);
+        Assert.True(inventory.HasItem(9000));
+        Assert.False(inventory.HasItem(101));
+        Assert.False(ModuleSocketService.CanSocketModule(9000, 0));
+    }
+
+    [Fact]
+    public void OmniSlot_AcceptsRealModuleThenUnslotsIt()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2103);
+        var guid = inventory.CreateItem(5001);
+        inventory.UpdateItemModules(guid, [0]);
+        inventory.AddItemOrResource(104, 1);
+        foreach (var module in new uint[] { 104, 0 })
+        {
+            var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+            {
+                ItemGUID = guid,
+                Modules = [new() { SlotIdx = 0, SdbId = module }]
+            });
+            Assert.Equal(1, response.Unk2);
+            Assert.True(inventory.TryGetItem(guid, out var item));
+            Assert.Equal(new uint[] { module }, item.Modules);
+        }
+        Assert.True(inventory.HasItem(104));
+    }
+
+    [Fact]
+    public void MixedValidAndUndefinedSlots_PreservesPerEntryResponseAndOnlyAppliesValidChange()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2104);
+        var guid = inventory.CreateItem(5000);
+        inventory.UpdateItemModules(guid, [0, 0, 0]);
+        inventory.AddItemOrResource(101, 1);
+        inventory.AddItemOrResource(102, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = 0, SdbId = 101 }, new() { SlotIdx = 255, SdbId = 102 }]
+        });
+        Assert.Equal(0, response.Unk2);
+        Assert.Equal(new byte[] { 1, 0 }, response.Unk1.Select(r => r.Unk2).ToArray());
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Equal(new uint[] { 101, 0, 0 }, item.Modules);
+        Assert.False(inventory.HasItem(101));
+        Assert.True(inventory.HasItem(102));
+    }
+
+    [Fact]
+    public void RepeatedSlotIndex_DoesNotConsumeSecondModuleOrReplaceFirstAcceptedChange()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2105);
+        var guid = inventory.CreateItem(5001);
+        inventory.UpdateItemModules(guid, [0]);
+        inventory.AddItemOrResource(101, 1);
+        inventory.AddItemOrResource(104, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = 0, SdbId = 101 }, new() { SlotIdx = 0, SdbId = 104 }]
+        });
+        Assert.Equal(0, response.Unk2);
+        Assert.Equal(new byte[] { 1, 0 }, response.Unk1.Select(r => r.Unk2).ToArray());
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Equal(new uint[] { 101 }, item.Modules);
+        Assert.False(inventory.HasItem(101));
+        Assert.True(inventory.HasItem(104));
+    }
+
+    [Fact]
+    public void AcceptedReplacementChangesModuleWithoutIncreasingOccupiedSocketCount()
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2110);
+        var guid = inventory.CreateItem(5000);
+        inventory.UpdateItemModules(guid, [101, 0, 0]);
+        inventory.AddItemOrResource(107, 1);
+        var response = ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid,
+            Modules = [new() { SlotIdx = 0, SdbId = 107 }]
+        });
+        Assert.Equal(1, response.Unk2);
+        Assert.True(inventory.TryGetItem(guid, out var item));
+        Assert.Equal(new uint[] { 107, 0, 0 }, item.Modules);
+        Assert.Equal(1, item.Modules.Count(id => id != 0));
+        Assert.True(inventory.HasItem(101));
+        Assert.False(inventory.HasItem(107));
+    }
+
+    [Theory]
+    [InlineData(true, true, 107u, true, false)]
+    [InlineData(true, true, 107u, true, true)]
+    [InlineData(false, true, 107u, false, false)]
+    [InlineData(true, false, 107u, false, false)]
+    [InlineData(true, true, 101u, false, false)]
+    [InlineData(true, true, 0u, false, false)]
+    [InlineData(true, true, 999999u, false, false)]
+    public void WeaponUpgradeCreditRequiresChangedModuleOnEquippedPrimary(bool primary, bool active, uint module, bool credited, bool finish)
+    {
+        var (player, inventory) = CreatePlayerWithInventory(2120);
+        var guid = inventory.CreateItem(5000);
+        inventory.UpdateItemModules(guid, [101, 0, 0]);
+        inventory.AddItemOrResource(107, 1);
+        inventory.AddLoadout(new AeroMessages.GSS.Character.Event.Loadout
+        {
+            FrameLoadoutId = 1, ChassisID = 76164, LoadoutName = "test", LoadoutType = "pve",
+            LoadoutConfigs = [new() { ConfigName = "pve", Visuals = [], Perks = [], Items = [new() { ItemGUID = guid, SlotIndex = (byte)(primary ? LoadoutSlotType.Primary : LoadoutSlotType.Secondary) }] }]
+        });
+        if (!active)
+        {
+            var otherGuid = inventory.CreateItem(5000);
+            inventory.AddLoadout(new AeroMessages.GSS.Character.Event.Loadout
+            {
+                FrameLoadoutId = 2, ChassisID = 76164, LoadoutName = "active", LoadoutType = "pve",
+                LoadoutConfigs = [new() { ConfigName = "pve", Visuals = [], Perks = [], Items = [new() { ItemGUID = otherGuid, SlotIndex = (byte)LoadoutSlotType.Primary }] }]
+            });
+        }
+        player.CharacterEntity!.CurrentLoadout = new CharacterLoadout { LoadoutID = active ? 1 : 2, ChassisID = 76164 };
+        _shard.Missions = new GameServer.Systems.Missions.MissionService(_shard, _shard.EventBus);
+        var state = new GameServer.Systems.Missions.PlayerMissionState { MissionId = 635, Status = 2, CurrentStageOrder = 1 };
+        state.Objectives[1] = new() { ObjectiveIdx = 1, Order = 1, Status = 1, Title = "Slot Weapon Upgrade", Description = "Upgrade Primary Weapon", TargetCount = 1 };
+        if (!finish)
+        {
+            state.Objectives[2] = new() { ObjectiveIdx = 2, Order = 2, Status = 0, Title = "Return", TargetCount = 1 };
+        }
+        ((GameServer.Systems.Missions.MissionService)_shard.Missions).SetPlayerMissionForTesting(player.PlayerId, state);
+        ModuleSocketService.ProcessSlotModuleRequest(player, new SlotModuleRequest
+        {
+            ItemGUID = guid, Modules = [new() { SlotIdx = 0, SdbId = module }]
+        });
+        Assert.Equal(credited ? (byte)2 : (byte)1, state.Objectives[1].Status);
+        if (finish)
+        {
+            Assert.Equal((byte)3, state.Status);
+            Assert.Contains(635u, player.CharacterEntity.CompletedMissions);
+        }
     }
 
     [Fact]

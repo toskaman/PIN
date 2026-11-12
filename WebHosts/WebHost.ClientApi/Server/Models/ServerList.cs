@@ -15,7 +15,7 @@ public class ZoneInfo
     public string ZoneName { get; set; } = "Copacabana Beta";
 
     [JsonPropertyName("matrix_url")]
-    public string MatrixUrl { get; set; } = "127.0.0.1:25000";
+    public string MatrixUrl { get; set; } = string.Empty;
 
     [JsonPropertyName("match")]
     public int Match { get; set; } = 0;

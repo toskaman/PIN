@@ -145,6 +145,8 @@ public sealed class InventoryPersistenceTests
             record.BagItems = snap.BagItems;
             record.LoadoutGear = snap.LoadoutGear;
             record.Resources = snap.Resources;
+            // Match SaveInventory: the first persisted full snapshot completes schema-0 migration.
+            record.InventorySchema = 1;
             again.LoadCharacterInventory(record);
             Assert.Equal(expected, again.CreateSnapshot().BagItems.Select(b => (b.ItemId, b.ItemSdbId)).OrderBy(x => x).ToList());
         }

@@ -8,6 +8,8 @@ local S = {}
 S.live = 0
 S.created = 0
 S.removed = 0
+S.subscriptions = {}
+S.posts = {}
 
 local function newWidget(blueprint)
     local w
@@ -107,9 +109,13 @@ S.Callback2 = {
 }
 
 S.WebCache = {
-    Subscribe = function() end,
+    Subscribe = function(url, callback)
+        table.insert(S.subscriptions, { url = url, callback = callback })
+    end,
     Request = function() end,
-    Post = function() end,
+    Post = function(url, body)
+        table.insert(S.posts, { url = url, body = body })
+    end,
 }
 
 S.LIB_SLASH = { BindCallback = function() end }
@@ -124,6 +130,9 @@ S.System = {
 S.Game = { GetItemInfoByType = function() return nil end }
 S.Sinvironment = { IsActive = function() return false end }
 S.SinvironmentModel = { Create = function() error("no scene in the harness") end }
-S.Player = { IsReady = function() return true end }
+S.Player = {
+    IsReady = function() return true end,
+    GetCharacterId = function() return "1234567890123456" end,
+}
 
 return S

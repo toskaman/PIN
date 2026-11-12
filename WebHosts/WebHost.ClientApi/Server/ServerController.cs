@@ -14,6 +14,11 @@ public class ServerController : ControllerBase
     [Produces("application/json")]
     public ServerList GetServerList()
     {
+        var requestHost = Request?.Host.Host;
+        var matrixHost = string.IsNullOrWhiteSpace(requestHost) || string.Equals(requestHost, "localhost", StringComparison.OrdinalIgnoreCase)
+            ? "127.0.0.1"
+            : requestHost;
+
         return new ServerList
         {
             ZoneList = new List<ZoneInfo>
@@ -21,7 +26,7 @@ public class ServerController : ControllerBase
                 new ZoneInfo
                 {
                     ZoneName = "Copacabana Beta",
-                    MatrixUrl = "127.0.0.1:25000",
+                    MatrixUrl = $"{matrixHost}:{Shared.Common.PublicPorts.Matrix()}",
                     Match = 0,
                     Revision = 0,
                     ProtocolVersion = 0,

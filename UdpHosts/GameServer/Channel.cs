@@ -40,6 +40,7 @@ public class Channel
     private readonly SortedDictionary<ushort, GamePacket> _incomingSplitMessagePackets;
     private readonly HashSet<ushort> _processedSequenceNumbers;
     private readonly ConcurrentDictionary<ushort, PendingReliablePacket> _unackedPackets;
+    private readonly Lock _sendGate = new();
 
     private Channel(ChannelType channelType, bool isSequenced, bool isReliable,  bool isGSS, INetworkClient networkClient, ILogger logger, GssVersion gssProtocolVersion, MatrixVersion matrixProtocolVersion)
     {
@@ -89,12 +90,15 @@ public class Channel
 
     public void ResetState()
     {
-        CurrentSequenceNumber = 1;
-        LastAck = 0;
-        InSplitMode = false;
-        _incomingSplitMessagePackets.Clear();
-        _processedSequenceNumbers.Clear();
-        _unackedPackets.Clear();
+        lock (_sendGate)
+        {
+            CurrentSequenceNumber = 1;
+            LastAck = 0;
+            InSplitMode = false;
+            _incomingSplitMessagePackets.Clear();
+            _processedSequenceNumbers.Clear();
+            _unackedPackets.Clear();
+        }
     }
 
     public void HandleAck(ushort sequenceNumber)
@@ -573,6 +577,20 @@ public class Channel
                                   ref Memory<byte> packetToSend,
                                   Type? msgEnumType = null)
     {
+        // Other players' parallel network ticks may broadcast into this same channel.
+        // Keep sequence allocation, reliable tracking and enqueueing in one ordered operation.
+        lock (_sendGate)
+        {
+            return SendPacketMemoryLocked(entityId, messageId, typecode, ref packetToSend, msgEnumType);
+        }
+    }
+
+    private bool SendPacketMemoryLocked(ulong entityId,
+                                        byte messageId,
+                                        byte typecode,
+                                        ref Memory<byte> packetToSend,
+                                        Type? msgEnumType)
+    {
         const int GssHeaderByteSize = 9;
         var headerLength = IsSequenced ? 4 : 2;
         var totalLength = headerLength + GssHeaderByteSize + packetToSend.Length;
@@ -707,6 +725,14 @@ public class Channel
     /// <returns>true if the operation succeeded, false in all other cases</returns>
     public bool Send(Memory<byte> packetData)
     {
+        lock (_sendGate)
+        {
+            return SendLocked(packetData);
+        }
+    }
+
+    private bool SendLocked(Memory<byte> packetData)
+    {
         var headerLength = 2;
         if (IsSequenced)
         {
@@ -725,6 +751,7 @@ public class Channel
             var t = new Memory<byte>(new byte[length]);
             packetData[..(length - headerLength)].CopyTo(t[headerLength..]);
 
+            ushort seqNumForPacket = 0;
             if (IsSequenced)
             {
                 if (IsReliable)
@@ -732,7 +759,8 @@ public class Channel
                     _logger.Verbose("<- {Channel} SeqNum =  {SeqNum}", Type, CurrentSequenceNumber);
                 }
 
-                Serializer.WritePrimitive(Utils.SimpleFixEndianness(CurrentSequenceNumber)).CopyTo(t.Slice(2, 2));
+                seqNumForPacket = CurrentSequenceNumber;
+                Serializer.WritePrimitive(Utils.SimpleFixEndianness(seqNumForPacket)).CopyTo(t.Slice(2, 2));
                 unchecked
                 {
                     CurrentSequenceNumber++;
@@ -745,9 +773,9 @@ public class Channel
 
             if (IsReliable)
             {
-                _unackedPackets[unchecked((ushort)(CurrentSequenceNumber - 1))] = new PendingReliablePacket
+                _unackedPackets[seqNumForPacket] = new PendingReliablePacket
                 {
-                    SequenceNumber = unchecked((ushort)(CurrentSequenceNumber - 1)),
+                    SequenceNumber = seqNumForPacket,
                     Data = t,
                     SentTime = DateTime.Now,
                     ResendCount = 0

@@ -43,7 +43,7 @@ if (Test-Path $webIconsCache) {
     }
 }
 
-$argList = "--host $HostAddress"
+$argList = "--host=$HostAddress"
 if ($ExtraArgs) {
     $argList += " $ExtraArgs"
 }

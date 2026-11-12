@@ -28,6 +28,8 @@ public class Character
     public IEnumerable<int> Migrations { get; set; }
     public List<Items> BagItems { get; set; } = [];
     public List<Resources> Resources { get; set; } = [];
+    /// <summary>Zero preserves legacy migration; new player inventories are authoritative from creation.</summary>
+    public int InventorySchema { get; set; }
     public uint Crystite { get; set; } = 10000;
     public uint RedBeans { get; set; } = 100;
     public float LastPosX { get; set; }

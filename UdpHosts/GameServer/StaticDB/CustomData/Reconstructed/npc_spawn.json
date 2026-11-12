@@ -36,6 +36,18 @@
     "evidence": "cmd 414870: ability 35796 \u0027Consumable T.E.X. Leash\u0027 / item of ability 35796 \u00271-Use T.E.X. Leash\u0027 \u2194 monster 892 \u0027T.E.X.\u0027 (faction 4)"
   },
   {
+    "id": 439601,
+    "monster_id": 898,
+    "rule": "name",
+    "evidence": "cmd 439601: ability 35731 \u0027Crystite Aranha Spawn Crystal Ability\u0027 / item of ability 35731 \u0027Crystite Aranha Spawn Crystal\u0027 \u2194 monster 898 \u0027Crystite Aranha Crystal\u0027 (faction 7)"
+  },
+  {
+    "id": 452170,
+    "monster_id": 150,
+    "rule": "chassis-name",
+    "evidence": "cmd 452170: ability 30303 \u0027Spawn Melding Puker Minion\u0027 \u2194 the only faction-2 \u0027Puker\u0027 wearing chassis 30295 \u0027NPC Melding Puker - Battleframe\u0027"
+  },
+  {
     "id": 461903,
     "monster_id": 543,
     "rule": "name",
@@ -126,10 +138,22 @@
     "evidence": "cmd 874223: deployable 2867 \u0027Leroy\u0027 \u2194 monster 2796 \u0027LeRoy\u0027 (faction 1)"
   },
   {
+    "id": 881827,
+    "monster_id": 720,
+    "rule": "ability-weapon",
+    "evidence": "cmd 881827: ability 35514 \u0027Chosen Artillery Turret Gunner Spawn\u0027 reaches this NPCSpawn; the unique faction-2 artillery turret controller carries weapon 77723 \u0027NPC Chosen Artillery Cannon\u0027 (Weapon used by artillery cannons during invasions)"
+  },
+  {
     "id": 900595,
     "monster_id": 701,
     "rule": "name",
     "evidence": "cmd 900595: deployable 947 \u0027Heavy Turret - Rank II\u0027 / deployable 3195 \u0027Heavy Turret - Rank II\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 909225,
+    "monster_id": 2832,
+    "rule": "ability-role-weapon",
+    "evidence": "cmd 909225: ability 38517 \u0027Accord Guard Turret Gunner Spawn\u0027 reaches this NPCSpawn from deployable 2718 \u0027Hacked Chosen Turret\u0027; the unique faction-1 turret defender carries weapon 137167 \u0027NPC Accord Guard Rifle\u0027"
   },
   {
     "id": 1034921,
@@ -142,6 +166,12 @@
     "monster_id": 701,
     "rule": "name",
     "evidence": "cmd 1064939: ability 39528 \u0027Heavy Turret Constructed Ability\u0027 / deployable 3367 \u0027Heavy Turret\u0027 / deployable 3368 \u0027Heavy Turret\u0027 \u2194 monster 701 \u0027Heavy Turret - Gunner\u0027 (faction 1)"
+  },
+  {
+    "id": 1107979,
+    "monster_id": 393,
+    "rule": "ability-role-weapon",
+    "evidence": "cmd 1107979: ability 39518 \u0027NPE - Mushroom Rock Turret - Turret Gunner Spawn\u0027 is invoked by deployable 3347 \u0027Turret Powered On\u0027; the unique faction-1 Engineer Turret Gunner carries weapon 75622 \u0027Multi Turret Rifle\u0027"
   },
   {
     "id": 1108523,
@@ -504,6 +534,12 @@
     "evidence": "cmd 1358597: ability 40922 \u0027RL-18 \u0022Ace Fighter\u0022 Support Drone\u0027 / item of ability 40922 \u0027RL-18 \u0022Ace Fighter\u0022 Support Drone\u0027 \u2194 monster 3087 \u0027RL-18 Support Drone\u0027 (faction 4)"
   },
   {
+    "id": 1361082,
+    "monster_id": 3064,
+    "rule": "chassis-name",
+    "evidence": "cmd 1361082: ability 40011 \u0027NPC - Razorwind Assassin Twin 01 - Teleport Beacon (BAMF version)\u0027 says two grenades spawn decoys; item 125259 says \u0027For aliyan\u0027; the unique faction-2 Aliyan wears decoy-only chassis 140719 \u0027NPC - Razorwind Assassin Twins - Battleframe - DECOY ONLY melee version\u0027"
+  },
+  {
     "id": 1361240,
     "monster_id": 3095,
     "rule": "name",
@@ -574,6 +610,30 @@
     "monster_id": 3221,
     "rule": "name\u002Bpet-named",
     "evidence": "cmd 1537156: item of ability 41793 \u0027Rookie Grinder, Pet Hologram\u0027 \u2194 monster 3221 \u0027Rookie Grinder\u0027 (faction 4)"
+  },
+  {
+    "id": 1558462,
+    "monster_id": 2313,
+    "rule": "ability-role-weapon",
+    "evidence": "cmd 1558462: abilities 35021 \u0027Chosen Guard Turret Gunner Spawn\u0027 and 38019 \u0027Chosen Thumper Turret Gunner Spawn\u0027 reach this shared NPCSpawn from Chosen turret deployables 517 and 2345; the unique faction-2 Chosen Turret Bot wears its named chassis and carries weapon 120560 \u0027Chosen Turret Bot Machine Guns Weapon\u0027"
+  },
+  {
+    "id": 1604720,
+    "monster_id": 3061,
+    "rule": "chassis-name",
+    "evidence": "cmd 1604720: ability 39195 \u0027NPC - Razorwind Assassin Twin 02 - Decoy\u0027 has three identical NPCSpawn commands; the unique faction-2 Tarantus wears decoy-only chassis 140715 \u0027NPC - Razorwind Assassin Twin 02 - Battleframe DECOY ONLY - melee version\u0027"
+  },
+  {
+    "id": 1604721,
+    "monster_id": 3061,
+    "rule": "chassis-name",
+    "evidence": "cmd 1604721: ability 39195 \u0027NPC - Razorwind Assassin Twin 02 - Decoy\u0027 has three identical NPCSpawn commands; the unique faction-2 Tarantus wears decoy-only chassis 140715 \u0027NPC - Razorwind Assassin Twin 02 - Battleframe DECOY ONLY - melee version\u0027"
+  },
+  {
+    "id": 1604722,
+    "monster_id": 3061,
+    "rule": "chassis-name",
+    "evidence": "cmd 1604722: ability 39195 \u0027NPC - Razorwind Assassin Twin 02 - Decoy\u0027 has three identical NPCSpawn commands; the unique faction-2 Tarantus wears decoy-only chassis 140715 \u0027NPC - Razorwind Assassin Twin 02 - Battleframe DECOY ONLY - melee version\u0027"
   },
   {
     "id": 1606639,

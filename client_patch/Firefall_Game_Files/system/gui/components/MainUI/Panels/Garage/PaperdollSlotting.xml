@@ -1,0 +1,317 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<Component xmlns="http://www.red5studios.com/"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xsi:schemaLocation="http://www.red5studios.com/ ../../../../schemas/component.xsd">
+	<Info
+		title="PaperdollSlotting"
+		author="Red 5 Studios"
+		description=""
+		url="http://www.red5studios.com/"
+		uiVersion="1000"
+	/>
+		
+	<Events>
+		<Event name="ON_COMPONENT_LOAD"			bind="OnComponentLoad" />
+		<Event name="ON_PLAYER_READY"			bind="OnPlayerReady" />
+		<Event name="ON_BATTLEFRAME_CHANGED"	bind="OnBattleframeChanged" />
+		<Event name="ON_LEVEL_CHANGED"			bind="OnLevelChanged" />
+		<Event name="ON_SLOT_MODULE_RESPONSE"	bind="OnSlotModuleResponse" />
+		<Event name="ON_LOADOUTS_CHANGED"		bind="OnLoadoutsChanged" />
+		<Event name="ON_CHARACTER_STATS_CHANGED" bind="OnStatsChanged" />
+		<!-- PIN (BUG-0156): ON_INVENTORY_ENTRY_CHANGED is bound from PaperdollSlotting.lua on the first panel_open (login burst). -->
+		<Event name="ON_KEYBINDINGS_CHANGE"		bind="OnKeybindingsChange"/>
+		<Event name="ON_DRAGDROP_BEGIN"			bind="OnDragDropBegin" />
+		<Event name="ON_DRAGDROP_END"			bind="OnDragDropEnd" />
+		<Event name="ON_NPE_LOADOUT_TUTORIAL_START"		bind="OnTutorialStart" />
+		<Event name="ON_NPE_LOADOUT_TUTORIAL_END"		bind="OnTutorialEnd" />
+		<Event name="INVENTORY_ATTRACT_RESPONSE"		bind="OnInvAttractResponse" />
+		<Event name="NPE_REPAIR_TUTORIAL"		bind="OnRepairTutorial" />
+		<Event name="END_REPAIR_TUTORIAL"		bind="EndRepairTutorial" />
+		<Event name="ON_RESOLUTION_CHANGED"				bind="OnResolutionChanged" />
+		<Event name="CANCEL_TUTORIAL"			bind="OnTutorialCancellation" />
+	</Events>
+
+	<Textures>
+		<Texture name="LevelArrow" src="components/MainUI/HUD/EXPBar/LevelArrow.png" premultiplied="false" />
+		<Texture name="StatsArrow" src="components/MainUI/Panels/Garage/StatsArrow.png" premultiplied="false" />
+		<Texture name="NewYouIcon" src="components/MainUI/Panels/Garage/textures/newYouIcon.png" premultiplied="false" />
+		<Texture name="PaintshopIcon" src="components/MainUI/Panels/Garage/textures/paintshopIcon.png" premultiplied="false" />
+		<Texture name="ButtonGroupBG" src="components/MainUI/Panels/Garage/textures/ButtonGroupBG.png" premultiplied="false" />
+		<Texture name="RepairDarken" src="components/MainUI/Panels/Garage/textures/repairDarken.png" premultiplied="false" />
+		<Texture name="RepairRedGlow" src="components/MainUI/Panels/Garage/textures/repairRedGlow.png" premultiplied="false" />
+		<Texture name="CircuitBG" src="components/MainUI/Panels/Garage/textures/circuitBG.png" premultiplied="false" />
+		<Texture name="abilitiesDots" src="components/MainUI/Panels/Garage/textures/abilitiesDots.png" premultiplied="false" />
+		<Texture name="HRPowerRating" src="components/MainUI/Panels/Garage/textures/HRPowerRating.png" premultiplied="false" />
+		<Texture name="RepairFB" src="components/MainUI/Panels/Garage/textures/Flipbooks/repair.png" premultiplied="false" minScale="1"/>
+		<Texture name="DaisFB" src="components/MainUI/Panels/Garage/textures/Flipbooks/dais.png" premultiplied="false" minScale="1"/>
+		<Texture name="iconring" src="skins/textures/iconring.png" premultiplied="false">
+			<Region name="ring" top="0" bottom="96" left="104" right="200"/>
+		</Texture>
+	</Textures>
+
+	<Styles>
+		<StyleSheet name="CombatText">
+			font:Demi_12;
+			halign:center;
+			valign:center;
+			color:red;
+		</StyleSheet>
+	</Styles>
+	
+
+	<BluePrints>
+		<BluePrint name="DragDropEquipmentSlot" instantiable="true">
+			<Group name="attractHookBack" dimensions="dock:fill" />
+			<FocusBox name="Focus" dimensions="center-x:50%; center-y:50%; width:64; height:64" style="visible:true">
+				<StillArt name="SlotBody"				dimensions="center-x:50%; center-y:50%; width:66; height:66" style="texture:GarageParts; region:itemSlotEmptyBody; visible:true; tint:#56798b"/>
+				<StillArt name="SlotBorder"				dimensions="center-x:50%; center-y:50%; width:70; height:70" style="texture:GarageParts; region:itemSlotEmptyBorder; visible:true; tint:#56798b; exposure:1.0"/>
+				<StillArt name="LeftBracket"		dimensions="left:0%-20; center-y:50%; width:19; height:81" style="texture:GarageParts; visible:false; region:itemSlotLeftChrome; visible:true"/>
+				<StillArt name="RightBracket"		dimensions="right:100%+20; center-y:50%; width:19; height:81" style="texture:GarageParts; visible:false; region:itemSlotRightChrome; visible:true"/>
+				<StillArt name="ItemArrowLeft"		dimensions="right:-45%; center-y:49%; width:18; height:26" style="texture:GarageParts; region:ItemArrow; visible:false; eatsmice:false"/>
+				<StillArt name="ItemArrowRight"		dimensions="left:145%; center-y:49%; width:18; height:26" style="texture:GarageParts; region:ItemArrow; visible:false; eatsmice:false"/>
+				
+				<StillArt name="Lock"				dimensions="center-x:50%; center-y:45%; width:17; height:23" style="texture:GarageParts; region:loclIcon; visible:false"/>
+				<Text name="LevelReq"				dimensions="center-x:50%; center-y:75%; width:50; height:12" style="valign:center; halign:center; wrap:true; clip:false; font:Narrow_7B; visible:false; color:707070" key="PAPERDOLL_LEVEL_REQ"/>
+				
+				<Text name="DropToEquip"			dimensions="center-x:50%; center-y:50%; width:50; height:30" style="valign:center; halign:center; wrap:true; clip:false;font:Narrow_7B; visible:true" key="DROP_TO_EQUIP"/>
+				<DropTarget name="DropTarget"		dimensions="dock:fill" />
+				<Group name="CardGroup" dimensions="dock:fill"/>
+				<Border name="LowLevel" dimensions="dock:fill" class="PanelSubBackDrop" style="tint:#FF0000; alpha:0;"/>
+			</FocusBox>
+			
+			<Group name="GemSlots" dimensions="center-x:50%; center-y:90%; width:40; height:40" style="visible:true">
+				<!-- show 0-1 of these, depending on how many module slots are present -->
+				<StillArt name="Slot1" dimensions="center-x:50%; bottom:95%; width:29; height:26" style="texture:GarageParts; region:modulePreviewChrome_one; eatsmice:false; visible:false"/>
+				<StillArt name="Slot2" dimensions="center-x:50%; bottom:95%; width:40; height:25" style="texture:GarageParts; region:modulePreviewChrome_two; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3" dimensions="center-x:50%; center-y:50%; width:40; height:34" style="texture:GarageParts; region:moduleChrome; eatsmice:false; visible:false"/>
+				
+				<!-- setRegion to modulePreview_full and tint as needed -->
+				<StillArt name="Slot1_1" dimensions="center-x:50%; center-y:67%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				
+				<StillArt name="Slot2_1" dimensions="center-x:34%; center-y:67%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot2_2" dimensions="center-x:67%; center-y:67%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				
+				<StillArt name="Slot3_1" dimensions="center-x:50%; center-y:35%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3_2" dimensions="center-x:33%; center-y:65%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3_3" dimensions="center-x:67%; center-y:65%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+			</Group>
+			
+			<Group name="SlotNameGroup" dimensions="center-x:50%; top:-10; height:15; width:64" >
+				<Text name="SlotNameText" dimensions="dock:fill" style="valign:center; halign:left; font:Demi_8; visible:true"/>
+				<FocusBox name="Focus" dimensions="dock:fill" />
+				<StillArt name="RepairMe" dimensions="left:0; center-y:50%; width:15; height:15" style="texture:deployables; region:forge; eatsmice:false; visible:false"/>
+			</Group>
+			
+			<Group name="attractHookFront" dimensions="dock:fill" />
+		</BluePrint>
+		
+		<BluePrint name="DragDropAbilitySlot" instantiable="true">
+			<Group name="attractHookBack" dimensions="dock:fill" />
+			<Group name="SlotNameGroup" dimensions="center-x:50%; top:-28%; height:15; width:40%" >
+				<Text name="AbilityHKMText" dimensions="dock:fill" style="valign:center; halign:center; font:Demi_9; visible:false"/>
+				<FocusBox name="Focus" dimensions="dock:fill" />
+				<StillArt name="RepairMe" dimensions="left:0; center-y:50%; width:15; height:15" style="texture:deployables; region:forge; eatsmice:false; visible:false"/>
+			</Group>
+
+			<Text name="SlotNumberText" dimensions="left:-20%; top:-10%; height:20; width:20" style="valign:center;font:Bold_13;visible:false"/>
+			<FocusBox name="Focus" dimensions="center-x:50%; center-y:50%; width:64;height:64" style="visible:true">
+				<StillArt name="AbilitiesCircle"	dimensions="center-x:50%; center-y:50%; width:78; height:78" style="texture:GarageParts; region:abilitiesCircle; visible:true; tint:56798b"/>
+				<StillArt name="HKM"				dimensions="center-x:50%; center-y:50%; width:105; height:105" style="texture:GarageParts; region:HKMability; visible:false"/>
+				
+				<StillArt name="Lock"				dimensions="center-x:50%; center-y:45%; width:17; height:23" style="texture:GarageParts; region:loclIcon; visible:false"/>
+				<Text name="LevelReq"				dimensions="center-x:50%; center-y:75%; width:50; height:12" style="valign:center; halign:center; wrap:true; clip:false; font:Narrow_7B; visible:false; color:707070" key="PAPERDOLL_LEVEL_REQ"/>
+				
+				<Text name="DropToEquip"			dimensions="center-x:50%; center-y:50%; width:50; height:30" style="valign:center; halign:center; wrap:true; clip:false; font:Narrow_7B; visible:true" key="DROP_TO_EQUIP"/>
+				<DropTarget name="DropTarget"		dimensions="dock:fill" />
+				<Group name="CardGroup" dimensions="dock:fill"/>
+				<StillArt name="LowLevel" dimensions="dock:fill" style="texture:PanelParts; Region:Circle_White; tint:#FF0000; alpha:0;"/>
+			</FocusBox>
+			
+			<Group name="GemSlots" dimensions="center-x:50%; center-y:90%; width:40;height:40" style="visible:true">
+				<!-- show 0-1 of these, depending on how many module slots are present -->
+				<StillArt name="Slot1" dimensions="center-x:50%; bottom:95%; width:29; height:26" style="texture:GarageParts; region:modulePreviewChrome_one; eatsmice:false; visible:false"/>
+				<StillArt name="Slot2" dimensions="center-x:50%; bottom:95%; width:40; height:25" style="texture:GarageParts; region:modulePreviewChrome_two; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3" dimensions="center-x:50%; center-y:50%; width:40; height:34" style="texture:GarageParts; region:moduleChrome; eatsmice:false; visible:false"/>
+				
+				<!-- setRegion to modulePreview_full and tint as needed -->
+				<StillArt name="Slot1_1" dimensions="center-x:50%; center-y:67%; width:7; height:7" style="texture:GarageParts;region:modulePreview_empty; eatsmice:false; visible:false"/>
+				
+				<StillArt name="Slot2_1" dimensions="center-x:34%; center-y:67%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot2_2" dimensions="center-x:67%; center-y:67%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				
+				<StillArt name="Slot3_1" dimensions="center-x:50%; center-y:35%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3_2" dimensions="center-x:33%; center-y:65%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+				<StillArt name="Slot3_3" dimensions="center-x:67%; center-y:65%; width:7; height:7" style="texture:GarageParts; region:modulePreview_empty; eatsmice:false; visible:false"/>
+			</Group>
+			<Group name="attractHookFront" dimensions="dock:fill" />
+		</BluePrint>
+		
+		<BluePrint name="StatGroupTitle" instantiable="true">
+			<Text name="groupLabel" dimensions="top:0%; bottom:100%; left:5%; right:95%" style="valign:center; halign:left; font:Demi_10; color:FFB301"/>
+		</BluePrint>
+		
+		<BluePrint name="StatRow" instantiable="true">
+			<Text name="statLabel" dimensions="top:0%; bottom:100%; left:5%; right:100%" style="valign:center; halign:left; font:Demi_8; color:7f7f7f"/>
+			<Text name="statValue" dimensions="top:0%; bottom:100%; left:0%; right:95%" style="valign:center; halign:right; font:Demi_8"/>
+			<Focusbox name="tooltip" dimensions="dock:fill" />
+		</BluePrint>
+		
+		<BluePrint name="PerkRow" instantiable="true">
+			<StillArt name="perkIconRing" dimensions="center-x:5%+15; height:30; center-y:50%; aspect:1" style="texture:iconring; region:ring;"/>
+			<Icon name="perkIcon" dimensions="center-x:5%+15; height:20; center-y:50%; aspect:1"/>
+			<Text name="perkName" dimensions="top:0%; bottom:100%; left:5%+40; right:100%" style="valign:center; halign:left; font:Demi_8; color:7f7f7f"/>
+			<!--<Text name="statValue" dimensions="top:0%; bottom:100%; left:0%; right:95%" style="valign:center; halign:right; font:Demi_8"/>-->
+			<Focusbox name="tooltip" dimensions="dock:fill" />
+		</BluePrint>
+		
+		<BluePrint name="StatDivider" instantiable="true">
+			<StillArt name="headerGlow" dimensions="dock:fill" style="texture:GarageParts; region:paperdollStatsHR"/>
+		</BluePrint>
+	</BluePrints>
+
+	<Frames>
+		<PanelFrame name="main" dimensions="dock:fill" visible="false">
+			<Children>
+				<Group id="foster" dimensions="dock:fill" >
+					<Group id="container" dimensions="dock:fill">
+						<StillArt name="Background" dimensions="left:50; top:6; height:456; width:536" style="texture:CircuitBG; eatsmice:false;"/>
+						<Text id="WeaponsLabel" key="WEAPONS" dimensions="top:14; left:19; width:200; height:20;" style="valign:top; halign:left; font:Demi_12; color:neutral"/>
+
+						<!-- paper doll -->
+						<Group id="paperdoll" dimensions="center-x:50%; aspect:0.5; bottom:100%-115; width:300;">
+							<Flipbook id="characterDais" style="texture:daisFB;" dimensions="center-x:50%; bottom:91%; height:120; width:278;" fps="30" frameWidth="362" frameHeight="98" frameCount="62"/>
+
+							<StillArt id="preview" dimensions="dock:fill" class="Untinted" style="eatsmice:false; visible:true">
+								<StillArt id="previewGlow" dimensions="dock:fill" style="eatsmice:false; exposure:1.0; saturation:0.4; alpha:0.1; visible:true;"/>
+							</StillArt>
+							<FocusBox id="paperdollfocus" dimensions="left:0%; right:100%; bottom:100%-76; top:0%+150"/>
+						</Group>
+						
+						<StillArt name="abilitiesBG" dimensions="left:0; bottom:100%; width:432; height:133" style="texture:colors; region:white; tint:1F2D20; alpha:0.2"/>
+						<StillArt name="abilitiesDots" dimensions="left:90; bottom:100%-118; width:177; height:7" style="texture:abilitiesDots;"/>
+						<Text id="Abilities" key="ABILITIES" dimensions="bottom:100%-118; right:86; left:0; height:20;" style="valign:bottom; halign:right; font:Demi_10"/>
+						<Text id="ULTIMATE" key="HKM" dimensions="bottom:100%-116; center-x:362; width:50; height:20;" style="valign:bottom; halign:center; font:Demi_10"/>
+						
+						<Group id="gearSlotsContainer" dimensions="dock:fill" />
+
+						<Text id="combatWarning" key="EQUIP_IN_COMBAT" dimensions="bottom:100%; left:0; right:100%-159; height:150;" class="CombatText" style="alpha:0;"/>
+						
+						<!-- This group gets horizontally centered after data is filled in-->
+						<Group id="charInfoGroup" dimensions="center-x:50%; width:400; top:0; height:100%">
+							<Icon id="battleframeIcon" dimensions="left:0; top:6; width:22; height:22" style="eatsmice:false; fixed-bounds:true; alpha:0.3"/>
+							<Text id="charName" dimensions="left:30; top:11; height:20; width:50" style="font:Demi_13; color:ffffff; halign:left"/>
+							<!-- Player level.  moved in lua to appear to the right of the character name -->
+							<Group id="paperdollLevelGroup" dimensions="left:0; top:11; height:20; width:30" >
+								<Text name="frameLevel" dimensions="left:0; right:100%; top:3; bottom:100%" style="font:Demi_10; color:neutral; halign:left; clip:true"/>
+								<Text name="effectiveFrameLevel" dimensions="left:15; right:100%; top:3; bottom:100%" style="font:Demi_10; color:red; halign:left; clip:false"/>
+								<StillArt name="leveldown" dimensions="left:2; center-y:8; height:6; width:9" style="texture:LevelArrow; eatsmice:false; tint:red"/>
+							</Group>
+							<DropDown id="titleDropdownHolder" dimensions="left:26; width:150; top:31; height:20" style="font:UbuntuMedium_9;" />
+						</Group>
+
+						<StillArt id="ButtonGroupBG" dimensions="center-x:50%; bottom:100%-110; width:341; height:377;"  style="texture:ButtonGroupBG; eatsmice:false; alpha:0"/>
+
+						<!-- This group's visibility is toggled when grabbing/letting go of the paper doll -->
+						<Group id="repairWarningVisGroup" dimensions="dock:fill">
+							<Group id="repairWarningGroup" dimensions="center-x:50%; top:96; width:100%; height:200" style="visible:false;">
+
+									<Flipbook id="characterRepair" style="texture:RepairFB; eatsmice:false" dimensions="center-x:50%; top:0; height:157; width:200;" fps="30" frameWidth="200" frameHeight="157" frameCount="200"/>
+
+									<StillArt name="RepairDarken" dimensions="center-x:50%; center-y:73; height:290; width:336;" style="texture:RepairDarken; eatsmice:false"/>
+
+									<StillArt id="RepairRedGlow" dimensions="center-x:50%; center-y:73; height:254; width:254;" style="texture:RepairRedGlow; eatsmice:false"/>
+
+									<Text name="systemDamaged" key="SYSTEM_DAMAGED" dimensions="center-x:50%; width:130; top:40; bottom:100%" style="font:Demi_13; halign:center; clip:false; wrap:true; eatsmice:false;"/>
+							</Group>
+
+							<Button id="repairButtonHolder" dimensions="center-x:50%; bottom:100%-390; height:25; width:86" class="ButtonDanger" style="font:Demi_8; clicksound:Play_UI_Beep_13; alpha:0" key="REPAIR"/>
+						</Group>
+
+						<Group id="ButtonGroup" dimensions="dock:fill" style="alpha:0;">
+							<Button id="newYouButtonHolder" dimensions="center-x:50%+88; bottom:100%-320; height:25; width:86" style="font:Demi_8; clicksound:Play_UI_Beep_13" key="NEW_YOU"/>
+							<Button id="paintShopButtonHolder" dimensions="center-x:50%-88; bottom:100%-320; height:25; width:86" style="font:Demi_8; clicksound:Play_UI_Beep_13" key="PAINT_SHOP"/>
+							<Button id="battleframesButtonHolder" dimensions="center-x:50%; bottom:100%-210; height:25; width:86" style="font:Demi_8; clicksound:Play_UI_Beep_13" key="BFP_PROGRESSION_TITLE"/>
+						</Group>
+						
+						<StillArt id="PaintShopIcon" dimensions="center-x:50%-94; bottom:100%-252; height:64; width:64" style="texture:PaintshopIcon; eatsmice:false; alpha:0.2"/>
+						<StillArt id="NewYouIcon" dimensions="center-x:50%+94; bottom:100%-252; height:64; width:64" style="texture:NewYouIcon; eatsmice:false; alpha:0.2"/>
+
+						<!--<Group id="LoadoutToggleGroup" dimensions="center-x:50%; bottom:100%-190; height:30; width:135">
+							<StillArt name="Border" dimensions="left:1; right:100%-1; height:100%-2" style="texture:colors; region:white; tint:#111111; eatsmice:false"/>
+							<Border dimensions="dock:fill" class="ButtonBorder" style="tint:#DADADA; alpha:.25 eatsmice:false"/>
+							<Switch id="LoadoutToggle" dimensions="dock:fill" leftkey="ARMY_PVE" rightkey="PVP" style="left-tint:ui; right-tint:ui"/>
+						</Group>-->
+						
+						<Group id="paperdollStatsHolder" dimensions="left:22%; right:78%; height:20; bottom:100%-145">
+							<StillArt name="paperdollStatsCollapsedBgGroup" dimensions="width:100%; height:28; center-x:50%; top:4" style="texture:gradients; region:white_up; tint:000000; alpha:1" />
+							<Group name="paperdollStatsExpandedBgGroup" dimensions="dock:fill" style="alpha:0">
+								<StillArt name="paperdollStatsBgTop" dimensions="width:100%; bottom:100%-13; top:4; center-x:50%" style="texture:colors; region:black; alpha:0.0" />
+								<StillArt name="paperdollStatsBgBottom" dimensions="width:100%; height:25; bottom:100%+12; center-x:50%" style="texture:garageparts; region:paperdollStatsBottomCap; alpha:0;" />
+								<StillArt name="paperdollStatsBgLeftBar" dimensions="center-x:0%; top:0; width:9; height:100%" style="texture:garageparts; region:paperdollStatsHRVert" />
+								<StillArt name="paperdollStatsBgRightBar" dimensions="center-x:100%; top:0; width:9; height:100%" style="texture:garageparts; region:paperdollStatsHRVert" />
+							</Group>
+							<Group id="paperdollStatsButton" dimensions="width:100%; height:32; center-x:50%; top:0" style="clip-children:true">
+								<StillArt name="paperdollStatsButtonBG" dimensions="top:0; width:100%; height:63; center-x:50%" style="texture:GarageParts; region:paperdollStatsTopCap; eatsmice:false" />
+								<StillArt name="chevron" dimensions="right:50%; top:25%; height:8; width:10" style="texture:StatsArrow" />
+								<Text name="statsLabel" dimensions="width:100%-15; height: 75%; top:0; right:100%" style="font:UbuntuBold_10; halign:center; valign:center;" key="STATS"/>
+								<FocusBox name="focus" dimensions="dock:fill" />
+							</Group>
+							<FocusBox id="StatsFocus" dimensions="top:32; bottom:100%; center-x:50%-5; width:100%-10" style="clip-children:true">
+								<ListLayout name="paperdollStatsList" dimensions="dock:fill"/>
+								<Events>
+									<OnScroll bind="OnStatsScroll"/>
+								</Events>
+							</FocusBox>
+							<Slider id="StatsScrollBar" dimensions="right:100%-10; top:32; bottom:100%; width:10" style="thumbsize:0.08; visible:false; alpha:0; horizontal:false">
+								<Events>
+									<OnStateChanged bind="Slider_OnScroll"/>
+								</Events>
+							</Slider>
+						</Group>
+						
+						<!-- battleframe name not currently used 
+						<Group id="battleframeNameHolder" dimensions="center-x:50%; bottom:100%-145; height:20; width:100%;" style="visible:false">
+							<Text id="battleframeName" dimensions="center-x:50%; center-y:50%; height:20; width:100%" style="font:UbuntuBold_13; color:ffffff; halign:center; valign:center"/>
+							<WebImage id="battleframeIcon" dimensions="right:0; center-y:50%; width:16; height:16" style="eatsmice:false; fixed-bounds:true"/>
+							<StillArt name="battleframeGlowTop" dimensions="center-x:50%; bottom:0%; width:231; height:81" style="texture:GarageParts; region:bottomBattleFrameNameGlow; eatsmice:false"/>
+							<StillArt name="battleframeGlowBottom" dimensions="center-x:50%; top:100%; width:231; height:81" style="texture:GarageParts; region:topBattleFrameNameGlow; eatsmice:false"/>
+						</Group>-->
+
+						<Group id="InfoBox" dimensions="right:100%; bottom:100%; width:159; height:133">
+							<StillArt name="powerRatingBG" dimensions="dock:fill" style="texture:colors; region:white; tint:32453C; alpha:0.3;"/>
+							<StillArt name="HRPowerRating" dimensions="left:-6; bottom:100%; height:133; width:13" style="texture:HRPowerRating;"/>
+
+							<Group id="powerRatingBox" dimensions="dock:fill">
+								<Group id="PRTextGroup" dimensions="right:100%-18; top:0; height:100%; left:0">
+									<Text id="powerRatingLabel" key="POWER_RATING" dimensions="right:100%; top:20; height:20; left:0" style="font:Demi_9; color:orange; halign:right; valign:top"/>
+									<Group id="PRTextContainer" dimensions="right:100%; top:36; height:20; left:0" >
+										<Text id="powerRating" dimensions="dock:fill" style="font:Demi_23; color:white; halign:center; valign:center"/>
+										<Text id="powerRatingFX" dimensions="dock:fill" style="font:Demi_23; color:white; halign:center; valign:center; alpha:0"/>
+									</Group>
+									<Text id="equipmentScoreLabel" key="EQUIPMENT_POWER_SCORE" dimensions="right:100%; top:80; height:20; left:0" style="font:Demi_9; color:grey; halign:right; valign:top"/>
+									<Group id="ESTextContainer" dimensions="right:100%; top:100; height:20; left:0" >
+										<Text id="equipmentScore" dimensions="dock:fill" style="font:Demi_16; color:white; halign:center; valign:center"/>
+										<Text id="equipmentScoreFX" dimensions="dock:fill" style="font:Demi_16; color:white; halign:center; valign:center; alpha:0"/>
+									</Group>
+								</Group>
+								<FocusBox id="TooltipFocus" dimensions="dock:fill" />
+							</Group>
+
+							<Group id="PVPRankBox" dimensions="dock:fill" style="visible:false">
+								<Group id="PVPRankTextGroup" dimensions="right:100%; top:0; height:100%; left:0">
+									<Text id="PVPRank" dimensions="right:100%; top:36; height:20; left:0" style="font:Demi_23; color:white; halign:right; valign:center"/>
+									<Icon id="PVPIcon" dimensions="center-x:50%; top:10; width:70; height:70" style="eatsmice:false; fixed-bounds:true;"/>
+									<Text id="PVPTitle" dimensions="center-x:50%; bottom:100%-20; height:20; width:90%" style="font:Demi_9; color:white; halign:center; valign:bottom; wrap:true;"/>
+								</Group>
+								<FocusBox id="TooltipFocusPVP" dimensions="dock:fill" />
+							</Group>
+						</Group>
+					</Group>
+				</Group>
+			</Children>
+			<OnMessage bind="OnMessage"/>
+		</PanelFrame>
+	</Frames>
+
+</Component>

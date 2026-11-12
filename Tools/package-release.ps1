@@ -24,6 +24,7 @@ Copy-Item -LiteralPath (Join-Path $Root 'Tools/release/RELEASE.md') -Destination
 Copy-Item -LiteralPath (Join-Path $Root 'Tools/release/Remove-Account.ps1') -Destination $Output
 Copy-Item -LiteralPath (Join-Path $Root 'legal') -Destination (Join-Path $Output 'legal') -Recurse
 Copy-Item -LiteralPath (Join-Path $Root 'Tools/release-preflight.ps1') -Destination $Output
+Copy-Item -LiteralPath (Join-Path $Root 'Tools/Configure-PublicFirewall.ps1') -Destination $Output
 if ($Runtime -eq 'win-x64') { Copy-Item -LiteralPath (Join-Path $Root 'Tools/release/Start.cmd') -Destination $Output }
 if ($Runtime -eq 'win-x64') {
     foreach ($bat in 'StartServers.bat','StartGameServer.bat','StartMatrixServer.bat','StartWebHostManager.bat','LaunchClient.bat') {
