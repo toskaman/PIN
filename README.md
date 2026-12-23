@@ -160,7 +160,7 @@ Open actions with priorities: [NEXT_ACTION_QUEUE.md](NEXT_ACTION_QUEUE.md).
 ## 🔀 Changes compared to themeldingwars/PIN
 
 Base: upstream `master` at [`616779e`](https://github.com/themeldingwars/PIN/commit/616779ed) (7 September 2026).
-Since then: **113 commits**, 2,440 files changed (+344,000 / −132,000 lines). Upstream had no automated test suite;
+Since then: **116 commits**, 2,477 files changed (+348,000 / −132,000 lines). Upstream had no automated test suite;
 this fork has 249 test files.
 
 | Upstream said | Now |
