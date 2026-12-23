@@ -1,0 +1,7 @@
+rd.videoMode 0
+rd.windowWidth 1280
+rd.windowHeight 720
+rd.forceWindowedFullscreen 0
+aim.sensitivity_pow 10.0
+rd.aniso 16
+rd.disableOutOfFocusFpsLimit 1

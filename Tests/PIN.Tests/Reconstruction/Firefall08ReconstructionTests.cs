@@ -9,7 +9,7 @@ namespace PIN.Tests.Reconstruction;
 
 public class Firefall08ReconstructionTests
 {
-    private const string SolutionRoot = @"c:\Users\user\Desktop\PIN";
+    private static readonly string SolutionRoot = global::PIN.Tests.RepoPaths.Root;
     private readonly ITestOutputHelper _output;
 
     public Firefall08ReconstructionTests(ITestOutputHelper output)

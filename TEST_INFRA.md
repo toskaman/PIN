@@ -193,7 +193,7 @@ Before declaring the reconstruction milestone `TEST_READY`, the following criter
    - Raw executables verified against SHA-256 sums.
    - Extracted SDB / Blueprint JSON files present and structurally valid.
    - `client/Addons/MPU/` passes Lua harness test.
-4. **Publication**: `c:\Users\user\Desktop\PIN\TEST_READY.md` written to repository root with full summary of test execution results.
+4. **Publication**: `TEST_READY.md` written to repository root with full summary of test execution results.
 
 
 ## Round 26 — règles pour les longs runs (testdrive)

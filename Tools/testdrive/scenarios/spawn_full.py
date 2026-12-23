@@ -21,8 +21,8 @@ if(c==null) return "{}";
 return System.Text.Json.JsonSerializer.Serialize(new{zone=S.ZoneId,x=c.Position.X,y=c.Position.Y,z=c.Position.Z,alive=c.Alive});
 '''
 
-INVENTORY = r"C:\Users\user\Desktop\PIN\_scratch\spawn_inventory.json"
-INVENTORY2 = r"C:\Users\user\Desktop\PIN\_scratch\spawn_inventory2.json"
+INVENTORY = str(Path(__file__).resolve().parents[3] / "_scratch" / "spawn_inventory.json")
+INVENTORY2 = str(Path(__file__).resolve().parents[3] / "_scratch" / "spawn_inventory2.json")
 
 
 def _pos(td: Tandem) -> dict:

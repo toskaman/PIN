@@ -16,7 +16,7 @@ namespace PIN.Tests.Audit;
 /// </summary>
 public class CaptureDecodeTests
 {
-    public const string CaptureDir = @"C:\Users\user\Desktop\PIN\_scratch\captures";
+    public static readonly string CaptureDir = System.IO.Path.Combine(global::PIN.Tests.RepoPaths.Root, @"_scratch\captures");
     private readonly ITestOutputHelper _out;
 
     public CaptureDecodeTests(ITestOutputHelper output) => _out = output;

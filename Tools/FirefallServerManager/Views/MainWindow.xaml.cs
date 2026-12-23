@@ -18,6 +18,7 @@ public partial class MainWindow : Window
 
         // Discover PIN root
         var pinRoot = DiscoverPinRoot();
+        PinRootText.Text = pinRoot;
         _vm = new MainViewModel(pinRoot);
         DataContext = _vm;
 
@@ -36,8 +37,8 @@ public partial class MainWindow : Window
             var st = new System.Diagnostics.StackTrace(true);
             try
             {
-                File.WriteAllText(@"C:\Users\user\Desktop\PIN\why_closed.txt", $"Closing invoked! Cancel={e.Cancel}\nStack:\n{st}\n");
-                File.AppendAllText(@"C:\Users\user\Desktop\PIN\server_manager_debug.log", $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] MainWindow Closing event! Cancel={e.Cancel}\nStack:\n{st}\n");
+                File.WriteAllText(Path.Combine(AppContext.BaseDirectory, "why_closed.txt"), $"Closing invoked! Cancel={e.Cancel}\nStack:\n{st}\n");
+                File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "server_manager_debug.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] MainWindow Closing event! Cancel={e.Cancel}\nStack:\n{st}\n");
             }
             catch {}
         };
@@ -59,7 +60,7 @@ public partial class MainWindow : Window
             dir = dir.Parent;
         }
 
-        return @"C:\Users\user\Desktop\PIN";
+        return AppContext.BaseDirectory;
     }
 
     private void OnLogsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)

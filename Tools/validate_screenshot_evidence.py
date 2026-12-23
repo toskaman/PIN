@@ -132,8 +132,8 @@ def scan_directory(dir_path):
 
 if __name__ == "__main__":
     targets = sys.argv[1:] if len(sys.argv) > 1 else [
-        r"c:\Users\user\Desktop\PIN\research\testing\screenshots",
-        r"C:\Users\user\Pictures\Firefall"
+        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "research", "testing", "screenshots"),
+        os.path.join(os.path.expanduser("~"), "Pictures", "Firefall")
     ]
     
     print(f"{'FILE':45} | {'DIM':11} | {'SIZE':9} | {'BLACK%':6} | {'NR_BLK%':7} | {'LUM':6} | {'ENTROPY':7} | {'STATUS':18} | REASON")

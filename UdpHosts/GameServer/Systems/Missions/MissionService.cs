@@ -2283,6 +2283,12 @@ public partial class MissionService : IMissionService
                     {
                         matches = objTitle.Contains("red bean store");
                     }
+                    else if (lower == "world_map")
+                    {
+                        // 399 "Search for field missions | Open the map": prod-1962 WorldMap.lua reports the map to
+                        // encounter 0 ("MAP_CLOSED") when the player closes it.
+                        matches = objTitle.Contains("open the map") || objDesc.Contains("open the map");
+                    }
                     else if (lower == "purchase_glider_pad")
                     {
                         matches = objTitle.Contains("purchase glider pad");

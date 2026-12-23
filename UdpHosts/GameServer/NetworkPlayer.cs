@@ -62,6 +62,10 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
     private int _isLoggingIn;
 
+    /// <summary>The client sends PlayerReady twice per zone entry (right after EnterZoneAck, then when its loading
+    /// screen ends). The full inventory is sent once per entry; later changes go out as partial updates.</summary>
+    private bool _readyInventorySent;
+
     public async void Login(ulong characterId)
     {
         if (Interlocked.CompareExchange(ref _isLoggingIn, 1, 0) != 0)
@@ -811,8 +815,13 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
             combatController.PermissionFlagsProp = CharacterEntity.PermissionFlags;
             NetChannels[ChannelType.ReliableGss].SendChanges(combatController, CharacterEntity.EntityId);
 
-            // 4. Send full inventory and enable partial updates
-            Inventory.SendFullInventory();
+            // 4. Send full inventory (once per zone entry) and enable partial updates
+            if (!_readyInventorySent)
+            {
+                Inventory.SendFullInventory();
+                _readyInventorySent = true;
+            }
+
             Inventory.EnablePartialUpdates = true;
 
             // 5. Update physics representation and notify lifecycle
@@ -1066,6 +1075,7 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
     public void EnterZone(Zone z, uint outpostId = 0)
     {
+        _readyInventorySent = false;
         if (CurrentZone != null && CurrentZone.IsOpenWorld)
         {
             ReturnZoneId = CurrentZone.ID;

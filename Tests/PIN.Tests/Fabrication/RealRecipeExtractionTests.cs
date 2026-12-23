@@ -22,7 +22,7 @@ namespace PIN.Tests.Fabrication;
 public class RealRecipeExtractionTests
 {
     private const string SdbPath = @"E:\SteamLibrary\steamapps\common\Firefall\system\db\clientdb.sd2";
-    private const string SolutionRoot = @"c:\Users\user\Desktop\PIN";
+    private static readonly string SolutionRoot = global::PIN.Tests.RepoPaths.Root;
 
     private readonly ITestOutputHelper _output;
 

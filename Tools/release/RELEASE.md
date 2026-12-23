@@ -47,7 +47,9 @@ Admin commands are restricted and the local command bridge is disabled.
 - UDP limits (GameServer config): `MaxClients`, `MaxSessionsPerAddress`, `MaxPendingSessions`,
   `PendingSessionTimeoutSeconds`. A session is bound to the address and port that opened it; a client whose
   NAT changes its port must reconnect.
-- Players configure the client with `Install-ClientPatch.ps1 -ServerHost <public address>`.
+- Players use the client launcher: build it with `Tools/PinLauncher/Build-ClientPackage.ps1 -ServerHost <public address>`
+  and distribute `dist/PIN-Client.zip` (`PIN-Launcher.exe`: patch with backup, one-click restore of the original game,
+  Play button). `Install-ClientPatch.ps1 -ServerHost <public address>` remains as the manual fallback (no restore).
 - Seq (docker/compose.yaml) listens on loopback only and needs `SEQ_FIRSTRUN_ADMINPASSWORD`.
 - TestDrive (the development test hub that drives a test client in tandem with the server) stays off:
   `EnableTestDrive=false` in `GameServer/GameServer.dll.config`. The launchers ignore `PIN_TESTDRIVE_*` variables, and

@@ -978,7 +978,7 @@
                 <!-- Left: Path & State Telemetry -->
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="PIN ROOT:" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,0,4,0" />
-                    <TextBlock Text="C:\Users\user\Desktop\PIN" FontSize="10" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" Margin="0,0,16,0" />
+                    <TextBlock x:Name="PinRootText" Text="" FontSize="10" Foreground="{StaticResource TextSecondary}" FontFamily="Consolas" Margin="0,0,16,0" />
 
                     <TextBlock Text="BUILD CONFIG:" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMuted}" Margin="0,0,4,0" />
                     <TextBlock Text="{Binding BuildConfig}" FontSize="10" Foreground="#38BDF8" FontWeight="Bold" FontFamily="Consolas" Margin="0,0,16,0" />

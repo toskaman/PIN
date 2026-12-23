@@ -1094,7 +1094,7 @@ public class CharacterInventory
         MarkDirty();
         if (_items.Count > (255 * 3) - 1)
         {
-            _logger.Warning("Too many items in inventory ({Count}), clamping to maximum supported items for full inventory packet", _items.Count);
+            _logger.Debug("Inventory has {Count} items; the full packet carries 764, the rest follows in partial updates", _items.Count);
         }
 
         if (_resources.Count > 254)

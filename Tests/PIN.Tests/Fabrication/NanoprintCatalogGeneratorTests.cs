@@ -25,7 +25,7 @@ namespace PIN.Tests.Fabrication;
 public class NanoprintCatalogGeneratorTests
 {
     private const string SdbPath = @"E:\SteamLibrary\steamapps\common\Firefall\system\db\clientdb.sd2";
-    private const string SolutionRoot = @"c:\Users\user\Desktop\PIN";
+    private static readonly string SolutionRoot = global::PIN.Tests.RepoPaths.Root;
 
     /// <summary>Blueprint_Types rows that the nanoprinter's build tab is allowed to show.</summary>
     private static readonly byte[] BuildableTypes = { 1, 3, 4 };

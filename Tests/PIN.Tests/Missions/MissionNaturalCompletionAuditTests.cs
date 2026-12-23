@@ -27,7 +27,7 @@ namespace PIN.Tests.Missions;
 public class MissionNaturalCompletionAuditTests
 {
     /// <summary>Raise when the audit improves; the test fails if fewer missions complete naturally.</summary>
-    private const int MinimumNaturallyCompletable = 210;
+    private const int MinimumNaturallyCompletable = 211;
 
     private static readonly string[][] EncounterKeywords =
     [
@@ -44,7 +44,7 @@ public class MissionNaturalCompletionAuditTests
         "equip_item", "garage", "glider", "glider_pad", "interact", "job_board", "jumpjet", "lgv", "printer", "relay_antenna", "resupply",
         "salvage", "server_core", "shutter_door", "sin_relay", "sin_server_core", "sin_tower", "sin_uplink", "slot_gear", "slot_visual",
         "strifebringer_explosive", "terminal_4", "terminal_8", "terminal_ARC_JOB_BOARD", "terminal_battleframe_station", "terminal_garage",
-        "terminal_interact", "terminal_printer", "terminal_sin", "thumper", "thumper_calldown", "vehicle",
+        "terminal_interact", "terminal_printer", "terminal_sin", "thumper", "thumper_calldown", "vehicle", "world_map",
     ];
 
     private static readonly uint[] FactionPerGroup = [2, 8, 5, 0]; // Chosen, Bandit, Wildlife, unfactioned

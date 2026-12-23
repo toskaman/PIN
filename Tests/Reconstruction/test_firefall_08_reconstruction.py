@@ -22,7 +22,7 @@ RESEARCH_08 = os.path.join(REPO_ROOT, "research", "firefall", "0.8")
 EXTRACTED_DIR = os.path.join(RESEARCH_08, "extracted")
 MPU_LUA = os.path.join(REPO_ROOT, "client", "Addons", "MPU", "MPU.lua")
 MPU_XML = os.path.join(REPO_ROOT, "client", "Addons", "MPU", "MPU.xml")
-MPU_USER_DIR = os.path.join(os.environ.get("USERPROFILE", "C:\\Users\\user"), "Documents", "Firefall", "Addons", "MPU")
+MPU_USER_DIR = os.path.join(os.path.expanduser("~"), "Documents", "Firefall", "Addons", "MPU")
 UI_REF = os.path.join(REPO_ROOT, "research", "CLASSIC_NANOPRINTER_UI_REFERENCE.md")
 HARNESS_SCRIPT = os.path.join(REPO_ROOT, "Tests", "ClientPanel", "run_mpu_harness.py")
 

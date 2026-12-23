@@ -104,8 +104,8 @@ def audit_image(path):
     return record
 
 def main():
-    root = r"c:\Users\user\Desktop\PIN"
-    pictures_dir = r"C:\Users\user\Pictures\Firefall"
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    pictures_dir = os.path.join(os.path.expanduser("~"), "Pictures", "Firefall")
     test_screens_dir = os.path.join(root, "research", "testing", "screenshots")
 
     files = []

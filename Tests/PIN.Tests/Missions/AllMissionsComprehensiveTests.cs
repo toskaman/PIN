@@ -497,7 +497,7 @@ public class AllMissionsComprehensiveTests : IDisposable
             sb.AppendLine($"| {itemId} | **{name}** | {subtype} | {level} | {quality} | {g.Count()} |");
         }
 
-        var outputPath = @"c:\Users\user\Desktop\PIN\research\ALL_MISSION_REWARDS_SDB.md";
+        var outputPath = System.IO.Path.Combine(global::PIN.Tests.RepoPaths.Root, @"research\ALL_MISSION_REWARDS_SDB.md");
         File.WriteAllText(outputPath, sb.ToString());
 
         _output.WriteLine($"Successfully dumped full audit to {outputPath}");
@@ -859,7 +859,7 @@ public class AllMissionsComprehensiveTests : IDisposable
         sb.AppendLine("- [ ] **Progression Chaining**: Server-side simulations do not certify the complete native Copacabana, GoldenPath, and ARES Job Board flows.");
         sb.AppendLine();
 
-        var reportPath = @"c:\Users\user\Desktop\PIN\research\MASTER_MISSION_CATALOGUE.md";
+        var reportPath = System.IO.Path.Combine(global::PIN.Tests.RepoPaths.Root, @"research\MASTER_MISSION_CATALOGUE.md");
         File.WriteAllText(reportPath, sb.ToString());
 
         _output.WriteLine($"Successfully generated Master Mission Catalogue at {reportPath}");

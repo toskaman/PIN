@@ -10,7 +10,7 @@
 
 Rechercher, télécharger et extraire l'installation complète ou les paquets d'assets de Firefall v0.8 (builds de transition ~1580 / 1725 à 1750, fin 2013 - début 2014) en s'appuyant sur les empreintes et hashes de l'investigation ChatGPT. Extraire la base statique clientdb.sd2 ainsi que les scripts d'interface natifs Lua/XML du Nanoprinter / MPU pour reconstituer l'interface visuelle et le catalogue authentique de la 0.8.
 
-Working directory: `c:\Users\user\Desktop\PIN`
+Working directory: `<repo root>`
 Integrity mode: development
 
 Référence initiale de recherche :

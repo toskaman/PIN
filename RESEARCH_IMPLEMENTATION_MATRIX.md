@@ -14,7 +14,7 @@
 | `CLIENT_SERVER_FEATURE_GAP_MATRIX.md` | Subsystem Completeness | `UdpHosts/GameServer/Systems/` | `ProductionCertificationTests.cs` | Complete Gap Audit | `PARTIAL` (Progression wired) |
 | `CLIENT_STATE_CONTRACTS.md` | GSS Network Replication | `AeroMessages/GSS/Character/View/` | `EquipmentViewTests.cs`, `ViewSyncTests.cs` | Double-Verified | `WORKING` |
 | `DROP_SOURCE_MATRIX.md` | Loot Tables & Droprates | `Systems/Loot/LootService.cs` | `LootDropTests.cs` | SDB Verified | `WORKING` |
-| `FILE_AUDIT_MANIFEST.md` | Project Code Topology | `c:\Users\user\Desktop\PIN\` | Build System (`dotnet build`) | 1,390 Files Audited | `WORKING` |
+| `FILE_AUDIT_MANIFEST.md` | Project Code Topology | `<repo root>` | Build System (`dotnet build`) | 1,390 Files Audited | `WORKING` |
 | `FIREFALL_1_7_1962_KNOWLEDGE_INDEX.md` | Protocol & Knowledge Hub | `MatrixServer`, `GameServer`, `WebHosts` | `PIN.Tests.csproj` (513/513 passing) | Authoritative | `WORKING` |
 | `FRIENDLY_NPC_MATRIX.md` | Hub NPCs & Dialogues | `Systems/EntityManager/EntityManager.cs` | `NpcInteractionTests.cs` | Live Verified | `WORKING` |
 | `HTTP_API_MATRIX.md` | Web API Route Mapping | `WebHosts/WebHost.*` | `StoreCatalogTests.cs`, `ClientApiTests.cs` | HTTP 200 Live | `WORKING` |

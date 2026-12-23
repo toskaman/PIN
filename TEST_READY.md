@@ -60,10 +60,10 @@ Both native UI components were verified for absolute byte-level identity:
 ### 3.1 PyTest Automated E2E Suite (`research/firefall/0.8/logs/pytest_reconstruction.log`)
 ```text
 ============================= test session starts =============================
-platform win32 -- Python 3.14.4, pytest-7.4.0, pluggy-1.6.0 -- C:\Users\user\AppData\Local\Python\pythoncore-3.14-64\python.exe
+platform win32 -- Python 3.14.4, pytest-7.4.0, pluggy-1.6.0 -- %LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: C:\Users\user\Desktop\PIN
+rootdir: <repo root>
 plugins: anyio-4.13.0, hypothesis-6.167.1
 collecting ... collected 30 items
 
@@ -125,7 +125,7 @@ FAIL: 114102 live widgets, above the 1972 the render budget allows
 
 ### 3.4 C# / .NET Test Suite (`research/firefall/0.8/logs/dotnet_test.log`)
 ```text
-Série de tests pour C:\Users\user\Desktop\PIN\Tests\PIN.Tests\bin\Debug\net9.0\PIN.Tests.dll (.NETCoreApp,Version=v9.0)
+Série de tests pour <repo root>\Tests\PIN.Tests\bin\Debug\net9.0\PIN.Tests.dll (.NETCoreApp,Version=v9.0)
 Au total, 1 fichiers de test ont correspondu au modèle spécifié.
 
 Réussi!  - échec : 0, réussite : 22, ignorée(s) : 0, total : 22, durée : 12 s - PIN.Tests.dll (net9.0)

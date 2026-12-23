@@ -15,11 +15,22 @@ namespace Tools.SdbTableDumper;
 public static class Program
 {
     private const string DefaultSdbPath = @"E:\SteamLibrary\steamapps\common\Firefall\system\db\clientdb.sd2";
-    private const string OutDir = @"c:\Users\user\Desktop\PIN\research\firefall\0.8\extracted";
+    private static readonly string OutDir = Path.Combine(RepoRoot(), "research", "firefall", "0.8", "extracted");
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "PIN.sln")))
+        {
+            dir = dir.Parent;
+        }
+
+        return dir?.FullName ?? Directory.GetCurrentDirectory();
+    }
 
     public static void Main(string[] args)
     {
-        string sdbPath = @"C:\Users\user\Desktop\PIN\UdpHosts\GameServer\StaticDB\clientdb.sd2";
+        string sdbPath = args.Length > 0 ? args[0] : Path.Combine(RepoRoot(), "UdpHosts", "GameServer", "StaticDB", "clientdb.sd2");
         var sdb = new StaticDB();
         sdb.Read(sdbPath);
         

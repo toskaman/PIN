@@ -65,6 +65,13 @@ public class GenericShard : Base
                 return;
             }
 
+            // prod-1962 WorldMap.lua: Game.SendUIMessageToEncounter(0, "MAP_CLOSED", ...) each time the world map closes.
+            if (string.Equals(msg.Key1, "MAP_CLOSED", StringComparison.Ordinal) || string.Equals(msg.Key2, "MAP_CLOSED", StringComparison.Ordinal))
+            {
+                client.AssignedShard.Missions?.HandleClientUIEvent(netPlayer, "world_map");
+                return;
+            }
+
             Systems.Missions.ArcJobService.HandleUiMessage(netPlayer, client.AssignedShard, msg.Key1 ?? string.Empty, msg.Key2 ?? string.Empty, msg.JSON ?? string.Empty);
         }
     }

@@ -10,7 +10,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        var logPath = @"C:\Users\user\Desktop\PIN\server_manager_debug.log";
+        var logPath = Path.Combine(AppContext.BaseDirectory, "server_manager_debug.log");
         try { File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] App.OnStartup starting...\n"); } catch {}
 
         DispatcherUnhandledException += (sender, args) =>
@@ -47,7 +47,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        try { File.AppendAllText(@"C:\Users\user\Desktop\PIN\server_manager_debug.log", $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] App.OnExit called with exit code: {e.ApplicationExitCode}\n"); } catch {}
+        try { File.AppendAllText(Path.Combine(AppContext.BaseDirectory, "server_manager_debug.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] App.OnExit called with exit code: {e.ApplicationExitCode}\n"); } catch {}
         base.OnExit(e);
     }
 }

@@ -41,7 +41,7 @@
 ### UI Reference ↔ Client Addon
 - Reference: `research/CLASSIC_NANOPRINTER_UI_REFERENCE.md`
 - Target: `client/Addons/MPU/MPU.lua` & `MPU.xml`
-- Synchronized to: `c:\Users\user\Documents\Firefall\Addons\MPU\`
+- Synchronized to: `%USERPROFILE%\Documents\Firefall\Addons\MPU\`
 - Verification: clean execution in `Tests/ClientPanel/run_mpu_harness.py`.
 
 ## Code Layout

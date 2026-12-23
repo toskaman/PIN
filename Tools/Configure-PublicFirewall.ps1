@@ -31,6 +31,7 @@ foreach ($rule in $rules) {
     Write-Output "$($rule.Name): $($rule.Protocol) $($rule.Ports -join ', ') -> $program"
 }
 
-Write-Output 'router: forward the same external/internal ports to <lan-address> and reserve this LAN address.'
+$lan = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | Select-Object -ExpandProperty IPAddress)
+Write-Output ("Router: forward the same external/internal ports to this computer's LAN address (" + ($lan -join ', ') + ") and reserve it in the router's DHCP settings.")
 Write-Output 'Keep TCP 4407 (local chat relay), 4499 (catch-all/test tooling), 5201 (internal RPC) and unserved 4404/4405/4409/4411 closed.'
 Write-Output 'A firewall rule does not verify router forwarding, external reachability, TLS, or a real player login.'

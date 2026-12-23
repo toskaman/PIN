@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- PIN client launcher: WPF on .NET Framework 4.8 (part of Windows 10/11), so players install nothing.
+       Build with Build-ClientPackage.ps1, which embeds the client patch (payload.zip) and the server defaults. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AssemblyName>PIN-Launcher</AssemblyName>
+    <RootNamespace>PinLauncher</RootNamespace>
+    <ApplicationIcon>pin.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>PinLauncher.Program</StartupObject>
+    <Version>2.0.0</Version>
+    <Product>PIN Launcher</Product>
+    <Company>The Melding Wars</Company>
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+    <PayloadZip Condition="'$(PayloadZip)' == ''">$(MSBuildProjectDirectory)\obj\payload.zip</PayloadZip>
+    <DefaultsIni Condition="'$(DefaultsIni)' == ''">$(MSBuildProjectDirectory)\PinLauncher.defaults.ini</DefaultsIni>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Resource Include="Fonts\*.ttf" />
+    <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" Condition="Exists('$(PayloadZip)')" />
+    <EmbeddedResource Include="$(DefaultsIni)" LogicalName="defaults.ini" Condition="Exists('$(DefaultsIni)')" />
+    <None Remove="Build-ClientPackage.ps1;Test-Launcher.ps1;README.md;PlayerReadme.txt;test_pin_launcher.py;Fonts\*.txt" />
+  </ItemGroup>
+</Project>

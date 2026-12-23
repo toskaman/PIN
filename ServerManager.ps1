@@ -5,7 +5,7 @@
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $host.UI.RawUI.WindowTitle = "Gestionnaire de Serveurs Firefall"
 
-$pinRoot = "C:\Users\user\Desktop\PIN"
+$pinRoot = $PSScriptRoot
 $buildConfig = if (Test-Path (Join-Path $pinRoot "WebHosts\WebHostManager\bin\Release\net10.0\WebHostManager.exe")) { "Release" } else { "Debug" }
 $webHostPath = Join-Path $pinRoot "WebHosts\WebHostManager\bin\$buildConfig\net10.0"
 $matrixPath  = Join-Path $pinRoot "UdpHosts\MatrixServer\bin\$buildConfig\net10.0"

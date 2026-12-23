@@ -92,6 +92,6 @@ public class ClassicCraftingDossierTests
             dir = Directory.GetParent(dir)?.FullName;
         }
 
-        return @"c:\Users\user\Desktop\PIN";
+        return global::PIN.Tests.RepoPaths.Root;
     }
 }

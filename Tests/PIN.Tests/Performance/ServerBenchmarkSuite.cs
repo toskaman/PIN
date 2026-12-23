@@ -111,7 +111,7 @@ public class ServerBenchmarkSuite
         {
             currentDir = currentDir.Parent;
         }
-        var repoRoot = currentDir?.FullName ?? @"C:\Users\user\Desktop\PIN";
+        var repoRoot = currentDir?.FullName ?? global::PIN.Tests.RepoPaths.Root;
         var docsDir = Path.Combine(repoRoot, "Docs");
         Directory.CreateDirectory(docsDir);
         var reportPath = Path.Combine(docsDir, "BENCHMARK_PRE_OPTIMIZATION.md");

@@ -715,7 +715,7 @@ public class SinTowerInteractionTests : System.IDisposable
             origins["448_4248"] = [-512f, -256f, 0f];
             origins["4248"] = [-512f, -256f, 0f];
             _output.WriteLine($"Total chunk origins extracted: {origins.Count}");
-            var outputPath = @"c:\Users\user\Desktop\PIN\UdpHosts\GameServer\StaticDB\CustomData\chunk_origins.json";
+            var outputPath = System.IO.Path.Combine(global::PIN.Tests.RepoPaths.Root, @"UdpHosts\GameServer\StaticDB\CustomData\chunk_origins.json");
             var json = System.Text.Json.JsonSerializer.Serialize(origins, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(outputPath, json);
             _output.WriteLine($"Saved chunk origins to {outputPath}");
@@ -856,7 +856,7 @@ public class SinTowerInteractionTests : System.IDisposable
     [Fact]
     public void DeployableJson_Copacabana_Has_Single_Sin_Tower()
     {
-        var jsonPath = @"c:\Users\user\Desktop\PIN\UdpHosts\GameServer\StaticDB\CustomData\deployable.json";
+        var jsonPath = System.IO.Path.Combine(global::PIN.Tests.RepoPaths.Root, @"UdpHosts\GameServer\StaticDB\CustomData\deployable.json");
         Assert.True(File.Exists(jsonPath));
         var content = File.ReadAllText(jsonPath);
         using var doc = System.Text.Json.JsonDocument.Parse(content);

@@ -176,7 +176,7 @@ def _case_id(mid: int, zone: int, order: int, ordinal: int, fam: str) -> str:
           tags=("dungeon", "slow", "destructive"), timeout=6 * 3600)
 def matrix(td: Tandem) -> None:
     only = td.param("missions")
-    matrix_csv = Path(td.param("matrix_csv", r"C:\Users\user\Desktop\PIN\research\testing\runs\dungeon-action-matrix-20261012\objective-test-cases.csv"))
+    matrix_csv = Path(td.param("matrix_csv", str(Path(__file__).resolve().parents[3] / "research" / "testing" / "runs" / "dungeon-action-matrix-20261012" / "objective-test-cases.csv")))
     ordinals: dict[tuple[int, int], int] = {}
     with open(matrix_csv, encoding="utf-8-sig") as fh:
         for r in csv.DictReader(fh):

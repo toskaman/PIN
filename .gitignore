@@ -429,3 +429,8 @@ __pycache__/
 /logs/
 *.sd2
 client_patch/*.zip
+
+# Player packages built by Tools/PinLauncher/Build-ClientPackage.ps1 (published as release assets)
+dist/
+# Local machine notes (disk layout), never published
+STORAGE_MAP.md
