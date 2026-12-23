@@ -434,3 +434,5 @@ client_patch/*.zip
 dist/
 # Local machine notes (disk layout), never published
 STORAGE_MAP.md
+# Build warning dumps
+Tools/SdbTableDumper/tables_dump.txt
