@@ -13,7 +13,7 @@ class AddonInstallationTests(unittest.TestCase):
         if not shell:
             self.skipTest('PowerShell unavailable')
         text = (ROOT / 'client_patch/Install-ClientPatch.ps1').read_text(encoding='utf-8-sig')
-        body = text[text.index('    $addonItems ='):text.index('    Write-Host "[SUCCES] Addons')]
+        body = text[text.index('    $addonItems ='):text.index('    Write-Host "[SUCCESS] Addons')]
         with tempfile.TemporaryDirectory() as temporary:
             base = pathlib.Path(temporary)
             source, destination = base / 'source', base / 'destination'

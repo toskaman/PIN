@@ -22,7 +22,7 @@ public class StatModifierCommand : Command, ICommand
             return;
         }
 
-        // La persistance est gérée en amont par le cycle de vie statusfx
+        // Persistence is handled upstream by the status effect life cycle
 
         if (context.Self is CharacterEntity)
         {

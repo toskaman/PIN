@@ -1,4 +1,4 @@
-> **[OBSOLÈTE — audit du 20/10/2026]** Ce fichier date de septembre et ses statuts « CERTIFIED / VALIDATED / PASS » ont été contredits par les audits d'octobre. **Ne pas s'y fier.** État courant : `RELEASE_TODO.md` (section « Audit de cohérence du 20 octobre »), `VALIDATION_REGISTRY.md`, `research/BUG_DATABASE.md`, `research/APPROXIMATION_REGISTER.md`.
+> **[OBSOLETE — audit of 20/10/2026]** This file dates from September and its "CERTIFIED / VALIDATED / PASS" statuses were contradicted by the October audits. **Do not rely on it.** Current state: `RELEASE_TODO.md` (section "Consistency audit of 20 October"), `VALIDATION_REGISTRY.md`, `research/BUG_DATABASE.md`, `research/APPROXIMATION_REGISTER.md`.
 
 # Firefall v0.8 Reconstruction — Verification Test Suite Execution Report (TEST_READY.md)
 
@@ -125,10 +125,10 @@ FAIL: 114102 live widgets, above the 1972 the render budget allows
 
 ### 3.4 C# / .NET Test Suite (`research/firefall/0.8/logs/dotnet_test.log`)
 ```text
-Série de tests pour <repo root>\Tests\PIN.Tests\bin\Debug\net9.0\PIN.Tests.dll (.NETCoreApp,Version=v9.0)
-Au total, 1 fichiers de test ont correspondu au modèle spécifié.
+Test run for <repo root>\Tests\PIN.Tests\bin\Debug\net9.0\PIN.Tests.dll (.NETCoreApp,Version=v9.0)
+A total of 1 test file matched the specified pattern.
 
-Réussi!  - échec : 0, réussite : 22, ignorée(s) : 0, total : 22, durée : 12 s - PIN.Tests.dll (net9.0)
+Passed!  - Failed: 0, Passed: 22, Skipped: 0, Total: 22, Duration: 12 s - PIN.Tests.dll (net9.0)
 ```
 - Includes all 4 `Firefall08ReconstructionTests` as well as all 18 Classic Nanoprinter and Fabrication integration test cases.
 

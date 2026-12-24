@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-    Script autonome pour patcher le binaire original FirefallClient.exe (Steam prod-1962).
+    Standalone script that patches the original FirefallClient.exe (Steam prod-1962).
 .DESCRIPTION
-    Applique les 5 correctifs d'octets indispensables pour contourner les blocages Steam,
-    les vérifications RedHanded et les vérifications d'adresses d'hôte Matrix.
+    Applies the 5 byte patches (8 bytes) that bypass the Steam check,
+    the RedHanded checks and the Matrix host address check. Details: client_patch/BINARY_PATCH.md.
 #>
 
 param(
@@ -16,7 +16,7 @@ if (-not [System.IO.Path]::IsPathRooted($targetPath)) {
 }
 
 if (-not (Test-Path $targetPath)) {
-    Write-Host "[ERREUR] Fichier cible introuvable : $targetPath" -ForegroundColor Red
+    Write-Host "[ERROR] Target file not found: $targetPath" -ForegroundColor Red
     exit 1
 }
 
@@ -26,22 +26,22 @@ $expectedPatchedHash  = "9EB5EAE9A2ED14D16B8C92D5BCD65C716CBF021C5F9635DBBD8FCB1
 $currentHash = (Get-FileHash -Path $targetPath -Algorithm SHA256).Hash.ToUpper()
 
 if ($currentHash -eq $expectedPatchedHash) {
-    Write-Host "[INFO] Le binaire est DEJA patche (SHA256: $currentHash)." -ForegroundColor Green
+    Write-Host "[INFO] The binary is already patched (SHA256: $currentHash)." -ForegroundColor Green
     exit 0
 }
 
-Write-Host "Verification de l'integrite du binaire original..." -ForegroundColor Cyan
+Write-Host "Checking the original binary..." -ForegroundColor Cyan
 $bytes = [System.IO.File]::ReadAllBytes($targetPath)
 
 if ($bytes.Length -ne 40197848) {
-    Write-Host "[ATTENTION] Taille inattendue : $($bytes.Length) octets (attendu: 40197848)." -ForegroundColor Yellow
+    Write-Host "[WARNING] Unexpected size: $($bytes.Length) bytes (expected: 40197848)." -ForegroundColor Yellow
 }
 
-# Sauvegarde pre-patch
+# Backup before patching
 $backupPath = "$targetPath.original"
 if (-not (Test-Path $backupPath)) {
     [System.IO.File]::WriteAllBytes($backupPath, $bytes)
-    Write-Host "[BACKUP] Fichier original sauvegarde sous : $backupPath" -ForegroundColor Gray
+    Write-Host "[BACKUP] Original file saved as: $backupPath" -ForegroundColor Gray
 }
 
 # 1. Bypass SteamAPI initialization check
@@ -66,7 +66,7 @@ $bytes[0x0188072E] = 0x53
 
 $newHash = (Get-FileHash -Path $targetPath -Algorithm SHA256).Hash.ToUpper()
 if ($newHash -eq $expectedPatchedHash) {
-    Write-Host "[SUCCES] FirefallClient.exe patche avec succes ! SHA256 conforme ($newHash)." -ForegroundColor Green
+    Write-Host "[SUCCESS] FirefallClient.exe patched. SHA256 matches ($newHash)." -ForegroundColor Green
 } else {
-    Write-Host "[ATTENTION] Binaire patche, mais empreinte SHA256 differente ($newHash)." -ForegroundColor Yellow
+    Write-Host "[WARNING] Binary patched, but its SHA256 differs ($newHash)." -ForegroundColor Yellow
 }

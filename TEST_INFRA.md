@@ -196,7 +196,7 @@ Before declaring the reconstruction milestone `TEST_READY`, the following criter
 4. **Publication**: `TEST_READY.md` written to repository root with full summary of test execution results.
 
 
-## Round 26 — règles pour les longs runs (testdrive)
-- `server_eval` s'exécute sur le fil du shard (TestDriveHub.Pump) : tout appel qui attend (WaitForExit, Sleep, E/S longues) gèle le tick du jeu et provoque des « Connection problems » / timeouts d'agent client. Pendant un run : aucun appel au hub ; lancer les processus en détaché (`cmd /c start`) sans attendre.
-- Constat 24/10 : `exhaustive.all_machines` 20 erreurs client sur 63 avec appels concurrents → 267/267 sans erreur sans appel.
-- Après une reconnexion, l'ancienne session reste jusqu'à son timeout : le hub sélectionne désormais la session « Playing » connectée en dernier.
+## Round 26 — rules for long runs (testdrive)
+- `server_eval` runs on the shard thread (TestDriveHub.Pump): any call that waits (WaitForExit, Sleep, long I/O) freezes the game tick and causes "Connection problems" / client agent timeouts. During a run: no hub calls; start processes detached (`cmd /c start`) without waiting.
+- Finding of 24/10: `exhaustive.all_machines` had 20 client errors out of 63 with concurrent calls → 267/267 without error with no calls.
+- After a reconnect, the old session stays until its timeout: the hub now picks the most recently connected "Playing" session.

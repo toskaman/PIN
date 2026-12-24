@@ -61,7 +61,7 @@ def main() -> int:
     )
 
     source = open(PANEL).read()
-    # "Piège du client" (nanoprinter-etat.md): g_Selected/g_PinnedKey are genuinely local to
+    # "Client trap" (nanoprinter-etat.md): g_Selected/g_PinnedKey are genuinely local to
     # the chunk, so the only way to read them from outside is a source-level return appended
     # before loading it, same technique already used elsewhere in this project's harnesses to
     # reach g_Owned/W.

@@ -441,9 +441,9 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
 
         var dailyLoginMsg = new DailyLoginRewardsUpdateEvt
         {
-            // CalendarId 10001 is the production calendar in the SDB (Febâ€“May 2015, RepeatMode=1).
+            // CalendarId 10001 is the production calendar in the SDB (Feb-May 2015, RepeatMode=1).
             // The client uses RepeatMode to cycle through its entries based on the date sent.
-            // CalendarId=1 does NOT exist in the SDB â€” sending it caused empty item data (black screen).
+            // CalendarId=1 does NOT exist in the SDB: sending it caused empty item data (black screen).
             CalendarId = Systems.Economy.DailyLoginCalendar.CalendarId,
             // PIN (BUG-0153): the real streak, not a constant 7 (the panel showed "7 consecutive logins" and offered
             // Claim on days the server then refused).
@@ -973,7 +973,7 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
         switch (Status)
         {
             case IPlayer.PlayerStatus.Connected:
-                // Advance to LoggingIn immediately â€” the Matrix handshake that set Connected
+                // Advance to LoggingIn immediately: the Matrix handshake that set Connected
                 // has already validated the client version and assigned a socket ID.
                 Status = IPlayer.PlayerStatus.LoggingIn;
                 break;
@@ -982,7 +982,7 @@ public class NetworkPlayer : NetworkClient, INetworkPlayer
                 // Transition to Playing happens when the client sends PlayerReady.
                 break;
             case IPlayer.PlayerStatus.Playing:
-                // Active play state â€” all game updates are driven by entity tick and network tick.
+                // Active play state: all game updates are driven by entity tick and network tick.
                 break;
         }
     }

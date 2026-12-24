@@ -186,7 +186,7 @@ This manifest documents the exact test execution paths, regression suites, and l
 ## 3. Test Suite Execution Logs
 
 ```text
-Réussi!  - échec : 0, réussite : 557, ignorée(s) : 0, total : 557, durée : 1 m 49 s - PIN.Tests.dll (net9.0)
+Passed!  - Failed: 0, Passed: 557, Skipped: 0, Total: 557, Duration: 1 m 49 s - PIN.Tests.dll (net9.0)
 ```
 
 All test assemblies executed with zero errors, zero warnings, and zero skips (Release build, .NET 9.0). The system is certified ready for continuous production operation.

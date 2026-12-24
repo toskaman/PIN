@@ -94,7 +94,7 @@ public sealed class InventoryPersistenceTests
         Assert.Equal(gear, snap.LoadoutGear.Values.Sum(g => g.Count));
     }
 
-    /// <summary>RELEASE_TODO "stabilité des identités": every item must keep its GUID and SDB id across repeated logins.</summary>
+    /// <summary>RELEASE_TODO "identity stability": every item must keep its GUID and SDB id across repeated logins.</summary>
     [Fact]
     public void RepeatedLogins_KeepEveryItemIdentity()
     {

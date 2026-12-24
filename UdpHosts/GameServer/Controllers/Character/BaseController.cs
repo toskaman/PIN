@@ -1947,7 +1947,7 @@ public class BaseController : Base
         duelData.Unk5 ??= Array.Empty<ulong>();
         duelData.Unk6 ??= Array.Empty<ulong>();
 
-        // 0 = Défi, 1 = Acceptation, Sinon = Annulation
+        // 0 = challenge, 1 = accept, anything else = cancel
         if (duelData.Unk1 == 0) // Challenge
         {
             if (targetChar != null && targetChar.CurrentDuelState == global::GameServer.Enums.DuelState.None && sourceChar.CurrentDuelState == global::GameServer.Enums.DuelState.None)

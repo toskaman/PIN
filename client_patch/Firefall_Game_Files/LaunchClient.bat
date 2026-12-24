@@ -10,10 +10,10 @@ set CLIENT_EXE=system\bin\FirefallClient.exe
 if not exist "%CLIENT_EXE%" (
     echo.
     echo =========================================================
-    echo [ERREUR] FirefallClient.exe introuvable dans :
+    echo [ERROR] FirefallClient.exe not found in:
     echo %CD%\%CLIENT_EXE%
     echo.
-    echo Assurez-vous d'avoir extrait ce script a la racine du jeu Firefall.
+    echo Make sure this script was extracted to the root of the Firefall folder.
     echo =========================================================
     echo.
     pause
@@ -21,22 +21,22 @@ if not exist "%CLIENT_EXE%" (
 )
 
 echo =========================================================
-echo    Lancement Client Firefall prod-1962 (Serveur PIN)
-echo    Serveur cible : %TARGET_HOST%
+echo    Starting the Firefall prod-1962 client (PIN server)
+echo    Server: %TARGET_HOST%
 echo =========================================================
 echo.
-echo Verification des serveurs PIN :
-echo Assurez-vous que WebHostManager, MatrixServer et GameServer
-echo sont bien demarres avant de vous connecter.
+echo PIN servers:
+echo Make sure WebHostManager, MatrixServer and GameServer
+echo are running before you log in.
 echo.
 
-rem Nettoyage automatique du cache web-icons corrompu si present
+rem Remove corrupted web-icon cache entries, if any
 set ICONS_CACHE=%LOCALAPPDATA%\Red 5 Studios\Firefall\cache\web-icons
 if exist "%ICONS_CACHE%" (
     powershell -NoProfile -Command "Get-ChildItem -Path '%ICONS_CACHE%' -Filter '*.png' -ErrorAction SilentlyContinue | ForEach-Object { $b = [System.IO.File]::ReadAllBytes($_.FullName); if ($b.Length -gt 0 -and ($b[0] -eq 60 -or $b.Length -lt 8 -or $b[0] -ne 137)) { Remove-Item -Path $_.FullName -Force -ErrorAction SilentlyContinue } }" 2>nul
 )
 
-echo Lancement en cours...
+echo Starting...
 start "" "%CLIENT_EXE%" --host=%TARGET_HOST% %2 %3 %4 %5 %6 %7 %8 %9
-echo Client demarre avec succes !
+echo Client started.
 timeout /t 3 >nul

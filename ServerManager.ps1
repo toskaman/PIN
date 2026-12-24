@@ -1,9 +1,9 @@
 # =====================================================================
-# Firefall Server Manager / Gestionnaire de Serveurs Firefall (prod-1962)
+# Firefall Server Manager (prod-1962)
 # =====================================================================
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$host.UI.RawUI.WindowTitle = "Gestionnaire de Serveurs Firefall"
+$host.UI.RawUI.WindowTitle = "Firefall Server Manager"
 
 $pinRoot = $PSScriptRoot
 $buildConfig = if (Test-Path (Join-Path $pinRoot "WebHosts\WebHostManager\bin\Release\net10.0\WebHostManager.exe")) { "Release" } else { "Debug" }
@@ -54,7 +54,7 @@ function Get-ServerProcesses {
 
 function Stop-AllServersGracefully {
     Write-Host ""
-    Write-Host ">>> Fermeture propre des serveurs en cours..." -ForegroundColor Cyan
+    Write-Host ">>> Stopping the servers cleanly..." -ForegroundColor Cyan
 
     $anyFound = $false
     foreach ($server in $servers) {
@@ -62,7 +62,7 @@ function Stop-AllServersGracefully {
         if ($procs -and $procs.Count -gt 0) {
             $anyFound = $true
             foreach ($p in $procs) {
-                Write-Host "  -> Demande d'arret gracieux pour $($server.Name) (PID: $($p.Id))..." -ForegroundColor Yellow
+                Write-Host "  -> Asking $($server.Name) to stop (PID: $($p.Id))..." -ForegroundColor Yellow
                 try {
                     $p.CloseMainWindow() | Out-Null
                 } catch {}
@@ -75,11 +75,11 @@ function Stop-AllServersGracefully {
     }
 
     if (-not $anyFound) {
-        Write-Host "  Aucun serveur n'etait en cours d'execution." -ForegroundColor DarkGray
+        Write-Host "  No server was running." -ForegroundColor DarkGray
         return
     }
 
-    Write-Host "  Attente de la fermeture des processus..." -ForegroundColor Yellow
+    Write-Host "  Waiting for the processes to exit..." -ForegroundColor Yellow
     $timeout = 5
     $elapsed = 0
     while ($elapsed -lt $timeout) {
@@ -99,7 +99,7 @@ function Stop-AllServersGracefully {
         $remaining = Get-ServerProcesses $server.Pattern
         if ($remaining -and $remaining.Count -gt 0) {
             foreach ($rp in $remaining) {
-                Write-Host "  -> Arret force de $($server.Name) (PID: $($rp.Id))..." -ForegroundColor DarkYellow
+                Write-Host "  -> Forcing $($server.Name) to stop (PID: $($rp.Id))..." -ForegroundColor DarkYellow
                 try {
                     Stop-Process -Id $rp.Id -Force -ErrorAction SilentlyContinue
                 } catch {}
@@ -108,7 +108,7 @@ function Stop-AllServersGracefully {
     }
 
     Start-Sleep -Milliseconds 500
-    Write-Host "  [OK] Tous les serveurs sont arretes proprement." -ForegroundColor Green
+    Write-Host "  [OK] All servers stopped." -ForegroundColor Green
 }
 
 function Start-AllServers {
@@ -123,20 +123,20 @@ function Start-AllServers {
 
     if ($anyRunning) {
         Write-Host ""
-        Write-Host "Des serveurs sont deja actifs : fermeture propre prealable..." -ForegroundColor Yellow
+        Write-Host "Some servers are already running: stopping them first..." -ForegroundColor Yellow
         Stop-AllServersGracefully
     }
 
     Write-Host ""
-    Write-Host ">>> Lancement sequentiel de tous les serveurs..." -ForegroundColor Cyan
+    Write-Host ">>> Starting all servers one after the other..." -ForegroundColor Cyan
 
     foreach ($server in $servers) {
         if (-not (Test-Path $server.Exe)) {
-            Write-Host "  [ERREUR] Fichier introuvable : $($server.Exe)" -ForegroundColor Red
+            Write-Host "  [ERROR] File not found: $($server.Exe)" -ForegroundColor Red
             continue
         }
 
-        Write-Host "  -> Lancement de $($server.Name)..." -ForegroundColor White
+        Write-Host "  -> Starting $($server.Name)..." -ForegroundColor White
         Start-Process -FilePath $server.Exe -WorkingDirectory $server.Dir
 
         if ($server.DelayAfterStart -gt 0) {
@@ -146,23 +146,23 @@ function Start-AllServers {
         $running = Get-ServerProcesses $server.Pattern
         if ($running -and $running.Count -gt 0) {
             $pids = ($running | ForEach-Object { $_.Id }) -join ", "
-            Write-Host "     [OK] $($server.Name) en ligne (PID: $pids)" -ForegroundColor Green
+            Write-Host "     [OK] $($server.Name) online (PID: $pids)" -ForegroundColor Green
         } else {
-            Write-Host "     [ATTENTION] $($server.Name) semble ne pas avoir demarre." -ForegroundColor Yellow
+            Write-Host "     [WARNING] $($server.Name) does not seem to have started." -ForegroundColor Yellow
         }
     }
 
     Write-Host ""
-    Write-Host "  [SUCCES] Tous les serveurs Firefall sont lances !" -ForegroundColor Green
+    Write-Host "  [SUCCESS] All Firefall servers are started." -ForegroundColor Green
 }
 
 while ($true) {
     Clear-Host
     Write-Host "==================================================================" -ForegroundColor DarkCyan
-    Write-Host "            GESTIONNAIRE DES SERVEURS FIREFALL (PROD-1962)       " -ForegroundColor Cyan
+    Write-Host "                FIREFALL SERVER MANAGER (PROD-1962)               " -ForegroundColor Cyan
     Write-Host "==================================================================" -ForegroundColor DarkCyan
     Write-Host ""
-    Write-Host "Statut actuel des serveurs :" -ForegroundColor White
+    Write-Host "Current server status:" -ForegroundColor White
 
     $activeCount = 0
     foreach ($server in $servers) {
@@ -171,46 +171,46 @@ while ($true) {
             $activeCount++
             $pids = ($procs | ForEach-Object { $_.Id }) -join ", "
             Write-Host "  - $($server.Name.PadRight(18)) : " -NoNewline
-            Write-Host "[ EN COURS ] (PID: $pids)" -ForegroundColor Green
+            Write-Host "[ RUNNING ] (PID: $pids)" -ForegroundColor Green
         } else {
             Write-Host "  - $($server.Name.PadRight(18)) : " -NoNewline
-            Write-Host "[ ARRETE ]" -ForegroundColor DarkGray
+            Write-Host "[ STOPPED ]" -ForegroundColor DarkGray
         }
     }
 
     Write-Host ""
     Write-Host "------------------------------------------------------------------" -ForegroundColor DarkGray
-    Write-Host "Que souhaitez-vous faire ?" -ForegroundColor Yellow
+    Write-Host "What do you want to do?" -ForegroundColor Yellow
     Write-Host "  [1] " -NoNewline -ForegroundColor Cyan
-    Write-Host "Tous les relancer (Ferme proprement les serveurs actifs puis redemarre tout)"
+    Write-Host "Restart all (stops running servers cleanly, then starts everything)"
     Write-Host "  [2] " -NoNewline -ForegroundColor Red
-    Write-Host "Fermer tous les serveurs (Arret propre de tous les serveurs)"
+    Write-Host "Stop all servers (clean shutdown)"
     Write-Host "  [Q] " -NoNewline -ForegroundColor Gray
-    Write-Host "Quitter ce gestionnaire"
+    Write-Host "Quit this manager"
     Write-Host "------------------------------------------------------------------" -ForegroundColor DarkGray
     Write-Host ""
 
-    $choice = Read-Host "Votre choix [1/2/Q]"
+    $choice = Read-Host "Your choice [1/2/Q]"
 
     switch ($choice.Trim().ToUpper()) {
         "1" {
             Start-AllServers
             Write-Host ""
-            Write-Host "Appuyez sur une touche pour revenir au menu..." -ForegroundColor Gray
+            Write-Host "Press any key to return to the menu..." -ForegroundColor Gray
             [Console]::ReadKey($true) | Out-Null
         }
         "2" {
             Stop-AllServersGracefully
             Write-Host ""
-            Write-Host "Appuyez sur une touche pour revenir au menu..." -ForegroundColor Gray
+            Write-Host "Press any key to return to the menu..." -ForegroundColor Gray
             [Console]::ReadKey($true) | Out-Null
         }
         "Q" {
-            Write-Host "Fermeture du gestionnaire." -ForegroundColor Gray
+            Write-Host "Closing the manager." -ForegroundColor Gray
             exit 0
         }
         Default {
-            Write-Host "Choix non reconnu. Veuillez taper 1, 2 ou Q." -ForegroundColor Red
+            Write-Host "Unknown choice. Type 1, 2 or Q." -ForegroundColor Red
             Start-Sleep -Seconds 1
         }
     }

@@ -50,7 +50,7 @@ def compute_sha1(filepath: str) -> str:
 # ==============================================================================
 
 class TestTier1FeatureCoverageR1:
-    """Requirement R1: Traçage exhaustif et localisation des sources 0.8."""
+    """Requirement R1: exhaustive tracing and location of the 0.8 sources."""
 
     def test_r1_sources_file_existence(self):
         """SOURCES.md must exist in research/firefall/0.8/ and have non-trivial size."""
@@ -130,7 +130,7 @@ class TestTier1FeatureCoverageR1:
 
 
 class TestTier1FeatureCoverageR2:
-    """Requirement R2: Téléchargement et validation d'intégrité."""
+    """Requirement R2: download and integrity validation."""
 
     def test_r2_raw_installer_beta1667_sha256(self):
         """FirefallInstaller_beta1667.exe must exist and match exact SHA-256."""
@@ -185,7 +185,7 @@ class TestTier1FeatureCoverageR2:
 
 
 class TestTier1FeatureCoverageR3:
-    """Requirement R3: Extraction de la base statique clientdb.sd2."""
+    """Requirement R3: extraction of the clientdb.sd2 static database."""
 
     def test_r3_extracted_directories_structure(self):
         """research/firefall/0.8/extracted/ must contain dedicated extraction folders."""
@@ -243,7 +243,7 @@ class TestTier1FeatureCoverageR3:
 
 
 class TestTier1FeatureCoverageR4:
-    """Requirement R4: Extraction et reconstitution de l'interface visuelle du Nanoprinter."""
+    """Requirement R4: extraction and reconstruction of the Nanoprinter visual interface."""
 
     def test_r4_ui_reference_davelantor_specifications(self):
         """CLASSIC_NANOPRINTER_UI_REFERENCE.md must document the 1580r58507 visual specifications."""

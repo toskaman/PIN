@@ -1,66 +1,66 @@
-# Registre Technique des TODO & Dette Technique
+# Technical TODO and Technical Debt Register
 
-Ce registre recense les manques identifiés lors de l'audit exhaustif du serveur Firefall (PIN/RIN).
+This register lists the gaps found during the full audit of the Firefall server (PIN/RIN).
 
-## 1. Priorité P0 (Bloquants & Fondations)
-- [x] **Tests automatisés** : Projet de test `PIN.Tests` créé avec couverture unitaire, protocolaire, persistance et Aptitude (45 tests, 100% succès).
-- [x] **Persistance Unifiée** :
-  - [x] Remplacer la liste figée en dur par une persistance dynamique et thread-safe (`CharactersRepository.cs`).
-  - [x] Implémenter la création et suppression réelle de personnage dans `CharactersController.CreateCharacter`.
-  - [x] Inventaire et devises persistants (`GetBag`, `GetGearItems`, `UpdateCurrencies`, `AddBagItem`, `UpdateGear`).
-  - [x] Fournir un provider SQL (SQLite / PostgreSQL) avec schéma complet (`Database/schema/webapi_schema.sql`, seed data & scripts).
-  - [x] Sauvegarder la position réelle, l'expérience, la vie et le temps de jeu lors de la déconnexion (`SaveCharacterSession`, gRPC `SaveGameSessionData`, API REST).
+## 1. Priority P0 (blockers and foundations)
+- [x] **Automated tests**: `PIN.Tests` test project created with unit, protocol, persistence and Aptitude coverage (45 tests, 100% passing).
+- [x] **Unified persistence**:
+  - [x] Replace the hardcoded list with dynamic, thread-safe persistence (`CharactersRepository.cs`).
+  - [x] Implement real character creation and deletion in `CharactersController.CreateCharacter`.
+  - [x] Persistent inventory and currencies (`GetBag`, `GetGearItems`, `UpdateCurrencies`, `AddBagItem`, `UpdateGear`).
+  - [x] Provide a SQL provider (SQLite / PostgreSQL) with a complete schema (`Database/schema/webapi_schema.sql`, seed data and scripts).
+  - [x] Save the real position, experience, health and play time on disconnect (`SaveCharacterSession`, gRPC `SaveGameSessionData`, REST API).
 
-## 2. Priorité P1 (Core Gameplay & Parité)
-- [x] **Moteur d'IA (`AIEngine.cs`)** :
-  - [x] Intégrer le moteur d'IA à 4 Hz avec gestion des ordres, visée balistique et séparation de meutes.
-  - [x] Intégrer les comportements spécifiques aux arachnides (`AIEngine.Aranha.cs`).
-  - [x] Commandes admin PNJ (`pacify`, `npcfx`, `hive`).
-  - [x] Graphe de waypoints NavMesh et recherche de chemin A* (`NavNode`, `NavMeshService`, `PatrolPathOrder`, `FollowPathOrder`).
-  - [x] Tactiques de combat par archétype Chosen (`AIEngine.Chosen.cs` : repli tactique sniper, suppression et choc juggernaut).
-- [x] **Aptitude & Compétences** :
-  - [x] Implémenter les commandes vitales (`InflictDamageCommand`, `InflictCooldownCommand`, `BombardmentCommand`, `DeployableUpgradeCommand`, `ApplyClientStatusEffectCommand`, `RemoveClientStatusEffectCommand`).
-  - [x] Implémenter le ciblage par hostilité de faction (`TargetHostilesCommand`, `TargetFriendliesCommand`, `TargetByHostilityCommand` avec résolveur d'hostilité, modes d'exclusion et CompareFromInitiator).
-  - [x] Implémenter le cycle de vie des TinyObjects et les commandes de ciblage (`TinyObjectCreateCommand`, `TinyObjectDestroyCommand`, `TinyObjectUpdateCommand`, `TargetTinyObjectCommand`, `TargetMyTinyObjectsCommand`, support dans `TargetByObjectTypeCommand`, suivi dans `CharacterEntity.OwnedTinyObjects` et nettoyage dans `EntityManager.Remove`).
-  - [x] Implémenter les commandes de gestion des temps de recharge (`InflictCooldownCommand`, `ResetCooldownsCommand`, `ReduceCooldownsCommand` avec manipulation des propriétés de cooldown d'aptitudes dans `Character_CombatView`).
-  - [x] Implémenter les commandes d'amélioration de déployables, de passagers de véhicules et de ciblage d'escouade (`DeployableUpgradeCommand`, `TargetOwnedDeployablesCommand`, `TargetPassengersCommand`, `TargetSquadmatesCommand`, `RequireSquadLeaderCommand`).
-  - [x] Implémenter les commandes d'activation et de durée d'aptitudes (`ActivationDurationCommand`, `TimedActivationCommand`, `BattleFrameDurationCommand`, `ShootingDurationCommand`, `ForcedMovementDurationCommand`).
-  - [x] Nettoyer les avertissements d'obsolescence CS0618 sur `ICommand.OnApply` et `ICommand.OnRemove` (0 avertissement sur l'ensemble des 25 projets).
-- [x] **Inventaire & Équipement** :
-  - [x] Remplacer la chaîne JSON figée de `BagInventorySettings` par la sérialisation dynamique des objets réels.
-  - [x] Gestion des modifications de loadouts et de l'équipement d'armes/modules.
-- [x] **Simulation de Combat & Dégâts** :
-  - [x] Traitement du cycle de mort et respawn complet du joueur avec retour au poste avancé.
-  - [x] Compléter les TODOs dans `CombatSim.cs` (validation de la vulnérabilité de la cible, vérification d'hostilité de faction, calculs d'atténuation d'armure SDB).
-- [x] **Transition et Streaming de Zones Dynamiques** : Détection des triggers de bordure (`ZoneBorderTransition`), routage automatique dans `MovementRelay`, anti-pingpong (cooldown debounce 5s), et commande GM `zone` (`ZoneServerCommand`).
-- [x] **Véhicules & Synchronisation Multi-Passagers** : Synchronisation des passagers dans `MovementRelay.VehicleMovementInput`, gestion des dégâts de collision `ReceiveCollisionDamage`, absorption de boucliers/santé dans `DamageSystem.cs`, et éjection d'urgence des occupants (`EjectAllOccupants`).
-- [x] **Calldowns & Déployables** : Déduction de l'inventaire des consommables, héritage de faction du propriétaire, enregistrement bidirectionnel de propriété (`OwnedDeployables`), nettoyage en cascade lors de la déconnexion, destruction et règles de dégâts des déployables, et consommation automatique des déployables à usage unique (Glider Pads, balises, boucliers dans `DeployableCalldownCommand`, `EntityManager`, `EndInteractionCommand`, `CombatSim`).
+## 2. Priority P1 (core gameplay and parity)
+- [x] **AI engine (`AIEngine.cs`)**:
+  - [x] Integrate the 4 Hz AI engine with orders, ballistic aiming and pack separation.
+  - [x] Integrate the arachnid-specific behaviours (`AIEngine.Aranha.cs`).
+  - [x] NPC admin commands (`pacify`, `npcfx`, `hive`).
+  - [x] NavMesh waypoint graph and A* pathfinding (`NavNode`, `NavMeshService`, `PatrolPathOrder`, `FollowPathOrder`).
+  - [x] Combat tactics per Chosen archetype (`AIEngine.Chosen.cs`: sniper tactical retreat, suppression, juggernaut charge).
+- [x] **Aptitude and abilities**:
+  - [x] Implement the essential commands (`InflictDamageCommand`, `InflictCooldownCommand`, `BombardmentCommand`, `DeployableUpgradeCommand`, `ApplyClientStatusEffectCommand`, `RemoveClientStatusEffectCommand`).
+  - [x] Implement faction-hostility targeting (`TargetHostilesCommand`, `TargetFriendliesCommand`, `TargetByHostilityCommand` with a hostility resolver, exclusion modes and CompareFromInitiator).
+  - [x] Implement the TinyObject life cycle and targeting commands (`TinyObjectCreateCommand`, `TinyObjectDestroyCommand`, `TinyObjectUpdateCommand`, `TargetTinyObjectCommand`, `TargetMyTinyObjectsCommand`, support in `TargetByObjectTypeCommand`, tracking in `CharacterEntity.OwnedTinyObjects` and clean-up in `EntityManager.Remove`).
+  - [x] Implement the cooldown commands (`InflictCooldownCommand`, `ResetCooldownsCommand`, `ReduceCooldownsCommand`, manipulating the ability cooldown properties in `Character_CombatView`).
+  - [x] Implement deployable upgrade, vehicle passenger and squad targeting commands (`DeployableUpgradeCommand`, `TargetOwnedDeployablesCommand`, `TargetPassengersCommand`, `TargetSquadmatesCommand`, `RequireSquadLeaderCommand`).
+  - [x] Implement the ability activation and duration commands (`ActivationDurationCommand`, `TimedActivationCommand`, `BattleFrameDurationCommand`, `ShootingDurationCommand`, `ForcedMovementDurationCommand`).
+  - [x] Clean up the CS0618 obsolescence warnings on `ICommand.OnApply` and `ICommand.OnRemove` (0 warnings across all 25 projects).
+- [x] **Inventory and equipment**:
+  - [x] Replace the hardcoded JSON string of `BagInventorySettings` with dynamic serialisation of the real items.
+  - [x] Loadout changes and weapon/module equipment.
+- [x] **Combat and damage simulation**:
+  - [x] Full player death and respawn cycle, with return to the outpost.
+  - [x] Complete the TODOs in `CombatSim.cs` (target vulnerability check, faction hostility check, SDB armour mitigation).
+- [x] **Dynamic zone transitions and streaming**: border trigger detection (`ZoneBorderTransition`), automatic routing in `MovementRelay`, anti ping-pong (5 s debounce cooldown) and the GM command `zone` (`ZoneServerCommand`).
+- [x] **Vehicles and multi-passenger sync**: passenger sync in `MovementRelay.VehicleMovementInput`, collision damage `ReceiveCollisionDamage`, shield/health absorption in `DamageSystem.cs`, and emergency ejection of occupants (`EjectAllOccupants`).
+- [x] **Calldowns and deployables**: consumable deduction from the inventory, owner faction inheritance, two-way ownership registration (`OwnedDeployables`), cascading clean-up on disconnect, deployable destruction and damage rules, and automatic consumption of single-use deployables (glider pads, beacons, shields in `DeployableCalldownCommand`, `EntityManager`, `EndInteractionCommand`, `CombatSim`).
 
-## 3. Priorité P2 (Gameplay Avancé)
-- [x] **Rencontres & Thumpers** :
-  - [x] Intégrer les vagues d'assaut progressives autour des Thumpers et les sites d'éruption de ruches (`HiveIndex.cs`).
-  - [x] Récompenses d'extraction de minerai à l'achèvement du forage et affichage `DisplayRewards`.
-- [x] **Missions & Quêtes** :
-  - [x] Implémenter `MissionAndMarkerController.cs` (`RequestAllAchievements` avec chunking 250, `RequestAchievementStatus`, `TryResumeTutorialChain`).
-  - [x] Chargement des tables SDB `clientmissions` (`Mission`, `MissionChain`, `MissionChains`, `GoldenPath`, `MissionObjective`) dans `StaticDBLoader` et `SDBInterface`.
-  - [x] Synchronisation des marqueurs personnels/rencontres (`CharacterEntity`) avec recyclage propre des slots et notification des vues.
-  - [x] Progression dynamique des objectifs de quête en jeu (`SendMissionObjectiveUpdated`, `SendMissionStatusChanged`, `SendMissionsAvailable`).
-- [x] **Loot & Butin** :
-  - [x] Génération d'objets `LootObjectView` lors de la mort des monstres.
-  - [x] Traitement de la commande `CollectLoot` et transfert dans le sac du joueur.
+## 3. Priority P2 (advanced gameplay)
+- [x] **Encounters and thumpers**:
+  - [x] Progressive assault waves around thumpers and hive eruption sites (`HiveIndex.cs`).
+  - [x] Ore extraction rewards when drilling completes, shown with `DisplayRewards`.
+- [x] **Missions and quests**:
+  - [x] Implement `MissionAndMarkerController.cs` (`RequestAllAchievements` with 250-item chunking, `RequestAchievementStatus`, `TryResumeTutorialChain`).
+  - [x] Load the SDB `clientmissions` tables (`Mission`, `MissionChain`, `MissionChains`, `GoldenPath`, `MissionObjective`) in `StaticDBLoader` and `SDBInterface`.
+  - [x] Personal/encounter marker sync (`CharacterEntity`) with proper slot recycling and view notification.
+  - [x] Dynamic in-game objective progress (`SendMissionObjectiveUpdated`, `SendMissionStatusChanged`, `SendMissionsAvailable`).
+- [x] **Loot**:
+  - [x] `LootObjectView` objects generated when monsters die.
+  - [x] `CollectLoot` command handled, items moved into the player's bag.
   - [x] Recursive sub-table rolling, Crystite fallback, aptitude `SpawnLootCommand`/`AddLootTableCommand`.
 
-## 4. Priorité P3 (Social & Économie)
-- [x] **Marché, Boutique & Ateliers** :
-  - [x] Implémenter les points d'entrée de `WebHost.Market` (recherche SDB, carnets d'ordres par token, annonces de vente, ordres d'achat, annulation) et de fabrication dans `WebHost.InGameApi` / `WebHost.ClientApi` (établis, certificats, aperçu de recette, lancement d'artisanat, réclamation).
-  - [x] Implémenter le catalogue de la boutique Red Beans dans `WebHost.Store` (`StoreController`, `StoreProduct`, `GET /products.json` avec au moins 5 articles en vedette pour prévenir les crashs d'interface client).
-- [x] **Armées & Social** :
-  - [x] Persistance complète des membres, candidatures et invitations d'armées (`IArmyRepository`, `ArmyRepository`, `WebHost.ClientApi.ArmiesController`).
-  - [x] Gestion des listes d'amis et de la présence en ligne (`FriendService`, `FriendsListRequest`, `UpdateFriendStatus`, `FriendsListChanged`).
-  - [x] Routage ciblé des canaux de chat (/whisper, /army, /officer, /squad) et relais HTTP (`ChatRelayService` dans `WebHost.Chat`).
+## 4. Priority P3 (social and economy)
+- [x] **Market, store and workbenches**:
+  - [x] Implement the `WebHost.Market` endpoints (SDB search, order books per token, sell listings, buy orders, cancellation) and the crafting endpoints in `WebHost.InGameApi` / `WebHost.ClientApi` (workbenches, certificates, recipe preview, start crafting, claim).
+  - [x] Implement the Red Beans store catalogue in `WebHost.Store` (`StoreController`, `StoreProduct`, `GET /products.json` with at least 5 featured items to prevent client UI crashes).
+- [x] **Armies and social**:
+  - [x] Full persistence of army members, applications and invitations (`IArmyRepository`, `ArmyRepository`, `WebHost.ClientApi.ArmiesController`).
+  - [x] Friends lists and online presence (`FriendService`, `FriendsListRequest`, `UpdateFriendStatus`, `FriendsListChanged`).
+  - [x] Targeted chat channel routing (/whisper, /army, /officer, /squad) and HTTP relay (`ChatRelayService` in `WebHost.Chat`).
 
-## 5. Priorité P4 (Résilience & Optimisation)
-- [x] **Fuzzing réseau & Résilience Protocolaire** : Vérifier que les paquets tronqués, resends corrompus, ou paquets fractionnés avec clés dupliquées sur les 4 canaux ne causent ni exception non gérée ni crash (`PacketFuzzingAndRobustnessTests`, `Channel.cs`, `NetworkClient.cs`, `MatrixServer.cs`).
-- [x] **Nettoyage & Élagage des Connexions Inactives** : Détection des timeouts réseau (60s) et libération automatique des entités et des entrées de `_clientMap` via `PlayerDisconnected`.
-- [x] **Benchmarks de Charge Concurrente & Concurrence EventBus** : Thread-safety du bus d'événements (`EventBus.cs`) avec vidange sans blocage (lock-free draining), simulation parallèle de 50 joueurs et transition concurrente de 30 joueurs (`ConcurrentLoadAndStressTests.cs`).
-- [x] **Profiling & Réduction des Contentions** : Suppression des blocages de file d'attente d'événements et sécurisation null-safe du moteur physique dans le relais de mouvement.
+## 5. Priority P4 (resilience and optimisation)
+- [x] **Network fuzzing and protocol resilience**: check that truncated packets, corrupted resends or split packets with duplicate keys on the 4 channels cause neither unhandled exceptions nor crashes (`PacketFuzzingAndRobustnessTests`, `Channel.cs`, `NetworkClient.cs`, `MatrixServer.cs`).
+- [x] **Idle connection clean-up**: network timeout detection (60 s) and automatic release of entities and `_clientMap` entries through `PlayerDisconnected`.
+- [x] **Concurrent load benchmarks and EventBus concurrency**: thread-safe event bus (`EventBus.cs`) with lock-free draining, parallel simulation of 50 players and concurrent transition of 30 players (`ConcurrentLoadAndStressTests.cs`).
+- [x] **Profiling and contention reduction**: event queue blocking removed and null-safe physics engine use in the movement relay.

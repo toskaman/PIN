@@ -1,21 +1,21 @@
 <#
 .SYNOPSIS
-    Installateur automatique du patch client Firefall prod-1962 pour le serveur PIN.
+    Installs the Firefall prod-1962 client patch for the PIN server (manual alternative to PIN-Launcher.exe).
 .DESCRIPTION
-    Detecte automatiquement l'installation Steam de Firefall, effectue une sauvegarde,
-    deploie tous les fichiers patches (binaire, configurations, proxys d3d9/dxvk, scripts Lua/XML de l'UI),
-    installe les addons recquis (CraftPin, MPU) dans Documents\Firefall\Addons, et assainit le cache.
+    Finds the Steam installation of Firefall, backs up the files it replaces, copies every patch file
+    (binary, configuration, d3d9/DXVK proxies, UI Lua/XML scripts), installs the required addons (CraftPin, MPU)
+    into Documents\Firefall\Addons, and cleans the icon cache. There is no automatic restore: use the launcher for that.
 #>
 
 [CmdletBinding()]
 param(
     [string]$FirefallPath = "",
-    # Release 2026-10-03: adresse publique (IP ou nom DNS) du serveur PIN. Vide = serveur local (127.0.0.1).
+    # Release 2026-10-03: public address (IP or DNS name) of the PIN server. Empty = local server (127.0.0.1).
     [string]$ServerHost = ""
 )
 
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "     PIN - INSTALLATEUR DE PATCH CLIENT FIREFALL         " -ForegroundColor Cyan
+Write-Host "          PIN - FIREFALL CLIENT PATCH INSTALLER          " -ForegroundColor Cyan
 Write-Host "=========================================================" -ForegroundColor Cyan
 Write-Host ""
 
@@ -24,15 +24,15 @@ $gameFilesDir = Join-Path $patchRoot "Firefall_Game_Files"
 $addonsDir = Join-Path $patchRoot "Addons"
 
 if (-not (Test-Path $gameFilesDir)) {
-    Write-Host "[ERREUR CRITIQUE] Dossier 'Firefall_Game_Files' introuvable dans : $patchRoot" -ForegroundColor Red
+    Write-Host "[CRITICAL ERROR] Folder 'Firefall_Game_Files' not found in: $patchRoot" -ForegroundColor Red
     exit 1
 }
 
-# 1. Detection automatique du repertoire d'installation Firefall
+# 1. Find the Firefall installation folder
 $targetDir = $FirefallPath
 
 if (-not $targetDir) {
-    # Candidats potentiels
+    # Usual locations
     $candidates = @(
         "E:\SteamLibrary\steamapps\common\Firefall",
         "D:\SteamLibrary\steamapps\common\Firefall",
@@ -41,7 +41,7 @@ if (-not $targetDir) {
         "$env:ProgramFiles\Steam\steamapps\common\Firefall"
     )
 
-    # Verification si le script est execute directement a l'interieur du dossier de jeu
+    # The script may be run from inside the game folder
     $parent = (Get-Item $patchRoot).Parent
     if ($parent -and (Test-Path (Join-Path $parent.FullName "system\bin\FirefallClient.exe"))) {
         $targetDir = $parent.FullName
@@ -58,28 +58,28 @@ if (-not $targetDir) {
 }
 
 if (-not $targetDir -or -not (Test-Path (Join-Path $targetDir "system\bin\FirefallClient.exe"))) {
-    Write-Host "[INFO] Repertoire Firefall non detecte automatiquement." -ForegroundColor Yellow
-    $promptPath = Read-Host "Veuillez entrer le chemin complet vers votre dossier Firefall (ex: E:\SteamLibrary\steamapps\common\Firefall)"
+    Write-Host "[INFO] Firefall folder not found automatically." -ForegroundColor Yellow
+    $promptPath = Read-Host "Enter the full path of your Firefall folder (e.g. E:\SteamLibrary\steamapps\common\Firefall)"
     if ($promptPath) {
         $targetDir = $promptPath.Trim('"').Trim()
     }
 }
 
 if (-not $targetDir -or -not (Test-Path (Join-Path $targetDir "system\bin\FirefallClient.exe"))) {
-    Write-Host "[ERREUR] Dossier Firefall invalide ou FirefallClient.exe introuvable dans : $targetDir" -ForegroundColor Red
+    Write-Host "[ERROR] Invalid Firefall folder, or FirefallClient.exe not found in: $targetDir" -ForegroundColor Red
     exit 1
 }
 
-Write-Host "[CIBLE DETECTEE] Dossier Firefall valide : $targetDir" -ForegroundColor Green
+Write-Host "[TARGET] Firefall folder: $targetDir" -ForegroundColor Green
 Write-Host ""
 
-# 2. Sauvegarde de securite des fichiers originaux
+# 2. Back up the original files
 $timestamp = (Get-Date).ToString("yyyy-MM-dd_HH-mm-ss")
 $backupDir = Join-Path $targetDir "_backups\patch_$timestamp"
 New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
-Write-Host "[BACKUP] Creation du dossier de sauvegarde : $backupDir" -ForegroundColor Gray
+Write-Host "[BACKUP] Backup folder: $backupDir" -ForegroundColor Gray
 
-# Sauvegarde speciale du binaire original si pas encore archive
+# Keep a copy of the original binary once
 $stockBackup = Join-Path $targetDir "_backups\bin\FirefallClient.exe.original"
 $targetExe = Join-Path $targetDir "system\bin\FirefallClient.exe"
 if (Test-Path $targetExe) {
@@ -87,12 +87,12 @@ if (Test-Path $targetExe) {
     if ($currentHash -eq "B04C7CB98868FD0DD09FBB1BFE10C879F88748CB89142A977B33AEBBE3DCD10A" -and -not (Test-Path $stockBackup)) {
         New-Item -ItemType Directory -Path (Split-Path $stockBackup) -Force | Out-Null
         Copy-Item -Path $targetExe -Destination $stockBackup -Force
-        Write-Host "[BACKUP] Binaire vanilla d'origine archive sous : $stockBackup" -ForegroundColor Gray
+        Write-Host "[BACKUP] Original binary saved as: $stockBackup" -ForegroundColor Gray
     }
 }
 
-# 3. Copie des fichiers de jeu (Firefall_Game_Files)
-Write-Host "Deploiement des fichiers du patch..." -ForegroundColor Cyan
+# 3. Copy the game files (Firefall_Game_Files)
+Write-Host "Copying the patch files..." -ForegroundColor Cyan
 $sourceFiles = Get-ChildItem -Path $gameFilesDir -Recurse | Where-Object { -not $_.PSIsContainer }
 $totalCopied = 0
 
@@ -101,7 +101,7 @@ foreach ($f in $sourceFiles) {
     $destPath = Join-Path $targetDir $relPath
     $destDir = Split-Path $destPath
 
-    # Sauvegarde prealable du fichier existant cible
+    # Back up the existing target file first
     if (Test-Path $destPath) {
         $backupDest = Join-Path $backupDir $relPath
         New-Item -ItemType Directory -Path (Split-Path $backupDest) -Force | Out-Null
@@ -116,13 +116,13 @@ foreach ($f in $sourceFiles) {
     $totalCopied++
 }
 
-Write-Host "[SUCCES] $totalCopied fichiers du patch decores/copies dans le jeu." -ForegroundColor Green
+Write-Host "[SUCCESS] $totalCopied patch files copied into the game." -ForegroundColor Green
 
-# 3b. Release 2026-10-03 : pointer le client vers un serveur distant (firefall.ini et lanceurs).
+# 3b. Release 2026-10-03: point the client to a remote server (firefall.ini and launch scripts).
 if ($ServerHost) {
     $ServerHost = $ServerHost.Trim()
     if ($ServerHost -notmatch '^[A-Za-z0-9][A-Za-z0-9.\-]*$') {
-        Write-Host "[ERREUR] Adresse serveur invalide : $ServerHost" -ForegroundColor Red
+        Write-Host "[ERROR] Invalid server address: $ServerHost" -ForegroundColor Red
         exit 1
     }
 
@@ -137,18 +137,18 @@ if ($ServerHost) {
             $content = [System.IO.File]::ReadAllText($hf)
             $updated = $content -replace '(?<![\w.])(localhost|127\.0\.0\.1)(?![\w.])', $ServerHost
             [System.IO.File]::WriteAllText($hf, $updated)
-            Write-Host "  Serveur $ServerHost configure dans : $hf" -ForegroundColor Gray
+            Write-Host "  Server $ServerHost set in: $hf" -ForegroundColor Gray
         }
     }
-    Write-Host "[SUCCES] Client configure pour le serveur $ServerHost." -ForegroundColor Green
+    Write-Host "[SUCCESS] Client configured for server $ServerHost." -ForegroundColor Green
 }
 
-# 4. Deploiement des Addons (CraftPin & MPU)
+# 4. Install the addons (CraftPin and MPU)
 $userDocs = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::MyDocuments)
 $userAddons = Join-Path $userDocs "Firefall\Addons"
 
 if (Test-Path $addonsDir) {
-    Write-Host "Deploiement des Addons vers : $userAddons ..." -ForegroundColor Cyan
+    Write-Host "Installing addons into: $userAddons ..." -ForegroundColor Cyan
     if (-not (Test-Path $userAddons)) {
         New-Item -ItemType Directory -Path $userAddons -Force | Out-Null
     }
@@ -165,12 +165,12 @@ if (Test-Path $addonsDir) {
             New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
             Copy-Item -LiteralPath $addonFile.FullName -Destination $destination -Force
         }
-        Write-Host "  Addon installe : $($ai.Name)" -ForegroundColor Gray
+        Write-Host "  Addon installed: $($ai.Name)" -ForegroundColor Gray
     }
-    Write-Host "[SUCCES] Addons installes avec succes." -ForegroundColor Green
+    Write-Host "[SUCCESS] Addons installed." -ForegroundColor Green
 }
 
-# 5. Nettoyage du cache web-icons corrompu
+# 5. Remove corrupted web-icon cache entries
 $webIconsCache = "$env:LOCALAPPDATA\Red 5 Studios\Firefall\cache\web-icons"
 if (Test-Path $webIconsCache) {
     $cleaned = 0
@@ -182,17 +182,17 @@ if (Test-Path $webIconsCache) {
         }
     }
     if ($cleaned -gt 0) {
-        Write-Host "[NETTOYAGE] $cleaned icones web corrompues supprimees du cache local." -ForegroundColor Gray
+        Write-Host "[CLEANUP] $cleaned corrupted web icons removed from the local cache." -ForegroundColor Gray
     }
 }
 
 Write-Host ""
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "             INSTALLATION DU PATCH TERMINEE !            " -ForegroundColor Green
+Write-Host "                 PATCH INSTALLATION DONE                 " -ForegroundColor Green
 Write-Host "=========================================================" -ForegroundColor Cyan
 Write-Host ""
-Write-Host "Pour lancer le jeu :" -ForegroundColor Yellow
-Write-Host "  1. Lancez vos serveurs PIN (via ServerManager.ps1 ou ServerManager.bat)." -ForegroundColor White
-Write-Host "  2. Lancez le client en double-cliquant sur :" -ForegroundColor White
+Write-Host "To play:" -ForegroundColor Yellow
+Write-Host "  1. Start your PIN servers (ServerManager.ps1 or ServerManager.bat)." -ForegroundColor White
+Write-Host "  2. Start the client by double-clicking:" -ForegroundColor White
 Write-Host "     $(Join-Path $targetDir 'LaunchClient.bat')" -ForegroundColor Cyan
 Write-Host ""

@@ -76,7 +76,7 @@ public class VendorService
     {
         return _vendorCatalogs.GetOrAdd(terminalId, id =>
         {
-            // 1. Tenter de charger depuis les VendorTokenLootTables (Voucher Vendors)
+            // 1. Try the VendorTokenLootTables first (voucher vendors)
             var tokenLootTables = SDBInterface.GetVendorTokenLootTablesByMachine(id);
             if (tokenLootTables != null && tokenLootTables.Count > 0)
             {
@@ -126,7 +126,7 @@ public class VendorService
                 };
             }
 
-            // 2. Fallback sur les catalogues rÃ©gionaux hardcodÃ©s
+            // 2. Fall back to the hardcoded regional catalogues
             var (title, defaultProducts) = CreateRegionalVendorCatalog(id);
             return new VendorProductsResponse
             {
@@ -238,7 +238,7 @@ public class VendorService
         var machineId = request.Unk3;
         var keyItemId = request.Unk4;
 
-        // Action 3 is COMMIT (finalize roll â€” client already has rewards, just ACK)
+        // Action 3 is COMMIT (finalize roll; client already has rewards, just ACK)
         if (action == TokenMachineAction.Commit)
         {
             return new VendorTokenMachineResponse

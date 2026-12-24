@@ -125,7 +125,7 @@ Verified with the real client, unless marked *unit* (automated tests only).
 | Several players | ✅ | 6 clients in 3 zones, simulated lag, 1-hour endurance — **on one machine** |
 | Player launcher | ✅ | patch, byte-identical restore and Play tested on a real install (21 / 21 checks) |
 
-Round-by-round details: [RELEASE_TODO.md](RELEASE_TODO.md) and [VALIDATION_REGISTRY.md](VALIDATION_REGISTRY.md) (French).
+Round-by-round details: [RELEASE_TODO.md](RELEASE_TODO.md) and [VALIDATION_REGISTRY.md](VALIDATION_REGISTRY.md).
 
 ---
 
@@ -160,7 +160,7 @@ Open actions with priorities: [NEXT_ACTION_QUEUE.md](NEXT_ACTION_QUEUE.md).
 ## 🔀 Changes compared to themeldingwars/PIN
 
 Base: upstream `master` at [`616779e`](https://github.com/themeldingwars/PIN/commit/616779ed) (7 September 2026).
-Since then: **116 commits**, 2,477 files changed (+348,000 / −132,000 lines). Upstream had no automated test suite;
+Since then: **117 commits**, 2,476 files changed (+346,000 / −130,000 lines). Upstream had no automated test suite;
 this fork has 249 test files.
 
 | Upstream said | Now |
@@ -213,7 +213,7 @@ Full commit list: [compare with upstream](https://github.com/themeldingwars/PIN/
 | [client_patch/README_INSTALLATION.md](client_patch/README_INSTALLATION.md) | Every patched client file and what it fixes |
 | [Docs/README.md](Docs/README.md), [architecture](Docs/architecture.md), [protocol](Docs/protocol.md), [database](Docs/database.md), [gameplay](Docs/gameplay.md) | How the servers work |
 | [Docs/TESTDRIVE.md](Docs/TESTDRIVE.md) | Automated tests with the real client |
-| [RELEASE_TODO.md](RELEASE_TODO.md) · [VALIDATION_REGISTRY.md](VALIDATION_REGISTRY.md) · [NEXT_ACTION_QUEUE.md](NEXT_ACTION_QUEUE.md) | Work log, what was verified, what is left (French) |
+| [RELEASE_TODO.md](RELEASE_TODO.md) · [VALIDATION_REGISTRY.md](VALIDATION_REGISTRY.md) · [NEXT_ACTION_QUEUE.md](NEXT_ACTION_QUEUE.md) | Work log, what was verified, what is left |
 | [MISSION_COMPATIBILITY_MATRIX.md](MISSION_COMPATIBILITY_MATRIX.md), [ABILITY_…](ABILITY_COMPATIBILITY_MATRIX.md), [BATTLEFRAME_…](BATTLEFRAME_COMPATIBILITY_MATRIX.md) | Per-mission, per-ability, per-frame status |
 
 `PRODUCTION_CERTIFICATION.md` and `REVALIDATION_QUEUE.md` are September snapshots, superseded by the files above.

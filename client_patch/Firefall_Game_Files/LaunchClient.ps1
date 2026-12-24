@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-    Lanceur PowerShell securise pour Firefall prod-1962 (Serveur PIN).
+    PowerShell launcher for Firefall prod-1962 (PIN server).
 .PARAMETER HostAddress
-    Adresse IP ou nom d'hote du serveur PIN (defaut: 127.0.0.1).
+    IP address or host name of the PIN server (default: 127.0.0.1).
 .PARAMETER ExtraArgs
-    Arguments supplementaires a transmettre au client.
+    Extra arguments passed to the client.
 #>
 
 [CmdletBinding()]
@@ -17,19 +17,19 @@ $rootDir = $PSScriptRoot
 $clientExe = Join-Path $rootDir "system\bin\FirefallClient.exe"
 
 if (-not (Test-Path $clientExe)) {
-    Write-Host "[ERREUR] FirefallClient.exe introuvable dans :" -ForegroundColor Red
+    Write-Host "[ERROR] FirefallClient.exe not found in:" -ForegroundColor Red
     Write-Host "  $clientExe" -ForegroundColor Yellow
-    Write-Host "Assurez-vous que ce script se trouve a la racine de votre dossier Firefall." -ForegroundColor Gray
+    Write-Host "Make sure this script is in the root of your Firefall folder." -ForegroundColor Gray
     exit 1
 }
 
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "   Lancement du Client Firefall prod-1962 (Serveur PIN)  " -ForegroundColor Cyan
-Write-Host "   Serveur cible : $HostAddress                         " -ForegroundColor Cyan
+Write-Host "   Starting the Firefall prod-1962 client (PIN server)   " -ForegroundColor Cyan
+Write-Host "   Server: $HostAddress                                 " -ForegroundColor Cyan
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "Assurez-vous que les serveurs PIN sont actifs." -ForegroundColor Gray
+Write-Host "Make sure the PIN servers are running." -ForegroundColor Gray
 
-# Assainissement preventif du cache web-icons corrompu
+# Remove corrupted web-icon cache entries
 $webIconsCache = "$env:LOCALAPPDATA\Red 5 Studios\Firefall\cache\web-icons"
 if (Test-Path $webIconsCache) {
     Get-ChildItem -Path $webIconsCache -Filter "*.png" -ErrorAction SilentlyContinue | ForEach-Object {
@@ -46,4 +46,4 @@ if ($ExtraArgs) {
 }
 
 Start-Process -FilePath $clientExe -ArgumentList $argList -WorkingDirectory $rootDir
-Write-Host "[SUCCES] FirefallClient.exe demarre." -ForegroundColor Green
+Write-Host "[SUCCESS] FirefallClient.exe started." -ForegroundColor Green

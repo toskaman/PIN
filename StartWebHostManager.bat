@@ -7,7 +7,7 @@ if exist "%~dp0WebHostManager\WebHostManager.exe" set "EXE_DIR=%~dp0WebHostManag
 if not defined EXE_DIR if exist "%~dp0WebHosts\WebHostManager\bin\Release\net10.0\WebHostManager.exe" set "EXE_DIR=%~dp0WebHosts\WebHostManager\bin\Release\net10.0"
 if not defined EXE_DIR if exist "%~dp0WebHosts\WebHostManager\bin\Debug\net10.0\WebHostManager.exe" set "EXE_DIR=%~dp0WebHosts\WebHostManager\bin\Debug\net10.0"
 if not defined EXE_DIR (
-  echo [ERREUR] WebHostManager.exe introuvable. Compilez la solution ^(dotnet build PIN.sln -c Release^) ou utilisez le paquet publie.
+  echo [ERROR] WebHostManager.exe not found. Build the solution ^(dotnet build PIN.sln -c Release^) or use the published package.
   pause
   exit /b 1
 )

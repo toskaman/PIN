@@ -21,16 +21,16 @@ foreach ($c in $candidates) {
 }
 
 if (-not $workingDir) {
-    Write-Host "[ERREUR] FirefallClient.exe introuvable dans les bibliotheques Steam standards." -ForegroundColor Red
+    Write-Host "[ERROR] FirefallClient.exe not found in the usual Steam libraries." -ForegroundColor Red
     exit 1
 }
 
 $clientExe = Join-Path $workingDir "system\bin\FirefallClient.exe"
 
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "   Lancement du Client Firefall prod-1962 ($HostAddress) " -ForegroundColor Cyan
+Write-Host "   Starting the Firefall prod-1962 client ($HostAddress) " -ForegroundColor Cyan
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "Assurez-vous que les serveurs sont actifs (ServerManager.ps1)." -ForegroundColor Gray
+Write-Host "Make sure the servers are running (ServerManager.ps1)." -ForegroundColor Gray
 
 # Sanitize corrupted/legacy web-icons cache
 $webIconsCache = "$env:LOCALAPPDATA\Red 5 Studios\Firefall\cache\web-icons"
@@ -49,4 +49,4 @@ if ($ExtraArgs) {
 }
 
 Start-Process -FilePath $clientExe -ArgumentList $argList -WorkingDirectory $workingDir
-Write-Host "[SUCCES] FirefallClient.exe démarré." -ForegroundColor Green
+Write-Host "[SUCCESS] FirefallClient.exe started." -ForegroundColor Green

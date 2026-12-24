@@ -7,7 +7,7 @@ if exist "%~dp0GameServer\GameServer.exe" set "EXE_DIR=%~dp0GameServer"
 if not defined EXE_DIR if exist "%~dp0UdpHosts\GameServer\bin\Release\net10.0\GameServer.exe" set "EXE_DIR=%~dp0UdpHosts\GameServer\bin\Release\net10.0"
 if not defined EXE_DIR if exist "%~dp0UdpHosts\GameServer\bin\Debug\net10.0\GameServer.exe" set "EXE_DIR=%~dp0UdpHosts\GameServer\bin\Debug\net10.0"
 if not defined EXE_DIR (
-  echo [ERREUR] GameServer.exe introuvable. Compilez la solution ^(dotnet build PIN.sln -c Release^) ou utilisez le paquet publie.
+  echo [ERROR] GameServer.exe not found. Build the solution ^(dotnet build PIN.sln -c Release^) or use the published package.
   pause
   exit /b 1
 )

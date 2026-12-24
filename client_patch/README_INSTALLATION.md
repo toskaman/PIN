@@ -1,127 +1,130 @@
-# PATCH CLIENT FIREFALL (prod-1962) — SERVEUR PIN
+# FIREFALL CLIENT PATCH (prod-1962) — PIN SERVER
 
-Ce dossier / archive contient le patch PIN à appliquer à une installation Firefall prod-1962 déjà présente sur le PC. **Il ne contient pas le jeu de base ni toutes ses données** : le testeur doit disposer d'un dossier client Firefall compatible avant l'installation du patch. Le patch configure ensuite le client pour joindre le serveur local ou distant **PIN (Pirate Intelligence Network)**.
+This folder contains the PIN patch for a Firefall prod-1962 installation that is already on the PC. **It does not contain the base game or its data**: you need a compatible Firefall client folder before installing the patch. The patch then configures the client to reach a local or remote **PIN (Pirate Intelligence Network)** server.
 
----
-
-## 🚀 INSTALLATION RAPIDE (1-CLIC)
-
-### Option 1 : Installation Automatique (Recommandée)
-1. Décompressez l'archive du patch et vérifiez qu'une installation Firefall compatible prod-1962 est déjà présente sur le PC.
-2. Double-cliquez sur `Install-ClientPatch.bat` (ou faites un clic-droit sur `Install-ClientPatch.ps1` -> *Exécuter avec PowerShell*).
-3. Le script :
-   - Repère automatiquement votre répertoire Firefall (`E:\SteamLibrary\...`, `D:\...`, `C:\...`).
-   - Effectue une sauvegarde de sécurité de vos fichiers d'origine dans `_backups\`.
-   - Copie tous les fichiers de jeu patchés.
-   - Installe les Addons requis (`CraftPin` et `MPU`) dans votre dossier `Documents\Firefall\Addons\`.
-   - Nettoie le cache d'icônes corrompu.
-4. Lancez vos serveurs PIN (via `ServerManager.bat` ou `ServerManager.ps1` dans le projet PIN).
-5. Lancez le jeu via `LaunchClient.bat` situé à la racine de votre dossier Firefall !
+> **Recommended for players: the PIN Launcher** (`PIN-Client.zip` on the [releases page](https://github.com/toskaman/PIN/releases)). It installs the same files with a verified backup and restores the original game in one click. The options below are the manual way.
 
 ---
 
-### Option 2 : Installation Manuelle (Copier-Coller)
-Si vous préférez installer manuellement sans exécuter de script :
-1. Ouvrez le dossier `Firefall_Game_Files/`.
-2. Copiez l'intégralité de son contenu et collez-le à la racine de votre installation Firefall Steam (ex : `E:\SteamLibrary\steamapps\common\Firefall`), en acceptant d'écraser/remplacer les fichiers existants.
-3. Copiez le contenu du dossier `Addons/` (`CraftPin` et `MPU`) et collez-le dans :
-   `%USERPROFILE%\Documents\Firefall\Addons\` (créez le dossier s'il n'existe pas).
-4. Lancez le jeu via `LaunchClient.bat` !
+## 🚀 QUICK INSTALL
+
+### Option 1: automatic install
+1. Unzip the patch and check that a compatible prod-1962 Firefall installation is on the PC.
+2. Double-click `Install-ClientPatch.bat` (or right-click `Install-ClientPatch.ps1` -> *Run with PowerShell*).
+3. The script:
+   - finds your Firefall folder (`E:\SteamLibrary\...`, `D:\...`, `C:\...`),
+   - backs up your original files into `_backups\`,
+   - copies all patched game files,
+   - installs the required addons (`CraftPin` and `MPU`) into `Documents\Firefall\Addons\`,
+   - cleans the corrupted icon cache.
+4. Start your PIN servers (`ServerManager.bat` or `ServerManager.ps1` in the PIN project).
+5. Start the game with `LaunchClient.bat` in the root of your Firefall folder.
 
 ---
 
-## 📦 INVENTAIRE EXHAUSTIF DES FICHIERS FOURNIS
+### Option 2: manual install (copy and paste)
+If you prefer not to run a script:
+1. Open the `Firefall_Game_Files/` folder.
+2. Copy all of its content into the root of your Steam Firefall installation (e.g. `E:\SteamLibrary\steamapps\common\Firefall`) and accept replacing existing files.
+3. Copy the content of `Addons/` (`CraftPin` and `MPU`) into
+   `%USERPROFILE%\Documents\Firefall\Addons\` (create the folder if it does not exist).
+4. Patch `system\bin\FirefallClient.exe` (see below), then start the game with `LaunchClient.bat`.
 
-### 1. Racine du Jeu (`Firefall/`)
-| Fichier | Rôle & Nécessité |
+---
+
+## 📦 FILES IN THE PATCH
+
+### 1. Game root (`Firefall/`)
+| File | Purpose |
 |---|---|
-| `firefall.ini` | Redirige `OperatorHost`, `AssetStreamPath` et `VTRemotePath` vers les services PIN sur `localhost`; l'installation distante réécrit ces trois adresses. |
-| `dxvk.conf` | Configuration DXVK pour la stabilité moderne DirectX 9 -> Vulkan sous Windows 10/11. |
-| `steam_appid.txt` | Définit l'identifiant Steam AppID 227700 pour éviter toute erreur de lancement Steam. |
-| `LaunchClient.bat` | Lanceur batch rapide exécutant `FirefallClient.exe --host 127.0.0.1` avec nettoyage préventif du cache d'icônes. |
-| `LaunchClient.ps1` | Lanceur PowerShell avancé supportant des arguments personnalisés et l'adresse IP du serveur. |
+| `firefall.ini` | Points `OperatorHost`, `AssetStreamPath` and `VTRemotePath` to the PIN services on `localhost`; a remote install rewrites these three addresses. |
+| `dxvk.conf` | DXVK settings for stable DirectX 9 -> Vulkan rendering on Windows 10/11. |
+| `steam_appid.txt` | Sets the Steam AppID 227700 to avoid Steam start-up errors. |
+| `LaunchClient.bat` | Quick batch launcher: runs `FirefallClient.exe --host 127.0.0.1` and cleans the icon cache first. |
+| `LaunchClient.ps1` | PowerShell launcher that accepts custom arguments and the server address. |
 
-### 2. Exécutables et Runtimes (`system\bin\`)
-| Fichier | Rôle & Nécessité |
+### 2. Executables and runtimes (`system\bin\`)
+| File | Purpose |
 |---|---|
-| `FirefallClient.exe` | **Binaire client patché (40 Mo)** : Contient les 5 correctifs critiques : bypass de l'initialisation SteamAPI, contournement de l'anti-cheat RedHanded, déblocage des adresses de redirection Matrix, et chaîne d'endpoint Operator. |
-| `FirefallClient.exe.manifest` | Manifeste Windows 10/11 assurant la compatibilité OS, le support DPI (PerMonitorV2) et les chemins longs (LongPaths). |
-| `autoexec.con` | Optimisations moteur : résolution vidéo, sensibilité souris corrigée (`aim.sensitivity_pow 10.0`), filtrage anisotrope 16x et suppression de la limite de FPS hors-focus. |
-| `d3d9.dll` | **Proxy DirectX 9 personnalisé** : Gère le basculement dynamique entre DirectX 9 natif et Vulkan (DXVK), et applique le masque d'affinité CPU (P-Cores) pour les processeurs modernes Intel/AMD hybrides. |
-| `d3d9_dxvk.dll` | Bibliothèque DXVK 32-bit (Vulkan) pour des performances et une fluidité optimales sans crash D3D9. |
-| `dxvk.conf` | Copie de la configuration DXVK chargée directement par le binaire dans `system\bin\`. |
-| `firefall.ini` | Configuration locale synchronisée pour le binaire client. |
-| `renderer_backend.txt` | Définit le moteur de rendu actif (`vulkan` ou `native`). |
-| `Patch-FirefallClientBinary.ps1` | Script autonome permettant de re-patcher le binaire original Steam bit-par-bit si souhaité. |
+| `FirefallClient.exe` | **Patched client binary (40 MB)**, not stored in git: get it from the [release](https://github.com/toskaman/PIN/releases), or patch your own with `Patch-FirefallClientBinary.ps1` or the launcher. It contains the 5 required patches (8 bytes): SteamAPI initialisation bypass, RedHanded anti-cheat bypass, Matrix redirection unlock and Operator endpoint string. Details: [BINARY_PATCH.md](BINARY_PATCH.md). |
+| `FirefallClient.exe.manifest` | Windows 10/11 manifest: OS compatibility, DPI awareness (PerMonitorV2) and long paths. |
+| `autoexec.con` | Engine settings: video resolution, fixed mouse sensitivity (`aim.sensitivity_pow 10.0`), 16x anisotropic filtering, no FPS cap when the window is out of focus. |
+| `d3d9.dll` | **Custom DirectX 9 proxy**: switches between native DirectX 9 and Vulkan (DXVK) and applies a CPU affinity mask (performance cores) on hybrid Intel/AMD processors. |
+| `d3d9_dxvk.dll` | 32-bit DXVK library (Vulkan) for smooth rendering without D3D9 crashes. |
+| `dxvk.conf` | Copy of the DXVK settings, read by the binary from `system\bin\`. |
+| `firefall.ini` | Local copy of the client configuration. |
+| `renderer_backend.txt` | Active renderer (`vulkan` or `native`). |
+| `Patch-FirefallClientBinary.ps1` | Standalone script that patches the original Steam binary byte by byte. |
 
-### 3. Interface Utilisateur & Correctifs Lua/XML (`system\gui\`)
-Tous les correctifs d'interface nécessaires pour le fonctionnement avec le serveur PIN :
-| Fichier | Correction apportée |
+### 3. Interface fixes, Lua/XML (`system\gui\`)
+Every interface fix needed to play on a PIN server:
+| File | Fix |
 |---|---|
-| `components\LoginUI\AccountLogin\AccountLogin.lua` | Gestion du flux d'authentification PIN et pré-remplissage des identifiants. |
-| `components\LoginUI\ZoneSelection\ZoneSelection.lua` | Correction critique de la sélection de personnage : placement et centrage des plaques, affichage correct des personnages créés, correction de la création de slot et suppression du hack d'auto-enter direct. |
-| `components\MainUI\Backend\UnlocksManager\UnlocksManager.lua` | Correction du catalogage des accessoires de tête et barbes (`head_accessory`). |
-| `components\MainUI\Encounters\EncounterManager.lua` | Gestion dynamique des marqueurs de cartes et événements pings. |
-| `components\MainUI\HUD\InfoPane\InfoPane.lua` | Rafraîchissement et rendu fiable du panneau d'information HUD. |
-| `components\MainUI\HUD\MissionManager\MissionManager.lua` | Synchronisation de la piste SIN (`ShowSINTrail`) et de la progression des objectifs de quête. |
-| `components\MainUI\Panels\Dashboard\Activities\Activities.lua` | Gestion des trackers d'activités sur le tableau de bord joueur. |
-| `components\MainUI\Panels\EndOfMatch\EOMStats.lua` | Calcul et affichage des statistiques de fin de match. |
-| `components\MainUI\Panels\Garage\Garage.lua` | Terminal de garage : identifiant du terminal reconnu, bouton Réparer actif. |
-| `components\MainUI\Panels\Garage\PaperdollSlotting.lua` + `.xml` | Écran Character Overview : emplacements rafraîchis à l'ouverture ; aperçu 3D et Power Rating affichés dès la première ouverture, y compris avec un gros inventaire. |
-| `components\MainUI\Panels\Garage\RepairShop.lua` | Calcul et regroupement d'articles pour les réparations d'équipement à l'atelier. |
-| `components\MainUI\Panels\GroupLoot\GroupLoot.lua` | Correction du dimensionnement des icônes de butin de groupe. |
-| `components\MainUI\Panels\Options\OptionSection.lua` | Initialisation robuste des valeurs d'options par défaut. |
-| `components\MainUI\Panels\Options\Tabs\Gameplay.lua` | Paramètres et sensibilité de jeu. |
-| `components\MainUI\Panels\Options\Tabs\Video.lua` | Intégration du sélecteur de moteur graphique (DirectX 9 / Vulkan) directement dans le menu Options Graphismes du jeu ! |
-| `components\MainUI\Panels\RewardScreen\RewardScreen.lua` | Correction de la géométrie de l'en-tête de récompenses et titre par défaut. |
-| `components\MainUI\Panels\RewardScreen\RewardScreen.xml` | Correction de la hauteur d'en-tête (`header-height:0;`) évitant le décalage de la fenêtre de récompense. |
-| `components\MainUI\Panels\WorldMap\MapMarker_Handler.lua` | Gestion des animations d'impulsion (pings) sur la carte du monde. |
-| `components\MainUI\Sinvironment\Hub\Sinvironment.lua` | Câblage direct du terminal de fabrication (Crafting) vers l'interface MPU. |
+| `components\LoginUI\AccountLogin\AccountLogin.lua` | PIN login flow and pre-filled credentials. |
+| `components\LoginUI\ZoneSelection\ZoneSelection.lua` | Character selection: plate placement and centring, created characters shown correctly, slot creation fixed, direct auto-enter hack removed. |
+| `components\MainUI\Backend\UnlocksManager\UnlocksManager.lua` | Head accessories and beards catalogued correctly (`head_accessory`). |
+| `components\MainUI\Encounters\EncounterManager.lua` | Dynamic map markers and ping events. |
+| `components\MainUI\HUD\InfoPane\InfoPane.lua` | Reliable refresh and rendering of the HUD information pane. |
+| `components\MainUI\HUD\MissionManager\MissionManager.lua` | SIN trail (`ShowSINTrail`) and objective progress kept in sync. |
+| `components\MainUI\HUD\Radio\Radio.xml` | Radio HUD component (PIN fix). |
+| `components\MainUI\Panels\Dashboard\Activities\Activities.lua` | Activity trackers on the player dashboard. |
+| `components\MainUI\Panels\EndOfMatch\EOMStats.lua` | End-of-match statistics computed and shown. |
+| `components\MainUI\Panels\Garage\Garage.lua` | Garage terminal: terminal id recognised, Repair button enabled. |
+| `components\MainUI\Panels\Garage\PaperdollSlotting.lua` + `.xml` | Character Overview: slots refreshed on open; 3D preview and Power Rating shown from the first opening, even with a large inventory. |
+| `components\MainUI\Panels\Garage\RepairShop.lua` | Item grouping and cost for equipment repairs. |
+| `components\MainUI\Panels\GroupLoot\GroupLoot.lua` | Group loot icon sizing fixed. |
+| `components\MainUI\Panels\Options\OptionSection.lua` | Robust initialisation of default option values. |
+| `components\MainUI\Panels\Options\Tabs\Gameplay.lua` | Gameplay and sensitivity settings. |
+| `components\MainUI\Panels\Options\Tabs\Video.lua` | Renderer selector (DirectX 9 / Vulkan) inside the game's Graphics options. |
+| `components\MainUI\Panels\RewardScreen\RewardScreen.lua` | Reward header geometry and default title fixed. |
+| `components\MainUI\Panels\RewardScreen\RewardScreen.xml` | Header height fixed (`header-height:0;`) so the reward window is not shifted. |
+| `components\MainUI\Panels\WorldMap\MapMarker_Handler.lua` | Ping pulse animations on the world map. |
+| `components\MainUI\Sinvironment\Hub\Sinvironment.lua` | Crafting terminal wired directly to the MPU interface. |
 
-### 4. Addons Requis (`Documents\Firefall\Addons\`)
+### 4. Required addons (`Documents\Firefall\Addons\`)
 | Addon | Description |
 |---|---|
-| `CraftPin/` | Addon d'assistance pour les recettes et la fabrication PIN. |
-| `MPU/` | **Molecular Printing Unit (Nanoprinter)** : Restauration complète de l'interface iconique d'artisanat et de raffinage de l'ère Firefall 2013-2014, intégrée aux terminaux en jeu. |
+| `CraftPin/` | Helper addon for PIN recipes and crafting. |
+| `MPU/` | **Molecular Printing Unit (Nanoprinter)**: full restoration of the classic 2013-2014 Firefall crafting and refining interface, opened from the in-game terminals. |
 
 ---
 
-## 🌐 CONNEXION À UN SERVEUR DISTANT (LAN OU INTERNET)
+## 🌐 CONNECTING TO A REMOTE SERVER (LAN OR INTERNET)
 
-Par défaut, le patch est configuré pour se connecter à un serveur local (`127.0.0.1`).  
+By default the patch connects to a local server (`127.0.0.1`).
 
-**Méthode recommandée** : indiquez l'adresse du serveur à l'installation, elle est écrite dans les deux `firefall.ini` et dans les lanceurs :
+**Recommended**: give the server address at install time; it is written into both `firefall.ini` files and the launch scripts:
 ```powershell
-.\Install-ClientPatch.ps1 -ServerHost "adresse.du.serveur"
+.\Install-ClientPatch.ps1 -ServerHost "server.address"
 ```
 
-Méthode manuelle, pour rejoindre un serveur hébergé sur une autre machine :
-1. Ouvrez `firefall.ini` (à la racine et dans `system\bin\`) et remplacez `localhost` par l'IP de votre serveur :
+Manual way, to join a server hosted on another machine:
+1. Open `firefall.ini` (in the root and in `system\bin\`) and replace `localhost` with your server's address:
    ```ini
    [Config]
-   OperatorHost = "http://IP_DE_VOTRE_SERVEUR:4400"
-   
+   OperatorHost = "http://YOUR_SERVER_ADDRESS:4400"
+
    [FilePaths]
-   AssetStreamPath = "http://IP_DE_VOTRE_SERVEUR:4401/AssetStream/%ENVMNEMONIC%-%BUILDNUM%/"
-   VTRemotePath = "http://IP_DE_VOTRE_SERVEUR:4401/vtex/%ENVMNEMONIC%-%BUILDNUM%/static.vtex"
+   AssetStreamPath = "http://YOUR_SERVER_ADDRESS:4401/AssetStream/%ENVMNEMONIC%-%BUILDNUM%/"
+   VTRemotePath = "http://YOUR_SERVER_ADDRESS:4401/vtex/%ENVMNEMONIC%-%BUILDNUM%/static.vtex"
 
    [AutoLogin]
-   DevMatrixAddress = "IP_DE_VOTRE_SERVEUR:25000"
+   DevMatrixAddress = "YOUR_SERVER_ADDRESS:25000"
 
    [Development]
-   MatrixOverride = "IP_DE_VOTRE_SERVEUR:25000"
+   MatrixOverride = "YOUR_SERVER_ADDRESS:25000"
    ```
-2. Lancez le client en spécifiant l'adresse IP :
-   - Via console/batch : `LaunchClient.bat IP_DE_VOTRE_SERVEUR`
-   - Ou via PowerShell : `.\LaunchClient.ps1 -HostAddress "IP_DE_VOTRE_SERVEUR"`
+2. Start the client with the server address:
+   - from a console or batch file: `LaunchClient.bat YOUR_SERVER_ADDRESS`
+   - from PowerShell: `.\LaunchClient.ps1 -HostAddress "YOUR_SERVER_ADDRESS"`
 
 ---
 
-## 🛠️ DÉPANNAGE & QUESTIONS FRÉQUENTES
+## 🛠️ TROUBLESHOOTING
 
-- **L'écran de connexion indique que le serveur est indisponible** :
-  Vérifiez que vos serveurs PIN (`WebHostManager`, `MatrixServer`, `GameServer`) sont bien démarrés avant de lancer le client.
-- **Le jeu crash au chargement des icônes d'objets** :
-  Le lanceur nettoie automatiquement le cache corrompu. Si besoin, supprimez manuellement le dossier `%LOCALAPPDATA%\Red 5 Studios\Firefall\cache\web-icons`.
-- **Je souhaite repasser en DirectX 9 natif sans Vulkan** :
-  Dans `system\bin\renderer_backend.txt`, écrivez `native` au lieu de `vulkan`, ou changez l'option directement dans les menus Graphismes du jeu !
+- **The login screen says the server is unavailable**:
+  check that your PIN servers (`WebHostManager`, `MatrixServer`, `GameServer`) are running before starting the client.
+- **The game crashes while loading item icons**:
+  the launchers clean the corrupted cache automatically. If needed, delete `%LOCALAPPDATA%\Red 5 Studios\Firefall\cache\web-icons` by hand.
+- **I want native DirectX 9 instead of Vulkan**:
+  write `native` instead of `vulkan` in `system\bin\renderer_backend.txt`, or change the option in the game's Graphics menu.

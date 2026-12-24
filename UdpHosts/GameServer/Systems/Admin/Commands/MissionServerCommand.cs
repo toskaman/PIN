@@ -29,7 +29,7 @@ public class MissionServerCommand : ServerCommand
             var activeId = player.CharacterEntity.ActiveMissionId;
             if (activeId == 0)
             {
-                SourceFeedback("[MISSION] Aucune mission active. Tapez '/mission next' pour en recevoir une.", context);
+                SourceFeedback("[MISSION] No active mission. Type '/mission next' to get one.", context);
                 return;
             }
 
@@ -43,8 +43,8 @@ public class MissionServerCommand : ServerCommand
                     string statusStr = obj.Status switch
                     {
                         1 => "[ACTIVE]",
-                        2 => "[TERMINE]",
-                        _ => "[VERROUILLE]"
+                        2 => "[DONE]",
+                        _ => "[LOCKED]"
                     };
                     SourceFeedback($"  {statusStr} Obj {obj.ObjectiveIdx}: {obj.Title} ({obj.CurrentCount}/{obj.TargetCount})", context);
                 }
@@ -59,18 +59,18 @@ public class MissionServerCommand : ServerCommand
                 var currentActive = player.CharacterEntity.ActiveMissionId;
                 if (currentActive == 0)
                 {
-                    SourceFeedback("[MISSION] Aucune mission active a completer.", context);
+                    SourceFeedback("[MISSION] No active mission to complete.", context);
                     return;
                 }
                 missions.CompleteMission(player, currentActive);
-                SourceFeedback($"[MISSION] Mission {currentActive} completee avec succes !", context);
+                SourceFeedback($"[MISSION] Mission {currentActive} completed.", context);
                 break;
 
             case "advance":
                 var activeForAdvance = player.CharacterEntity.ActiveMissionId;
                 if (activeForAdvance == 0)
                 {
-                    SourceFeedback("[MISSION] Aucune mission active a faire progresser.", context);
+                    SourceFeedback("[MISSION] No active mission to advance.", context);
                     return;
                 }
                 var activeState = missions.GetPlayerMission(player.PlayerId, activeForAdvance);
@@ -78,11 +78,11 @@ public class MissionServerCommand : ServerCommand
                 if (activeObj != null)
                 {
                     missions.AdvanceObjective(player, activeForAdvance, activeObj.ObjectiveIdx, 1);
-                    SourceFeedback($"[MISSION] Objectif {activeObj.ObjectiveIdx} progresse : {activeObj.Title} ({activeObj.CurrentCount + 1}/{activeObj.TargetCount})", context);
+                    SourceFeedback($"[MISSION] Objective {activeObj.ObjectiveIdx} advanced: {activeObj.Title} ({activeObj.CurrentCount + 1}/{activeObj.TargetCount})", context);
                 }
                 else
                 {
-                    SourceFeedback("[MISSION] Aucun objectif actif trouve a faire progresser.", context);
+                    SourceFeedback("[MISSION] No active objective to advance.", context);
                 }
                 break;
 
@@ -91,11 +91,11 @@ public class MissionServerCommand : ServerCommand
                 if (nextMissionId.HasValue)
                 {
                     missions.ActivateMission(player, nextMissionId.Value);
-                    SourceFeedback($"[MISSION] Nouvelle mission active attribuee : {nextMissionId.Value}", context);
+                    SourceFeedback($"[MISSION] New active mission: {nextMissionId.Value}", context);
                 }
                 else
                 {
-                    SourceFeedback("[MISSION] Toutes les missions disponibles pour votre niveau ont deja ete realisees.", context);
+                    SourceFeedback("[MISSION] You have already completed every mission available at your level.", context);
                 }
                 break;
 
@@ -103,11 +103,11 @@ public class MissionServerCommand : ServerCommand
                 var activeToAbort = player.CharacterEntity.ActiveMissionId;
                 if (activeToAbort == 0)
                 {
-                    SourceFeedback("[MISSION] Aucune mission active a abandonner.", context);
+                    SourceFeedback("[MISSION] No active mission to abandon.", context);
                     return;
                 }
                 missions.AbortMission(player, activeToAbort);
-                SourceFeedback($"[MISSION] Mission {activeToAbort} abandonnee.", context);
+                SourceFeedback($"[MISSION] Mission {activeToAbort} abandoned.", context);
                 break;
 
             case "list":
@@ -116,7 +116,7 @@ public class MissionServerCommand : ServerCommand
                     .Where(m => m.IsAchievement == 0 && !completed.Contains(m.Id) && m.Id != player.CharacterEntity.ActiveMissionId)
                     .Take(5)
                     .ToList();
-                SourceFeedback($"[MISSION] Prochaines missions disponibles non faites ({available.Count}) :", context);
+                SourceFeedback($"[MISSION] Next available missions not done yet ({available.Count}):", context);
                 foreach (var av in available)
                 {
                     SourceFeedback($"  - Mission {av.Id} (NameId: {av.LocalizedNameId}, Points: {av.Points})", context);
@@ -129,15 +129,15 @@ public class MissionServerCommand : ServerCommand
                     var targetDef = SDBInterface.GetMission(targetMissionId);
                     if (targetDef == null)
                     {
-                        SourceFeedback($"[MISSION] Mission ID {targetMissionId} introuvable dans la base de donnees.", context);
+                        SourceFeedback($"[MISSION] Mission ID {targetMissionId} not found in the database.", context);
                         return;
                     }
                     missions.ActivateMission(player, targetMissionId);
-                    SourceFeedback($"[MISSION] Mission {targetMissionId} activee !", context);
+                    SourceFeedback($"[MISSION] Mission {targetMissionId} activated.", context);
                 }
                 else
                 {
-                    SourceFeedback("[MISSION] Commande inconnue. Utilisation: /mission [complete|advance|next|abort|list|<id>]", context);
+                    SourceFeedback("[MISSION] Unknown command. Usage: /mission [complete|advance|next|abort|list|<id>]", context);
                 }
                 break;
         }

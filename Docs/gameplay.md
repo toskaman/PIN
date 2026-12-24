@@ -1,60 +1,60 @@
-# Spécification des Systèmes de Gameplay
+# Gameplay Systems Specification
 
-## 1. Moteur d'Aptitudes (Aptitude Ability System)
-Aptitude est le moteur central régissant toutes les compétences actives, passives, interactions et effets de statut dans Firefall.
+## 1. Aptitude ability engine
+Aptitude is the central engine behind every active and passive ability, interaction and status effect in Firefall.
 
-### Architecture des Graphes Aptitude
-- **SDB Tables** :
-  - `apt::AbilityData` : Lie un identifiant d'aptitude à son premier nœud de commande (`chain_id`).
-  - `apt::StatusEffectData` : Définit les chaînes exécutées à l'application (`apply_chain`), mise à jour (`update_chain`), suppression (`remove_chain`) et sur la durée (`duration_chain`).
-  - `apt::BaseCommandDef` : Chaîne les commandes séquentiellement (`next`) et définit leur sous-type (`subtype`).
-  - `apt::CommandType` : Registre des commandes (client, serveur, ou partagé).
-- **Contexte d'Exécution (`Context`)** :
-  - Porteur de pile de cibles (`Targets Stack`).
-  - Registres numériques et d'état.
-  - Initiateur, cible principale, temps shard.
-- **Familles de Commandes** :
-  - *Targeting* : `TargetSelf`, `TargetInitiator`, `TargetPBAE`, `TargetConeAE`, `TargetByHostility`, `TargetClear`.
-  - *Logic* : `ConditionalBranch`, `LogicAndChain`, `LogicOrChain`, `WhileLoop`.
-  - *Duration* : `TimeDuration`, `AirborneDuration`, `HasTargetsDuration`.
-  - *Damage & Impact* : `InflictDamage`, `ModifyDamageByTarget`, `ImpactApplyEffect`, `ImpactRemoveEffect`.
-  - *Cooldown & Resources* : `InflictCooldown`, `ReduceCooldowns`, `ConsumeAmmo`, `ConsumeEnergy`.
-
----
-
-## 2. Simulation de Combat (`WeaponSim` & `CombatSim`)
-- **Tir d'armes** :
-  - Détection de type de munition (`SDBInterface.GetAmmo`).
-  - Calcul de vélocité, dispersion et gravité.
-  - Raycast dynamique dans `PhysicsEngine` (BepuPhysics2) avec calcul d'impact sur la géométrie de zone ou les capsules des entités.
-- **Dégâts & Santé (`DamageSystem`)** :
-  - Prise en compte prioritaire de la jauge de bouclier (`CurrentShields`), puis de la santé (`CurrentHealth`).
-  - Envoi des feedbacks client : `TookHit` (à l'entité touchée et ses observateurs scopés) et `DealtHit` (au tireur avec flag de coup critique/tête).
-  - Événements de mort lorsque PV <= 0 (`Killed` packet, déclenchement de ragdoll/gibset).
+### Aptitude graph architecture
+- **SDB tables**:
+  - `apt::AbilityData`: links an ability id to its first command node (`chain_id`).
+  - `apt::StatusEffectData`: defines the chains run on apply (`apply_chain`), update (`update_chain`), removal (`remove_chain`) and over the duration (`duration_chain`).
+  - `apt::BaseCommandDef`: chains commands one after another (`next`) and defines their subtype (`subtype`).
+  - `apt::CommandType`: command registry (client, server or shared).
+- **Execution context (`Context`)**:
+  - Carries the target stack (`Targets Stack`).
+  - Numeric and state registers.
+  - Initiator, main target, shard time.
+- **Command families**:
+  - *Targeting*: `TargetSelf`, `TargetInitiator`, `TargetPBAE`, `TargetConeAE`, `TargetByHostility`, `TargetClear`.
+  - *Logic*: `ConditionalBranch`, `LogicAndChain`, `LogicOrChain`, `WhileLoop`.
+  - *Duration*: `TimeDuration`, `AirborneDuration`, `HasTargetsDuration`.
+  - *Damage and impact*: `InflictDamage`, `ModifyDamageByTarget`, `ImpactApplyEffect`, `ImpactRemoveEffect`.
+  - *Cooldowns and resources*: `InflictCooldown`, `ReduceCooldowns`, `ConsumeAmmo`, `ConsumeEnergy`.
 
 ---
 
-## 3. Intelligence Artificielle & Cerveaux des PNJ (`AIEngine`)
-- **Boucle de Réflexion (Think Loop à 4 Hz / 250ms)** :
-  - Gestion du leash (distance maximale du point d'attache).
-  - Sélection de cible prioritaire basée sur la mémoire temporelle (5000ms), la faction et l'agressivité.
-  - Système d'ordres (`AiOrder`) : `AttackEntityOrder`, `DefendPointOrder`, `MoveToOrder`, `FollowEntityOrder`.
-- **Styles de Combat** :
-  - Mêlée (distance d'engagement 2.5m).
-  - À distance (hold range 18m).
-  - Sniper (hold range 38m).
-  - Artillerie : calcul de double arc balistique (arc tendu à 45° ou tir en cloche au-dessus des obstacles).
-- **Comportements d'Espèces Spécifiques** :
-  - *Aranhas* : Escalade de terrain et coques de Thumpers, dispersion de meute, saut prédateur (pounce leap).
+## 2. Combat simulation (`WeaponSim` and `CombatSim`)
+- **Weapon fire**:
+  - Ammo type lookup (`SDBInterface.GetAmmo`).
+  - Velocity, spread and gravity.
+  - Dynamic raycast in `PhysicsEngine` (BepuPhysics2), with impacts on zone geometry or entity capsules.
+- **Damage and health (`DamageSystem`)**:
+  - Shields (`CurrentShields`) absorb damage first, then health (`CurrentHealth`).
+  - Client feedback: `TookHit` (to the entity hit and its scoped observers) and `DealtHit` (to the shooter, with the critical/headshot flag).
+  - Death events when health <= 0 (`Killed` packet, ragdoll/gibset trigger).
 
 ---
 
-## 4. Rencontres & Encounters (`EncounterManager`)
-- **Extraction par Thumper** :
-  - Balise de largage (`ResourceNodeBeaconCalldown`).
-  - Atterrissage du Thumper, forage et accumulation de ressources.
-  - Vagues d'assaut progressives d'aranhas et créatures locales (`Thumper.cs`).
-  - Intégrité structurelle du Thumper : destruction en cas d'attaque prolongée, extraction réussie si défendu jusqu'à 100%.
-- **Courses de LGV & Défis en Planneur (Glider Challenges)** :
-  - Courses de LGV : terminaux de course (déployable 820), Terromoto Cobra, détection de ligne d'arrivée par proximité, temps bonus, médailles et soumission de scores.
-  - Défis en Planneur (Glider Challenges, Missions 673–681) : bornes d'enregistrement (déployables 2525–2533), anneaux de passage et balise d'arrivée `AreaVisualData`, chronomètre HUD (`HudTimerView`), médailles Or/Argent/Bronze, récompenses en Crystite et Doublons Mustang.
+## 3. NPC artificial intelligence (`AIEngine`)
+- **Think loop (4 Hz / 250 ms)**:
+  - Leash handling (maximum distance from the anchor point).
+  - Target selection based on a 5000 ms memory, faction and aggressiveness.
+  - Order system (`AiOrder`): `AttackEntityOrder`, `DefendPointOrder`, `MoveToOrder`, `FollowEntityOrder`.
+- **Combat styles**:
+  - Melee (2.5 m engagement distance).
+  - Ranged (18 m hold range).
+  - Sniper (38 m hold range).
+  - Artillery: two ballistic arcs (flat 45° arc or a lob over obstacles).
+- **Species-specific behaviour**:
+  - *Aranhas*: climbing terrain and thumper hulls, pack spreading, pounce leap.
+
+---
+
+## 4. Encounters (`EncounterManager`)
+- **Thumper extraction**:
+  - Drop beacon (`ResourceNodeBeaconCalldown`).
+  - Thumper landing, drilling and resource accumulation.
+  - Progressive assault waves of aranhas and local creatures (`Thumper.cs`).
+  - Thumper structural integrity: destroyed under sustained attack, successful extraction when defended to 100%.
+- **LGV races and glider challenges**:
+  - LGV races: race terminals (deployable 820), Terromoto Cobra, finish-line detection by proximity, bonus time, medals and score submission.
+  - Glider challenges (missions 673–681): registration posts (deployables 2525–2533), rings and an `AreaVisualData` finish beacon, HUD timer (`HudTimerView`), gold/silver/bronze medals, Crystite and Mustang Doubloon rewards.

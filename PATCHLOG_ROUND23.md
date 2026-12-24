@@ -1,38 +1,38 @@
-# PIN — Patchlog Round 23 (16–17 octobre 2026)
+# PIN — Patchlog Round 23 (16–17 October 2026)
 
-Branche `release/2026-10-14` — tests automatiques : **1542/1542** à chaque commit.
+Branch `release/2026-10-14` — automated tests: **1542/1542** on every commit.
 
-## Portes, glider et NPE (chaîne Copacabana / Mountain Base)
-- **Portes "shutter" comme le jeu original** (reverse du protocole retail 2016) : effet local 11488 sur la porte (animation 5 s), effets joueur 11487/9385, verrouillage des contrôles puis passage forcé à travers la porte. Terminaux de porte reconnus via les données SDB.
-- **Glider pad retail** : lancement ForcedMovement type 5 (vélocité verticale), HUD/permissions glider (3417/3418), suppression de l'auto-lancement serveur.
-- **471** (anneaux jusqu'à la Mountain Base) jouable de bout en bout.
-- **Tir, compétences et rechargement physiques** validés au clavier/souris.
-- **Spawn tables** (ActivateSpawnTable) : 8 invocations reconstruites (Hisser, Brontodon, Hyènes, Skivers, Acolytes, Wyrm…), sans cascade, 1 invocation / 20 s.
-- Missions **469, 470, 472, 473, 474, 475, 508, 633, 636** : étapes dirigées (Reach/Fight), défense de site avec vagues à niveau du joueur, explosifs Strifebringer, contrôles de porte, Executioner.
-- **851** : le dropship ramène à Copacabana. **849** : récompense LGV (Cobra XLR) + clôture.
-- Une action joueur ne fait plus avancer qu'une étape à la fois (fin des cascades de terminaux).
+## Doors, glider and NPE (Copacabana / Mountain Base chain)
+- **"Shutter" doors like the original game** (reversed from the 2016 retail protocol): local effect 11488 on the door (5 s animation), player effects 11487/9385, controls locked, then a forced pass through the door. Door terminals recognised from the SDB data.
+- **Retail glider pad**: ForcedMovement type 5 launch (vertical velocity), glider HUD/permissions (3417/3418), server-side auto-launch removed.
+- **471** (rings up to the Mountain Base) playable end to end.
+- **Physical fire, abilities and reload** validated with keyboard and mouse.
+- **Spawn tables** (ActivateSpawnTable): 8 summons rebuilt (Hisser, Brontodon, Hyenas, Skivers, Acolytes, Wyrm…), no cascade, 1 summon per 20 s.
+- Missions **469, 470, 472, 473, 474, 475, 508, 633, 636**: directed stages (Reach/Fight), site defence with waves at the player's level, Strifebringer explosives, door controls, Executioner.
+- **851**: the dropship flies back to Copacabana. **849**: LGV reward (Cobra XLR) and closing rows.
+- One player action now advances only one stage (no more terminal cascades).
 
-## Instances d'histoire (nouveau système)
-- **Transport serveur vers les instances sans file d'attente** : compte à rebours 10 s puis entrée dans la zone ; ré-entrée automatique après une déconnexion en cours d'instance ; jamais pendant les étapes "Reach Level".
-- **Proximité monde ouvert** ne saute plus les lignes d'entrée d'instance.
-- **Entrées doubles** (747, 1010) complétées à l'arrivée.
-- **Retour en Sertão** : plus de renvoi vers New Eden (arrivée à l'avant-poste et non sur le portail).
-- Étapes dirigées **réarmées après reconnexion** en monde ouvert.
+## Story instances (new system)
+- **Server transport into queue-less instances**: 10 s countdown, then zone entry; automatic re-entry after a disconnect inside an instance; never during "Reach Level" stages.
+- **Open-world proximity** no longer skips instance entry rows.
+- **Double entries** (747, 1010) completed on arrival.
+- **Back to Sertão**: no more bounce to New Eden (arrival at the outpost, not at the gateway).
+- Directed stages **re-armed after a reconnect** in the open world.
 
-## Campagne Accord — désormais complétable de bout en bout
-815 WARCOM · 867 réparation · 866 perks · 869 salvage/augmentation · 817 Bathsheba · 495 Crash Down · 743 Razorwind · 1025 boutique Red Bean · 751 No Exit · 837 Safehouse · 810 infiltration WARCOM · 850 module · 868 thumper · 747 Catch of the Day · 742 Off the Grid · 497 Prison Break · 861 Faulkner · 506 Icebreaker · 862 Agrievan · 491 Unearthed · 863 · 502 · 1010 · 507 Razor's Edge · 536 Saddle Up · 1045 Homecoming.
-- Contenu d'instance manquant (scripts retail jamais publiés) **reconstruit** : timers, vagues de Chosen, boss de zone liés aux lignes finales. Tout est listé dans `research/APPROXIMATION_REGISTER.md`.
-- PNJ sans placement (Hammer, Mullen, balise Devil's Tusk…) : l'étape de dialogue avance seule ; PNJ placés (Ratchet, Crank, Cato, Harrelson, Prince, Finch, LeRoy, Bruce, Oilspill, Dunai, Rasheed, Cortese, Song) : il suffit de les rejoindre.
+## Accord campaign — now completable end to end
+815 WARCOM · 867 repair · 866 perks · 869 salvage/augmentation · 817 Bathsheba · 495 Crash Down · 743 Razorwind · 1025 Red Bean store · 751 No Exit · 837 Safehouse · 810 WARCOM infiltration · 850 module · 868 thumper · 747 Catch of the Day · 742 Off the Grid · 497 Prison Break · 861 Faulkner · 506 Icebreaker · 862 Agrievan · 491 Unearthed · 863 · 502 · 1010 · 507 Razor's Edge · 536 Saddle Up · 1045 Homecoming.
+- Missing instance content (retail scripts never released) **rebuilt**: timers, Chosen waves, zone bosses tied to the final rows. Everything is listed in `research/APPROXIMATION_REGISTER.md`.
+- NPCs without a placement (Hammer, Mullen, Devil's Tusk beacon…): the dialogue stage advances on its own; placed NPCs (Ratchet, Crank, Cato, Harrelson, Prince, Finch, LeRoy, Bruce, Oilspill, Dunai, Rasheed, Cortese, Song): just walk up to them.
 
-## Garage, boutique, économie
-- Réparation, verrouillage des perks (pont web et GSS), salvage, augmentation (tinkering), slot de module, achat de battleframe → déclenchent les objectifs correspondants.
-- **Boutique Red Bean** : signale son ouverture au serveur ; vente du **Cherub Glider Pad** (5 RB, prix reconstruit).
-- "Return To Copacabana" se valide dans le hub.
+## Garage, store, economy
+- Repair, perk lock-in (web bridge and GSS), salvage, augmentation (tinkering), module slot and battleframe purchase now trigger the matching objectives.
+- **Red Bean store**: tells the server when it opens; sells the **Cherub Glider Pad** (5 RB, reconstructed price).
+- "Return To Copacabana" completes in the hub.
 
-## Divers
-- Suppression des messages de chat non retail ("Directive Completed", "Reached waypoint").
-- Documentation à jour : `RELEASE_TODO.md`, `VALIDATION_REGISTRY.md`, `research/BUG_DATABASE.md` (BUG-0101 → BUG-0124), `research/APPROXIMATION_REGISTER.md`.
+## Other
+- Non-retail chat messages removed ("Directive Completed", "Reached waypoint").
+- Documentation updated: `RELEASE_TODO.md`, `VALIDATION_REGISTRY.md`, `research/BUG_DATABASE.md` (BUG-0101 → BUG-0124), `research/APPROXIMATION_REGISTER.md`.
 
-## Limites connues
-- Contenu des instances approximé (pas de scripts retail). UI boutique/garage à confirmer manuellement (raccourci boutique non lié dans le client de test).
-- Collisions serveur hors hubs, erreurs Broadphase client en transition 803/1114 : toujours ouverts.
+## Known limits
+- Instance content is approximated (no retail scripts). Store/garage UI to confirm by hand (store shortcut not bound in the test client).
+- Server collision outside the hubs, client Broadphase errors during the 803/1114 transition: still open.

@@ -10,7 +10,7 @@ public class DailyRewards
     [JsonPropertyName("item_type")]
     public uint ItemType { get; set; }
 
-    // Alias de sécurité pour l'UI Lua Firefall
+    // Safety alias for the Firefall Lua UI
     [JsonPropertyName("item_id")]
     public uint ItemId => ItemType;
 
